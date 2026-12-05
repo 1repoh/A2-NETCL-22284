@@ -1,0 +1,40 @@
+// @reconstructed
+// Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SandboxEngineTypes.h"
+#include "UObject/NoExportTypes.h"
+#include "UPrefabLODSystem.generated.h"
+
+class UPrefabComponent;
+class USandboxEngine;
+
+// Native per-prefab LOD record (shipping element stride 0x38: 0x1446d2a23 `imul rdx,rdx,0x38`). Trivially destructible in
+// shipping (dtor 0x1446a4460 frees the array with no per-element dtor), so the unknown bytes are safe as pads.
+struct FPrefabLODEntry
+{
+	// TODO(ida): fields +0x00..+0x18 and +0x1A..+0x37 unknown (the code that fills entries was not located).
+	uint8 Pad_00[0x19] = {};
+	bool bInImportanceVolume = false; // +0x19 (EnterImportanceVolume 0x1446d2a27 =1, Exit 0x1446d3be0 =0)
+	uint8 Pad_1A[0x1E] = {};
+};
+
+// shipping size 0x78
+UCLASS(Blueprintable, BlueprintType)
+class SANDBOXENGINE_API UPrefabLODSystem : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	// Layout (nfix #1), from ctor 0x1446a2e20 / dtor 0x1446a4460.
+	TArray<FPrefabLODEntry> LODEntries; // shipping +0x28, indexed by UPrefabComponent::LODIndex (dtor frees +0x28)
+	UPROPERTY(Transient)
+	TObjectPtr<USandboxEngine> SandboxEngine; // 0x0038
+	// Non-reflected, names unknown; defaults are the ctor's stores.
+	int32 Int40 = -1;                         // shipping +0x40 (ctor `= -1`)
+	FVector Vector48 = FVector::ZeroVector;   // shipping +0x48 (ctor copies 0x1494BC2E0 = FVector::ZeroVector)
+	int32 Int60 = 50;                         // shipping +0x60 (ctor `= 50`)
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UPrefabComponent>> RegisteredPrefabs; // 0x0068
+};

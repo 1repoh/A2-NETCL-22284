@@ -1,0 +1,168 @@
+// NOTE: NOT marked: TODO(ida) items remain here and in UModuleState.cpp (mc helper #45 removed the premature @reconstructed marker).
+// Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "SandboxEngineTypes.h"
+#include "UObject/NoExportTypes.h"
+#include "UTicketHolder.h"
+#include "NetVarRef.h"
+#include "UModuleState.generated.h"
+
+class AModuleSlot;
+class ATicketManager;
+class UBoolNetVar;
+class UModuleStateExternalLuaAPI;
+class UModuleStateLuaAPI;
+class UNumberNetVar;
+class UObjectNetVar;
+class UStringNetVar;
+
+// shipping size 0x790
+UCLASS(Blueprintable, BlueprintType)
+class SANDBOXENGINE_API UModuleState : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGameStopped);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGamemodeStarted);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLastPlayerLeft, const FString&, SlotID);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FInitialPlayerEntered, const FString&, SlotID);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FGeneralEventBool, bool, Value);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FGeneralEventNumber, float, Value);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FGeneralEventString, const FString&, Value);
+	DECLARE_DYNAMIC_DELEGATE(FGeneralEventVoid);
+	DECLARE_DYNAMIC_DELEGATE(FOnConfigChanged);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnMulticastConfigChanged);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FSetupVariables, UObjectNetVar*, Variables);
+	DECLARE_DYNAMIC_DELEGATE_TwoParams(FRoundsWonChangedDelegate, int32, Team, int32, Rounds);
+	DECLARE_DYNAMIC_DELEGATE_TwoParams(FScoreChangedDelegate, int32, Team, int32, Score);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FTeamRoundsWonChangedDelegate, int32, Rounds);
+	DECLARE_DYNAMIC_DELEGATE_OneParam(FTeamScoreChangedDelegate, int32, Score);
+	uint8 Pad_0028[0x58] = {};
+	// non-reflected, shipping +0x80 (verified non-reflected). ATicketManager AddUniqueDynamic/RemoveDynamic(OnConfigChanged) in 0x1447192c0 /
+	// 0x14471f060; 0x1446CF310 broadcasts it (0x143232340) after RefreshTeamSizes.
+	FOnMulticastConfigChanged OnMulticastConfigChanged;
+	UPROPERTY()
+	TObjectPtr<UModuleStateLuaAPI> LuaAPI; // 0x0090
+	UPROPERTY()
+	TObjectPtr<UModuleStateExternalLuaAPI> ReadonlyExternalState; // 0x0098
+	FNetVarRef VariablesRef;    // shipping +0xA0 (Lua-set gamemode variables; see UModuleStateLuaAPI Set*Variable). Assigned by: TODO(ida UModuleState ctor)
+	FNetVarRef ConfigRef;       // shipping +0xE8 (gamemode config variables; see ModuleStateLuaAPI GetConfigVariable<T>)
+	uint8 Pad_0130[0xD8] = {};
+	UPROPERTY()
+	FName SlotID; // 0x0208
+	UPROPERTY()
+	TObjectPtr<AModuleSlot> Slot; // 0x0210
+	uint8 Pad_0218[0x8] = {};
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FInitialPlayerEntered InitialPlayerEntered; // 0x0220
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FLastPlayerLeft LastPlayerLeft; // 0x0230
+	// Native (non-reflected) subscriber storage
+	// +0x240/+0x248/+0x250/+0x258: owned 0xF0-byte net-var table watchers created in 0x1446E89B0 (Malloc 0xF0, ctor 0x1446BE1B0 on the
+	// "Scores"/"Rounds"/"TeamSizes"/"TeamDisplayStrings" child refs; reset/delete 0x14469C9F0, 0x14469CAC0 for +0x258).
+	// TODO(ida 0x1446BE1B0): watcher type not reconstructed; only +0x250 is declared (as an opaque pointer, so it is not freed here).
+	uint8 Pad_0240[0x10] = {};
+	void* TeamSizesWatcher = nullptr;          // shipping +0x250 ("TeamSizes" watcher; handlers 0x1446C40E0/0x1446C4180/0x1446C4210)
+	uint8 Pad_0258[0x8] = {};
+	TArray<int32> TeamSizes;                   // shipping +0x260 (written by the "TeamSizes" handlers: Sizes[wtoi(Key)] = value, -1 on remove)
+	TArray<FString> TeamDisplayStringValues;   // shipping +0x270 (written by handler 0x1446C4210, then copied to +0x760 via 0x140FDA410)
+	TArray<int32> MaxTeamSizes;                // shipping +0x280 (RefreshTeamSizes: config TicketManagerSettings.MaxTeamSizes)
+	uint8 Pad_0290[0x10] = {};
+	TArray<FScoreChangedDelegate> ScoreChangedSubscribers;                                   // shipping +0x2A0
+	TMap<int32, TArray<FTeamScoreChangedDelegate>> TeamScoreChangedSubscribers;              // shipping +0x2B0
+	TArray<FRoundsWonChangedDelegate> RoundsWonChangedSubscribers;                           // shipping +0x300
+	TMap<int32, TArray<FTeamRoundsWonChangedDelegate>> TeamRoundsWonChangedSubscribers;      // shipping +0x310
+	TMap<FName, TArray<FGeneralEventVoid>> ServerVoidEventSubscribers;                       // shipping +0x360
+	TMap<FName, TArray<FGeneralEventNumber>> ServerNumberEventSubscribers;                   // shipping +0x3B0
+	TMap<FName, TArray<FGeneralEventString>> ServerStringEventSubscribers;                   // shipping +0x400
+	TMap<FName, TArray<FGeneralEventBool>> ServerBoolEventSubscribers;                       // shipping +0x450
+	TMap<FName, TArray<FGeneralEventVoid>> MulticastVoidEventSubscribers;                    // shipping +0x4A0
+	TMap<FName, TArray<FGeneralEventNumber>> MulticastNumberEventSubscribers;                // shipping +0x4F0
+	TMap<FName, TArray<FGeneralEventString>> MulticastStringEventSubscribers;                // shipping +0x540
+	TMap<FName, TArray<FGeneralEventBool>> MulticastBoolEventSubscribers;                    // shipping +0x590
+	FSetupVariables SetupDefaultVariablesCallback;                                           // shipping +0x5E0
+	FSetupVariables OnVariablesReadyCallback;                                                // shipping +0x5F0
+	uint8 Pad_0600[0x8] = {};
+	FNetVarRef GameRunningRef;  // shipping +0x608 (bool node; StartGame/StopGame 0x1446FAF80/0x1446FBCC0, GetIsGameRunning 0x1446DC6E0)
+	uint8 Pad_0650[0x30] = {};
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FOnGamemodeStarted OnGameStarted; // 0x0680
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FOnGameStopped OnGameStopped; // 0x0690
+
+	UFUNCTION(BlueprintCallable, Category="A2")
+	UBoolNetVar* GetGamemodeBoolVariable(FName VariableName, bool& FoundVariable); // thunk 0x14469e9b0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	UNumberNetVar* GetGamemodeFloatVariable(FName VariableName, bool& FoundVariable); // thunk 0x14469ea90
+	UFUNCTION(BlueprintCallable, Category="A2")
+	UStringNetVar* GetGamemodeStringVariable(FName VariableName, bool& FoundVariable); // thunk 0x14469eb70
+	UFUNCTION(BlueprintCallable, Category="A2")
+	bool GetIsGameRunning(); // thunk 0x14469ec50
+	UFUNCTION(BlueprintCallable, Category="A2")
+	int32 GetRoundsWon(int32 Team); // thunk 0x14469edb0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	int32 GetScore(int32 Team); // thunk 0x14469ee50
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void OnVariablesReady(FSetupVariables Callback); // thunk 0x14469efb0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetupDefaultVariables(FSetupVariables Callback); // thunk 0x14469f070
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventMulticastBool(FName EventName, FGeneralEventBool EventDelegate); // thunk 0x14469f110
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventMulticastNumber(FName EventName, FGeneralEventNumber ScoreChangedDelegate); // thunk 0x14469f200
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventMulticastString(FName EventName, FGeneralEventString ScoreChangedDelegate); // thunk 0x14469f2f0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventMulticastVoid(FName EventName, FGeneralEventVoid ScoreChangedDelegate); // thunk 0x14469f3e0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventServerBool(FName EventName, FGeneralEventBool EventDelegate); // thunk 0x14469f4d0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventServerNumber(FName EventName, FGeneralEventNumber ScoreChangedDelegate); // thunk 0x14469f5c0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventServerString(FName EventName, FGeneralEventString ScoreChangedDelegate); // thunk 0x14469f6b0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeGeneralEventServerVoid(FName EventName, FGeneralEventVoid ScoreChangedDelegate); // thunk 0x14469f7a0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeRoundsWonChanged(FRoundsWonChangedDelegate RoundsWonChangedDelegate); // thunk 0x14469f890
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeScoreChanged(FScoreChangedDelegate ScoreChangedDelegate); // thunk 0x14469f930
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeTeamRoundsWonChanged(int32 TeamID, FTeamRoundsWonChangedDelegate TeamRoundsWonChangedDelegate); // thunk 0x14469f9d0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SubscribeTeamScoreChanged(int32 TeamID, FTeamScoreChangedDelegate TeamScoreChangedDelegate); // thunk 0x14469fab0
+
+
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnVerifiedTicketHoldersChanged, const TArray<TScriptInterface<ITicketHolder>>&);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnTeamColorsChanged, const TArray<FTeamColor>&);
+	// non-reflected, shipping +0x718; name reconstructed. Broadcast by ATicketManager 0x144728CB0 (ApplyTeamSizes) per team: (TeamIndex, TeamSize, MaxTeamSize).
+	DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnTeamSizesChangedNative, int32 /*TeamIndex*/, int32 /*TeamSize*/, int32 /*MaxTeamSize*/);
+	// Native config-variable accessors used by UModuleStateExternalLuaAPI
+	bool GetBoolConfigVariable(FString VariableName);    // 0x1446B9D60
+	float GetNumberConfigVariable(FString VariableName); // 0x1446B98A0
+	FString GetStringConfigVariable(FString VariableName); // 0x1446B9AB0
+	// 0x1446F6C80 (name INFERRED): MaxTeamSizes from config, InitialPlayerEntered/LastPlayerLeft net events, then OnTeamSizesUpdated.
+	void RefreshTeamSizes();
+
+	// non-reflected, shipping +0x748; name reconstructed. Broadcast by ATicketManager::OnRep_Whitelist (impl 0x14472C610) with (bUseWhitelist, WhitelistStrings).
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnWhitelistChanged, bool /*bUseWhitelist*/, const TArray<FString>& /*WhitelistStrings*/);
+	// non-reflected, shipping +0x6A0; name reconstructed. Broadcast by RefreshTeamSizes 0x1446F6C80 with (TeamSizes +0x260, MaxTeamSizes +0x280);
+	// ATicketManager AddLambda in 0x1447192c0 (-> ApplyTeamSizes 0x144728CB0), Remove in EndPlay 0x14471f060.
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnTeamSizesUpdated, const TArray<int32>& /*TeamSizes*/, const TArray<int32>& /*MaxTeamSizes*/);
+	// non-reflected, shipping +0x6E8 / +0x700; names from their A2 handlers (UTeamChangeComponent::OnTicketManagerSpawned/Removed,
+	// UArenaSignUpComponent AddUFunction "GetTicketManager" on +0x6E8). Broadcast by ATicketManager 0x1447192c0 / 0x14471f060.
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnTicketManagerSpawned, ATicketManager* /*Manager*/);
+	DECLARE_MULTICAST_DELEGATE(FOnTicketManagerRemoved);
+	FOnTeamSizesUpdated OnTeamSizesUpdated;                                                  // shipping +0x6A0
+	FOnTeamColorsChanged OnTeamColorsChanged;                                                // shipping +0x6B8 (broadcast by ATicketManager OnRep_TeamColors)
+	bool bModuleEmpty = false;                                                               // shipping +0x6D0 (RefreshTeamSizes: set when LastPlayerLeft is sent, cleared on InitialPlayerEntered)
+	uint8 Pad_06D1[0x17] = {};
+	FOnTicketManagerSpawned OnTicketManagerSpawned;                                          // shipping +0x6E8
+	FOnTicketManagerRemoved OnTicketManagerRemoved;                                          // shipping +0x700
+	FOnTeamSizesChangedNative OnTeamSizesChangedNative;                                     // shipping +0x718
+	FOnVerifiedTicketHoldersChanged OnVerifiedTicketHoldersChanged;                          // shipping +0x730 (broadcast by ATicketManager::OnRep_VerifiedTicketHolders)
+	FOnWhitelistChanged OnWhitelistChanged;                                                  // shipping +0x748
+	uint8 Pad_0760[0x30] = {};
+};

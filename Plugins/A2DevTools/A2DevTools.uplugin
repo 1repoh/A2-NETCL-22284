@@ -1,0 +1,6 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "A2 Dev Tools",
+	"Description": "Reverse-engineering helpers (reflection dump commandlet).",
+	"Modules": [ { "Name": "A2DevTools", "Type": "Editor", "LoadingPhase": "Default" } ]
+}

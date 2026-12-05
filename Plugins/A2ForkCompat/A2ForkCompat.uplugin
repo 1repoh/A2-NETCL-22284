@@ -1,0 +1,6 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "A2 Engine-Fork Compat",
+	"Description": "Makes stock UE 5.4 read cooked unversioned data saved by the A2 engine fork (++A2+Release-CL-22284): adds load-only 'sink' properties for fork-added UPROPERTYs on engine classes so the unversioned property schema lines up. Hand-written (not generated).",
+	"Modules": [ { "Name": "A2ForkCompat", "Type": "Runtime", "LoadingPhase": "PreDefault" } ]
+}

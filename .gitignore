@@ -1,0 +1,12 @@
+# local history only (Boss order): no remote, never push
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Content/
+.vs/
+*.sln
+*.VC.db
+*.opendb
+Plugins/*/Binaries/
+Plugins/*/Intermediate/

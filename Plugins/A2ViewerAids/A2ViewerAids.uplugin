@@ -1,0 +1,8 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "A2 Viewer Aids",
+	"Description": "Viewer-only aids for looking at the cooked A2 content in the editor (owner: Maya). NOT part of the 1:1 reconstruction: proxy materials (until the original shaders render), cooked LevelInstance loading, a2.* view/census console commands, LDR preview.",
+	"EnabledByDefault": true,
+	"Modules": [ { "Name": "A2ViewerAids", "Type": "Editor", "LoadingPhase": "Default" } ],
+	"Plugins": [ { "Name": "A2InstancedRendering", "Enabled": true } ]
+}
