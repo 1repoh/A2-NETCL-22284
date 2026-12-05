@@ -1,8 +1,8 @@
 // @reconstructed
-// NOTE: complete except Reset's restore call. All accessors go through the non-reflected FPostProcessSettings* at +0x28
+// NOTE: complete. All accessors go through the non-reflected FPostProcessSettings* at +0x28
 // NOTE: (they never touch the reflected float UPROPERTYs at 0x30..0x50, nor the bOverride_ flags).
-// NOTE: Reset 0x14547ec00 = GetWorld()->GetSubsystem<USpectatorManager>() (0x145450cc0) -> 0x1454c0dc0, an undeclared USpectatorManager
-// NOTE: member that copies 9 values from OriginalPostProcessSettings back into the local player's camera (TODO, owner: USpectatorManager).
+// NOTE: Reset 0x14547ec00 = GetWorld()->GetSubsystem<USpectatorManager>() (0x145450cc0) -> USpectatorManager::RestoreSpectatorPostProcessSettings
+// NOTE: 0x1454c0dc0 (copies the 9 saved values back into the local player's camera).
 #include "UPostProcessSettingsProxy.h"
 #include "Engine/Scene.h"
 #include "Engine/World.h"
@@ -121,8 +121,6 @@ void UPostProcessSettingsProxy::Reset()
 {
 	if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>())
 	{
-		// TODO(ida 0x1454c0dc0): SpectatorManager->RestoreOriginalPostProcessSettings(): if the local player's camera
-		// (0x145510d70) exists, copy Bloom/SceneFringe/DoF/Motion blur/Vignette/AutoExposure values back from OriginalPostProcessSettings.
-		(void)SpectatorManager;
+		SpectatorManager->RestoreSpectatorPostProcessSettings(); // 0x1454c0dc0
 	}
 }

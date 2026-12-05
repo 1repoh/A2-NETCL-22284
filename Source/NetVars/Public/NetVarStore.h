@@ -6,7 +6,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Misc/Optional.h"
 #include "NetVarRef.h"
+
+struct FNetVarMessage3Entry; // NetVarEndpoint.h (mc helper #52)
 
 class FNetVarRefTracker;
 class FNetworkedObject;
@@ -126,6 +129,71 @@ struct FNetVarChildCacheEntry
 	TArray<FNetVarId> Unknown18;           // +0x18 the shadowed candidates (0x144652150); name kept for layout #1's asserts
 };
 
+// (mc helper #52) Value of FNetVarStoreObserver::Values (pair stride 56 with a uint16 key and the hash links: value at element +0x08). Emplaced
+// by 0x14463e310 (TSet Emplace: Original copied only when set, OriginalValue moved only when set = TOptional copy/move). Names INFERRED.
+struct FNetVarObservedValue
+{
+	TOptional<FNetVarLocalId> Original;      // +0x00 [+0x08] (+0x04 is-set) {1, Index} from QueueReplacement 0x144651410
+	TOptional<TArray<uint8>> OriginalValue;  // +0x08 [+0x10] (+0x18 is-set) the value written by NetVarWriteValue 0x144662cc0
+	FNetVarLocalId Current;                  // +0x20 [+0x28] the record that holds the value now ({0, PendingIndex} or {1, Index})
+};
+
+// (mc helper #52) Element of FNetVarStoreObserver::AddedChildren (4 bytes; compared field by field in 0x144675d10 and 0x14467cca0's AddUnique).
+struct FNetVarObservedAdd
+{
+	uint16 ParentIndex = 0;  // +0x00
+	uint16 PendingIndex = 0; // +0x02
+
+	friend bool operator==(const FNetVarObservedAdd& A, const FNetVarObservedAdd& B)
+	{
+		return A.ParentIndex == B.ParentIndex && A.PendingIndex == B.PendingIndex;
+	}
+};
+
+// (mc helper #52) Key of FNetVarStoreObserver::RemovedChildren: {uint16 +0x00, FName +0x04} (pair stride 40 with a TArray<uint8> value at
+// +0x10). Hash = HashCombineFast(ParentIndex, GetTypeHash(Name)) (0x144675d10: GetTypeHash_FName + Number, then x ^ (h + 0x9E3779B9 +
+// (x << 6) + (x >> 2))); equality = the word and the FName's 8 bytes. Names INFERRED.
+struct FNetVarObservedChildKey
+{
+	uint16 ParentIndex = 0; // +0x00
+	FName Name;             // +0x04
+
+	friend bool operator==(const FNetVarObservedChildKey& A, const FNetVarObservedChildKey& B)
+	{
+		return A.ParentIndex == B.ParentIndex && A.Name == B.Name;
+	}
+	friend uint32 GetTypeHash(const FNetVarObservedChildKey& Key)
+	{
+		return HashCombineFast((uint32)Key.ParentIndex, GetTypeHash(Key.Name));
+	}
+};
+
+// (mc helper #52) The observer at FNetVarStoreData +0x3B0: while one is attached, the store reports value replacements and child adds/removes
+// to it, keeping each changed value's original (serialized with NetVarWriteValue). Layout from its users: QueueReplacement 0x144651410,
+// the value setters (0x144651f00), UnqueueReplacement (0x144674e60), QueuePendingAdd 0x14467cca0 (+0x58 AddUnique), UnqueuePendingAdd
+// (0x144675d10). Never allocated by reconstructed code: TODO(ida 0x14464aeb0 / writer of FNetVarStoreData+0x3B0): owner, size beyond 0xB8 and
+// who reads the recorded changes. Names INFERRED.
+class NETVARS_API FNetVarStoreObserver
+{
+public:
+	FNetVarStoreObserver(const FNetVarStoreObserver&) = delete;
+	FNetVarStoreObserver& operator=(const FNetVarStoreObserver&) = delete;
+
+	// 0x144651f00 (this, Index, Node, PendingIndex): a value set on linked node Index that already has the pending replacement PendingIndex
+	// (NetVarSetBool / Number / String, the vector setter, 0x14467d010; Node = the pending node, before the write). First report only.
+	void OnPendingValueSet(uint16 Index, FNetworkedVariable* Node, uint16 PendingIndex);
+	// 0x144674e60 (this, Key, PendingIndex): called by UnqueueReplacement 0x144675190 with (ParentIndex, PendingIndex) (shipping passes the
+	// parent index here, while QueueReplacement keys the entry by the replaced index).
+	void OnReplacementUnqueued(uint16 Key, uint16 PendingIndex);
+	// 0x144675d10 (this, ParentIndex, PendingIndex): called by UnqueuePendingAdd 0x1446744b0. Drops a recorded add, else records the removal.
+	void OnPendingAddUnqueued(uint16 ParentIndex, uint16 PendingIndex);
+
+	FNetVarStoreData* Data;                                          // +0x00 (records read at +0x198 / +0x1B0)
+	TMap<uint16, FNetVarObservedValue> Values;                       // +0x08 (Emplace 0x14463e310, Remove 0x144674b00)
+	TArray<FNetVarObservedAdd> AddedChildren;                        // +0x58 (AddUnique in 0x14467cca0, Add 0x1419aedf0)
+	TMap<FNetVarObservedChildKey, TArray<uint8>> RemovedChildren;    // +0x68 (Emplace 0x14463e110)
+};
+
 // The store's data block = FNetVarStore +0x08 (store offset in brackets). `this` of 0x144672d60 / 0x14466d450. Never instantiated here (store ctor 0x14464aa00).
 class NETVARS_API FNetVarStoreData
 {
@@ -156,7 +224,7 @@ public:
 	// (bin0 helper #13) 0x144668320 (this, Index): PendingReplacements.Contains(Index). Name INFERRED.
 	bool HasPendingReplacement(uint16 Index) const;
 	// (bin0 helper #13) 0x144651410 (this, Index, PendingIndex): records PendingIndex (a pending node from AddPendingNode) as the replacement of
-	// linked node Index. Name INFERRED. Partly TODO(ida 0x144651570): the Unknown3B0 observer call.
+	// linked node Index, then reports it to the Observer (+0x3B0) when set (mc helper #52). Name INFERRED.
 	void QueueReplacement(uint16 Index, uint16 PendingIndex);
 	// (mc helper #29) 0x14466a3b0 (this, Index): Unknown1D0.Contains(Index), i.e. Index already has a State record. Name INFERRED.
 	bool IsStateRecord(uint16 Index) const;
@@ -191,6 +259,11 @@ public:
 	// (mc helper #39) 0x14466e1a0 (this, PendingIndex): frees a pending record and its pending children's records (PendingParents entries
 	// dropped), lowering NextFreeIndex0; the nodes are not touched. Name INFERRED.
 	void FreePendingRecord(uint16 PendingIndex);
+	// (mc helper #52) 0x144655cf0 (this, Gaps by value, &Root): the client snapshot load (FNetVarStoreInstance::ApplySnapshot 0x144672820).
+	// Deletes the linked root record (0x14463d3e0) and empties Records1 to one null slot (NextFreeIndex1 = 0), makes Root the RootNode (the
+	// old one released), relinks the tree through 0x144668f70 skipping the sender's unused index runs (Gaps), then moves NextFreeIndex1 to
+	// the next null slot. Other old records and NodeRecords entries are not touched (as shipping). Name INFERRED.
+	void LoadSnapshot(TArray<FNetVarMessage3Entry> Gaps, FNetVarNodePtr& Root);
 	// (mc helper #39) 0x14466e370 (this, ret, PendingIndex): FreePendingRecord, then takes the node out of PendingNodes (entry removed
 	// 0x144674c50). Name INFERRED.
 	FNetVarNodePtr TakePendingNode(uint16 PendingIndex);
@@ -216,7 +289,8 @@ public:
 	TSet<uint16> PendingReplacementIndices;                 // +0x2C0 [+0x2C8] pending record indices (Add 0x14463d670, as Unknown1D0)
 	TMap<uint16, uint16> PendingReplacements;               // +0x310 [+0x318] linked index -> pending index (Add 0x141e2a900; probe 0x144668320)
 	TMap<uint16, uint16> PendingReplacementTargets;         // +0x360 [+0x368] pending index -> linked index (Add 0x141e2a900)
-	uint64 Unknown3B0 = 0;                                  // +0x3B0 an observer object (0x144651410 calls 0x14463e310 on +0x08; 0x1446443b0 calls 0x144651f00). TODO(ida 0x14464aeb0): type
+	// (mc helper #52) +0x3B0 the change observer (null-tested before every report). TODO(ida 0x14464aeb0): its writer is not identified.
+	FNetVarStoreObserver* Observer = nullptr;               // +0x3B0 [+0x3B8]
 	uint8 Unknown3B8[0x4F8 - 0x3B8] = {};                   // +0x3B8 four TSets (+0x3B8/+0x408/+0x458/+0x4A8)
 	// (mc helper #39) +0x4F8 [+0x500] a uint16-keyed map built by the store ctor 0x14464aa00: CollectChanges 0x144657620 skips a pending add
 	// under the root (ParentIndex 0) whose pending index is a key here (inlined Contains, element stride 40). Name INFERRED.
@@ -324,12 +398,21 @@ static_assert(sizeof(FNetVarPendingReplacement) == 4, "shipping: 4-byte elements
 static_assert(sizeof(TSetElement<TPair<uint16, FNetVarUnknown4F8Value>>) == 40, "shipping: element stride 40 (0x144657620)");
 static_assert(STRUCT_OFFSET(FNetVarStoreData, RootNode) == 0x1C0 && STRUCT_OFFSET(FNetVarStoreData, RootRecord) == 0x1C8
 	&& STRUCT_OFFSET(FNetVarStoreData, Unknown1D0) == 0x1D0 && STRUCT_OFFSET(FNetVarStoreData, PendingAddIndices) == 0x220
-	&& STRUCT_OFFSET(FNetVarStoreData, Unknown270) == 0x270 && STRUCT_OFFSET(FNetVarStoreData, Unknown3B0) == 0x3B0
+	&& STRUCT_OFFSET(FNetVarStoreData, Unknown270) == 0x270 && STRUCT_OFFSET(FNetVarStoreData, Observer) == 0x3B0
 	&& STRUCT_OFFSET(FNetVarStoreData, Unknown4F8) == 0x4F8
 	&& STRUCT_OFFSET(FNetVarStoreData, Instance) == 0x598 && STRUCT_OFFSET(FNetVarStoreData, Name) == 0x5A0 && STRUCT_OFFSET(FNetVarStoreData, Unknown5B0) == 0x5B0 && STRUCT_OFFSET(FNetVarStoreData, Unknown5C0) == 0x5C0
 	&& STRUCT_OFFSET(FNetVarStoreData, bUnknown5C2) == 0x5C2 && STRUCT_OFFSET(FNetVarStoreData, Unknown618) == 0x618,
 	"shipping store data offsets (0x14464aeb0, 0x14464aa00, 0x14464c430)");
 static_assert(sizeof(TSetElement<uint16>) == 12, "shipping: Unknown1D0 element stride 12 (0x14463d670)");
+// (mc helper #52) observer layout (0x144651f00, 0x144674e60, 0x144675d10, 0x14463e310)
+static_assert(STRUCT_OFFSET(FNetVarStoreObserver, Values) == 0x08 && STRUCT_OFFSET(FNetVarStoreObserver, AddedChildren) == 0x58
+	&& STRUCT_OFFSET(FNetVarStoreObserver, RemovedChildren) == 0x68, "shipping observer +0x08 / +0x58 / +0x68");
+static_assert(STRUCT_OFFSET(FNetVarObservedValue, OriginalValue) == 0x08 && STRUCT_OFFSET(FNetVarObservedValue, Current) == 0x20
+	&& sizeof(TSetElement<TPair<uint16, FNetVarObservedValue>>) == 56 && sizeof(FNetVarObservedAdd) == 4, "shipping observer value stride 56");
+#if !WITH_CASE_PRESERVING_NAME
+static_assert(sizeof(FNetVarObservedChildKey) == 12 && sizeof(TSetElement<TPair<FNetVarObservedChildKey, TArray<uint8>>>) == 40,
+	"shipping observer removed-child stride 40 (0x144675d10)");
+#endif
 static_assert(STRUCT_OFFSET(FNetVarStoreData, PendingReplacementIndices) == 0x2C0 && STRUCT_OFFSET(FNetVarStoreData, PendingReplacements) == 0x310
 	&& STRUCT_OFFSET(FNetVarStoreData, PendingReplacementTargets) == 0x360, "shipping pending replacement sets (0x144651410, 0x144668320)");
 
@@ -397,6 +480,19 @@ NETVARS_API void NetVarSerializeNode(FArchive& Ar, FNetworkedVariable* Node);
 // 0x14957D600 (Num 0x14957D608; dynamic initializer near 0x140e9e6b7 builds { nullptr }, .data Num = 1): per-type value readers, indexed by
 // FNetworkedVariable::Type. Defined and filled in NetworkedVariable.cpp (one push per registrar).
 extern NETVARS_API TArray<FNetVarReadFn> GNetVarReadFns;
+// (mc helper #52) 0x14957D5E0 (Num 0x14957D5E8): per-type deserializers (registrar matrix row D5E0): each reads the node's name through the
+// context (NetVarReadName 0x14471cf60), makes the node (factory / inlined ctor + allocation tracker), then fills it with the type's value
+// reader. Returned through a hidden pointer (rcx = &Result, rdx = Context). Callers test `Type < Num && Type != 0` and call Ar.SetError()
+// otherwise (0x144659560, 0x14465a8d0). Defined and filled in NetworkedVariable.cpp. Name INFERRED.
+using FNetVarDeserializeFn = FNetVarNodePtr (*)(FNetVarReadContext* Context);
+extern NETVARS_API TArray<FNetVarDeserializeFn> GNetVarDeserializeFns;
+// (mc helper #52) 0x14471cf60 (Context, &Name): the load side of NetVarSerializeName: with the name table, a uint16 index whose Names entry is
+// assigned to Name (range assign 0x140fc1250; an index past the table leaves Name unchanged); without it, Ar << Name. Name INFERRED.
+NETVARS_API void NetVarReadName(FNetVarReadContext* Context, FString& Name);
+// (mc helper #52) 0x14465b360 (ret, &Ar): the read counterpart of NetVarSerializeNode that MAKES the node: a name-table context on Ar,
+// Ar << Names (0x140fd3c30), the type byte, then the GNetVarDeserializeFns entry (bad type: Ar.SetError(), null). 5 callers (snapshot apply
+// 0x144672820, ...). Name INFERRED.
+NETVARS_API FNetVarNodePtr NetVarDeserializeNode(FArchive& Ar);
 
 // (bin0 helper #13) 0x14467c580 (Instance, &Message): applies received value updates to Instance's store: per update, the node's type byte is
 // read (Ar << uint8), the type's reader fills the node, then NotifyPropertyChanged 0x14465d010 fires. Stops at the first null record.

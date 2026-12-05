@@ -2,12 +2,13 @@
 // Depends on A2InstancedRendering (public API only) and the UE_A2 engine header A2InstancedVertexFactories.h.
 // A2ViewerAids.Build.cs needs "A2InstancedRendering" added to PrivateDependencyModuleNames.
 //
-//   a2.InstancedVFTest <StaticMeshPath> [Count=16] [Spacing=200] [Yaw=30]
+//   a2.InstancedTestOrigin x y z | off   (fixed spawn origin for the two tests below; default = floor trace in front of the camera)
+//   a2.InstancedVFTest <StaticMeshPath> [Count=16] [Spacing=0 (auto)] [Yaw=30]
 //      Spawns AActor + UA2InstancedStaticMeshComponent on the floor in front of the first perspective viewport camera
 //      (a downward trace picks the floor), Count instances on a grid, every instance rotated by Yaw. A stock
 //      UStaticMeshComponent of the same mesh with the same rotation stands one Spacing to the left (-Y) of instance 0 as
 //      the reference. Then frames the camera from the side.
-//   a2.InstancedSkinTest <SkeletalMeshPath> [Count=4] [Spacing=200] [ref|identity] [Yaw=30]
+//   a2.InstancedSkinTest <SkeletalMeshPath> [Count=4] [Spacing=0 (auto)] [ref|identity] [Yaw=30]
 //      Same for UA2InstancedSkinningMeshComponent, with a stock USkeletalMeshComponent (ref pose) as the reference.
 //      Bone input (AnimationData, skeleton order, read by the bone worker 0x1451ea820):
 //        ref      = component-space bind pose of the mapped mesh bone, Inverse(RefBasesInv[SkeletonToMesh[b]]).
@@ -60,9 +61,19 @@ static void A2SetAllPerspectiveViews(const FVector& Location, const FRotator& Ro
 	UE_LOG(LogA2InstancedVFTest, Display, TEXT("view at %s rot %s"), *Location.ToString(), *Rotation.ToString());
 }
 
-// Point 1000 units in front of the camera, dropped onto the floor below it (if any).
+// a2.InstancedTestOrigin x y z: fixed spawn origin for the tests (no floor trace); "a2.InstancedTestOrigin off" restores the trace.
+static TOptional<FVector> GA2TestOriginOverride;
+static FAutoConsoleCommand GA2InstancedTestOriginCmd(TEXT("a2.InstancedTestOrigin"), TEXT("a2.InstancedTestOrigin x y z | off"),
+	FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& A)
+	{
+		if (A.Num() >= 3) { GA2TestOriginOverride = FVector(FCString::Atof(*A[0]), FCString::Atof(*A[1]), FCString::Atof(*A[2])); }
+		else { GA2TestOriginOverride.Reset(); }
+	}));
+
+// Point 1000 units in front of the camera, dropped onto the floor below it (if any), or the a2.InstancedTestOrigin override.
 static FVector A2FloorOriginInFrontOfCamera(UWorld* World)
 {
+	if (GA2TestOriginOverride.IsSet()) { return GA2TestOriginOverride.GetValue(); }
 	FVector Origin = FVector::ZeroVector;
 	if (FLevelEditorViewportClient* Client = A2FirstPerspectiveClient())
 	{
@@ -89,7 +100,7 @@ static void A2FrameGridFromSide(const FVector& Origin, int32 Side, float Spacing
 	// Grid rows along +X, columns along +Y from Origin; the stock reference stands at Origin - Spacing*Y.
 	const FVector Extent((Side - 1) * Spacing, Side * Spacing, 0.f);
 	const FVector Center = Origin + FVector(Extent.X * 0.5f, ((Side - 1) * Spacing - Spacing) * 0.5f, Height * 0.5f);
-	const float Dist = FMath::Max3((float)Extent.X, (float)Extent.Y, Height) * 1.6f + 400.f;
+	const float Dist = FMath::Max3((float)Extent.X, (float)Extent.Y, Height) * 0.9f + Height;
 	const FVector Location = Center + FVector(-0.35f * Dist, -Dist, 0.3f * Dist);
 	A2SetAllPerspectiveViews(Location, (Center - Location).Rotation());
 }
@@ -124,7 +135,8 @@ static void A2InstancedVFTest(const TArray<FString>& Args)
 	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Args[0]);
 	if (!Mesh) { UE_LOG(LogA2InstancedVFTest, Warning, TEXT("mesh not found: %s"), *Args[0]); return; }
 	const int32 Count = Args.Num() > 1 ? FMath::Clamp(FCString::Atoi(*Args[1]), 1, 4096) : 16;
-	const float Spacing = Args.Num() > 2 ? FCString::Atof(*Args[2]) : 200.f;
+	const float SpacingArg = Args.Num() > 2 ? FCString::Atof(*Args[2]) : 0.f;
+	const float Spacing = SpacingArg > 0.f ? SpacingArg : FMath::Max(50.f, (float)Mesh->GetBounds().SphereRadius * 3.f); // 0 = auto (1.5 x diameter)
 	const FRotator Rotation(0.f, Args.Num() > 3 ? FCString::Atof(*Args[3]) : 30.f, 0.f);
 
 	const FVector Origin = A2FloorOriginInFrontOfCamera(World);
@@ -163,7 +175,7 @@ static void A2InstancedVFTest(const TArray<FString>& Args)
 	Comp->FlushInstanceData();
 
 	const FBoxSphereBounds MeshBounds = Mesh->GetBounds();
-	A2FrameGridFromSide(Origin, Side, Spacing, MeshBounds.BoxExtent.Z * 2.f);
+	A2FrameGridFromSide(Origin, Side, Spacing, (float)MeshBounds.SphereRadius * 2.f);
 	UE_LOG(LogA2InstancedVFTest, Display, TEXT("A2InstancedVFTest: %s x%d at %s yaw %.0f, stock reference at %s (actor %s)"),
 		*Mesh->GetPathName(), Count, *Origin.ToString(), Rotation.Yaw, *ReferenceLocation.ToString(), *Actor->GetName());
 }
@@ -176,7 +188,8 @@ static void A2InstancedSkinTest(const TArray<FString>& Args)
 	USkeleton* Skeleton = Mesh ? Mesh->GetSkeleton() : nullptr;
 	if (!Mesh || !Skeleton) { UE_LOG(LogA2InstancedVFTest, Warning, TEXT("skeletal mesh/skeleton not found: %s"), *Args[0]); return; }
 	const int32 Count = Args.Num() > 1 ? FMath::Clamp(FCString::Atoi(*Args[1]), 1, 1024) : 4;
-	const float Spacing = Args.Num() > 2 ? FCString::Atof(*Args[2]) : 200.f;
+	const float SpacingArg = Args.Num() > 2 ? FCString::Atof(*Args[2]) : 0.f;
+	const float Spacing = SpacingArg > 0.f ? SpacingArg : FMath::Max(50.f, (float)Mesh->GetBounds().SphereRadius * 3.f); // 0 = auto (1.5 x diameter)
 	const bool bIdentity = Args.Num() > 3 && Args[3] == TEXT("identity");
 	const FRotator Rotation(0.f, Args.Num() > 4 ? FCString::Atof(*Args[4]) : 30.f, 0.f);
 
@@ -234,7 +247,7 @@ static void A2InstancedSkinTest(const TArray<FString>& Args)
 	Comp->FlushInstanceData();
 
 	const FBoxSphereBounds MeshBounds = Mesh->GetBounds();
-	A2FrameGridFromSide(Origin, Side, Spacing, MeshBounds.BoxExtent.Z * 2.f);
+	A2FrameGridFromSide(Origin, Side, Spacing, (float)MeshBounds.SphereRadius * 2.f);
 	UE_LOG(LogA2InstancedVFTest, Display, TEXT("A2InstancedSkinTest: %s x%d (%s bones, %d skeleton bones, %d mesh ref bones) at %s yaw %.0f, stock reference at %s (actor %s)"),
 		*Mesh->GetPathName(), Count, bIdentity ? TEXT("identity") : TEXT("ref"), NumSkeletonBones, RefBasesInv.Num(), *Origin.ToString(), Rotation.Yaw,
 		*ReferenceLocation.ToString(), *Actor->GetName());
@@ -263,7 +276,19 @@ static void A2ViewLevelBounds(const TArray<FString>& Args)
 		++NumPrimitives;
 		Packages.Add(Package);
 	}
-	if (!NumPrimitives) { UE_LOG(LogA2InstancedVFTest, Warning, TEXT("a2.ViewLevelBounds: no registered primitives in a level package containing %s"), *Args[0]); return; }
+	if (!NumPrimitives)
+	{
+		TMap<FString, int32> AllPackages;
+		for (TObjectIterator<UPrimitiveComponent> It; It; ++It)
+		{
+			if (It->GetWorld() != World || !It->IsRegistered()) { continue; }
+			const ULevel* Level = It->GetComponentLevel();
+			AllPackages.FindOrAdd(Level ? Level->GetOutermost()->GetName() : FString(TEXT("<none>")))++;
+		}
+		UE_LOG(LogA2InstancedVFTest, Warning, TEXT("a2.ViewLevelBounds: no registered primitives in a level package containing %s; %d level packages:"), *Args[0], AllPackages.Num());
+		for (const TPair<FString, int32>& KV : AllPackages) { UE_LOG(LogA2InstancedVFTest, Display, TEXT("  level package %s (%d primitives)"), *KV.Key, KV.Value); }
+		return;
+	}
 	const FRotator Rotation(Pitch, Yaw, 0.f);
 	const float Radius = Box.GetExtent().Size();
 	A2SetAllPerspectiveViews(Box.GetCenter() - Rotation.Vector() * Radius * DistScale, Rotation);

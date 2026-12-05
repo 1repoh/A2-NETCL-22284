@@ -5,14 +5,17 @@
 // NOTE:   EOS/mothership login handlers (mothership one partial), FocusGameWindow, Tick (0x145514370), SetupInputComponent (binary slot 455, 0x145512290) with 36 input handlers,
 // NOTE:   EnableSpectatorMode (0x14550F6C0, partial), SelectGrabConfigForDevice (0x1455115F0), FVRControllerState layout (A2Types.h, 0x110), unpredicted-history element (0x70), listener array (+0xC20),
 // NOTE:   UpdateUnpredictedHistory (0x145513730; except the device query), LoginWithKeyResponseHandler (0x1455119a0, partial), pawn hand-off (AVRPawn 0x1454dbb40, AVRGorillaPawn 0x1454dba80),
-// NOTE:   all external bindings (UImGuiManager::ToggleImGui, UInstantReplaySubsystem::SaveInstantReplay, UA2OnlineCommunicationsComponent::Start/StopPushToTalk; their bodies are TODOs in those classes).
+// NOTE:   all external bindings (UImGuiManager::ToggleImGui, UInstantReplaySubsystem::SaveInstantReplay, UA2OnlineCommunicationsComponent::Start/StopPushToTalk; bodies owned by those classes).
+// NOTE: mc #51 (17:xx): GetThrowVelocity 0x145510660 + GetHandAcceleration 0x145510350 (used by AVRPawn IsHandPaddling/IsHandCarving/IsHandMovingAlongSurface),
+// NOTE:   ThrowDampenTime (+0x880), ctor fixes (camera subobject is "vrCameraHMD"; last call is SetUsingAbsoluteRotation(false)), dev-combo listener
+// NOTE:   (OnDebugMovementToggled 0x14534BE90 + bSkipSmoothQuatTurn, GetRenderer call, UA2GameViewportClient cast), spectator ImGui style 0x14549f590.
 // NOTE: Also done (01:20-02:25): station-dashboard login/roles flow (LoginWithKey, GetUserRoles, GetUserRolesResponseHandler 0x145510c40),
 // NOTE:   HandleMothershipLoginFlowComplete (stock OSS identity API), the dev button-combo listener FVRDevComboListener (0x145510d80),
 // NOTE:   EnableSpectatorMode (USandboxEngine::bLocalSpectatorMode), ctor engine calls (SetViewTarget, SetGenerateOverlapEvents, SetVisibility, SetVisibleFlag).
 // NOTE: Left: the fork-only motion-controller query inside UpdateUnpredictedHistory (modular feature named by FName global 0x1498968E0; not stock UE 5.4),
-// NOTE:   mothershipToken copy from the fork net-id type, the ImGui style body (0x14549f590; no ImGui module), OculusXR device type (0x144f050d0; not an A2 dep),
-// NOTE:   listener callees (0x1454a6a70, 0x1454ebf90, 0x14550f820, 0x145514b30), FBodyInstance setter 0x143cac7e0, UA2PlayerEntity role-color setter 0x14543fde0,
-// NOTE:   progression-binder call 0x14545e8b0 and AVRPawn call 0x1454e2000 in the mothership handler, UA2AuthSubsystem call 0x14541aa30.
+// NOTE:   mothershipToken copy from the Mothership net-id type (plugin absent), OculusXR device type/name (0x144f050d0/0x144eeefe0; plugin absent),
+// NOTE:   listener callees 0x1454a6a70 (UA2GameViewportClient), 0x145514b30/0x14550f820 (anim-node accessors), and cross-owner members:
+// NOTE:   UA2PlayerEntity::SetRoleColor 0x14543fde0, UA2ProgressionBinderSystem 0x14545e8b0, AVRPawn 0x1454e2000, UA2AuthSubsystem 0x14541aa30.
 // NOTE: Finding: push model is active for AVRPawn::VivoxParticipantID (0x141e33770 = MarkPropertyDirty(obj, NetPushId, RepIndex 0x17)).
 // NOTE: Finding: input handlers use FEnhancedInputActionHandlerValueSignature (BindAction template 0x14535C510/0x14550DDF0, non-inlined copy 0x14550DD40);
 // NOTE:   void() handlers use 0x14535C580/0x145491050. Trigger/grip "pressed" threshold is 0.5f. vtable slot 455 = APlayerController::SetupInputComponent.
@@ -37,6 +40,8 @@
 #include "Interfaces/OnlineIdentityInterface.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "UA2StationDashboardSubsystem.h"
+#include "UA2GameViewportClient.h"
+#include "imgui.h" // ImGuiLibrary (public dependency of A2ImGui): ApplySpectatorImGuiStyle
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SceneComponent.h"
@@ -66,21 +71,24 @@ static_assert(sizeof(FVRUnpredictedHistoryPoint) == 0x70, "unpredicted-history e
 static_assert(offsetof(FVRControllerState, LeftHandLocation) == 0x60 && offsetof(FVRControllerState, RightHandRotation) == 0xA8, "FVRControllerState layout");
 static_assert(offsetof(FVRControllerState, LeftThrusterValue) == 0xC4 && offsetof(FVRControllerState, RightGripValue) == 0xDC, "FVRControllerState layout");
 static_assert(offsetof(FVRControllerState, TurnAxis) == 0xE4 && offsetof(FVRControllerState, TurnLeftHandAxis) == 0xEC, "FVRControllerState layout");
+// ThrowDampenTime is shipping +0x880, vrRoot +0x888 (relative check: the base end differs between engine builds).
+static_assert(STRUCT_OFFSET(AVRPlayerController, vrRoot) - STRUCT_OFFSET(AVRPlayerController, ThrowDampenTime) == 0x8, "AVRPlayerController::ThrowDampenTime must sit 8 bytes before vrRoot (+0x880)");
 
 // 0x14550e030. Starts with FObjectInitializer::Get() -> default constructor.
 AVRPlayerController::AVRPlayerController()
 {
 	maxUnpredictedHistoryPoints = 15;
 	bEnableTouchEvents = false; // +0x54C &= ~4
-	// TODO(ida 0x14550e030): the ctor also initialises the IImGuiDebuggable sub-object at +0x860 (float 0.02f at +0x880), zeroes FVectors at +0x9C8/+0xA58/+0xA70
-	// and several TArrays/strings (all default-constructed here).
+	// The rest of the ctor prologue is member initialisation, all expressed by default member initialisers: IImGuiDebuggable base
+	// (+0x860 vtable, +0x868 registration, +0x870 self pointer, +0x878 null), ThrowDampenTime 0.02f (+0x880), ZeroVector at +0x9C8/+0xA58/+0xA70,
+	// null TArrays/FStrings, UnpredictedHistoryIndex 0, bVRBegunPlay false, CachedDeviceType 200 (+0xAD8), ControllerState zeroed, bThrustersOn false.
 	RootComponent->bUseAttachParentBound = true; // RootComponent+0x191 |= 0x20
 
 	vrRoot = CreateDefaultSubobject<USceneComponent>(TEXT("vrDeviceRoot"));
 	vrRoot->bUseAttachParentBound = true;
 	vrOffset = CreateDefaultSubobject<USceneComponent>(TEXT("vrOffset"));
 	vrOffset->bUseAttachParentBound = true;
-	vrCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("vrCamera"));
+	vrCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("vrCameraHMD")); // FName literal 0x1485783C0 "vrCameraHMD" (lea at 0x14550e2c0)
 	vrCamera->bLockToHmd = true; // +0x251 |= 8
 	vrCamera->SetActive(true, false); // vtable +0x2D0 (UActorComponent::SetActive)
 	vrCamera->bUseAttachParentBound = true;
@@ -113,7 +121,8 @@ AVRPlayerController::AVRPlayerController()
 
 	onlineCommunicationsComponent = CreateDefaultSubobject<UA2OnlineCommunicationsComponent>(TEXT("CommunicationsComponent"));
 	serverSwitcherComponent = CreateDefaultSubobject<UServerSwitcherComponent>(TEXT("ServerSwitcherComponent"));
-	RootComponent->SetVisibleFlag(false); // 0x1437f2440: bVisible bit (+0x190 bit 3) + push-model dirty (rep index 9), no side effects
+	RootComponent->SetUsingAbsoluteRotation(false); // 0x1437f2440: +0x190 bit 3 = bAbsoluteRotation (stock bitfield order: bComponentToWorldUpdated,
+	                                                // bSkipUpdateOverlaps, bAbsoluteLocation, bAbsoluteRotation, ...) + push-model dirty (rep index 9)
 }
 
 void AVRPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -172,10 +181,12 @@ public:
 		ComboA.RightButtons |= 0x15;                               // right grip + big booster
 		if (ComboA.Matches(State))
 		{
-			if (UGameInstance* GI = PlayerController->GetGameInstance()) // 0x143506b50
+			// 0x143506b50 GetGameInstance, 0x14391e220 UGameInstance::GetGameViewportClient (WorldContext->GameViewport); no GI null check in shipping.
+			if (UA2GameViewportClient* ViewportClient = Cast<UA2GameViewportClient>(PlayerController->GetGameInstance()->GetGameViewportClient()))
 			{
-				// TODO(ida 0x1454a6a70): GI-><subsystem, class from StaticClass_27 via 0x14391e220>-><unidentified call>(); not identified yet.
-				(void)GI;
+				// TODO(ida 0x1454a6a70): UA2GameViewportClient member (owner: UA2GameViewportClient): toggles its non-reflected bool at +0x430
+				//   (`b = (b - 1) & 1`, i.e. b = !b; perf-HUD state per that header). Undeclared there, so not called here.
+				(void)ViewportClient;
 			}
 			return true;
 		}
@@ -194,7 +205,12 @@ public:
 			}
 			if (bDebugModeActive)
 			{
-				// TODO(ida 0x145514b30): per-frame update of the pawn debug mode (this+9, PlayerController, State).
+				// TODO(ida 0x145514b30): FVRDevComboListener::UpdateManualHandAdjustment(this+9, PlayerController, State, DeltaTime)
+				//   ("Manual Hand Adjustment", VRPlayerControllerDevInput.inl). Per hand: finds the renderer anim instance's hand node
+				//   (VRPawn->GetRenderer()->+0x968 vcall +0x410, UA2AnimationSubsystem 0x145370010, UA2GameInstance lookup 0x1453ea390/0x145406e40,
+				//   node search 0x1436268d0 by +0x100/+0x108) and nudges its rotation (trigger held: FRotator(DeltaTime*10 * axes)) or its
+				//   location (RotateVector of DeltaTime * axes) from the turn axes; the A/X combos (static latches 0x149C5D358/0x149C5D370) flip
+				//   the mirror flag at this+0xA. Those animation-subsystem/anim-node accessors are undeclared in the project.
 				return true;
 			}
 			return false;
@@ -203,15 +219,22 @@ public:
 		++PressCount;
 		if (PressCount % 3 == 0)
 		{
-			// TODO(ida 0x1454ebf90): VRPawn-><APlayerRenderer-related call>(PressCount / 3); not identified yet.
+			VRPawn->GetRenderer(); // 0x1454EBF90 (AVRPawn::GetRenderer impl), result unused in shipping; no VRPawn null check in shipping
 			if (((uint32)PressCount / 3u) & 1u)
 			{
 				bDebugModeActive = true;
-				// TODO(ida 0x145510ec8): VRPawn->+0x1C51 = true, then a VRPawn setter called with true; neither is declared on AVRPawn yet.
+				VRPawn->bSkipSmoothQuatTurn = true;  // +0x1C51
+				VRPawn->OnDebugMovementToggled(true); // UHT event caller 0x14534BE90 (FName 0x149C5B798, sorted right before OnGrabBoosted's 0x149C5B7A0)
 				TimeSinceLastPress = 0.f;
 				return true;
 			}
-			// TODO(ida 0x14550f820): exit the pawn debug mode (this+9, PlayerController); then VRPawn->+0x1C51 = false and the same setter with false.
+			// 0x14550f820 FVRDevComboListener::ExitManualHandAdjustment(this+9, PlayerController): its first statement clears the flag;
+			bDebugModeActive = false;
+			// TODO(ida 0x14550f820): the rest of it only logs (LogTemp, Log, VRPlayerControllerDevInput.inl:90-99) the left/right hand node
+			//   "    Position: %f %f %f" (+0x38..+0x48) / "    Rotation: %f %f %f" (+0x60, +0x50, +0x58) between the "Manual Hand Adjustment"
+			//   banners, found through the same undeclared anim-node accessors as UpdateManualHandAdjustment.
+			VRPawn->bSkipSmoothQuatTurn = false;
+			VRPawn->OnDebugMovementToggled(false);
 			PressCount = 0;
 		}
 		TimeSinceLastPress = 0.f;
@@ -393,8 +416,10 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 		return;
 	}
 	mothershipId = UserId->ToString(); // vt +0x30
-	// TODO(ida 0x145511070): shipping copies an FString stored inside the mothership net-id object (+0x38, Meta fork's FUniqueNetId subclass)
-	//   into mothershipToken. That type isn't in stock UE 5.4, so the copy isn't reconstructed; mothershipToken keeps its previous value.
+	// TODO(ida 0x145511070): shipping then copy-assigns the FString at +0x38 of the Mothership net-id object (data +0x38, num +0x40; the
+	//   OnlineSubsystemMothership FUniqueNetId subclass) to mothershipToken (+0xA20). That plugin/type is not in the project (no
+	//   Plugins/OnlineSubsystemMothership; plugin parity pending), so the copy is not reconstructed; mothershipToken keeps its previous value.
+	//   Not stubbed or faked on purpose (auth path).
 	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipId, this);    // push model, rep index 15 (0x141e33770)
 	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipToken, this); // rep index 16
 
@@ -406,7 +431,10 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 	}
 	if (UA2ProgressionBinderSystem* Binder = World->GetSubsystem<UA2ProgressionBinderSystem>())
 	{
-		// TODO(ida 0x14545e8b0): Binder-><non-reflected call> (guarded by its bool +0x40); not declared on UA2ProgressionBinderSystem yet.
+		// TODO(ida 0x14545e8b0): UA2ProgressionBinderSystem member (owner: that class), undeclared: one-shot persistence load request.
+		//   if (!bool +0x40) { Persistence = 0x145450BC0(*(GetWorld() + 0x1D8), presumably OwningGameInstance); if (Persistence) { +0x40 = true;
+		//   +0x30 = bind(Persistence+0x30, this, 0x14545E580 success); +0x38 = bind(Persistence+0x48, this, 0x14545E7C0 failure);
+		//   0x145431940(Persistence, 0, key qword_149C5CCF0); } else UE_LOG(LogA2Progression, Warning, off_148569C00); }
 	}
 	else
 	{
@@ -416,7 +444,10 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 	{
 		if (IsValid(VRPawn))
 		{
-			// TODO(ida 0x1454e2000): VRPawn-><non-reflected call> (guarded by its bool +0x1ED8); not declared on AVRPawn yet.
+			// TODO(ida 0x1454e2000): AVRPawn member (owner: AVRPawn), undeclared: settings persistence load request. if (!bool +0x1ED8)
+			//   { Persistence = 0x145450BC0(GetGameInstance()); if (Persistence) { +0x1ED8 = true; +0x1EC0 = bind(Persistence+0x30, this,
+			//   0x1454E1BF0) via 0x1454D39D0; +0x1EC8 = bind(Persistence+0x48, this, 0x1454E1ED0) via 0x1453CE3F0;
+			//   0x145431940(Persistence, 0, key qword_149C5D238); } else UE_LOG(LogA2Persistence, Error, off_148576DD8); }
 			VRPawn->RefreshOnlineInventory();
 		}
 	}
@@ -528,10 +559,9 @@ void AVRPlayerController::Server_LoginToStationDashboard_Implementation(const FS
 	A2StationDashboardClient::LoginWithKey(ClientAPIKey, FOnLoginWithKeyResponse::CreateUObject(this, &AVRPlayerController::LoginWithKeyResponseHandler)); // 0x1454b5660
 	if (OwnedVRPawnOnServer && OwnedVRPawnOnServer->entity)
 	{
-		// TODO(ida 0x14543fde0): UA2PlayerEntity (non-reflected) role-color setter, called with FColor::White:
-		//   if (EntityHandle(+0xC8 Index, +0xCC Serial).IsValid()) { Fragment = 0x145424af0() (FMassEntityView(EntityManager 0x144e5d990,
-		//   Handle).GetFragmentDataPtr(<StaticStruct 0x1452ea4c0>) via 0x144754ea0); Fragment->+0xEC = Color; 0x14543f960() (replication
-		//   push: server time to +0x200/+0x204, then mark dirty) }. Needs those UA2Entity accessors declared (parked in unassigned_work).
+		// TODO(ida 0x14543fde0): UA2PlayerEntity::SetRoleColor(FColor::White) (owner: UA2PlayerEntity; renamed in IDA, undeclared). Body:
+		//   if (+0xC8 != 0 && +0xCC != 0) { FA2PlayerCosmeticsFragment& F = GetCosmeticsFragment(); F.RoleColor (+0xEC) = Color;
+		//   ApplyCosmeticsFragment(F); }. Both callees are already declared on UA2PlayerEntity; only the setter itself is missing.
 	}
 }
 
@@ -562,7 +592,7 @@ void AVRPlayerController::GetUserRolesResponseHandler(TArray<FRoleResponse> Role
 	}
 
 	const FColor RoleColor = Dashboard->GetPlayerRoleColor(Roles); // 0x1454aff10 (array copied)
-	// TODO(ida 0x14543fde0): OwnedVRPawnOnServer->entity-><role-color setter>(RoleColor); see Server_LoginToStationDashboard.
+	// TODO(ida 0x14543fde0): OwnedVRPawnOnServer->entity->SetRoleColor(RoleColor); see Server_LoginToStationDashboard.
 	(void)RoleColor;
 
 	// case-insensitive compare (0x140ff44f0, Stricmp) of FRoleResponse +0x20 with the wide literal L"Admin" at 0x1485793D0 (rule-3a audit: verified)
@@ -784,14 +814,374 @@ void AVRPlayerController::UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryP
 	Point.bEstimated = LostTrackingFrames > 0;
 }
 
+// 0x145510660 (VRPlayerController.cpp:1533..1582)
+void AVRPlayerController::GetThrowVelocity(double TimeFromPast, bool bLeftHand, bool bApplyDampening, FVector& OutLinearVelocity, FVector& OutAngularVelocity)
+{
+	OutLinearVelocity = FVector::ZeroVector;  // 0x1494BC2E0
+	OutAngularVelocity = FVector::ZeroVector;
+	const TArray<FVRUnpredictedHistoryPoint> History = bLeftHand ? LeftHandUnpredictedHistory : RightHandUnpredictedHistory; // shipping copies the array (+0x9E0 / +0x9F0)
+
+	double LatestTime = -1.0;
+	for (const FVRUnpredictedHistoryPoint& Point : History)
+	{
+		LatestTime = FMath::Max(Point.Timestamp, LatestTime); // maxsd
+	}
+	const double OldestTime = LatestTime - TimeFromPast;
+	const double OldestTimeToDampen = LatestTime - ThrowDampenTime; // +0x880
+	if (TimeFromPast > ThrowDampenTime)
+	{
+		if (bApplyDampening)
+		{
+			UE_LOG(LogTemp, Display, TEXT("THROW: Starting throw calculation, timeFromPast is %f, oldestTime is %f, oldestTimeToDampen is %f"), TimeFromPast, OldestTime, OldestTimeToDampen);
+		}
+	}
+	else
+	{
+		bApplyDampening = false;
+	}
+
+	FVector MaxLinearVelocity = FVector::ZeroVector;
+	int32 NumAdded = 0;
+	// Shipping iterates maxUnpredictedHistoryPoints (+0xA04), not History.Num(), and indexes the copy without a range check.
+	for (int32 Index = 0; Index < maxUnpredictedHistoryPoints; ++Index)
+	{
+		const FVRUnpredictedHistoryPoint& Point = History.GetData()[Index];
+		if (OldestTime > Point.Timestamp)
+		{
+			continue;
+		}
+		GetAttachParentActor(); // 0x1435045b0; result unused in shipping
+		float Influence = 1.0f;
+		if (bApplyDampening)
+		{
+			if (ThrowDampenTime == 0.0)
+			{
+				UE_LOG(LogTemp, Error, TEXT("THROW: max - min == 0!"));
+			}
+			const double Scaled = (Point.Timestamp - OldestTimeToDampen) / ThrowDampenTime * 0.5;
+			const double Reduction = Scaled >= 0.0 ? FMath::Min(Scaled, 0.5) : 0.0;
+			Influence = (float)(1.0 - Reduction);
+			UE_LOG(LogTemp, Display, TEXT("THROW: Timestamp: %f, influence: %f"), Point.Timestamp, Influence);
+		}
+		OutLinearVelocity += (double)Influence * Point.LinearVelocity;
+		OutAngularVelocity += Point.AngularVelocity;
+		if (Point.LinearVelocity.Size() > MaxLinearVelocity.Size())
+		{
+			MaxLinearVelocity = Point.LinearVelocity;
+		}
+		++NumAdded;
+	}
+	if (bApplyDampening)
+	{
+		UE_LOG(LogTemp, Display, TEXT("THROW: Finished, added %i"), NumAdded);
+	}
+	if (NumAdded > 1)
+	{
+		const double Scale = 1.0 / (double)NumAdded;
+		OutLinearVelocity *= Scale;
+		OutAngularVelocity *= Scale;
+	}
+	OutLinearVelocity = OutLinearVelocity.GetSafeNormal() * MaxLinearVelocity.Size(); // inlined GetSafeNormal (==1 / < 1e-8 / InvSqrt)
+}
+
+// 0x145510350
+void AVRPlayerController::GetHandAcceleration(bool bLeftHand, FVector& OutLinearAcceleration, FVector& OutAngularAcceleration)
+{
+	const TArray<FVRUnpredictedHistoryPoint>& History = bLeftHand ? LeftHandUnpredictedHistory : RightHandUnpredictedHistory; // +0x9E0 / +0x9F0, by reference
+	const FVRUnpredictedHistoryPoint* Points = History.GetData(); // no range checks in shipping
+
+	// Newest sample: the last index whose timestamp is >= 0 and >= the current best (ties move forward).
+	int32 NewestIndex = 0;
+	for (int32 Index = 0; Index < History.Num(); ++Index)
+	{
+		if (Points[Index].Timestamp >= 0.0 && Points[Index].Timestamp >= Points[NewestIndex].Timestamp)
+		{
+			NewestIndex = Index;
+		}
+	}
+	int32 PreviousIndex = NewestIndex - 1;
+	if (PreviousIndex < 0)
+	{
+		PreviousIndex = maxUnpredictedHistoryPoints - 1; // +0xA04
+	}
+
+	const FVRUnpredictedHistoryPoint& Newest = Points[NewestIndex];
+	const FVRUnpredictedHistoryPoint& Previous = Points[PreviousIndex];
+	const double DeltaTime = Newest.Timestamp - Previous.Timestamp;
+	if (DeltaTime <= UE_SMALL_NUMBER || Newest.Timestamp <= 0.0 || Previous.Timestamp <= 0.0) // 0x147357438 = (double)1e-8f
+	{
+		OutLinearAcceleration = FVector::ZeroVector;
+		OutAngularAcceleration = FVector::ZeroVector;
+		return;
+	}
+	const double InvDeltaTime = 1.0 / DeltaTime;
+	OutLinearAcceleration = InvDeltaTime * (Newest.LinearVelocity - Previous.LinearVelocity);
+	OutAngularAcceleration = InvDeltaTime * (Newest.AngularVelocity - Previous.AngularVelocity);
+}
+
 // 0x14550F6C0
-// 0x14549f590 (A2 module, ~0x90d bytes, no direct callers besides this tail position): writes a hard-coded ImGui style preset into
-// ImGui::GetStyle() (0x1444d8b30 = GImGui + 0x39F8): e.g. +0x8 = 10.0f, +0xC = 13.0f, +0x10 = 0.0f, Colors[] from ~+0xFC (0.08,0.08,0.09,1 ...).
-// The name is a placeholder (alphabetical position suggests Apply*Style).
+// 0x14549f590 (A2 module, 0x90d bytes; only reached from EnableSpectatorMode's tail position): writes a hard-coded style preset into
+// ImGui::GetStyle() (0x1444d8b30 = GImGui + 0x39F8). Statements are in shipping store order (offsets mapped to ImGuiStyle fields of the
+// project's Dear ImGui 1.90.6 docking + A2 LayoutAlign patch; Colors[ImGuiCol_Text] is not touched). Name is a placeholder.
 static void ApplySpectatorImGuiStyle()
 {
-	// TODO(ida 0x14549f590): the project has no ImGui headers/module yet (the ImGui library at 0x1444xxxxx has no project module).
-	// Reconstruct the full preset once an ImGui module dependency exists (add it via C:\RE\A2\extra_module_deps.json).
+	ImGuiStyle& Style = ImGui::GetStyle();
+	Style.Colors[ImGuiCol_ModalWindowDimBg].x = 0.0f;
+	Style.Colors[ImGuiCol_ModalWindowDimBg].y = 0.0f;
+	Style.Colors[ImGuiCol_ModalWindowDimBg].z = 0.0f;
+	Style.Colors[ImGuiCol_ModalWindowDimBg].w = 0.0f;
+	Style.WindowPadding.x = 10.0f;
+	Style.WindowPadding.y = 13.0f;
+	Style.WindowRounding = 0.0f;
+	Style.FramePadding.x = 10.0f;
+	Style.FramePadding.y = 6.0f;
+	Style.CellPadding.x = 4.0f;
+	Style.CellPadding.y = 2.0f;
+	Style.TouchExtraPadding.x = 0.0f;
+	Style.ItemSpacing.x = 12.0f;
+	Style.ItemSpacing.y = 7.0f;
+	Style.ItemInnerSpacing.x = 11.0f;
+	Style.ItemInnerSpacing.y = 4.0f;
+	Style.TouchExtraPadding.y = 0.0f;
+	Style.IndentSpacing = 20.0f;
+	Style.ScrollbarSize = 14.0f;
+	Style.GrabMinSize = 10.0f;
+	Style.WindowBorderSize = 1.0f;
+	Style.ChildBorderSize = 1.0f;
+	Style.PopupRounding = 0.0f;
+	Style.PopupBorderSize = 1.0f;
+	Style.FrameRounding = 2.0f;
+	Style.FrameBorderSize = 0.0f;
+	Style.TabRounding = 4.0f;
+	Style.TabBorderSize = 0.0f;
+	Style.WindowMenuButtonPosition = ImGuiDir_Left;
+	Style.ChildRounding = 0.0f;
+	Style.ScrollbarRounding = 9.0f;
+	Style.GrabRounding = 0.0f;
+	Style.WindowTitleAlign.x = 0.0f;
+	Style.WindowTitleAlign.y = 0.5f;
+	Style.ColorButtonPosition = ImGuiDir_Right;
+	Style.ButtonTextAlign.x = 0.5f;
+	Style.ButtonTextAlign.y = 0.5f;
+	Style.SelectableTextAlign.x = 0.0f;
+	Style.SelectableTextAlign.y = 0.0f;
+	Style.SeparatorTextBorderSize = 3.0f;
+	Style.SeparatorTextAlign.x = 0.0f;
+	Style.SeparatorTextAlign.y = 0.5f;
+	Style.SeparatorTextPadding.x = 20.0f;
+	Style.SeparatorTextPadding.y = 5.0f;
+	Style.Colors[ImGuiCol_TextDisabled].x = 0.5f;
+	Style.Colors[ImGuiCol_TextDisabled].y = 0.5f;
+	Style.Colors[ImGuiCol_TextDisabled].z = 0.5f;
+	Style.Colors[ImGuiCol_TextDisabled].w = 1.0f;
+	Style.Colors[ImGuiCol_WindowBg].x = 0.08f;
+	Style.Colors[ImGuiCol_WindowBg].y = 0.08f;
+	Style.Colors[ImGuiCol_WindowBg].z = 0.09f;
+	Style.Colors[ImGuiCol_WindowBg].w = 1.0f;
+	Style.Colors[ImGuiCol_ChildBg].x = 0.08f;
+	Style.Colors[ImGuiCol_ChildBg].y = 0.08f;
+	Style.Colors[ImGuiCol_ChildBg].z = 0.09f;
+	Style.Colors[ImGuiCol_ChildBg].w = 1.0f;
+	Style.Colors[ImGuiCol_PopupBg].x = 0.08f;
+	Style.Colors[ImGuiCol_PopupBg].y = 0.08f;
+	Style.Colors[ImGuiCol_PopupBg].z = 0.08f;
+	Style.Colors[ImGuiCol_PopupBg].w = 0.94f;
+	Style.Colors[ImGuiCol_Border].x = 0.43f;
+	Style.Colors[ImGuiCol_Border].y = 0.43f;
+	Style.Colors[ImGuiCol_Border].z = 0.5f;
+	Style.Colors[ImGuiCol_Border].w = 0.5f;
+	Style.Colors[ImGuiCol_BorderShadow].x = 0.0f;
+	Style.Colors[ImGuiCol_BorderShadow].y = 0.0f;
+	Style.Colors[ImGuiCol_BorderShadow].z = 0.0f;
+	Style.Colors[ImGuiCol_BorderShadow].w = 0.0f;
+	Style.Colors[ImGuiCol_FrameBg].x = 0.18f;
+	Style.Colors[ImGuiCol_FrameBg].y = 0.18f;
+	Style.Colors[ImGuiCol_FrameBg].z = 0.18f;
+	Style.Colors[ImGuiCol_FrameBg].w = 1.0f;
+	Style.Colors[ImGuiCol_FrameBgHovered].x = 0.33f;
+	Style.Colors[ImGuiCol_FrameBgHovered].y = 0.33f;
+	Style.Colors[ImGuiCol_FrameBgHovered].z = 0.39f;
+	Style.Colors[ImGuiCol_FrameBgHovered].w = 0.4f;
+	Style.Colors[ImGuiCol_FrameBgActive].x = 0.5f;
+	Style.Colors[ImGuiCol_FrameBgActive].y = 0.5f;
+	Style.Colors[ImGuiCol_FrameBgActive].z = 0.59f;
+	Style.Colors[ImGuiCol_FrameBgActive].w = 0.67f;
+	Style.Colors[ImGuiCol_TitleBg].x = 0.08f;
+	Style.Colors[ImGuiCol_TitleBg].y = 0.08f;
+	Style.Colors[ImGuiCol_TitleBg].z = 0.09f;
+	Style.Colors[ImGuiCol_TitleBg].w = 1.0f;
+	Style.Colors[ImGuiCol_TitleBgActive].x = 0.28f;
+	Style.Colors[ImGuiCol_TitleBgActive].y = 0.27f;
+	Style.Colors[ImGuiCol_TitleBgActive].z = 0.37f;
+	Style.Colors[ImGuiCol_TitleBgActive].w = 1.0f;
+	Style.Colors[ImGuiCol_TitleBgCollapsed].x = 0.0f;
+	Style.Colors[ImGuiCol_TitleBgCollapsed].y = 0.0f;
+	Style.Colors[ImGuiCol_TitleBgCollapsed].z = 0.0f;
+	Style.Colors[ImGuiCol_TitleBgCollapsed].w = 0.51f;
+	Style.Colors[ImGuiCol_MenuBarBg].x = 0.14f;
+	Style.Colors[ImGuiCol_MenuBarBg].y = 0.14f;
+	Style.Colors[ImGuiCol_MenuBarBg].z = 0.14f;
+	Style.Colors[ImGuiCol_MenuBarBg].w = 1.0f;
+	Style.Colors[ImGuiCol_ScrollbarBg].x = 0.02f;
+	Style.Colors[ImGuiCol_ScrollbarBg].y = 0.02f;
+	Style.Colors[ImGuiCol_ScrollbarBg].z = 0.02f;
+	Style.Colors[ImGuiCol_ScrollbarBg].w = 0.53f;
+	Style.Colors[ImGuiCol_ScrollbarGrab].x = 0.31f;
+	Style.Colors[ImGuiCol_ScrollbarGrab].y = 0.31f;
+	Style.Colors[ImGuiCol_ScrollbarGrab].z = 0.31f;
+	Style.Colors[ImGuiCol_ScrollbarGrab].w = 1.0f;
+	Style.Colors[ImGuiCol_ScrollbarGrabHovered].x = 0.41f;
+	Style.Colors[ImGuiCol_ScrollbarGrabHovered].y = 0.41f;
+	Style.Colors[ImGuiCol_ScrollbarGrabHovered].z = 0.41f;
+	Style.Colors[ImGuiCol_ScrollbarGrabHovered].w = 1.0f;
+	Style.Colors[ImGuiCol_ScrollbarGrabActive].x = 0.51f;
+	Style.Colors[ImGuiCol_ScrollbarGrabActive].y = 0.51f;
+	Style.Colors[ImGuiCol_ScrollbarGrabActive].z = 0.51f;
+	Style.Colors[ImGuiCol_ScrollbarGrabActive].w = 1.0f;
+	Style.Colors[ImGuiCol_CheckMark].x = 0.55f;
+	Style.Colors[ImGuiCol_CheckMark].y = 0.51f;
+	Style.Colors[ImGuiCol_CheckMark].z = 1.0f;
+	Style.Colors[ImGuiCol_CheckMark].w = 1.0f;
+	Style.Colors[ImGuiCol_SliderGrab].x = 0.55f;
+	Style.Colors[ImGuiCol_SliderGrab].y = 0.51f;
+	Style.Colors[ImGuiCol_SliderGrab].z = 1.0f;
+	Style.Colors[ImGuiCol_SliderGrab].w = 1.0f;
+	Style.Colors[ImGuiCol_SliderGrabActive].x = 0.6f;
+	Style.Colors[ImGuiCol_SliderGrabActive].y = 0.59f;
+	Style.Colors[ImGuiCol_SliderGrabActive].z = 0.81f;
+	Style.Colors[ImGuiCol_SliderGrabActive].w = 1.0f;
+	Style.Colors[ImGuiCol_Button].x = 0.51f;
+	Style.Colors[ImGuiCol_Button].y = 0.5f;
+	Style.Colors[ImGuiCol_Button].z = 0.69f;
+	Style.Colors[ImGuiCol_Button].w = 0.41f;
+	Style.Colors[ImGuiCol_ButtonHovered].x = 0.51f;
+	Style.Colors[ImGuiCol_ButtonHovered].y = 0.5f;
+	Style.Colors[ImGuiCol_ButtonHovered].z = 0.69f;
+	Style.Colors[ImGuiCol_ButtonHovered].w = 1.0f;
+	Style.Colors[ImGuiCol_ButtonActive].x = 0.51f;
+	Style.Colors[ImGuiCol_ButtonActive].y = 0.5f;
+	Style.Colors[ImGuiCol_ButtonActive].z = 0.69f;
+	Style.Colors[ImGuiCol_ButtonActive].w = 1.0f;
+	Style.Colors[ImGuiCol_Header].x = 0.51f;
+	Style.Colors[ImGuiCol_Header].y = 0.5f;
+	Style.Colors[ImGuiCol_Header].z = 0.69f;
+	Style.Colors[ImGuiCol_Header].w = 0.29f;
+	Style.Colors[ImGuiCol_HeaderHovered].x = 0.51f;
+	Style.Colors[ImGuiCol_HeaderHovered].y = 0.5f;
+	Style.Colors[ImGuiCol_HeaderHovered].z = 0.69f;
+	Style.Colors[ImGuiCol_HeaderHovered].w = 0.8f;
+	Style.Colors[ImGuiCol_HeaderActive].x = 0.33f;
+	Style.Colors[ImGuiCol_HeaderActive].y = 0.33f;
+	Style.Colors[ImGuiCol_HeaderActive].z = 0.39f;
+	Style.Colors[ImGuiCol_HeaderActive].w = 0.53f;
+	Style.Colors[ImGuiCol_Separator].x = 0.59f;
+	Style.Colors[ImGuiCol_Separator].y = 0.59f;
+	Style.Colors[ImGuiCol_Separator].z = 0.69f;
+	Style.Colors[ImGuiCol_Separator].w = 0.5f;
+	Style.Colors[ImGuiCol_SeparatorHovered].x = 0.1f;
+	Style.Colors[ImGuiCol_SeparatorHovered].y = 0.4f;
+	Style.Colors[ImGuiCol_SeparatorHovered].z = 0.75f;
+	Style.Colors[ImGuiCol_SeparatorHovered].w = 0.78f;
+	Style.Colors[ImGuiCol_SeparatorActive].x = 0.1f;
+	Style.Colors[ImGuiCol_SeparatorActive].y = 0.4f;
+	Style.Colors[ImGuiCol_SeparatorActive].z = 0.75f;
+	Style.Colors[ImGuiCol_SeparatorActive].w = 1.0f;
+	Style.Colors[ImGuiCol_ResizeGrip].x = 0.26f;
+	Style.Colors[ImGuiCol_ResizeGrip].y = 0.59f;
+	Style.Colors[ImGuiCol_ResizeGrip].z = 0.98f;
+	Style.Colors[ImGuiCol_ResizeGrip].w = 0.2f;
+	Style.Colors[ImGuiCol_ResizeGripHovered].x = 0.26f;
+	Style.Colors[ImGuiCol_ResizeGripHovered].y = 0.59f;
+	Style.Colors[ImGuiCol_ResizeGripHovered].z = 0.98f;
+	Style.Colors[ImGuiCol_ResizeGripHovered].w = 0.67f;
+	Style.Colors[ImGuiCol_ResizeGripActive].x = 0.26f;
+	Style.Colors[ImGuiCol_ResizeGripActive].y = 0.59f;
+	Style.Colors[ImGuiCol_ResizeGripActive].z = 0.98f;
+	Style.Colors[ImGuiCol_ResizeGripActive].w = 0.95f;
+	Style.Colors[ImGuiCol_Tab].x = 0.74f;
+	Style.Colors[ImGuiCol_Tab].y = 0.72f;
+	Style.Colors[ImGuiCol_Tab].z = 1.0f;
+	Style.Colors[ImGuiCol_Tab].w = 0.35f;
+	Style.Colors[ImGuiCol_TabHovered].x = 0.74f;
+	Style.Colors[ImGuiCol_TabHovered].y = 0.72f;
+	Style.Colors[ImGuiCol_TabHovered].z = 1.0f;
+	Style.Colors[ImGuiCol_TabHovered].w = 0.72f;
+	Style.Colors[ImGuiCol_TabActive].x = 0.74f;
+	Style.Colors[ImGuiCol_TabActive].y = 0.72f;
+	Style.Colors[ImGuiCol_TabActive].z = 1.0f;
+	Style.Colors[ImGuiCol_TabActive].w = 0.75f;
+	Style.Colors[ImGuiCol_TabUnfocused].x = 0.17f;
+	Style.Colors[ImGuiCol_TabUnfocused].y = 0.17f;
+	Style.Colors[ImGuiCol_TabUnfocused].z = 0.27f;
+	Style.Colors[ImGuiCol_TabUnfocused].w = 0.97f;
+	Style.Colors[ImGuiCol_TabUnfocusedActive].x = 0.51f;
+	Style.Colors[ImGuiCol_TabUnfocusedActive].y = 0.5f;
+	Style.Colors[ImGuiCol_TabUnfocusedActive].z = 0.69f;
+	Style.Colors[ImGuiCol_TabUnfocusedActive].w = 0.55f;
+	Style.Colors[ImGuiCol_DockingPreview].x = 0.26f;
+	Style.Colors[ImGuiCol_DockingPreview].y = 0.59f;
+	Style.Colors[ImGuiCol_DockingPreview].z = 0.98f;
+	Style.Colors[ImGuiCol_DockingPreview].w = 0.7f;
+	Style.Colors[ImGuiCol_DockingEmptyBg].x = 0.2f;
+	Style.Colors[ImGuiCol_DockingEmptyBg].y = 0.2f;
+	Style.Colors[ImGuiCol_DockingEmptyBg].z = 0.2f;
+	Style.Colors[ImGuiCol_DockingEmptyBg].w = 1.0f;
+	Style.Colors[ImGuiCol_PlotLines].x = 0.61f;
+	Style.Colors[ImGuiCol_PlotLines].y = 0.61f;
+	Style.Colors[ImGuiCol_PlotLines].z = 0.61f;
+	Style.Colors[ImGuiCol_PlotLines].w = 1.0f;
+	Style.Colors[ImGuiCol_PlotLinesHovered].x = 1.0f;
+	Style.Colors[ImGuiCol_PlotLinesHovered].y = 0.43f;
+	Style.Colors[ImGuiCol_PlotLinesHovered].z = 0.35f;
+	Style.Colors[ImGuiCol_PlotLinesHovered].w = 1.0f;
+	Style.Colors[ImGuiCol_PlotHistogram].x = 0.9f; // +0x38C..: strcpy("fff?333?")
+	Style.Colors[ImGuiCol_PlotHistogram].y = 0.7f;
+	Style.Colors[ImGuiCol_PlotHistogram].z = 0.0f; // strcpy terminator + byte +0x395 + word +0x396
+	Style.Colors[ImGuiCol_PlotHistogram].w = 1.0f;
+	Style.Colors[ImGuiCol_PlotHistogramHovered].x = 1.0f;
+	Style.Colors[ImGuiCol_PlotHistogramHovered].y = 0.6f;
+	Style.Colors[ImGuiCol_PlotHistogramHovered].z = 0.0f;
+	Style.Colors[ImGuiCol_PlotHistogramHovered].w = 1.0f;
+	Style.Colors[ImGuiCol_TableHeaderBg].x = 0.19f;
+	Style.Colors[ImGuiCol_TableHeaderBg].y = 0.19f;
+	Style.Colors[ImGuiCol_TableHeaderBg].z = 0.2f;
+	Style.Colors[ImGuiCol_TableHeaderBg].w = 1.0f;
+	Style.Colors[ImGuiCol_TableBorderStrong].x = 0.31f;
+	Style.Colors[ImGuiCol_TableBorderStrong].y = 0.31f;
+	Style.Colors[ImGuiCol_TableBorderStrong].z = 0.35f;
+	Style.Colors[ImGuiCol_TableBorderStrong].w = 1.0f;
+	Style.Colors[ImGuiCol_TableBorderLight].x = 0.23f;
+	Style.Colors[ImGuiCol_TableBorderLight].y = 0.23f;
+	Style.Colors[ImGuiCol_TableBorderLight].z = 0.25f;
+	Style.Colors[ImGuiCol_TableBorderLight].w = 1.0f;
+	Style.Colors[ImGuiCol_TableRowBg].x = 0.08f;
+	Style.Colors[ImGuiCol_TableRowBg].y = 0.08f;
+	Style.Colors[ImGuiCol_TableRowBg].z = 0.09f;
+	Style.Colors[ImGuiCol_TableRowBg].w = 1.0f;
+	Style.Colors[ImGuiCol_TableRowBgAlt].x = 1.0f;
+	Style.Colors[ImGuiCol_TableRowBgAlt].y = 1.0f;
+	Style.Colors[ImGuiCol_TableRowBgAlt].z = 1.0f;
+	Style.Colors[ImGuiCol_TableRowBgAlt].w = 0.06f;
+	Style.Colors[ImGuiCol_TextSelectedBg].x = 0.26f;
+	Style.Colors[ImGuiCol_TextSelectedBg].y = 0.59f;
+	Style.Colors[ImGuiCol_TextSelectedBg].z = 0.98f;
+	Style.Colors[ImGuiCol_TextSelectedBg].w = 0.35f;
+	Style.Colors[ImGuiCol_DragDropTarget].x = 1.0f;
+	Style.Colors[ImGuiCol_DragDropTarget].y = 1.0f;
+	Style.Colors[ImGuiCol_DragDropTarget].z = 0.0f;
+	Style.Colors[ImGuiCol_DragDropTarget].w = 0.9f;
+	Style.Colors[ImGuiCol_NavHighlight].x = 0.26f;
+	Style.Colors[ImGuiCol_NavHighlight].y = 0.59f;
+	Style.Colors[ImGuiCol_NavHighlight].z = 0.98f;
+	Style.Colors[ImGuiCol_NavHighlight].w = 1.0f;
+	Style.Colors[ImGuiCol_NavWindowingHighlight].x = 1.0f;
+	Style.Colors[ImGuiCol_NavWindowingHighlight].y = 1.0f;
+	Style.Colors[ImGuiCol_NavWindowingHighlight].z = 1.0f;
+	Style.Colors[ImGuiCol_NavWindowingHighlight].w = 0.7f;
+	Style.Colors[ImGuiCol_NavWindowingDimBg].x = 0.8f;
+	Style.Colors[ImGuiCol_NavWindowingDimBg].y = 0.8f;
+	Style.Colors[ImGuiCol_NavWindowingDimBg].z = 0.8f;
+	Style.Colors[ImGuiCol_NavWindowingDimBg].w = 0.2f;
 }
 
 void AVRPlayerController::EnableSpectatorMode()

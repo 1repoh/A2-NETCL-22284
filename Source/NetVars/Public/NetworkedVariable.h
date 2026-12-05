@@ -143,6 +143,8 @@ class NETVARS_API FNetworkedVector3 : public FNetworkedVariable
 {
 public:
 	FNetworkedVector3(const FName& InName, const FVector& InValue);
+	// (mc helper #52) inlined in the deserializer 0x1447091a0: base ctor type 7 and the vtable only; Value is left unset (the reader fills it).
+	explicit FNetworkedVector3(const FName& InName);
 
 	FVector Value;            // +0x38 (24 bytes: OWORD +0x38 + QWORD +0x48)
 };
@@ -166,6 +168,8 @@ class NETVARS_API FNetworkedRotation : public FNetworkedVariable
 {
 public:
 	FNetworkedRotation(const FName& InName, const FRotator& InValue);
+	// (mc helper #52) inlined in the deserializer 0x1447090d0: base ctor type 8 and the vtable only; Value is left unset (the reader fills it).
+	explicit FNetworkedRotation(const FName& InName);
 
 	FRotator Value;           // +0x38 (24 bytes: OWORD +0x38 + QWORD +0x48, copied raw by 0x1447058d0 / 0x144721ca0 / 0x144716fe0)
 };
@@ -205,6 +209,12 @@ NETVARS_API FNetVarNodePtr NetVarMakeArrayNode(const FName& InName);  // 0x14464
 // (mc helper #48) 0x1446b4b10 (ret, &Name, &Value): new FNetworkedBytes (Malloc 0x50, null-checked) with a copy of Value, then the tracker
 // 0x1446bc830 (called with the result either way). Callers: the type-6 clone 0x1447052e0 and 2 more.
 NETVARS_API FNetVarNodePtr NetVarMakeBytesNode(const FName& InName, const TArray<uint8>& InValue);
+// (mc helper #52) 0x14470e080 (ret, &Name): new FNetworkedBytes (Malloc 0x50, null-checked) with a copy of GNetVarDefaultBytes, then the tracker
+// 0x1446bc830 (called with the result either way). Callers: the type-6 deserializer 0x144708b70 and 1 more. Name INFERRED.
+NETVARS_API FNetVarNodePtr NetVarMakeDefaultBytesNode(const FName& InName);
+// (mc helper #52) 0x149C084F0 (data) / 0x149C084F8 (Num): the type-6 default value read by 0x14470e080 (zero-initialised; no writer found).
+// Name INFERRED.
+extern NETVARS_API TArray<uint8> GNetVarDefaultBytes;
 
 #if !WITH_CASE_PRESERVING_NAME
 static_assert(sizeof(FNetworkedVariable) == 0x38, "shipping sizeof 0x38");

@@ -151,7 +151,7 @@ bool UA2SessionSubsystem::DirectConnectToServerByIPAndPort(const FString& Connec
 
 	FA2SessionSearchResult Result;
 	Result.ConnectString = ConnectionString;
-	// TODO(ida 0x1454212c0): Result.Name = FString built from a static at 0x148562ea0 (0x140fbd9e0; looks like an FName to string)
+	Result.Name = FString("Direct Connection"); // ANSI literal 0x148562ea0 via FString(const ANSICHAR*) 0x140fbd9e0, move-assigned
 	OnA2SessionJoinComplete.Broadcast(true, Result);
 	A2SessionJoinCompleteForBlueprint.Broadcast(true, Result);
 	return true;

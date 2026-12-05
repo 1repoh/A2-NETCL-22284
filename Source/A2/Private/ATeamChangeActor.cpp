@@ -6,6 +6,8 @@
 // NOTE: TeamSwitcherOverlapped / TeamSwitcherOverlappedOnServer, and the ctor (no virtuals file).
 #include "ATeamChangeActor.h"
 #include "AVRPawn.h"
+#include "UTeamChangeComponent.h"
+#include "UTeamChangeComponentInterface.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SphereComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -102,4 +104,17 @@ void ATeamChangeActor::TeamSwitcherOverlapped(UPrimitiveComponent* OverlappedCom
 void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
 {
 	// TODO(ida 0x145344750)
+}
+
+// ITeamChangeActorInterface slot 2: 0x14125a960 (COMDAT-folded `mov rax,[rcx+0x70]`; the I-side sits at +0x2A0, so +0x310)
+UPrimitiveComponent* ATeamChangeActor::GetTeamChangeOverlapComponent()
+{
+	return TeamSwitcherMesh;
+}
+
+// ITeamChangeActorInterface slot 3: 0x1453421e0 (TeamChangeComp +0x318; null -> null, else GetInterfaceAddress 0x1413797C0 with
+// UTeamChangeComponentInterface::StaticClass 0x1446a8370). Cast<> UObject->interface is exactly that runtime GetInterfaceAddress call.
+ITeamChangeComponentInterface* ATeamChangeActor::GetTeamChangeComponentInterface()
+{
+	return Cast<ITeamChangeComponentInterface>(TeamChangeComp);
 }

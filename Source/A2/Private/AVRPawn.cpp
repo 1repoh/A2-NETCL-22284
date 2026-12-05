@@ -61,7 +61,8 @@
 // NOTE:   IsHandPaddling / IsHandCarving (AVRPlayerController 0x145510660 / 0x145510350 undeclared), UpdateHandCollisions loops 2-3.
 // NOTE:   ITicketHolder slots 11,15,16,20,21,25,32-35 overridden (thunks 0x14534b7b0..0x14534bbd0, see the ITicketHolder block).
 // NOTE: mc #50: UpdateRotation 0x1454FEB70 real (all 10 rotationMode cases; + hand push helper 0x14550BC40), UpdateHandCollisions
-// NOTE:   loop 2 real (+ UpdateStuckHandRecovery 0x1454EF050), UpdateClimbing ClimbGrabOffset via ComputeGrabOffset (friend AVRPawn).
+// NOTE:   loop 2 real (+ UpdateStuckHandRecovery 0x1454EF050), UpdateClimbing ClimbGrabOffset via ComputeGrabOffset (friend AVRPawn),
+// NOTE:   IsHandPaddling 0x1454EDF10 real, IsHandMovingAlongSurface controller reads wired (GetThrowVelocity / GetHandAcceleration).
 #include "AVRPawn.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -6502,16 +6503,13 @@ bool AVRPawn::IsHandMovingAlongSurface(int32 Hand, const FVector& SurfaceNormal)
 	const bool bLeft = Hand == 0;
 	FVector Linear = FVector::ZeroVector;  // shipping pre-zeroes all outputs (0x1494BC2E0)
 	FVector Angular = FVector::ZeroVector;
-	// TODO(ida 0x145510660): AVRPlayerController member, undeclared: (vrController, 0.002f, bLeft, nullptr, &Linear, &Angular)
-	// = controller velocity sampled over 0.002 s. Not called, so Linear/Angular stay zero.
-	static_cast<void>(bLeft);
+	vrController->GetThrowVelocity(0.002f, bLeft, false, Linear, Angular); // 0x145510660 (xmm1 = (double)0.002f 0x147496050, r8b bLeft, r9b false)
 	const float UnitScale = AVRPawnMovementCalls::MomentumTransferRange; // 0x1495DF4EC (100)
 	Linear = Linear * UnitScale;
 	Linear = GetActorQuat().RotateVector(Linear); // RootComponent ComponentToWorld rotation, identity when null
 	FVector Velocity2 = FVector::ZeroVector;
 	FVector Unused2 = FVector::ZeroVector;
-	// TODO(ida 0x145510350): AVRPlayerController member, undeclared: (vrController, bLeft, &Velocity2, &Unused2). Not called.
-	static_cast<void>(Unused2);
+	vrController->GetHandAcceleration(bLeft, Velocity2, Unused2); // 0x145510350 (both outputs re-zeroed just before the call)
 	Velocity2 = Velocity2 * UnitScale;
 	Velocity2 = GetActorQuat().RotateVector(Velocity2);
 
@@ -6534,14 +6532,43 @@ bool AVRPawn::IsHandMovingAlongSurface(int32 Hand, const FVector& SurfaceNormal)
 }
 
 // shipping 0x1454EDF10 (name inferred; reads vrController and *Cfg +0xE90 first).
+// mc helper #50 from Hex-Rays scratchpad\mc50\j2.c (0x62e bytes): the IsHandMovingAlongSurface checks with a config early-out instead
+// of the force flag.
 bool AVRPawn::IsHandPaddling(int32 Hand, const FVector& SurfaceNormal)
 {
-	// TODO(ida 0x1454EDF10): body not reconstructed (0x1454edf10..0x1454ee53a: returns early when vrController is null or the
-	// UA2Config bool at +0xE90 is set, then controller-velocity checks). Stub returns false: UpdateHandContact then decides
-	// sliding from the tangential speed only.
-	static_cast<void>(Hand);
-	static_cast<void>(SurfaceNormal);
-	return false;
+	if (vrController == nullptr || *CfgSlideOnlyChecksImpactAngle) // +0x1C30, +0xE90
+	{
+		return false;
+	}
+	const bool bLeft = Hand == 0;
+	FVector Linear = FVector::ZeroVector;  // outputs pre-zeroed (0x1494BC2E0)
+	FVector Angular = FVector::ZeroVector;
+	vrController->GetThrowVelocity(0.002f, bLeft, false, Linear, Angular); // 0x145510660
+	const float UnitScale = AVRPawnMovementCalls::MomentumTransferRange; // 0x1495DF4EC (100)
+	Linear = Linear * UnitScale;
+	Linear = GetActorQuat().RotateVector(Linear);
+	FVector Acceleration = FVector::ZeroVector;
+	FVector AngularAcceleration = FVector::ZeroVector;
+	vrController->GetHandAcceleration(bLeft, Acceleration, AngularAcceleration); // 0x145510350
+	Acceleration = Acceleration * UnitScale;
+	Acceleration = GetActorQuat().RotateVector(Acceleration);
+
+	const double NormalPart = Linear | SurfaceNormal;
+	const FVector Tangent = Linear - SurfaceNormal * NormalPart;
+	const double TangentSize = FMath::Sqrt(Tangent.SizeSquared());
+	if (NormalPart > 0.0)
+	{
+		Linear = Tangent;
+	}
+	const double LinearSize = FMath::Sqrt(Linear.SizeSquared());
+	const FVector LinearDir = Linear.GetSafeNormal();
+	if (((Acceleration | LinearDir) > (double)(UnitScale * 3.0f) && FMath::Sqrt(Acceleration.SizeSquared()) > AVRPawnMovementCalls::HandMoveAlongSpeedA) // 0x149C5D1C4
+		|| LinearSize > AVRPawnMovementCalls::HandMoveLinearSpeed    // 0x149C5D1D4
+		|| TangentSize > AVRPawnMovementCalls::HandMoveTangentSpeed) // 0x149C5D230
+	{
+		return true;
+	}
+	return FMath::Sqrt(Angular.SizeSquared()) > AVRPawnMovementCalls::HandAngularSpeedThreshold; // 0x1495DFA94
 }
 
 // shipping 0x1454EC8F0 (0xfc2 bytes, name inferred).

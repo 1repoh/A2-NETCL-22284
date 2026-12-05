@@ -24,7 +24,7 @@ struct FVRUnpredictedHistoryPoint
 	FVector AngularVelocity = FVector::ZeroVector; // +0x48
 	double Timestamp = -1.0;                       // +0x60
 	bool bEstimated = false;                       // +0x68 true when written while tracking was lost (lost-frame counter > 0)
-	uint8 UnknownFlags69[7] = {};                  // +0x69 zeroed by BeginPlay; TODO(ida 0x145513730) usage unknown
+	uint8 UnknownFlags69[7] = {};                  // +0x69 tail padding to the 8-byte struct alignment (0x70): never written by 0x145513730 nor read by 0x145510660/0x145510350; zeroed by BeginPlay's default element
 };
 
 /** Native (non-UObject) listener owned by AVRPlayerController (array at shipping +0xC20; deleted in EndPlay).
@@ -53,8 +53,11 @@ class A2_API AVRPlayerController : public APlayerController, public IImGuiDebugg
 
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FA2OnThrustersStateChanged, const AVRPawn*, Pawn, const bool, bOn);
-	// +0x860..+0x87F = IImGuiDebuggable base (0x20 bytes); +0x880..+0x887 own (ctor writes float 0.02f at +0x880, TODO in the .cpp).
-	uint8 Pad_0880[0x8] = {};
+	// +0x860..+0x87F = IImGuiDebuggable base (0x20 bytes); +0x880..+0x887 own.
+	/** shipping +0x880 (ctor 0x14550e030 writes 0.02f): newest-sample window of GetThrowVelocity (0x145510660). Samples newer than
+	 *  (latest - ThrowDampenTime) get their linear-velocity influence reduced (down to 0.5) when dampening is on ("oldestTimeToDampen"). */
+	float ThrowDampenTime = 0.02f; // +0x880
+	uint8 Pad_0884[0x4] = {};
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<USceneComponent> vrRoot; // 0x0888
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Instanced, Category="A2")
@@ -198,6 +201,17 @@ public:
 
 	/** shipping: global bool at 0x149C5D2C0 written by Client_SetDevInputsEnabled */
 	static bool bDevInputsEnabled;
+
+	/** 0x145510660 ("THROW:" logs, VRPlayerController.cpp:1533-1582). Averages the hand's unpredicted-history samples newer than
+	 *  (latest timestamp - TimeFromPast): angular velocity plain average, linear velocity = direction of the (optionally dampened)
+	 *  average scaled to the largest sample speed. Outputs are zeroed first. Callers: AVRPawn IsHandPaddling/IsHandCarving/
+	 *  IsHandMovingAlongSurface (0.002f, bApplyDampening false), UGrabComponent 0x1454a8f10 (throw on release). */
+	void GetThrowVelocity(double TimeFromPast, bool bLeftHand, bool bApplyDampening, FVector& OutLinearVelocity, FVector& OutAngularVelocity);
+
+	/** 0x145510350: finite difference of the two newest unpredicted-history samples of one hand
+	 *  ((newest - previous) velocities / dt); ZeroVector for both when dt <= 1e-8 or either timestamp <= 0.
+	 *  Callers: AVRPawn IsHandPaddling, IsHandMovingAlongSurface. */
+	void GetHandAcceleration(bool bLeftHand, FVector& OutLinearAcceleration, FVector& OutAngularAcceleration);
 
 protected:
 	/** 0x145510F50: bound to UA2AuthSubsystem::OnEOSLoginFlowComplete */

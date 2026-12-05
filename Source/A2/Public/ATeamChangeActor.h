@@ -91,6 +91,10 @@ public:
 	UFUNCTION()
 	void TeamSwitcherOverlappedOnServer(int32 PlayerIndex); // thunk 0x145344750
 
+	// ITeamChangeActorInterface overrides (I-vtable 0x1485324c0; staged by mc helper #49, applied by Theo)
+	virtual UPrimitiveComponent* GetTeamChangeOverlapComponent() override;          // slot 2, 0x14125a960 (I-this +0x70 = +0x310)
+	virtual ITeamChangeComponentInterface* GetTeamChangeComponentInterface() override; // slot 3, 0x1453421e0
+
 
 protected:
 	bool bGamemodeActive = false;     // shipping +0x2B1 (non-reflected)

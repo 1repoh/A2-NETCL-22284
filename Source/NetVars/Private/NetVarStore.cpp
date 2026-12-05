@@ -21,12 +21,16 @@
 // NOTE:   QueueReplacement's parent promotion and +0xA0 Add. Applied bin0 #14's RemoveNode 0x1446695a0.
 // NOTE: (mc helper #48) The commit that consumes the pending replacements is UNetVarSystem::CollectValueUpdates 0x1446719e0: done here are its
 // NOTE:   store parts CollectPendingReplacements 0x144664570 and UnqueueReplacement 0x144675190 (observer call 0x144674e60 left, as the others).
+// NOTE: (mc helper #52) The +0x3B0 observer (FNetVarStoreObserver, NetVarStore.h) and all six report sites are real now: QueueReplacement,
+// NOTE:   the three setters (0x144651f00), UnqueueReplacement (0x144674e60), QueuePendingAdd (+0x58 AddUnique), UnqueuePendingAdd (0x144675d10).
 #include "NetVarStore.h"
 #include "UNetVarSystem.h"
 #include "NetVarSubscriptionRegistry.h"
 #include "Algo/Sort.h"
 #include "Algo/Reverse.h"
 #include "Serialization/MemoryReader.h"
+#include "NetVarEndpoint.h" // (mc helper #52) FNetVarMessage3Entry
+#include "Serialization/MemoryWriter.h" // (mc helper #52) FNetVarStoreObserver
 
 // The record of an id (inlined everywhere in shipping: StoreData +0x1B0 for PoolSelect 0, else +0x198).
 static FNetVarRecord* NetVarRecordOf(const FNetVarId& Id)
@@ -314,8 +318,14 @@ void FNetVarStoreData::QueueReplacement(uint16 Index, uint16 PendingIndex)
 	PendingReplacements.Add(Index, PendingIndex);        // 0x141e2a900 on +0x310
 	PendingReplacementTargets.Add(PendingIndex, Index);  // 0x141e2a900 on +0x360
 	static_cast<FNetVarStateRecord*>(ParentRecord)->PendingReplacementIds.Add(PendingIndex); // +0xA0 (mc helper #39, j1.c:248)
-	// TODO(ida 0x144651570): when Unknown3B0 is set, shipping then calls 0x14463e310(Unknown3B0 + 8, {1, Index}, {.., PendingIndex}) (observer
-	// type unknown). Not reconstructed.
+	// (mc helper #52; decomp scratchpad\mc52\a1.c:1375) the observer entry for Index is (re)set: Emplace 0x14463e310 replaces an existing one.
+	if (Observer) // +0x3B0
+	{
+		FNetVarObservedValue Value;
+		Value.Original = FNetVarLocalId(1, Index);
+		Value.Current = FNetVarLocalId(0, PendingIndex);
+		Observer->Values.Add(Index, MoveTemp(Value));
+	}
 }
 
 // 0x14466a3b0 (mc helper #29)
@@ -391,8 +401,13 @@ void FNetVarStoreData::QueuePendingAdd(uint16 ParentIndex, uint16 PendingIndex)
 	}
 	NetVarMarkPendingAdd(*this, PendingIndex); // 0x1446483e0
 	PendingParentLinks.Add(PendingIndex, ParentIndex); // 0x141e2a900 on +0x140
-	// TODO(ida 0x14467cd1c): if (Unknown3B0) the observer's TArray<{uint16 Parent, uint16 Pending}> at observer +0x58 gets
-	//   AddUnique({ParentIndex, PendingIndex}) (linear compare, Add 0x1419aedf0). Observer type not modelled (same open TODO as QueueReplacement).
+	if (Observer) // +0x3B0 (0x14467cd1c; mc helper #52)
+	{
+		FNetVarObservedAdd Add;
+		Add.ParentIndex = ParentIndex;
+		Add.PendingIndex = PendingIndex;
+		Observer->AddedChildren.AddUnique(Add); // linear compare, Add 0x1419aedf0
+	}
 	FNetVarRecord* ParentRecord = Records1.GetData()[ParentIndex];
 	ParentRecord->IsObject();                                        // vslot 2, result unused
 	static_cast<FNetVarObjectRecord*>(ParentRecord)->UnknownSlot3(); // vslot 3, result unused
@@ -440,8 +455,10 @@ void FNetVarStoreData::UnqueuePendingAdd(uint16 ParentIndex, uint16 PendingIndex
 	{
 		PendingParentLinks.Remove(PendingIndex);
 	}
-	// TODO(ida 0x144675d10): when Unknown3B0 is set, shipping calls 0x144675d10(Unknown3B0, ParentIndex, PendingIndex) here (observer type not
-	// modelled; the counterpart of QueuePendingAdd's AddUnique). Not reconstructed.
+	if (Observer) // +0x3B0 (mc helper #52)
+	{
+		Observer->OnPendingAddUnqueued(ParentIndex, PendingIndex); // 0x144675d10
+	}
 	FNetVarStateRecord* State = static_cast<FNetVarStateRecord*>(ParentRecord);
 	State->PendingAddIds.Remove(PendingIndex);                                    // +0x90, 0x14209ed00 (all matches, no shrink)
 	State->PendingAddsByName.Remove(Records0.GetData()[PendingIndex]->Node->Name); // +0xB0, 0x141d93b50
@@ -528,6 +545,81 @@ void FNetVarStoreData::CollectPendingChanges(uint16 Index, FNetVarRecord* Record
 	}
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// (mc helper #52) FNetVarStoreObserver (FNetVarStoreData +0x3B0; decomp scratchpad\mc52\a1.c:769 / 975 / 1131)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// 0x144651f00
+void FNetVarStoreObserver::OnPendingValueSet(uint16 Index, FNetworkedVariable* Node, uint16 PendingIndex)
+{
+	if (Values.Contains(Index)) // inlined probe of +0x08
+	{
+		return;
+	}
+	FNetVarObservedValue Value;           // Original unset
+	Value.OriginalValue.Emplace();        // set, empty: the writer below fills it in place
+	Value.Current = FNetVarLocalId(0, PendingIndex);
+	FMemoryWriter Writer(Value.OriginalValue.GetValue()); // vtable 0x147357EA8, SetIsSaving(true), SetIsPersistent(false)
+	NetVarWriteValue(Writer, Node);       // 0x144662cc0
+	Values.Add(Index, MoveTemp(Value));   // Emplace 0x14463e310
+}
+
+// 0x144674e60
+void FNetVarStoreObserver::OnReplacementUnqueued(uint16 Key, uint16 PendingIndex)
+{
+	if (!Values.Contains(Key))
+	{
+		FNetVarObservedValue Value;       // Original unset
+		Value.OriginalValue.Emplace();
+		Value.Current = FNetVarLocalId(1, Key);
+		FMemoryWriter Writer(Value.OriginalValue.GetValue());
+		NetVarWriteValue(Writer, Data->Records1.GetData()[Key]->Node); // Data +0x198, record +0x08
+		Values.Add(Key, MoveTemp(Value)); // Emplace 0x14463e310
+		return;
+	}
+	// Found: the lookups below are the unchecked re-probes of shipping (FindChecked).
+	if (Values.FindChecked(Key).OriginalValue.IsSet()) // +0x18 of the value
+	{
+		Values.FindChecked(Key).Current = FNetVarLocalId(1, Key);
+	}
+	else
+	{
+		Values.FindChecked(Key).Current = FNetVarLocalId(0, PendingIndex);
+	}
+	const FNetVarObservedValue& Entry = Values.FindChecked(Key);
+	// Shipping compares Original's bytes without testing its is-set flag.
+	if (!Entry.OriginalValue.IsSet() && Entry.Original.GetValue().PoolSelect == Entry.Current.PoolSelect
+		&& Entry.Original.GetValue().Index == Entry.Current.Index)
+	{
+		Values.Remove(Key); // probe + 0x144674b00
+	}
+}
+
+// 0x144675d10
+void FNetVarStoreObserver::OnPendingAddUnqueued(uint16 ParentIndex, uint16 PendingIndex)
+{
+	FNetVarObservedAdd Add;
+	Add.ParentIndex = ParentIndex;
+	Add.PendingIndex = PendingIndex;
+	if (AddedChildren.Contains(Add)) // linear search of +0x58
+	{
+		AddedChildren.Remove(Add); // RemoveAll run compaction (memmove), no shrink
+		return;
+	}
+	FNetworkedVariable* Node = Data->Records0.GetData()[PendingIndex]->Node; // Data +0x1B0, record +0x08
+	FNetVarObservedChildKey Key;
+	Key.ParentIndex = ParentIndex;
+	Key.Name = Node->Name; // +0x30
+	if (RemovedChildren.Contains(Key)) // +0x68
+	{
+		return;
+	}
+	TArray<uint8> Bytes;
+	FMemoryWriter Writer(Bytes);
+	NetVarWriteValue(Writer, Node);           // 0x144662cc0
+	RemovedChildren.Add(Key, MoveTemp(Bytes)); // Emplace 0x14463e110
+}
+
 // 0x144675190 (mc helper #48, pedis 0x144675190..0x144675534): the inverse of QueueReplacement 0x144651410.
 void FNetVarStoreData::UnqueueReplacement(uint16 PendingIndex)
 {
@@ -547,8 +639,10 @@ void FNetVarStoreData::UnqueueReplacement(uint16 PendingIndex)
 	PendingReplacements.Remove(Index);                // +0x310
 	PendingReplacementTargets.Remove(PendingIndex);   // +0x360
 	static_cast<FNetVarStateRecord*>(ParentRecord)->PendingReplacementIds.Remove(PendingIndex); // +0xA0, 0x14209ed00
-	// TODO(ida 0x144674e60): when Unknown3B0 is set, shipping calls 0x144674e60(Unknown3B0, ParentIndex, PendingIndex) here (observer type
-	// not modelled; same open item as QueueReplacement 0x144651570).
+	if (Observer) // +0x3B0 (mc helper #52)
+	{
+		Observer->OnReplacementUnqueued(ParentIndex, PendingIndex); // 0x144674e60 (the parent index, as shipping passes it)
+	}
 	ReleaseIdleState(ParentIndex); // 0x144672280
 }
 
@@ -645,6 +739,101 @@ void FNetVarStoreData::FreePendingRecord(uint16 PendingIndex)
 	NetVarDeleteRecord(Record); // 0x14463d3e0
 }
 
+// 0x144668f70 (mc helper #52; decomp scratchpad\mc52\g1.c:1) (Data, &OutIndex, &Gaps, &NodeSlot; the slot is only read): links one snapshot node (and its subtree) into
+// pool 1. A gap run starting at NextFreeIndex1 is skipped first (Count <= 0 moves the cursor by Count; otherwise one step per index, appending a
+// null slot whenever the cursor reaches Num). The node stays owned by its slot (the root by RootNode, children by their parent's Children).
+static void NetVarLoadSnapshotNode(FNetVarStoreData& Data, uint16& OutIndex, const TMap<uint16, int32>& Gaps, FNetworkedVariable* Node)
+{
+	const uint16 Cursor = Data.NextFreeIndex1; // +0x190
+	if (Gaps.Num() != 0)
+	{
+		if (const int32* Count = Gaps.Find(Cursor)) // inlined probe twice (Contains, then the found element)
+		{
+			if (*Count <= 0)
+			{
+				Data.NextFreeIndex1 = Cursor + *Count;
+			}
+			else
+			{
+				for (int32 Step = *Count; Step != 0; --Step)
+				{
+					if (Data.Records1.Num() == ++Data.NextFreeIndex1)
+					{
+						Data.Records1.Add(nullptr);
+					}
+				}
+			}
+		}
+	}
+	OutIndex = Data.NextFreeIndex1;
+	if (!GNetVarTypeHasChildren.GetData()[Node->Type - 1]) // 0x149C08480, no range check
+	{
+		FNetVarRecord* Record = NetVarNewValueRecord(); // 0x144642bb0
+		Record->Node = Node;
+		Data.NodeRecords.Add(Node, Record);             // 0x143fa7f20
+		Data.Records1.GetData()[OutIndex] = Record;
+		++Data.NextFreeIndex1;
+		Data.Records1.Add(nullptr);
+		return;
+	}
+	FNetVarObjectRecord* Record;
+	if (Data.NextFreeIndex1 != 0)
+	{
+		Record = NetVarNewObjectRecord();                 // 0x144642c30
+	}
+	else
+	{
+		FNetVarStateRecord* RootRecord = NetVarNewStateRecord(); // 0x144642ec0
+		Data.RootRecord = RootRecord;                            // +0x1C8
+		Record = RootRecord;
+	}
+	Record->Node = Node;
+	Data.NodeRecords.Add(Node, Record); // 0x143fa7f20
+	Data.Records1.GetData()[OutIndex] = Record;
+	++Data.NextFreeIndex1;
+	Data.Records1.Add(nullptr);
+	for (const FNetVarNodePtr& Child : static_cast<FNetworkedObjectBase*>(Node)->Children) // +0x88 read directly
+	{
+		uint16 ChildIndex;
+		NetVarLoadSnapshotNode(Data, ChildIndex, Gaps, Child.Get()); // shipping passes the slot (&Child)
+		Data.ParentIndices.Add(ChildIndex, OutIndex);          // 0x141e2a900 on +0xA0
+		Record->ChildIds.Add(ChildIndex);                       // +0x10 (0x140fccb00 growth)
+		Record->ChildIndices.Add(Child->Name, ChildIndex);      // +0x20, 0x14463ef40 (node +0x30)
+	}
+}
+
+// 0x144655cf0 (mc helper #52; decomp scratchpad\mc52\f1.c:84)
+void FNetVarStoreData::LoadSnapshot(TArray<FNetVarMessage3Entry> Gaps, FNetVarNodePtr& Root)
+{
+	NetVarDeleteRecord(Records1.GetData()[0]); // 0x14463d3e0 on the linked root record
+	Records1.Empty();                          // Num = 0, then 0x140fb5740(.., 0) when Max != 0
+	Records1.Add(nullptr);
+	NextFreeIndex1 = 0;                        // +0x190
+	TMap<uint16, int32> GapMap;                // TSet stride 16
+	for (const FNetVarMessage3Entry& Gap : Gaps)
+	{
+		GapMap.Add(Gap.Unknown00, Gap.Unknown04); // 0x142f0cff0 (replaces on a duplicate key)
+	}
+	FNetworkedVariable* NewRoot = Root.Release();
+	{
+		FNetVarNodePtr OldRoot(RootNode); // +0x1C0 released through the destroy table (0x14957D570, type range-checked)
+	}
+	RootNode = static_cast<FNetworkedObject*>(NewRoot);
+	uint16 RootIndex;
+	NetVarLoadSnapshotNode(*this, RootIndex, GapMap, RootNode); // 0x144668f70 (shipping passes the slot &RootNode)
+	if (Records1.GetData()[NextFreeIndex1] != nullptr)
+	{
+		for (++NextFreeIndex1; NextFreeIndex1 < Records1.Num(); ++NextFreeIndex1)
+		{
+			if (Records1.GetData()[NextFreeIndex1] == nullptr)
+			{
+				break;
+			}
+		}
+		Records1.Add(nullptr); // unconditional in this branch
+	}
+} // GapMap and Gaps freed
+
 // 0x14466e370 (mc helper #39, decomp scratchpad\mc39\j1.c:342)
 FNetVarNodePtr FNetVarStoreData::TakePendingNode(uint16 PendingIndex)
 {
@@ -667,8 +856,10 @@ void NetVarSetBool(const FNetVarRef& Ref, const bool& Value)
 	if (Data->HasPendingReplacement(Index)) // 0x144668320
 	{
 		const uint16 PendingIndex = Data->PendingReplacements.FindChecked(Index); // unchecked in shipping
-		// TODO(ida 0x1446444b1): when Data->Unknown3B0 is set, shipping first calls 0x144651f00(Unknown3B0, Index, Records0[PendingIndex]->Node)
-		// (observer type unknown). Not reconstructed.
+		if (Data->Observer) // +0x3B0 (mc helper #52, pedis 0x1446444b1)
+		{
+			Data->Observer->OnPendingValueSet(Index, Data->Records0.GetData()[PendingIndex]->Node, PendingIndex); // 0x144651f00
+		}
 		static_cast<FNetworkedBool*>(Ref.Id.Store->Data.Records0.GetData()[PendingIndex]->Node)->Value = Value; // Store +0x1B8, node +0x38
 		return;
 	}
@@ -695,8 +886,10 @@ void NetVarSetNumber(const FNetVarRef& Ref, const float& Value)
 	if (Data->HasPendingReplacement(Index)) // 0x144668320
 	{
 		const uint16 PendingIndex = Data->PendingReplacements.FindChecked(Index); // unchecked in shipping
-		// TODO(ida 0x144644003): when Data->Unknown3B0 is set, shipping first calls 0x144651f00(Unknown3B0, Index, Records0[PendingIndex]->Node)
-		// (observer type unknown; same open TODO as NetVarSetBool). Not reconstructed.
+		if (Data->Observer) // +0x3B0 (mc helper #52, pedis 0x144644029)
+		{
+			Data->Observer->OnPendingValueSet(Index, Data->Records0.GetData()[PendingIndex]->Node, PendingIndex); // 0x144651f00
+		}
 		static_cast<FNetworkedNumber*>(Ref.Id.Store->Data.Records0.GetData()[PendingIndex]->Node)->Value = Value; // Store +0x1B8, node +0x38
 		return;
 	}
@@ -723,7 +916,10 @@ void NetVarSetString(const FNetVarRef& Ref, const FString& Value)
 	if (Data->HasPendingReplacement(Index)) // 0x144668320
 	{
 		const uint16 PendingIndex = Data->PendingReplacements.FindChecked(Index); // unchecked in shipping
-		// TODO(ida 0x144644213): Unknown3B0 observer call 0x144651f00, as in NetVarSetBool. Not reconstructed.
+		if (Data->Observer) // +0x3B0 (mc helper #52, pedis 0x144644226)
+		{
+			Data->Observer->OnPendingValueSet(Index, Data->Records0.GetData()[PendingIndex]->Node, PendingIndex); // 0x144651f00
+		}
 		// Shipping: copy Value (0x140fbd730), assign the copy by (Data, Len) (0x140fc1250 = FString range assign), free the copy.
 		const FString Copy = Value;
 		static_cast<FNetworkedString*>(Ref.Id.Store->Data.Records0.GetData()[PendingIndex]->Node)->Value = FStringView(Copy);

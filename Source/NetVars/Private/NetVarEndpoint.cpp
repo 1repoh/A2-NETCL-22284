@@ -2,12 +2,14 @@
 // NOTE: gm helper #1 (Theo-approved "NetVars server endpoint"): FNetVarConnection (0xA0), FNetVarEndpoint base (0x70), FNetVarServerEndpoint (0xE0),
 // NOTE:   FNetVarClientEndpoint (0x78). Done: AddConnection 0x144652260 (array/map + the six lambda binds), RemoveConnection 0x144675540, endpoint
 // NOTE:   dtors 0x1446509a0 / 0x144650700 (explicit parts), connection receive 0x144670150 (byte count, reader, type byte, delete).
-// NOTE: Left (TODO(ida)): the seven receive cases (message construction + delegate Execute), handler bodies of slots 7..14, the base +0x10/+0x60
-// NOTE:   containers' element types. Type and member names are inferred; delegate parameter types of the message delegates are inferred.
+// NOTE: (gm helper #1's open list is closed: receive cases, handlers and the +0x10 map by mc helper #52; slots 13/14 by bin0 #14 / mc #48.)
+// NOTE:   Type and member names are inferred; delegate parameter types of the message delegates are inferred.
 // NOTE: bin0 helper #14: batch/op types (NetVarEndpoint.h) and ApplyBatch (slot 13) for both endpoints: 0x1446710a0 / 0x144671050 ->
-// NOTE:   UNetVarSystem::ApplyMessages 0x144654780. Left: the receive cases, handlers 7..12.
+// NOTE:   UNetVarSystem::ApplyMessages 0x144654780.
 // NOTE: mc helper #48: SendBatch (slot 14) for both endpoints (0x144678870 / 0x1446784e0), the connection send 0x1446782d0 (SendMessage), the
 // NOTE:   message types 3/4/5/6 with their serializers (0x14464f660 / f490 / inline / f560) and the op writers 0x144662580 / 0x1446623c0 / kind 2.
+// NOTE: (mc helper #52) Receive side: the seven ReceiveData cases, handlers 7..11 (0x144656800 / 0x144663600 / 0x144655360 / 0x1446776b0 /
+// NOTE:   0x144672c90; slot 12 and the other defaults are 0x144672d40 = destroy Msg), IncomingBatches (+0x10), the op readers 0x14465ae90 / 0x14465a8d0.
 #include "NetVarEndpoint.h"
 #include "UNetVarSystem.h" // ApplyBatch -> UNetVarSystem::ApplyMessages
 #include "Serialization/MemoryReader.h"
@@ -25,7 +27,9 @@ static_assert(STRUCT_OFFSET(FNetVarConnection, OnMessage1) == 0x28 && STRUCT_OFF
 	"shipping connection delegates (0x144652260, 0x144670150, 0x14464d7f0)");
 static_assert(sizeof(FNetVarConnection) == 0xA0, "shipping operator new 0xA0 (0x1453f21e0)");
 #endif
-static_assert(STRUCT_OFFSET(FNetVarEndpoint, System) == 0x08 && STRUCT_OFFSET(FNetVarEndpoint, Unknown10) == 0x10
+static_assert(sizeof(TSetElement<TPair<uint64, TUniquePtr<FNetVarIncomingBatch>>>) == 24 && sizeof(FNetVarIncomingBatch) == 8
+	&& sizeof(FNetVarSnapshotOverride) == 32, "shipping strides (0x144663600, Malloc 8 in 0x144656800, 0x144643be0) (mc helper #52)");
+static_assert(STRUCT_OFFSET(FNetVarEndpoint, System) == 0x08 && STRUCT_OFFSET(FNetVarEndpoint, IncomingBatches) == 0x10
 	&& STRUCT_OFFSET(FNetVarEndpoint, PendingBatchIds) == 0x60 && sizeof(FNetVarEndpoint) == 0x70, "shipping endpoint base (0x144668680)");
 static_assert(STRUCT_OFFSET(FNetVarServerEndpoint, Connections) == 0x70 && STRUCT_OFFSET(FNetVarServerEndpoint, ConnectionsByController) == 0x80
 	&& STRUCT_OFFSET(FNetVarServerEndpoint, Unknown0D0) == 0xD0 && sizeof(FNetVarServerEndpoint) == 0xE0, "shipping server endpoint (Malloc 0xE0, 0x144675540)");
@@ -57,51 +61,116 @@ void FNetVarConnection::ReceiveData(TArray<uint8>* Data)
 	FMemoryReader Reader(*Data); // 0x141121be0, SetIsLoading(true) 0x141125630, SetIsPersistent(false) (vtable +0xF0), LimitSize INT64_MAX
 	uint8 MessageType;
 	Reader << MessageType;
+	// (mc helper #52; decomp scratchpad\mc52\a1.c:1) Each case allocates the message, fills it from Reader and hands it to the case's delegate
+	// (instance vslot 11, +0x58, at 0x144670480: no IsBound check = TDelegate::Execute). The handler owns the message from there.
 	switch (MessageType) // jump table 0x1446704cc
 	{
 	case 0:
-		// TODO(ida 0x144670258): Msg = new FNetVarMessage-like {vtable 0x1476BF0C0, +0x08 = 4}; OnMessage0.Execute(Msg) (0x144670480: no IsBound check).
+	{
+		FNetVarMessage* Msg = new FNetVarMessage(); // Malloc 0x10, vtable 0x1476BF0C0
+		Msg->Code = 4;                              // shipping writes 4 in case 0 (0x144670258)
+		OnMessage0.Execute(Msg);
 		break;
+	}
 	case 1:
-		// TODO(ida 0x14467028f): Msg = new {vtable 0x1476BF0C0, +0x08 = 1}; OnMessage1.Execute(Msg).
+	{
+		FNetVarMessage* Msg = new FNetVarMessage(); // Malloc 0x10, vtable 0x1476BF0C0
+		Msg->Code = 1;
+		OnMessage1.Execute(Msg);
 		break;
+	}
 	case 2:
-		// TODO(ida 0x1446702c6): Msg = new 0x10 object (+0x08 = 2); OnMessage2.Execute(Msg).
+	{
+		FNetVarMessage* Msg = new FNetVarMessage(); // Malloc 0x10, vtable 0x1476BF0C0
+		Msg->Code = 2;
+		OnMessage2.Execute(Msg);
 		break;
+	}
 	case 3:
-		// TODO(ida 0x1446702fd): Msg = new 0x10 object (+0x08 = 3), filled from Reader by 0x14464f660; OnMessage3.Execute(Msg).
+	{
+		FNetVarMessage3* Msg = new FNetVarMessage3(); // Malloc 0x40, +0x10..+0x3F zeroed
+		Reader << *Msg;                                // 0x14464f660
+		OnMessage3.Execute(Msg);
 		break;
+	}
 	case 4:
-		// TODO(ida 0x144670358): Msg = new 0x10 object (+0x08 = 4), filled from Reader by 0x14464f490; OnMessage4.Execute(Msg).
+	{
+		FNetVarBatchBeginMessage* Msg = new FNetVarBatchBeginMessage(); // Malloc 0x20
+		Reader << *Msg;                                                  // 0x14464f490
+		OnMessage4.Execute(Msg);
 		break;
+	}
 	case 5:
-		// TODO(ida 0x1446703a3): Msg = new 0x10 object (+0x08 = 5), read from Reader (0x141066fb0, 0x141124400); OnMessage5.Execute(Msg).
+	{
+		FNetVarBatchEndMessage* Msg = new FNetVarBatchEndMessage(); // Malloc 0x18
+		Reader << Msg->BatchId;                                      // inlined uint64 (fast path, byte-swap 0x141124400 or Serialize)
+		OnMessage5.Execute(Msg);
 		break;
+	}
 	case 6:
-		// TODO(ida 0x14467042d): Msg = new 0x10 object (+0x08 = 6), filled from Reader by 0x14464f560; OnMessage6.Execute(Msg).
+	{
+		FNetVarOpMessage* Msg = new FNetVarOpMessage(); // Malloc 0x38
+		Reader << *Msg;                                  // 0x14464f560
+		OnMessage6.Execute(Msg);
 		break;
+	}
 	default:
 		break;
 	}
 	delete Data; // 0x144670489
 }
 
-// slot 7, 0x144656800
+// slot 7, 0x144656800 (mc helper #52; decomp scratchpad\mc52\a1.c:229): a batch begins (message code 4).
 void FNetVarEndpoint::HandleMessage7(FNetVarConnection* Connection, TUniquePtr<FNetVarMessage> Msg)
 {
-	// TODO(ida 0x144656800): not reconstructed.
+	FNetVarBatchBeginMessage* Begin = static_cast<FNetVarBatchBeginMessage*>(Msg.Get());
+	FNetVarBatchKey Key;
+	Key.Unknown00 = Begin->Unknown00; // +0x10
+	Key.BatchId = Begin->BatchId;     // +0x18
+	IncomingBatches.Emplace(Begin->BatchId, TUniquePtr<FNetVarIncomingBatch>(new FNetVarIncomingBatch(Key))); // Malloc 8, 0x14464bf80; Emplace 0x14463f970
 }
 
-// slot 8, 0x144663600
+// slot 8, 0x144663600 (mc helper #52; decomp scratchpad\mc52\a1.c:266): a batch ends (message code 5): it is taken out and applied (vslot 13).
 void FNetVarEndpoint::HandleMessage8(FNetVarConnection* Connection, TUniquePtr<FNetVarMessage> Msg)
 {
-	// TODO(ida 0x144663600): not reconstructed.
-}
+	FNetVarBatchEndMessage* End = static_cast<FNetVarBatchEndMessage*>(Msg.Get());
+	TUniquePtr<FNetVarIncomingBatch> Incoming = MoveTemp(IncomingBatches.FindChecked(End->BatchId)); // inlined probe, unchecked
+	IncomingBatches.Remove(End->BatchId); // 0x144674410
+	ApplyBatch(MoveTemp(Incoming->Batch)); // vslot 13 (+0x68)
+} // Incoming (now empty) freed (sized Free 8), then Msg
 
-// slot 9, 0x144655360
+// slot 9, 0x144655360 (mc helper #52; decomp scratchpad\mc52\a1.c:361): one op of a batch (message code 6), read back into an op object and
+// appended to the batch being received. Unknown kinds are dropped.
 void FNetVarEndpoint::HandleMessage9(FNetVarConnection* Connection, TUniquePtr<FNetVarMessage> Msg)
 {
-	// TODO(ida 0x144655360): not reconstructed.
+	FNetVarOpMessage* OpMsg = static_cast<FNetVarOpMessage*>(Msg.Get());
+	FMemoryReader Reader(OpMsg->Data); // +0x18
+	TUniquePtr<FNetVarIncomingBatch>& Incoming = IncomingBatches.FindChecked(OpMsg->BatchId); // +0x28, inlined probe, unchecked
+	FNetVarOp* Op;
+	if (OpMsg->Kind == 0) // +0x10
+	{
+		FNetVarValueUpdateOp* ValueOp = new FNetVarValueUpdateOp(); // Malloc 0x28, vtable 0x148021048
+		ValueOp->Deserialize(Reader);                                // 0x14465ae90
+		Op = ValueOp;
+	}
+	else if (OpMsg->Kind == 1)
+	{
+		FNetVarAddOp* AddOp = new FNetVarAddOp(); // Malloc 0x20, vtable 0x148021038
+		AddOp->Kind = 1;
+		AddOp->Deserialize(Reader);               // 0x14465a8d0
+		Op = AddOp;
+	}
+	else if (OpMsg->Kind == 2)
+	{
+		FNetVarRemoveOp* RemoveOp = new FNetVarRemoveOp(); // Malloc 0x20, vtable 0x148021040
+		RemoveOp->Serialize(Reader);                       // inlined: Kind = 2, InstanceId, Indices (0x142f56370)
+		Op = RemoveOp;
+	}
+	else
+	{
+		return;
+	}
+	Incoming->Batch->Ops.Add(TUniquePtr<FNetVarOp>(Op)); // batch +0x10 (TArray8_ResizeGrow)
 }
 
 // 0x1446509a0 (scalar deleting dtor; the explicit part is the loop + Empty, the rest is member teardown)
@@ -114,10 +183,28 @@ FNetVarServerEndpoint::~FNetVarServerEndpoint()
 	Connections.Empty();
 }
 
-// slot 10, 0x1446776b0
+// slot 10, 0x1446776b0 (mc helper #52; decomp scratchpad\mc52\a1.c:529): a client asks for the state (message code 1): the instances are
+// sorted by store priority, one snapshot message each is sent, and the connection joins the batch targets.
 void FNetVarServerEndpoint::HandleMessage10(FNetVarConnection* Connection, TUniquePtr<FNetVarMessage> Msg)
 {
-	// TODO(ida 0x1446776b0): not reconstructed.
+	UNetVarSystem* const NetVarSystem = System; // +0x08
+	// 0x1446420a0: Algo introsort (depth 2 * logf(Num)); predicate from the partition compares: ascending FNetVarStore::Unknown00.
+	NetVarSystem->Instances.Sort([](const FNetVarStoreInstance& A, const FNetVarStoreInstance& B)
+	{
+		return A.Store->Unknown00 < B.Store->Unknown00;
+	});
+	{
+		TArray<TUniquePtr<FNetVarMessage>> Snapshots;
+		for (FNetVarStoreInstance* Instance : NetVarSystem->Instances) // +0x90
+		{
+			Snapshots.Add(Instance->MakeSnapshotMessage()); // 0x144666b70
+		}
+		for (TUniquePtr<FNetVarMessage>& Snapshot : Snapshots)
+		{
+			Connection->SendMessage(MoveTemp(Snapshot)); // 0x1446782d0
+		}
+	} // the array is destroyed before the Add below
+	Unknown0D0.Add(Connection); // +0xD0
 }
 
 // slot 13, 0x1446710a0 (bin0 helper #14, pedis)
@@ -229,10 +316,13 @@ FNetVarClientEndpoint::~FNetVarClientEndpoint()
 	}
 }
 
-// slot 11, 0x144672c90
+// slot 11, 0x144672c90 (mc helper #52; decomp scratchpad\mc52\a1.c:618): an instance snapshot (message code 3) arrived: applied to the
+// instance with its Id (InstancesById +0xF0, unchecked lookup), then the system becomes ready (SetReady 0x144654500, once per snapshot).
 void FNetVarClientEndpoint::HandleMessage11(FNetVarConnection* InConnection, TUniquePtr<FNetVarMessage> Msg)
 {
-	// TODO(ida 0x144672c90): not reconstructed.
+	const uint16 InstanceId = static_cast<FNetVarMessage3*>(Msg.Get())->Unknown10; // +0x10
+	System->InstancesById.FindChecked(InstanceId)->ApplySnapshot(Msg); // 0x144672820
+	System->SetReady();                                                 // 0x144654500
 }
 
 // slot 13, 0x144671050 (bin0 helper #14, pedis)
@@ -354,5 +444,94 @@ void FNetVarAddOp::Serialize(FArchive& Ar)
 		Ar << EntryParentIndex;
 		Ar << Entry.bUseParentFactory;    // +0x30, bool by reference
 		NetVarSerializeNode(Ar, Entry.Node.Get()); // 0x1446628d0 (+0x28)
+	}
+}
+
+// 0x14465ae90 (mc helper #52; decomp scratchpad\mc52\c1.c:119)
+void FNetVarValueUpdateOp::Deserialize(FArchive& Ar)
+{
+	Kind = 0;
+	Ar << InstanceId;         // +0x0A
+	Ar << StoreNextFreeIndex; // +0x10
+	int32 NumUpdates = 0;
+	bool bSmallCount;
+	Ar << bSmallCount;        // uint32 read, SetError when > 1
+	Ar.SerializeBits(&NumUpdates, bSmallCount ? 4 : 16); // vslot 47
+	for (int32 UpdateNum = 0; UpdateNum < NumUpdates; ++UpdateNum)
+	{
+		uint16 Index;
+		Ar << Index;
+		FString Name;
+		Ar << Name; // 0x140fbec70
+		FNetVarValueUpdate Update;
+		Update.Name = Name; // copy (the read string is freed after the Add)
+		Update.Index = Index;
+		int32 DataNum = 0;
+		bool bLen3Bits;
+		Ar << bLen3Bits;
+		if (bLen3Bits)
+		{
+			Ar.SerializeBits(&DataNum, 3);
+		}
+		else
+		{
+			bool bLen6Bits;
+			Ar << bLen6Bits;
+			if (bLen6Bits)
+			{
+				Ar.SerializeBits(&DataNum, 6);
+			}
+			else
+			{
+				Ar << DataNum;
+			}
+		}
+		Update.Data.SetNumUninitialized(DataNum); // grow 0x140fcc3c0 / shrink 0x140fccb90 (negative: 0x140fc7290)
+		for (int32 ByteNum = 0; ByteNum < DataNum; ++ByteNum)
+		{
+			Ar << Update.Data.GetData()[ByteNum]; // one byte at a time (vslot 46)
+		}
+		Updates.Add(MoveTemp(Update)); // +0x18, stride 40 (0x140feded0)
+	}
+}
+
+// 0x14465a8d0 (mc helper #52; decomp scratchpad\mc52\c1.c:403)
+void FNetVarAddOp::Deserialize(FArchive& Ar)
+{
+	Kind = 1;
+	Ar << InstanceId; // +0x0A
+	int32 NumEntries = 0;
+	Ar << NumEntries;
+	for (int32 EntryNum = 0; EntryNum < NumEntries; ++EntryNum)
+	{
+		FString InstanceName;
+		TArray<FString> Unknown10;
+		Ar << InstanceName; // 0x140fbec70
+		Ar << Unknown10;    // 0x140fd3c30
+		uint16 ParentIndex;
+		Ar << ParentIndex;
+		bool bUseParentFactory;
+		Ar << bUseParentFactory;
+		FNetVarAddEntry Entry;
+		Entry.InstanceName = InstanceName; // copies (the read values are freed after the Add)
+		Entry.Unknown10 = Unknown10;
+		Entry.ParentIndex = ParentIndex;
+		{
+			FNetVarReadContext Context; // name-table context on Ar (0x1410204b0 is part of its map init)
+			Context.Ar = &Ar;
+			Ar << Context.Names; // 0x140fd3c30
+			uint8 Type;
+			*Context.Ar << Type;
+			if (Type < GNetVarDeserializeFns.Num() && Type != 0) // 0x14957D5E8
+			{
+				Entry.Node = GNetVarDeserializeFns[Type](&Context);
+			}
+			else
+			{
+				Context.Ar->SetError(); // 0x141125570
+			}
+		}
+		Entry.bUseParentFactory = bUseParentFactory;
+		Entries.Add(MoveTemp(Entry)); // +0x10, stride 72 (0x141065aa0); ParentPath stays empty
 	}
 }

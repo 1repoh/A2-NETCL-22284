@@ -29,6 +29,7 @@
 #include "Algo/Sort.h"
 #include "NetVarJsonEncoder.h"
 #include "Serialization/MemoryWriter.h"
+#include "Serialization/MemoryReader.h" // (mc helper #52) ApplySnapshot
 
 #if !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(UNetVarSystem, Unknown40) == 0x40, "shipping +0x40 (ctor 0x14464c430)");
@@ -300,6 +301,92 @@ void UNetVarSystem::SetReady()
 		Unknown60.Broadcast(); // 0x140fda4b0 (+0x60)
 	}
 }
+
+// 0x144648490 (mc helper #52; decomp scratchpad\mc52\e1.c:408): depth-first walk of the linked records from Index (children in ChildIds order).
+// Each index that is not the expected next one closes a run {NextIndex, Index - NextIndex} of unused indices. Shipping passes the two
+// references as one capture block (rdx = &{&NextIndex, &Out}). Name INFERRED.
+static void NetVarCollectIndexGaps(FNetVarStoreData& Data, uint16 Index, uint16& NextIndex, TArray<FNetVarMessage3Entry>& Out)
+{
+	if (Index == NextIndex)
+	{
+		NextIndex = Index + 1;
+	}
+	else
+	{
+		FNetVarMessage3Entry Gap;
+		Gap.Unknown00 = NextIndex;
+		Gap.Unknown04 = Index - NextIndex;
+		Out.Add(Gap); // 0x140fcc800 growth
+		NextIndex = Index + 1;
+	}
+	FNetVarRecord* Record = Data.Records1.GetData()[Index]; // +0x198
+	if (Record->IsObject()) // vslot 2
+	{
+		Record->IsObject(); // vslot 2 again, result unused
+		for (uint16 ChildIndex : static_cast<FNetVarObjectRecord*>(Record)->ChildIds) // +0x10
+		{
+			NetVarCollectIndexGaps(Data, ChildIndex, NextIndex, Out);
+		}
+	}
+}
+
+// 0x144666b70 (mc helper #52; decomp scratchpad\mc52\c1.c:858)
+TUniquePtr<FNetVarMessage> FNetVarStoreInstance::MakeSnapshotMessage()
+{
+	FNetVarMessage3* Msg = new FNetVarMessage3(); // Malloc 0x40, vtable 0x1480238A8
+	FMemoryWriter Writer(Msg->Unknown30);         // +0x30
+	TArray<FNetVarSnapshotOverride> Overrides;
+	for (const TPair<uint16, FNetVarId>& Pair : Store->Data.ParentOverrides) // store +0x550
+	{
+		FNetVarSnapshotOverride Entry;
+		Entry.ChildIndex = Pair.Key;
+		Entry.InstanceName = FStringView(Pair.Value.Store->Data.Instance->Name); // range assign 0x140fc1250 (store +0x5A0 -> instance +0x08)
+		Entry.TargetIndex = Pair.Value.Local.Index;
+		Overrides.Add(Entry); // copy (0x140fcc760 growth); the temp is freed
+	}
+	Writer << Overrides;                  // 0x144643be0
+	Msg->Unknown10 = Id;                  // +0x18
+	Msg->Unknown18 = (int64)Unknown2C;    // +0x2C, sign-extended
+	uint16 NextIndex = 0;
+	NetVarCollectIndexGaps(Store->Data, 0, NextIndex, Msg->Unknown20); // 0x144648490 from the root
+	NetVarSerializeNode(Writer, Store->Data.Records1.GetData()[0]->Node); // 0x1446628d0, the root record's node
+	return TUniquePtr<FNetVarMessage>(Msg);
+}
+
+// 0x144672820 (mc helper #52; decomp scratchpad\mc52\c1.c:1110)
+void FNetVarStoreInstance::ApplySnapshot(const TUniquePtr<FNetVarMessage>& Msg)
+{
+	if (!bRegistered) // +0x28
+	{
+		return;
+	}
+	FNetVarMessage3* Snapshot = static_cast<FNetVarMessage3*>(Msg.Get());
+	FMemoryReader Reader(Snapshot->Unknown30); // +0x30
+	TArray<FNetVarSnapshotOverride> Overrides;
+	Reader << Overrides;                                  // 0x144643be0
+	FNetVarNodePtr Root = NetVarDeserializeNode(Reader);  // 0x14465b360
+	Store->Data.LoadSnapshot(Snapshot->Unknown20, Root);  // 0x144655cf0 (the run array is passed by value: copied first)
+	const FNetVarId RootId(Store, FNetVarLocalId(1, 0));  // built inline
+	for (const FNetVarId& ChildId : RootId.GetChildIds()) // 0x144667ad0
+	{
+		System->StoreSet->AttachChild(RootId, ChildId);   // +0x40 -> +0x78, 0x14466e5a0
+	}
+	for (FNetVarSnapshotOverride Entry : Overrides) // by-value copy
+	{
+		const FString InstanceName = Entry.InstanceName; // copied again for the lookups
+		if (System->InstancesByName.Contains(InstanceName)) // +0xA0
+		{
+			FNetVarStoreInstance* Other = System->InstancesByName.FindChecked(InstanceName);
+			System->StoreSet->OnChildAdded(FNetVarId(Other->Store, FNetVarLocalId(1, Entry.TargetIndex)),
+				FNetVarId(Store, FNetVarLocalId(1, Entry.ChildIndex))); // 0x144651640 (ids built inline)
+		}
+	}
+	if (bRegistered)
+	{
+		bRegistered = 0;
+		Unknown50.Broadcast(); // +0x50, 0x140fda4b0
+	}
+} // Root (empty after the load) is released through the destroy table
 
 // 0x144652890 (bin0 helper #14; decomp scratchpad\bin0h14\j1.c:616)
 void FNetVarStoreInstance::ApplyAdds(const FNetVarAddOp& Op)

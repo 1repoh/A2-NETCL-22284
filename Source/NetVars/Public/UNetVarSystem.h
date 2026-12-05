@@ -34,8 +34,10 @@ public:
 	FString Name;                           // +0x08 key of UNetVarSystem::InstancesByName when not empty
 	uint16 Id = 0;                          // +0x18 key of UNetVarSystem::InstancesById
 	FNetVarStore* Store = nullptr;          // +0x20 owned (deleted in BeginDestroy 0x144655fa0)
-	uint8 bRegistered = 1;                  // +0x28 1 from the ctor; set to 1 again when the system registers the instance (0x14464c430)
-	int32 Unknown2C = 0;                    // +0x2C TODO(ida 0x14464c430): reader unknown
+	// +0x28 1 from the ctor; set to 1 again when the system registers the instance (0x14464c430). (mc helper #52) ApplySnapshot 0x144672820
+	// runs only while it is set and clears it (then broadcasts Unknown50): "awaiting the first snapshot".
+	uint8 bRegistered = 1;                  // +0x28
+	int32 Unknown2C = 0;                    // +0x2C (mc helper #52) sent as FNetVarMessage3::Unknown18 by MakeSnapshotMessage 0x144666b70; writer unknown
 	uint16 Unknown30 = 0;                   // +0x30 TODO(ida 0x14464c430): reader unknown
 	int32 Unknown34 = 0;                    // +0x34 TODO(ida 0x14464c430): reader unknown
 	uint8 Unknown38 = 0;                    // +0x38 set to 1 by UNetVarSystem's ctor for the default instance; reader unknown
@@ -54,6 +56,15 @@ public:
 	// (clone table 0x14957CD10, flag byte +0x1A copied), optionally through the parent node's vslot 2, record it as pending in THIS instance's
 	// store (0x144672d60), link it under the parent index (0x14466d450), then the store set's 0x14466e5a0(ParentId, NewId). Name INFERRED.
 	void ApplyAdds(const FNetVarAddOp& Op);
+	// (mc helper #52) 0x144666b70 (this, ret): the instance snapshot sent by the server endpoint's HandleMessage10 0x1446776b0: a new
+	// FNetVarMessage3 {Id, Unknown2C, the unused linked index runs (0x144648490 from the root), payload = the parent overrides (0x144643be0) then
+	// the root node (NetVarSerializeNode)}. Name INFERRED.
+	TUniquePtr<FNetVarMessage> MakeSnapshotMessage();
+	// (mc helper #52) 0x144672820 (this, &Msg): the client side (HandleMessage11 0x144672c90), only while bRegistered (+0x28) is set: reads the
+	// overrides and the root node from the payload, rebuilds the store (FNetVarStoreData::LoadSnapshot 0x144655cf0), attaches the root's
+	// children (AttachChild 0x14466e5a0), re-applies the overrides whose instance exists (OnChildAdded 0x144651640), then clears +0x28 and
+	// broadcasts Unknown50. Name INFERRED.
+	void ApplySnapshot(const TUniquePtr<FNetVarMessage>& Msg);
 };
 
 // shipping size 0x1E0

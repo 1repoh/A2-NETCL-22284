@@ -31,6 +31,9 @@ struct NETVARS_API FNetVarValueUpdateOp : public FNetVarOp
 	// Index, Name, the data length (bool Len < 8 -> 3 bits, else bool Len < 64 -> 6 bits, else int32) and the bytes one by one. Save-only shape
 	// (counts are copies; nothing is resized). Called by both SendBatch for kind 0 (and kind 3 on the client). Name INFERRED.
 	void Serialize(FArchive& Ar);
+	// (mc helper #52) 0x14465ae90 (this, &Ar): the load mirror of Serialize (receive handler 9 0x144655360): Kind = 0, InstanceId,
+	// StoreNextFreeIndex, the bit-packed counts, then per update {Name, Index, Data} appended to Updates. Name INFERRED.
+	void Deserialize(FArchive& Ar);
 
 	uint16 StoreNextFreeIndex = 0;        // +0x10 the store's NextFreeIndex1 (data +0x190) when the op was built (0x144671ad3). Not read by the apply. Name INFERRED.
 	uint8 Pad12[0x06] = {};               // +0x12
@@ -74,6 +77,10 @@ struct NETVARS_API FNetVarAddOp : public FNetVarOp
 	// (copied before the strings are written), bUseParentFactory (bool, by reference) and the node (NetVarSerializeNode 0x1446628d0). ParentPath
 	// is not sent. Name INFERRED.
 	void Serialize(FArchive& Ar);
+	// (mc helper #52) 0x14465a8d0 (this, &Ar): the load mirror of Serialize (receive handler 9 0x144655360): Kind = 1, InstanceId, the count,
+	// then per entry InstanceName, Unknown10, ParentIndex, bUseParentFactory and the node (a name-table context: Ar << Names, type byte,
+	// GNetVarDeserializeFns entry); ParentPath stays empty. Name INFERRED.
+	void Deserialize(FArchive& Ar);
 
 	TArray<FNetVarAddEntry> Entries;      // +0x10
 };
@@ -121,6 +128,19 @@ struct FNetVarBatchKey
 	uint64 BatchId = 0;   // FNetVarBatch::BatchId
 };
 
+// (mc helper #52) A batch being received (value of FNetVarEndpoint::IncomingBatches; Malloc 8 in HandleMessage7 0x144656800). Name INFERRED.
+struct FNetVarIncomingBatch
+{
+	// 0x14464bf80 (this, &Key): Batch = TUniquePtr(new FNetVarBatch(Key)) (Malloc 0x40: the 16 key bytes copied, +0x10..+0x2F and +0x38 zeroed;
+	// the move-assign self check is kept by MSVC).
+	explicit FNetVarIncomingBatch(const FNetVarBatchKey& Key)
+	{
+		Batch = TUniquePtr<FNetVarBatch>(new FNetVarBatch(Key.Unknown00, Key.BatchId));
+	}
+
+	TUniquePtr<FNetVarBatch> Batch; // +0x00 (ops appended by HandleMessage9 0x144655360, taken by HandleMessage8 0x144663600)
+};
+
 // A NetVars network message: 0x10 bytes {vtable, uint8 at +0x08}. The connection's receive 0x144670150 allocates them (instance vtable
 // 0x1476BF0C0 in cases 0/1, +0x08 = a per-case constant) and UNetVarsManager::TickDataChannel 0x144679c40 builds one {0x1476BF0C0, true}.
 // Only the polymorphic delete (vtable slot 0, flag 1) is used by reconstructed code (0x14464d7f0, 0x144672d40). Name INFERRED.
@@ -136,12 +156,13 @@ public:
 // 6 -> 0x14464f560). Each has a one-slot vtable (the deleting dtor). Layouts from the allocation sites (SendBatch 0x144678870 / 0x1446784e0,
 // receive 0x144670150 cases 3..6) and the serializers. Names INFERRED.
 
-// Element of FNetVarMessage3::Unknown20: 8 bytes, zeroed on read (0x144643920: per element Ar << uint16, Ar << 4 bytes through the int32 byte-swap
-// helper 0x1411243a0). The 4-byte field's type (int32 / uint32 / float serialize identically) and both roles are unknown.
+// Element of FNetVarMessage3::Unknown20: 8 bytes, zeroed on read (0x144643920: per element Ar << uint16, Ar << int32 through the byte-swap
+// helper 0x1411243a0). (mc helper #52) Built by the gap walk 0x144648490: a run of Count unused linked record indices starting at Start
+// (NetVarCollectIndexGaps, UNetVarSystem.cpp). Names INFERRED.
 struct FNetVarMessage3Entry
 {
-	uint16 Unknown00 = 0; // +0x00
-	int32 Unknown04 = 0;  // +0x04
+	uint16 Unknown00 = 0; // +0x00 first skipped index (Start)
+	int32 Unknown04 = 0;  // +0x04 number of skipped indices (Count)
 
 	friend FArchive& operator<<(FArchive& Ar, FNetVarMessage3Entry& Entry)
 	{
@@ -151,8 +172,27 @@ struct FNetVarMessage3Entry
 	}
 };
 
-// Code 3: Malloc 0x40, vtable 0x1480238A8 (receive case 0x1446702fd zeroes +0x10..+0x3F). Sender not identified (one of the 9 callers of
-// 0x1446782d0). TODO(ida 0x1446782d0 callers): roles of the fields.
+// (mc helper #52) One entry of a snapshot's parent overrides (FNetVarStoreData::ParentOverrides): stride 32, serialized by the TArray operator<<
+// 0x144643be0 (both directions; element = uint16, FString, uint16). Built by FNetVarStoreInstance::MakeSnapshotMessage 0x144666b70, read by
+// ApplySnapshot 0x144672820. Names INFERRED.
+struct FNetVarSnapshotOverride
+{
+	uint16 ChildIndex = 0;     // +0x00 the override map key (a linked record index of this store)
+	FString InstanceName;      // +0x08 the name of the instance that owns the override target's store
+	uint16 TargetIndex = 0;    // +0x18 the target's linked record index (FNetVarId::Local.Index)
+
+	friend FArchive& operator<<(FArchive& Ar, FNetVarSnapshotOverride& Entry)
+	{
+		Ar << Entry.ChildIndex;
+		Ar << Entry.InstanceName; // 0x140fbec70
+		Ar << Entry.TargetIndex;
+		return Ar;
+	}
+};
+
+// Code 3: Malloc 0x40, vtable 0x1480238A8 (receive case 0x1446702fd zeroes +0x10..+0x3F). (mc helper #52) The instance SNAPSHOT: built by
+// FNetVarStoreInstance::MakeSnapshotMessage 0x144666b70 for each instance when the server endpoint gets message 1 (HandleMessage10 0x1446776b0),
+// applied on the client by FNetVarStoreInstance::ApplySnapshot 0x144672820 (HandleMessage11 0x144672c90). Field names kept for the asserts.
 class NETVARS_API FNetVarMessage3 : public FNetVarMessage
 {
 public:
@@ -168,16 +208,17 @@ public:
 		return Ar;
 	}
 
-	uint16 Unknown10 = 0;                     // +0x10
-	uint64 Unknown18 = 0;                     // +0x18
-	TArray<FNetVarMessage3Entry> Unknown20;   // +0x20
-	TArray<uint8> Unknown30;                  // +0x30
+	uint16 Unknown10 = 0;                     // +0x10 FNetVarStoreInstance::Id (key of UNetVarSystem::InstancesById on the client)
+	uint64 Unknown18 = 0;                     // +0x18 FNetVarStoreInstance::Unknown2C, sign-extended (0x144666b70); not read by ApplySnapshot
+	TArray<FNetVarMessage3Entry> Unknown20;   // +0x20 the unused linked index runs (0x144648490)
+	TArray<uint8> Unknown30;                  // +0x30 TArray<FNetVarSnapshotOverride>, then the root node (NetVarSerializeNode)
 };
 
 // Code 4: opens a batch. Malloc 0x20, vtable 0x1476BF020 (dtor 0x140f9a6f0, sized Free 0x20).
 class NETVARS_API FNetVarBatchBeginMessage : public FNetVarMessage
 {
 public:
+	FNetVarBatchBeginMessage() { Code = 4; } // (mc helper #52) receive case 4 0x144670358: +0x10 / +0x18 zeroed
 	FNetVarBatchBeginMessage(uint64 InUnknown00, uint64 InBatchId) : Unknown00(InUnknown00), BatchId(InBatchId) { Code = 4; }
 
 	// 0x14464f490
@@ -196,6 +237,7 @@ public:
 class NETVARS_API FNetVarBatchEndMessage : public FNetVarMessage
 {
 public:
+	FNetVarBatchEndMessage() { Code = 5; } // (mc helper #52) receive case 5 0x1446703a3: +0x10 zeroed
 	explicit FNetVarBatchEndMessage(uint64 InBatchId) : BatchId(InBatchId) { Code = 5; }
 
 	uint64 BatchId = 0; // +0x10
@@ -205,6 +247,7 @@ public:
 class NETVARS_API FNetVarOpMessage : public FNetVarMessage
 {
 public:
+	FNetVarOpMessage() { Code = 6; } // (mc helper #52) receive case 6 0x14467042d: +0x10 / +0x18..+0x2F / +0x30 zeroed
 	FNetVarOpMessage(uint8 InKind, TArray<uint8>&& InData, uint64 InBatchId, uint16 InInstanceId)
 		: Kind(InKind), Data(MoveTemp(InData)), BatchId(InBatchId), InstanceId(InInstanceId) { Code = 6; }
 
@@ -269,6 +312,10 @@ public:
 class NETVARS_API FNetVarEndpoint
 {
 public:
+	// Non-copyable (owns IncomingBatches); needed because NETVARS_API instantiates every special member of an exported class.
+	FNetVarEndpoint() = default;
+	FNetVarEndpoint(const FNetVarEndpoint&) = delete;
+	FNetVarEndpoint& operator=(const FNetVarEndpoint&) = delete;
 	virtual ~FNetVarEndpoint() {}
 	virtual void UnknownVirtual1() {} // slot 1, 0x140f9a450 (empty)
 	virtual void UnknownVirtual2() {} // slot 2, 0x140f9a450 (empty)
@@ -292,9 +339,9 @@ public:
 	virtual void SendBatch(TUniquePtr<FNetVarBatch> Batch) = 0;
 
 	UNetVarSystem* System = nullptr; // +0x08 set by UNetVarSystem::CreateEndpoint 0x144668680 right after construction
-	// +0x10 a TSet/TMap (0x50 bytes: shipping ctor writes MaxBits 0x80 at +0x3C and FirstFreeIndex -1 at +0x40; client dtor 0x144650700 runs
-	// 0x1446605c0 on it). TODO(ida 0x144650700): element type unknown, so it stays zeroed bytes (not the exact empty-set state).
-	uint8 Unknown10[0x50] = {}; // +0x10
+	// +0x10 (mc helper #52) batches being received, by BatchId (pair stride 24: uint64 key, owning pointer, hash links; hash = GetTypeHash(uint64)).
+	// HandleMessage7 adds, HandleMessage9 appends ops, HandleMessage8 takes and applies. The client dtor's 0x1446605c0 is this map's dtor. Name INFERRED.
+	TMap<uint64, TUniquePtr<FNetVarIncomingBatch>> IncomingBatches; // +0x10
 	// +0x60 ids of batches sent and not yet applied back (client SendBatch 0x1446784e0 adds at +0x68 Num; ApplyBatch removes, TArray<8-byte>::Remove
 	// 0x1411f7970). Name INFERRED.
 	TArray<uint64> PendingBatchIds; // +0x60
@@ -316,7 +363,8 @@ public:
 
 	TArray<FNetVarConnection*> Connections;                                 // +0x70 owned (deleted by the dtor 0x1446509a0)
 	TMap<APlayerController*, FNetVarConnection*> ConnectionsByController;   // +0x80
-	TArray<FNetVarConnection*> Unknown0D0;                                  // +0xD0 TODO(ida 0x144675540): adder unknown (RemoveConnection removes from it)
+	// +0xD0 (mc helper #52) connections that were sent the snapshot (added at the end of HandleMessage10 0x1446776b0); SendBatch's default targets.
+	TArray<FNetVarConnection*> Unknown0D0;                                  // +0xD0
 };
 
 // The client endpoint (shipping sizeof 0x78, vtable 0x1480238B8; UNetVarSystem +0x1A8).

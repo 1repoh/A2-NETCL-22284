@@ -15,6 +15,8 @@
 // NOTE:   clones 0x1447052e0 / 0x1447058d0 (trackers 0x1446bc830 / 0x1447138d0 are stats stubs like the others); the Type6 and Vector3/Rotation
 // NOTE:   value entries (0x1446594b0, 0x144659730); the serialize-with-name table D5F0 and the value table D610 with the name encoder 0x14471ee60,
 // NOTE:   the object value writer 0x144660860, NetVarWriteValue 0x144662cc0 and NetVarSerializeNode 0x1446628d0 (send path, NetVarEndpoint.cpp).
+// NOTE: (mc helper #52) Receive side: the object/array reader 0x144659560, the deserialize table D5E0 (8 entries 0x144708aa0..0x1447091a0),
+// NOTE:   NetVarReadName 0x14471cf60, NetVarMakeDefaultBytesNode 0x14470e080 (+ GNetVarDefaultBytes), value-less Vector3/Rotation ctors.
 #include "NetworkedVariable.h"
 #include "NetVarStore.h"
 #include "NetVarSubscriptionRegistry.h"
@@ -50,11 +52,68 @@ static void NetVarRead_String(FNetVarReadContext* Context, FNetworkedVariable* N
 	*Context->Ar << static_cast<FNetworkedString*>(Node)->Value;
 }
 
-// Object/Array 0x1447094e0 -> 0x144659560, Type6 0x144709360 -> 0x1446594b0 (real since mc helper #48: FNetworkedBytes), Vector3/Rotation
-// 0x144709770 -> 0x144659730. TODO(ida 0x144659560 / 0x144659730): not reconstructed; these entries read nothing.
+// (mc helper #52) 0x14957D5E0, see NetVarStore.h. Defined ahead of its first user (the object reader below).
+TArray<FNetVarDeserializeFn> GNetVarDeserializeFns = { nullptr };
+
+// Object/Array 0x1447094e0 -> 0x144659560 (mc helper #52; decomp scratchpad\mc52\a1.c:674): int32 child count, then per child its type byte,
+// the type's deserializer (a bad type sets the archive error and leaves a null child), Children.Add and ChildIndices.Add(Name, index).
+// Type6 0x144709360 -> 0x1446594b0 (real since mc helper #48: FNetworkedBytes), Vector3/Rotation 0x144709770 -> 0x144659730.
 static void NetVarRead_Object(FNetVarReadContext* Context, FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144659560)
+	FNetworkedObjectBase* Object = static_cast<FNetworkedObjectBase*>(Node);
+	int32 NumChildren = 0;
+	*Context->Ar << NumChildren; // byte-swap path 0x1411243a0
+	for (int32 ChildNum = 0; ChildNum < NumChildren; ++ChildNum)
+	{
+		uint8 Type;
+		*Context->Ar << Type; // vslot 46
+		FNetVarNodePtr Child;
+		if (Type < GNetVarDeserializeFns.Num() && Type != 0) // 0x14957D5E8
+		{
+			Child = GNetVarDeserializeFns[Type](Context);
+		}
+		else
+		{
+			Context->Ar->SetError(); // 0x141125570
+		}
+		const FName ChildName = Child->Name;                          // +0x30, read unchecked (a null child crashes, as in shipping)
+		const int32 ChildIndex = Object->Children.Add(MoveTemp(Child)); // +0x88
+		Object->ChildIndices.Add(ChildName, ChildIndex);              // +0x38, Emplace 0x141031ca0
+	}
+}
+
+// 0x14465b360 (mc helper #52; decomp scratchpad\mc52\f1.c:1)
+FNetVarNodePtr NetVarDeserializeNode(FArchive& Ar)
+{
+	FNetVarReadContext Context; // bUseNameTable = 1 (0x1410204b0 is part of its map init)
+	Context.Ar = &Ar;
+	Ar << Context.Names; // 0x140fd3c30
+	uint8 Type;
+	*Context.Ar << Type;
+	if (Type < GNetVarDeserializeFns.Num() && Type != 0) // 0x14957D5E8
+	{
+		return GNetVarDeserializeFns[Type](&Context);
+	}
+	Context.Ar->SetError(); // 0x141125570
+	return FNetVarNodePtr();
+}
+
+// 0x14471cf60 (mc helper #52; decomp scratchpad\mc52\e1.c:1)
+void NetVarReadName(FNetVarReadContext* Context, FString& Name)
+{
+	if (Context->bUseNameTable)
+	{
+		uint16 NameIndex = 0;
+		*Context->Ar << NameIndex;
+		if (NameIndex < Context->Names.Num())
+		{
+			Name = FStringView(Context->Names[NameIndex]); // 0x140fc1250 (range assign)
+		}
+	}
+	else
+	{
+		*Context->Ar << Name; // 0x140fbec70
+	}
 }
 static void NetVarRead_Type6(FNetVarReadContext* Context, FNetworkedVariable* Node)
 {
@@ -192,6 +251,84 @@ static void NetVarSerialize_Vector(FNetVarReadContext* Context, FNetworkedVariab
 	NetVarRead_Vector(Context, Node); // 0x144659730
 }
 
+// (mc helper #52) 0x14957D5E0 entries (decomp scratchpad\mc52\c1.c:1414..1755). Each starts the same way (inlined): an empty FString, the name
+// read 0x14471cf60, then FName(Len, Chars, FNAME_Add) (0x141139f60, Len = Num - 1 or 0); the temp string is freed at the end.
+static FORCEINLINE FName NetVarReadNodeName(FNetVarReadContext* Context, FString& NameString)
+{
+	NetVarReadName(Context, NameString); // 0x14471cf60
+	return FName(NameString.Len(), NameString.GetCharArray().GetData(), FNAME_Add); // 0x141139f60
+}
+static FNetVarNodePtr NetVarDeserialize_Object(FNetVarReadContext* Context) // 0x144708e10
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedObject* Node = new FNetworkedObject(Name); // Malloc 0xA0, ctor 0x14464b970
+	NetVarTrackObjectAllocation(Node);                   // 0x144648020 (called with the result either way)
+	NetVarRead_Object(Context, Node);                    // 0x144659560
+	return FNetVarNodePtr(Node);
+}
+static FNetVarNodePtr NetVarDeserialize_Bool(FNetVarReadContext* Context) // 0x144708c90
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedBool* Node = new FNetworkedBool(Name, GNetVarDefaultBool); // Malloc 0x40, type 2, +0x3C = 0, byte 0x149C08270
+	NetVarTrackBoolAllocation(Node);                                     // 0x144647ed0
+	NetVarRead_Bool(Context, Node);                                      // 0x1446594d0
+	return FNetVarNodePtr(Node);
+}
+static FNetVarNodePtr NetVarDeserialize_Number(FNetVarReadContext* Context) // 0x144708aa0
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedNumber* Node = new FNetworkedNumber(Name, GNetVarDefaultNumber); // Malloc 0x48, type 3, qword +0x3C = 0, dword 0x14957CA00
+	NetVarTrackNumberAllocation(Node);                                         // 0x144647db0
+	NetVarRead_Number(Context, Node);                                          // 0x144659460
+	return FNetVarNodePtr(Node);
+}
+static FNetVarNodePtr NetVarDeserialize_String(FNetVarReadContext* Context) // 0x144708c00
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetVarNodePtr Node = NetVarMakeStringNode(Name); // 0x144643350 (out of line here)
+	NetVarRead_String(Context, Node.Get());           // 0x1446594c0
+	return Node;
+}
+static FNetVarNodePtr NetVarDeserialize_Array(FNetVarReadContext* Context) // 0x144708d60
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedArray* Node = new FNetworkedArray(Name); // Malloc 0xA0, ctor 0x14464b910
+	NetVarTrackArrayAllocation(Node);                  // 0x144647f60
+	NetVarRead_Object(Context, Node);                  // 0x144659560
+	return FNetVarNodePtr(Node);
+}
+static FNetVarNodePtr NetVarDeserialize_Type6(FNetVarReadContext* Context) // 0x144708b70
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetVarNodePtr Node = NetVarMakeDefaultBytesNode(Name); // 0x14470e080
+	NetVarRead_Type6(Context, Node.Get());                  // 0x1446594b0
+	return Node;
+}
+static FNetVarNodePtr NetVarDeserialize_Vector3(FNetVarReadContext* Context) // 0x1447091a0
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedVector3* Node = new FNetworkedVector3(Name); // Malloc 0x50, type 7, vtable 0x148020950 (value not initialised)
+	NetVarTrackVector3Allocation(Node);                    // 0x1446480e0
+	NetVarRead_Vector(Context, Node);                      // 0x144659730
+	return FNetVarNodePtr(Node);
+}
+static FNetVarNodePtr NetVarDeserialize_Rotation(FNetVarReadContext* Context) // 0x1447090d0
+{
+	FString NameString;
+	const FName Name = NetVarReadNodeName(Context, NameString);
+	FNetworkedRotation* Node = new FNetworkedRotation(Name); // Malloc 0x50, type 8, vtable 0x14804FB68 (value not initialised)
+	NetVarTrackRotationAllocation(Node);                     // 0x1447138d0
+	NetVarRead_Vector(Context, Node);                        // 0x144659730 (shared with Vector3)
+	return FNetVarNodePtr(Node);
+}
+
 uint8 GNetVarTypeId_Object = 1;   // 0x14957C9E8 (.data 1), reassigned by the object registrar 0x1447102d0 at 0x1447106f4
 uint8 GNetVarTypeId_Bool = 2;     // 0x14957CD60 (.data 2), registrar 0x14470fa50
 uint8 GNetVarTypeId_Number = 3;   // 0x14957CD61 (.data 3), registrar 0x14470ed90
@@ -324,6 +461,26 @@ FNetworkedRotation::FNetworkedRotation(const FName& InName, const FRotator& InVa
 	: FNetworkedVariable(InName, 8)
 	, Value(InValue)
 {
+}
+
+// (mc helper #52) inlined in the deserializers 0x1447091a0 / 0x1447090d0: base ctor + vtable only (FVector / FRotator default ctors leave the value unset)
+FNetworkedVector3::FNetworkedVector3(const FName& InName)
+	: FNetworkedVariable(InName, 7)
+{
+}
+FNetworkedRotation::FNetworkedRotation(const FName& InName)
+	: FNetworkedVariable(InName, 8)
+{
+}
+
+TArray<uint8> GNetVarDefaultBytes; // 0x149C084F0 (mc helper #52)
+
+// 0x14470e080 (mc helper #52; decomp scratchpad\mc52\e1.c:48)
+FNetVarNodePtr NetVarMakeDefaultBytesNode(const FName& InName)
+{
+	FNetworkedBytes* Node = new FNetworkedBytes(InName, GNetVarDefaultBytes); // Malloc 0x50 (null-checked), type 6, vtable 0x14804BDA0
+	NetVarTrackBytesAllocation(Node);                                         // 0x1446bc830
+	return FNetVarNodePtr(Node);
 }
 
 // 0x14465c730 (no null check in shipping; the deleter checks)
@@ -615,8 +772,8 @@ static void NetVarDestroyNode_Rotation(FNetworkedVariable* Node)
 }
 
 // One registrar per type. TODO(ida <registrar>): the leading profiler-name call and the other pushes of the matrix above (D5D0, D580 map,
-// D5E0, profiler FString, CD20, CD30, CD40, CD00, D620, D630). Reconstructed: destroy (D570), clone (CD10, mc #39), serialize-with-name (D5F0) and
-// value (D610) (mc #48), read (D600), property update (CD50)
+// profiler FString, CD20, CD30, CD40, CD00, D620, D630). Reconstructed: destroy (D570), clone (CD10, mc #39), serialize-with-name (D5F0) and
+// value (D610) (mc #48), deserialize (D5E0, mc #52), read (D600), property update (CD50)
 // and has-children (0x149C08480, last push before the id), in shipping push order.
 
 // 0x1447102d0
@@ -625,6 +782,7 @@ static void NetVarRegisterType_Object()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Object);
 	GNetVarCloneFns.Add(&NetVarClone_Object);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Object); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Object); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarSerializeObjectValue); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Object);                      // 0x1447094e0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
@@ -638,6 +796,7 @@ static void NetVarRegisterType_Bool()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Bool);
 	GNetVarCloneFns.Add(&NetVarClone_Bool);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Bool); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Bool); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_Bool); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Bool);                        // 0x144709460
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
@@ -651,6 +810,7 @@ static void NetVarRegisterType_Number()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Number);
 	GNetVarCloneFns.Add(&NetVarClone_Number);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Number); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Number); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_Number); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Number);                      // 0x144709300
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
@@ -664,6 +824,7 @@ static void NetVarRegisterType_String()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_String);
 	GNetVarCloneFns.Add(&NetVarClone_String);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_String); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_String); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_String); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_String);                      // 0x1447093c0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
@@ -677,6 +838,7 @@ static void NetVarRegisterType_Array()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Array);
 	GNetVarCloneFns.Add(&NetVarClone_Array);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Object); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Array); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarSerializeObjectValue); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Object);                      // 0x1447094e0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
@@ -690,6 +852,7 @@ static void NetVarRegisterType_Type6()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Type6);
 	GNetVarCloneFns.Add(&NetVarClone_Type6);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Type6); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Type6); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_Type6); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Type6);                       // 0x144709360
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
@@ -703,6 +866,7 @@ static void NetVarRegisterType_Vector3()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Vector3);
 	GNetVarCloneFns.Add(&NetVarClone_Vector3);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Vector); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Vector3); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_Vector); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Vector);                      // 0x144709770
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
@@ -716,6 +880,7 @@ static void NetVarRegisterType_Rotation()
 	GNetVarDestroyFns.Add(&NetVarDestroyNode_Rotation);
 	GNetVarCloneFns.Add(&NetVarClone_Rotation);  // 0x14957CD10 (mc helper #39)
 	GNetVarSerializeFns.Add(&NetVarSerialize_Vector); // 0x14957D5F0 (mc helper #48)
+	GNetVarDeserializeFns.Add(&NetVarDeserialize_Rotation); // 0x14957D5E0 (mc helper #52)
 	GNetVarValueFns.Add(&NetVarRead_Vector); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Vector);                      // 0x144709770
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
