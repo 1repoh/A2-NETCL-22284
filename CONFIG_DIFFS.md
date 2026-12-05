@@ -15,7 +15,6 @@ The shipping file is kept VERBATIM, and a marked block is appended at the end; l
 | D2 | [AssetRegistry] LoadCookedPackagesWithoutAssetData | default | False | stops the editor sync-loading every cooked package that lacks an IsAsset export during the startup scan |
 | D3 | +ClassRedirects ReplicationGraphNode_GridSpatialization3D -> /Script/A2EngineFork | none | added | shipping's forked engine class lives in our A2EngineFork module |
 | D4 | [DevOptions.Shaders] NumUnusedShaderCompilingThreads | default | 8 | A2ViewerAids (Maya): 12 ShaderCompileWorkers ran out of memory on this machine (editor-only) |
-| D5 | AndroidFileServerRuntimeSettings SecurityToken | AC8B...10E (shipping) | BDBF...BE | the token the A2Project editor generated; kept by Boss order (editor-only setting) |
 
 Earlier project overrides that are now DROPPED, because shipping covers them:
 - vr.InstancedStereo=True: shipping already sets it.
@@ -42,5 +41,5 @@ Earlier project overrides that are now DROPPED, because shipping covers them:
 
 ## Incident: full21 regen overwrote DefaultEngine.ini (restored 2026-12-05)
 - The plugin-move regen replaced DefaultEngine.ini with genproject's pre-parity 49-line file. vr.InstancedStereo was lost, and Maya's editor61 crashed at frame 0.
-- The file was restored as shipping VERBATIM (lines 1-1505, byte-checked) + the D1-D4 block + D5. The clobbered copy is kept at C:/RE/A2/config_clobbered_full21.ini.
+- The file was restored as shipping VERBATIM (lines 1-1505, byte-checked) + the D1-D4 block. (A D5 that kept the editor's AndroidFileServer token was dropped by Boss order: the shipping token is used.) The clobbered copy is kept at C:/RE/A2/config_clobbered_full21.ini.
 - regen.py now NEVER writes Config/.
