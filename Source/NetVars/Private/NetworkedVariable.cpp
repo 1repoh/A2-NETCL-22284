@@ -33,6 +33,8 @@ TArray<FNetVarReadFn> GNetVarReadFns = { nullptr };
 
 // (mc helper #39) 0x14957CD10: per-type clone functions (extern in NetworkedVariable.h). { nullptr } like the tables above (.data Num = 1).
 TArray<FNetVarCloneFn> GNetVarCloneFns = { nullptr };
+TArray<FNetVarEqualFn> GNetVarEqualFns = { nullptr };   // 0x14957CD20 (mc helper #56)
+TArray<FNetVarAssignFn> GNetVarAssignFns = { nullptr }; // 0x14957CD30 (mc helper #56)
 
 // Bool 0x144709460 -> 0x1446594d0: FArchive bool read (fast path 4 bytes, else Serialize 4 + error 0x141125570 when > 1) into +0x38.
 static void NetVarRead_Bool(FNetVarReadContext* Context, FNetworkedVariable* Node)
@@ -683,6 +685,111 @@ static FNetVarNodePtr NetVarClone_Rotation(const FNetworkedVariable* Node)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// (mc helper #56) Equality (0x14957CD20) and assignment (0x14957CD30) entries (decomp scratchpad\mc56\a1.c:700-898)
+// ---------------------------------------------------------------------------------------------------------------------
+
+// 0x144705bb0 (Object and Array): same child count, then per child (in Children order) same type byte, same FName and an equal value.
+static bool NetVarEqual_Object(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	const FNetworkedObjectBase* ObjectA = static_cast<const FNetworkedObjectBase*>(A);
+	const FNetworkedObjectBase* ObjectB = static_cast<const FNetworkedObjectBase*>(B);
+	if (ObjectA->Children.Num() != ObjectB->Children.Num()) // +0x90
+	{
+		return false;
+	}
+	for (int32 Index = 0; Index < ObjectA->Children.Num(); ++Index)
+	{
+		const FNetworkedVariable* ChildA = ObjectA->Children[Index].Get();
+		const FNetworkedVariable* ChildB = ObjectB->Children[Index].Get();
+		if (ChildA->Type != ChildB->Type || ChildA->Name != ChildB->Name // byte +0x18, FName +0x30
+			|| ChildA->Type >= GNetVarEqualFns.Num() || !GNetVarEqualFns[ChildA->Type](ChildA, ChildB))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+// 0x144705ba0
+static bool NetVarEqual_Bool(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedBool*>(A)->Value == static_cast<const FNetworkedBool*>(B)->Value; // byte +0x38
+}
+
+// 0x144705af0
+static bool NetVarEqual_Number(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedNumber*>(B)->Value == static_cast<const FNetworkedNumber*>(A)->Value; // float +0x38 (ucomiss)
+}
+
+// 0x144705b50: the inlined FString == (Num compare, then Stricmp 0x140ff44f0).
+static bool NetVarEqual_String(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedString*>(A)->Value == static_cast<const FNetworkedString*>(B)->Value;
+}
+
+// 0x144705b10: the inlined TArray<uint8> == (Num compare, then memcmp).
+static bool NetVarEqual_Type6(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedBytes*>(A)->Value == static_cast<const FNetworkedBytes*>(B)->Value;
+}
+
+// 0x144705d30 (Vector3; COMDAT-shared with the Rotation entry): three doubles at +0x38/+0x40/+0x48 compared.
+static bool NetVarEqual_Vector(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedVector3*>(B)->Value == static_cast<const FNetworkedVector3*>(A)->Value;
+}
+
+// 0x144705d30 (Rotation; same folded body as NetVarEqual_Vector).
+static bool NetVarEqual_Rotation(const FNetworkedVariable* A, const FNetworkedVariable* B)
+{
+	return static_cast<const FNetworkedRotation*>(B)->Value == static_cast<const FNetworkedRotation*>(A)->Value;
+}
+
+// 0x140f9a450 (Object and Array): the shared empty function.
+static void NetVarAssign_Object(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+}
+
+// 0x144708250
+static void NetVarAssign_Bool(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	static_cast<FNetworkedBool*>(Dest)->Value = static_cast<const FNetworkedBool*>(Src)->Value;
+}
+
+// 0x144708160 (dword copy)
+static void NetVarAssign_Number(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	static_cast<FNetworkedNumber*>(Dest)->Value = static_cast<const FNetworkedNumber*>(Src)->Value;
+}
+
+// 0x1447081f0: copy of the source (0x140fbd730), range assign of the copy (0x140fc1250), copy freed (as NetVarSetString).
+static void NetVarAssign_String(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	const FString Copy = static_cast<const FNetworkedString*>(Src)->Value;
+	static_cast<FNetworkedString*>(Dest)->Value = FStringView(Copy);
+}
+
+// 0x144708170: copy of the source array (ResizeForCopy 0x140fcc1a0 + memcpy), moved into the destination (0x141cf1430).
+static void NetVarAssign_Type6(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	TArray<uint8> Copy = static_cast<const FNetworkedBytes*>(Src)->Value;
+	static_cast<FNetworkedBytes*>(Dest)->Value = MoveTemp(Copy);
+}
+
+// 0x1447082e0 (Vector3; COMDAT-shared with the Rotation entry): 24-byte copy of +0x38.
+static void NetVarAssign_Vector(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	static_cast<FNetworkedVector3*>(Dest)->Value = static_cast<const FNetworkedVector3*>(Src)->Value;
+}
+
+// 0x1447082e0 (Rotation; same folded body).
+static void NetVarAssign_Rotation(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
+{
+	static_cast<FNetworkedRotation*>(Dest)->Value = static_cast<const FNetworkedRotation*>(Src)->Value;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Static-init type registration
 // ---------------------------------------------------------------------------------------------------------------------
 // Each registrar pushes one entry per type into parallel per-type tables (indexed by the type id) and then assigns the id from
@@ -772,7 +879,7 @@ static void NetVarDestroyNode_Rotation(FNetworkedVariable* Node)
 }
 
 // One registrar per type. TODO(ida <registrar>): the leading profiler-name call and the other pushes of the matrix above (D5D0, D580 map,
-// profiler FString, CD20, CD30, CD40, CD00, D620, D630). Reconstructed: destroy (D570), clone (CD10, mc #39), serialize-with-name (D5F0) and
+// profiler FString, CD40, CD00, D620, D630). Reconstructed: equality (CD20) and assignment (CD30) (mc #56), destroy (D570), clone (CD10, mc #39), serialize-with-name (D5F0) and
 // value (D610) (mc #48), deserialize (D5E0, mc #52), read (D600), property update (CD50)
 // and has-children (0x149C08480, last push before the id), in shipping push order.
 
@@ -786,6 +893,8 @@ static void NetVarRegisterType_Object()
 	GNetVarValueFns.Add(&NetVarSerializeObjectValue); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Object);                      // 0x1447094e0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
+	GNetVarEqualFns.Add(&NetVarEqual_Object); // 0x14957CD20 0x144705bb0 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Object); // 0x14957CD30 0x140f9a450 (mc helper #56)
 	GNetVarTypeHasChildren.Add(true);                                   // 0x1447106e9
 	GNetVarTypeId_Object = GNetVarNextTypeId++;
 }
@@ -800,6 +909,8 @@ static void NetVarRegisterType_Bool()
 	GNetVarValueFns.Add(&NetVarRead_Bool); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Bool);                        // 0x144709460
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_Bool); // 0x14957CD20 0x144705ba0 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Bool); // 0x14957CD30 0x144708250 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470fe69
 	GNetVarTypeId_Bool = GNetVarNextTypeId++;
 }
@@ -814,6 +925,8 @@ static void NetVarRegisterType_Number()
 	GNetVarValueFns.Add(&NetVarRead_Number); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Number);                      // 0x144709300
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_Number); // 0x14957CD20 0x144705af0 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Number); // 0x14957CD30 0x144708160 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470f1a9
 	GNetVarTypeId_Number = GNetVarNextTypeId++;
 }
@@ -828,6 +941,8 @@ static void NetVarRegisterType_String()
 	GNetVarValueFns.Add(&NetVarRead_String); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_String);                      // 0x1447093c0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_String); // 0x14957CD20 0x144705b50 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_String); // 0x14957CD30 0x1447081f0 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470fa29
 	GNetVarTypeId_String = GNetVarNextTypeId++;
 }
@@ -842,6 +957,8 @@ static void NetVarRegisterType_Array()
 	GNetVarValueFns.Add(&NetVarSerializeObjectValue); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Object);                      // 0x1447094e0
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
+	GNetVarEqualFns.Add(&NetVarEqual_Object); // 0x14957CD20 0x144705bb0 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Object); // 0x14957CD30 0x140f9a450 (mc helper #56)
 	GNetVarTypeHasChildren.Add(true);                                   // 0x1447102a9
 	GNetVarTypeId_Array = GNetVarNextTypeId++;
 }
@@ -856,6 +973,8 @@ static void NetVarRegisterType_Type6()
 	GNetVarValueFns.Add(&NetVarRead_Type6); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Type6);                       // 0x144709360
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_Type6); // 0x14957CD20 0x144705b10 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Type6); // 0x14957CD30 0x144708170 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470f5e9
 	GNetVarTypeId_Type6 = GNetVarNextTypeId++;
 }
@@ -870,6 +989,8 @@ static void NetVarRegisterType_Vector3()
 	GNetVarValueFns.Add(&NetVarRead_Vector); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Vector);                      // 0x144709770
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_Vector); // 0x14957CD20 0x144705d30 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Vector); // 0x14957CD30 0x1447082e0 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x144710f69
 	GNetVarTypeId_Vector3 = GNetVarNextTypeId++;
 }
@@ -884,6 +1005,8 @@ static void NetVarRegisterType_Rotation()
 	GNetVarValueFns.Add(&NetVarRead_Vector); // 0x14957D610 (mc helper #48)
 	GNetVarReadFns.Add(&NetVarRead_Vector);                      // 0x144709770
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
+	GNetVarEqualFns.Add(&NetVarEqual_Rotation); // 0x14957CD20 0x144705d30 (mc helper #56)
+	GNetVarAssignFns.Add(&NetVarAssign_Rotation); // 0x14957CD30 0x1447082e0 (mc helper #56)
 	GNetVarTypeHasChildren.Add(false);                                 // 0x144710b29
 	GNetVarTypeId_Rotation = GNetVarNextTypeId++;
 }

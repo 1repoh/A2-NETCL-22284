@@ -111,6 +111,9 @@ public:
 	FNetVarSubscriptionHandle Register(UObject* Listener, const FNetVarId& Id, FNetVarSubscription* Subscription);
 	// 0x14467c280 (Handle by value: the callee destroys it). Releases a handle returned by Register.
 	void Unregister(UObject* Listener, FNetVarSubscriptionHandle Handle);
+	// (mc helper #56) 0x14467be90 (12 callers): every handle Listener holds is released (copy of its handle set, Unregister per handle), then
+	// its ListenerHandles entry is removed. Listeners are only hashed (PointerHash), never dereferenced: TNetVarMapWatcher passes itself.
+	void UnregisterAll(UObject* Listener);
 	// 0x14465d010: the store's change notification for node {1, Index}. Callers (TODO(ida)): 0x14466e740, 0x14466f740, 0x14467c580.
 	void NotifyPropertyChanged(FNetVarStore* Store, uint16 Index);
 	// 0x1446684a0: same dispatch for an id, with flag true (the value-type update then does nothing). Caller (TODO(ida)): 0x144670e40.

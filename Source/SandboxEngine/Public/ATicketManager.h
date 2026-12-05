@@ -115,6 +115,10 @@ public:
 	// (mc helper #45) shipping global 0x149C09EF8 (atexit 0x1472B17D0): RunTicketManagerTests executes it. Bound by the A2 module
 	// (UTicketManagerSpawnerComponent ctor 0x14538C7C0). Name INFERRED.
 	static TDelegate<bool(ATicketManager*)> TicketManagerTestsDelegate;
+	// (mc #55) 0x14471B130 (not a UFUNCTION; 5 callers, among them the A2 ticket-manager test 0x1453BBE90). Verifies a holder that
+	// already has a ticket (CurrentTicket <= RequiredTicket and != -1) on TeamIndex, or moves an already-verified holder to TeamIndex.
+	// Name INFERRED.
+	bool CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 TeamIndex, bool bCheckOverlapping, bool bSilent);
 
 	UFUNCTION()
 	void AddToTicketHolders(TScriptInterface<ITicketHolder> Pawn); // thunk 0x1446ac310

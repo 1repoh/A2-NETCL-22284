@@ -82,6 +82,10 @@ public:
 	// deletes Source (vslot 0, flag 1). Called by MakeStateRecord 0x14466b640 only.
 	explicit FNetVarStateRecord(FNetVarObjectRecord* Source);
 
+	// (mc helper #56) 0x144663fc0 (this, Name by value, &OutPendingIndex): PendingAddsByName lookup; true (and OutPendingIndex set) only when the
+	// found pending index is also in PendingAddIds. Caller: FNetVarStoreData::ReplaceNode 0x14467d010. Name INFERRED.
+	bool FindPendingAdd(FName Name, uint16& OutPendingIndex) const;
+
 	// +0x70..+0xA0 four TArrays (only their storage is freed by 0x144650590). Names INFERRED.
 	TArray<uint16> StateChildIds;          // +0x70 linked children promoted to State records (MakeStateRecord 0x14466b640: word Add)
 	TArray<uint16> PendingRemoveIds;       // +0x80 linked children queued for removal (read by 0x144664330 as words into the kind-2 op). (mc helper #39)
@@ -171,7 +175,7 @@ struct FNetVarObservedChildKey
 // (mc helper #52) The observer at FNetVarStoreData +0x3B0: while one is attached, the store reports value replacements and child adds/removes
 // to it, keeping each changed value's original (serialized with NetVarWriteValue). Layout from its users: QueueReplacement 0x144651410,
 // the value setters (0x144651f00), UnqueueReplacement (0x144674e60), QueuePendingAdd 0x14467cca0 (+0x58 AddUnique), UnqueuePendingAdd
-// (0x144675d10). Never allocated by reconstructed code: TODO(ida 0x14464aeb0 / writer of FNetVarStoreData+0x3B0): owner, size beyond 0xB8 and
+// (0x144675d10). Never allocated by reconstructed code: TODO(ida 0x14464aeb0 / writer of FNetVarStoreData+0x3B0): owner, size beyond 0xC8 and
 // who reads the recorded changes. Names INFERRED.
 class NETVARS_API FNetVarStoreObserver
 {
@@ -192,6 +196,9 @@ public:
 	TMap<uint16, FNetVarObservedValue> Values;                       // +0x08 (Emplace 0x14463e310, Remove 0x144674b00)
 	TArray<FNetVarObservedAdd> AddedChildren;                        // +0x58 (AddUnique in 0x14467cca0, Add 0x1419aedf0)
 	TMap<FNetVarObservedChildKey, TArray<uint8>> RemovedChildren;    // +0x68 (Emplace 0x14463e110)
+	// (mc helper #56) +0xB8 linked indices queued for removal: Add in QueuePendingRemove 0x14467ce40 (0x1419aecb0 growth), every copy dropped
+	// by UnqueuePendingRemove 0x14467bc10 (inlined RemoveAll). Name INFERRED.
+	TArray<uint16> QueuedRemoves;                                     // +0xB8
 };
 
 // The store's data block = FNetVarStore +0x08 (store offset in brackets). `this` of 0x144672d60 / 0x14466d450. Never instantiated here (store ctor 0x14464aa00).
@@ -267,6 +274,38 @@ public:
 	// (mc helper #39) 0x14466e370 (this, ret, PendingIndex): FreePendingRecord, then takes the node out of PendingNodes (entry removed
 	// 0x144674c50). Name INFERRED.
 	FNetVarNodePtr TakePendingNode(uint16 PendingIndex);
+	// (mc helper #56) 0x14467d010 (this, &NewNode, Index, bRemoveMissing, &Exclude; NewNode and Exclude are by-value parameters the callee
+	// destroys): the store-level "replace node at linked index Index". The new node must have the linked node's type (else it is dropped).
+	// Value node: compared with the current value (the pending replacement's node when there is one; equality table 0x14957CD20); if different,
+	// the pending node is overwritten in place (observer report 0x144651f00 first, assignment table 0x14957CD30), or a new pending replacement is
+	// queued. Object: its children are taken out; each one not named in Exclude replaces the linked child of the same name (recursion), replaces
+	// a queued pending add of that name (ReplacePendingNode), or is queued as a new child (MakeStateRecord + QueuePendingAdd); with
+	// bRemoveMissing, linked children and queued adds whose names are in neither the new children nor Exclude are queued for removal /
+	// unqueued. Callers (15): TNetVarMapView::SetValues (UpdateTeamSizes 0x14472bf60, GenerateTeamDisplayStrings 0x144720790), UModuleStateLuaAPI
+	// Set*Variable, ... Name INFERRED.
+	void ReplaceNode(FNetVarNodePtr NewNode, uint16 Index, bool bRemoveMissing, TSet<FName> Exclude);
+	// (mc helper #56) 0x14467dd90 (same parameters, PendingIndex = a pool-0 index): ReplaceNode for a node that is still pending. Value node:
+	// assignment table only (no compare, no observer). Object (non-State record only): children matched by name are replaced recursively, the
+	// others added as pending children (0x14466d9c0); with bRemoveMissing, while PendingIndex is a pending add, its unmatched children are dropped
+	// from the record (ChildIds / ChildIndices) and unmarked (0x1446482f0). Name INFERRED.
+	void ReplacePendingNode(FNetVarNodePtr NewNode, uint16 PendingIndex, bool bRemoveMissing, TSet<FName> Exclude);
+	// (mc helper #56) 0x144665c00 (this, ret, Index): PendingReplacements.FindChecked(Index) (no miss handling in shipping). Name INFERRED.
+	FNetVarIndex GetPendingReplacement(uint16 Index) const;
+	// (mc helper #56) 0x14466a4c0 (this, Index): PendingRemoveIndices.Contains(Index). Name INFERRED.
+	bool IsPendingRemove(uint16 Index) const;
+	// (mc helper #56) 0x14467ce40 (this, ParentIndex, ChildIndex): queues linked child ChildIndex of ParentIndex for removal (unless already
+	// queued): its own State subtree's queued adds are dropped first (0x144674740), ParentIndex becomes a State record, the child goes into
+	// PendingRemoveIndices, the observer's QueuedRemoves and the parent's PendingRemoveIds. Name INFERRED.
+	void QueuePendingRemove(uint16 ParentIndex, uint16 ChildIndex);
+	// (mc helper #56) 0x14467bc10 (this, ParentIndex, ChildIndex): the inverse of QueuePendingRemove, then ReleaseIdleState(ParentIndex).
+	// Name INFERRED.
+	void UnqueuePendingRemove(uint16 ParentIndex, uint16 ChildIndex);
+	// (mc helper #56) 0x144674740 (this, Index): for a State record, recurses into a copy of StateChildIds, then (State record again) unqueues
+	// every queued add of a copy of PendingAddIds (0x1446744b0). Callers: QueuePendingRemove 0x14467ce40 and 1 more. Name INFERRED.
+	void UnqueueSubtreeAdds(uint16 Index);
+	// (mc helper #56) 0x14466d9c0 (this, ParentPendingIndex, ChildPendingIndex): when the pending parent is itself a queued add, the child and its
+	// pending subtree are marked as pending adds (0x144648570); then the pending link 0x1446525f0. Caller: ReplacePendingNode. Name INFERRED.
+	void AddPendingChildToPending(uint16 ParentPendingIndex, uint16 ChildPendingIndex);
 
 	TMap<FNetworkedVariable*, FNetVarRecord*> NodeRecords;  // +0x000 [+0x008] node -> record (Add 0x143fa7f20, PointerHash; pair stride 24)
 	TMap<uint16, FNetVarNodePtr> PendingNodes;              // +0x050 [+0x058] pending index -> owned node (Emplace 0x14463ea40, Remove 0x144674c50; stride 24)
@@ -284,7 +323,9 @@ public:
 	TSet<uint16> Unknown1D0;                                // +0x1D0 [+0x1D8] holds the root record index (Emplace 0x14463d670, element stride 12). TODO(ida 0x14464aeb0): role
 	// (mc helper #29) pending indices whose subtree was queued as an add (0x1446483e0: Contains 0x14466a440, then Add 0x14463d670). Name INFERRED.
 	TSet<uint16> PendingAddIndices;                         // +0x220 [+0x228]
-	uint8 Unknown270[0x2C0 - 0x270] = {};                   // +0x270 a TSet. TODO(ida 0x14464aeb0): types unknown
+	// (mc helper #56) linked child indices queued for removal (QueuePendingRemove 0x14467ce40: Add 0x14463d670; IsPendingRemove 0x14466a4c0;
+	// UnqueuePendingRemove 0x14467bc10: Remove 0x1411c8b00; element stride 12). Name INFERRED (was Unknown270).
+	TSet<uint16> PendingRemoveIndices;                      // +0x270 [+0x278]
 	// (bin0 helper #13) Pending value replacements, written by QueueReplacement 0x144651410 (the value setter 0x1446443b0's path). Names INFERRED.
 	TSet<uint16> PendingReplacementIndices;                 // +0x2C0 [+0x2C8] pending record indices (Add 0x14463d670, as Unknown1D0)
 	TMap<uint16, uint16> PendingReplacements;               // +0x310 [+0x318] linked index -> pending index (Add 0x141e2a900; probe 0x144668320)
@@ -398,7 +439,7 @@ static_assert(sizeof(FNetVarPendingReplacement) == 4, "shipping: 4-byte elements
 static_assert(sizeof(TSetElement<TPair<uint16, FNetVarUnknown4F8Value>>) == 40, "shipping: element stride 40 (0x144657620)");
 static_assert(STRUCT_OFFSET(FNetVarStoreData, RootNode) == 0x1C0 && STRUCT_OFFSET(FNetVarStoreData, RootRecord) == 0x1C8
 	&& STRUCT_OFFSET(FNetVarStoreData, Unknown1D0) == 0x1D0 && STRUCT_OFFSET(FNetVarStoreData, PendingAddIndices) == 0x220
-	&& STRUCT_OFFSET(FNetVarStoreData, Unknown270) == 0x270 && STRUCT_OFFSET(FNetVarStoreData, Observer) == 0x3B0
+	&& STRUCT_OFFSET(FNetVarStoreData, PendingRemoveIndices) == 0x270 && STRUCT_OFFSET(FNetVarStoreData, Observer) == 0x3B0
 	&& STRUCT_OFFSET(FNetVarStoreData, Unknown4F8) == 0x4F8
 	&& STRUCT_OFFSET(FNetVarStoreData, Instance) == 0x598 && STRUCT_OFFSET(FNetVarStoreData, Name) == 0x5A0 && STRUCT_OFFSET(FNetVarStoreData, Unknown5B0) == 0x5B0 && STRUCT_OFFSET(FNetVarStoreData, Unknown5C0) == 0x5C0
 	&& STRUCT_OFFSET(FNetVarStoreData, bUnknown5C2) == 0x5C2 && STRUCT_OFFSET(FNetVarStoreData, Unknown618) == 0x618,
@@ -406,7 +447,8 @@ static_assert(STRUCT_OFFSET(FNetVarStoreData, RootNode) == 0x1C0 && STRUCT_OFFSE
 static_assert(sizeof(TSetElement<uint16>) == 12, "shipping: Unknown1D0 element stride 12 (0x14463d670)");
 // (mc helper #52) observer layout (0x144651f00, 0x144674e60, 0x144675d10, 0x14463e310)
 static_assert(STRUCT_OFFSET(FNetVarStoreObserver, Values) == 0x08 && STRUCT_OFFSET(FNetVarStoreObserver, AddedChildren) == 0x58
-	&& STRUCT_OFFSET(FNetVarStoreObserver, RemovedChildren) == 0x68, "shipping observer +0x08 / +0x58 / +0x68");
+	&& STRUCT_OFFSET(FNetVarStoreObserver, RemovedChildren) == 0x68 && STRUCT_OFFSET(FNetVarStoreObserver, QueuedRemoves) == 0xB8,
+	"shipping observer +0x08 / +0x58 / +0x68 / +0xB8 (0x14467ce40)");
 static_assert(STRUCT_OFFSET(FNetVarObservedValue, OriginalValue) == 0x08 && STRUCT_OFFSET(FNetVarObservedValue, Current) == 0x20
 	&& sizeof(TSetElement<TPair<uint16, FNetVarObservedValue>>) == 56 && sizeof(FNetVarObservedAdd) == 4, "shipping observer value stride 56");
 #if !WITH_CASE_PRESERVING_NAME
@@ -426,6 +468,11 @@ NETVARS_API void NetVarSetBool(const FNetVarRef& Ref, const bool& Value);
 NETVARS_API void NetVarSetNumber(const FNetVarRef& Ref, const float& Value);
 // (mc helper #1) 0x144644120: string setter, same shape (type literal 4, node +0x38 FString, new node Malloc 0x50). Equality = FString == (Stricmp 0x140ff44f0).
 NETVARS_API void NetVarSetString(const FNetVarRef& Ref, const FString& Value);
+// (mc helper #56) 0x1446445a0 (IDA had named it UVectorNetVar::SetValue: the native UVectorNetVar::SetValue thunk 0x14467f830 calls it with
+// this = the UNetVar's FNetVarRef at +0x28): vector setter, same shape as NetVarSetNumber but WITHOUT the type check: a pending replacement
+// gets the observer report (call site 0x144644659 -> 0x144651f00) and an in-place write; otherwise, when any of the three doubles differs, a
+// new FNetworkedVector3 (Malloc 0x50, tracker 0x1446480e0) is queued as the pending replacement. Name INFERRED.
+NETVARS_API void NetVarSetVector(const FNetVarRef& Ref, const FVector& Value);
 // (mc helper #1) 0x144640580 / 0x1446b2280 / 0x1446b2360: value getters. The pending replacement's node wins over the linked node (as in the
 // setters); no type check, no null checks (PendingReplacements lookup unchecked, as in NetVarSetBool).
 NETVARS_API bool NetVarGetBool(const FNetVarRef& Ref);

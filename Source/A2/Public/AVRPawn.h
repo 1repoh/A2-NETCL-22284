@@ -91,8 +91,9 @@ struct FA2PawnHandContactState
 	bool bGrabResetPending = false;          // +0x220 (was AVRPawn::bLeft/bRightGrabResetPending +0x14A8/+0x1728)
 	uint8 Pad221[0x7] = {};                  // +0x221
 	FVector Vector228 = FVector::ZeroVector; // +0x228 (hand sweep velocity (HandTarget - collision location) / dt; loop 1 of 0x1454F7FC0)
-	int32 Int240 = 0;                        // +0x240
-	uint8 Pad244[0x1C] = {};                 // +0x244
+	float ContactTime = 0.f;                 // +0x240 (was Int240; loop 3 of 0x1454F7FC0 adds dt while colliding, zeroes it when free)
+	uint8 Pad244[0x4] = {};                  // +0x244
+	FVector LastFreeHandLocation = FVector::ZeroVector; // +0x248 (loop 3: GetHandCollisionTransform(Hand, false) translation while not colliding)
 	FVector Vector260 = FVector::ZeroVector; // +0x260
 	float Float278 = 0.f;                    // +0x278 (slide brake when bSliding && > 5000; writer not reconstructed)
 	uint8 Pad27C[0x4] = {};                  // +0x27C
@@ -178,6 +179,8 @@ struct FA2PawnVelocitySampler
 	void AddSample(float DeltaSeconds, float Time, const FVector& Position);
 	/** shipping 0x1454ABFD0: average of the samples newer than CurrentTime - Window (zero when none). */
 	FVector GetAverage(float Window) const;
+	/** shipping 0x1454AF330 (5 callers, name inferred): the newest sample's value (ring index Head - 1, wrapping to Count - 1). */
+	FVector GetLatest() const;
 };
 
 // shipping size 0x2080
@@ -1007,7 +1010,7 @@ private:
 	// ---- local movement update (shipping 0x145507980) and its AVRPawn callees ----
 	/** shipping 0x145507980: called from Tick (locally controlled) with copies of ControllerState and ControllerHeadDelta. HeadDelta is not read. */
 	void UpdateLocalMovement(FVRControllerState State, FVector HeadDelta, float DeltaSeconds);
-	/** shipping 0x1454FEB70 (0x2d60 bytes): rotation-mode update. TODO(ida 0x1454FEB70): not reconstructed (stub). */
+	/** shipping 0x1454FEB70 (0x2d60 bytes): rotation-mode update (mc helper #50: all 10 rotationMode cases). */
 	void UpdateRotation(const FVRControllerState& State, float DeltaSeconds);
 	/** shipping 0x1454FDCF0: yaw the actor about its up vector by TurnInput * SmoothQuatTurnSpeed * dt (deadzone 0x1495DFB18). */
 	void ApplySmoothQuatTurn(float TurnInput, float DeltaSeconds);
@@ -1023,7 +1026,8 @@ private:
 	/** shipping 0x1454FE010 (name inferred): decays PushOffMomentum once SurfaceContactTimer >= 0.5 (UpdateClimbing, UpdateHandCollisions). */
 	void DecayPushOffMomentum(float DeltaSeconds, const FVector& Move);
 	/** shipping 0x1454F7FC0 (0x47b5 bytes): hand-collision move (4th arg not read). Prologue, loop 1 (per-hand sweep, side assist,
-	 *  push-off, contact correction), root move, the two sampler writes and tail are real; loops 2-3 and the rest are TODO(ida). */
+	 *  push-off, contact correction), root move, loop 2, the two sampler writes, push-off / gravity / friction climb (mc #54) and tail are real; loop 3 is a skeleton
+	 *  (sliding solver, palm stop 0x1454DC350, renderer 0x145440B80, haptics 0x1454FC780 are TODO(ida) in the .cpp). */
 	void UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta, void* UnknownOut);
 	/** shipping 0x14550C530 (name inferred): rebuilds HandSurfaceStates[2] from UA2Config, grip and grab state. */
 	void BuildHandSurfaceStates();
@@ -1041,9 +1045,9 @@ private:
 	FVector ComputePushOffVelocity(const FVector& Delta);
 	/** shipping 0x1454ED8C0 (name inferred): is the hand controller moving along the contact surface. */
 	bool IsHandMovingAlongSurface(int32 Hand, const FVector& SurfaceNormal);
-	/** shipping 0x1454EDF10 (name inferred): hand paddle check used by UpdateHandContact. TODO(ida 0x1454EDF10) body. */
+	/** shipping 0x1454EDF10 (name inferred): hand paddle check used by UpdateHandContact (mc helper #50). */
 	bool IsHandPaddling(int32 Hand, const FVector& SurfaceNormal);
-	/** shipping 0x1454EC8F0 (0xfc2 bytes, name inferred): carving check used by UpdateHandContactState. TODO(ida 0x1454EC8F0) body. */
+	/** shipping 0x1454EC8F0 (0xfc2 bytes, name inferred): carving check used by UpdateHandContactState (mc helper #54; SurfaceNormal is not read). */
 	bool IsHandCarving(int32 Hand, const FVector& SurfaceNormal);
 	/** shipping 0x1454E0820 (name inferred): may this hand slide (friction, regrab cooldown, magnet hands, zero-g, surface angle). */
 	bool IsHandSlideAllowed(int32 Hand);
@@ -1129,6 +1133,12 @@ public:
 	FA2PawnHandAuxState HandAux[2];           // shipping +0x18D0 (left) / +0x1968 (right); FloatHistory at +0x1928 / +0x19C0
 	FA2PawnHandSurfaceState HandSurfaceStates[2]; // shipping +0x1AE8 (left) / +0x1B0C (right) (BuildHandSurfaceStates 0x14550C530)
 	bool bHandSurfaceStatesBuilt = false;     // shipping +0x1B30 (ctor 0; set by 0x14550C530)
+	// Friction climb (0x1454DC060, mc helper #54; names inferred). Ctor 0x1454da2a6 / 0x1454da2ba: -1, -1; +0x1B31 = r13b (0) at 0x1454d8e57.
+	bool bFrictionClimbing = false;           // shipping +0x1B31 (set while both hands hold a friction-climb contact)
+	float FrictionClimbTimer = -1.f;          // shipping +0xD10 (counts down from FrictionClimbTimeLimitStrong + ..Weakening; -1 = unlimited)
+	float FrictionClimbSlipTimer = -1.f;      // shipping +0xD18 (FrictionClimbSlipDuration after the timer ran out; no friction climb while > 0)
+	/** shipping 0x1454DC060 (0x2e8 bytes, name inferred; 1 caller UpdateHandCollisions): two-hand friction climb raises both hands' FrictionStrength. */
+	void UpdateFrictionClimb(float DeltaSeconds);
 	float SoccerChinLowerBodyMaxSpeed = 400.f;  // shipping +0x1AD0 (ctor 0x1454d8e1b; name inferred: speed below which 0x1454EE540 applies floor friction)
 	float SoccerChinLowerBodyFriction = 500.f;  // shipping +0x1AD4 (ctor 0x1454d8e25; name inferred: friction strength passed to 0x1454E06F0)
 	FA2PawnVelocitySampler VelocitySampler720; // shipping +0x720 (rootCollision location, sampled in 0x1454F7FC0 after the root move)
@@ -1144,6 +1154,7 @@ public:
 	FVector ClimbPointPrevious = FVector::ZeroVector; // shipping +0xF98 (grabber HandScene location at the end of UpdateClimbing 0x1454F6C50)
 	double LeftClimbTime = 0.0;  // shipping +0x1C98 (World->TimeSeconds while the left grabber climbs; name inferred)
 	double RightClimbTime = 0.0; // shipping +0x1CA0 (World->TimeSeconds while the right grabber climbs; name inferred)
+	float ClimbReleaseGraceTime = 0.45f; // shipping +0x1C94 (ctor 0x1454d9025: 0.45; loop 3 of 0x1454F7FC0 skips the hand push-off this long after a climb; name inferred)
 	uint64 Qword1AC0 = 0;                     // shipping +0x1AC0 (zeroed by ResetHandCollisions; reader not identified)
 	uint64 Qword1AC8 = 0;                     // shipping +0x1AC8 (zeroed by ResetHandCollisions; reader not identified)
 
@@ -1188,6 +1199,10 @@ public:
 	FTimerHandle SettingsWriteTimer;        // shipping +0x1ED0
 	FTimerHandle InventoryWriteTimer;       // shipping +0x2068
 	bool bInventoryLoadRequested = false;   // shipping +0x2070
+	bool bSettingsAndSafetyLoadRequested = false; // shipping +0x1ED8 (ctor 0 at 0x1454d9285; set by ClientReadSettingsAndSafetyPersistentData)
+	/** shipping 0x1454e2000 (0xfb bytes; name from its UE_LOG, VRPawn.cpp:11288): one-shot settings-and-safety load request on
+	 *  UA2PersistenceSubsystem. Called by AVRPlayerController::OnLoginFlowComplete. */
+	void ClientReadSettingsAndSafetyPersistentData();
 	bool bInventoryLoaded = false;          // shipping +0x2071
 	bool bItemSlotsDirty = false;           // shipping +0x2072 (set when ItemSlots changes)
 	bool bInventoryPersistenceEnabled = false; // shipping +0x2073

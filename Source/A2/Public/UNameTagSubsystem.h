@@ -1,4 +1,5 @@
-// NOTE: (mc helper #46) non-reflected layout + RegisterNameTag/UnregisterNameTag added; the class is NOT complete (see the .cpp NOTE).
+// @reconstructed
+// NOTE: (mc helper #46) non-reflected layout + RegisterNameTag/UnregisterNameTag added. (mc #55) Tick + GetStatId added; class complete.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -29,7 +30,11 @@ public:
 	// shipping 0x145404a80 (only caller APlayerRenderer::EndPlay 0x145421cb0; name INFERRED): undoes RegisterNameTag.
 	void UnregisterNameTag(USceneComponent* NameTag);
 
+	// FTickableGameObject sub-vtable 0x148508578 (at +0x30): slot 0 Tick 0x1453f95c0, slot 4 GetStatId 0x140fb5b60.
+	virtual void Tick(float DeltaTime) override;
+	virtual TStatId GetStatId() const override;
+
 	// Non-reflected (shipping offsets; the ictor 0x14532f1c0 zeroes +0x40/+0x48 and stores byte +0x50 = 1). Names INFERRED.
 	TArray<FA2ParkedNameTag> ParkedNameTags; // +0x40
-	bool bUnknown50 = true;                  // +0x50 TODO(ida 0x1453f95c0): reader not reconstructed (Tick)
+	bool bUnknown50 = true;                  // +0x50 read by Tick 0x1453f95c0 (false: hide every parked tag); only writer found: the ictor
 };

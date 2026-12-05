@@ -201,6 +201,17 @@ FORCEINLINE FNetVarNodePtr NetVarCloneNode(const FNetworkedVariable* Node)
 	return Node->Type < GNetVarCloneFns.Num() ? GNetVarCloneFns[Node->Type](Node) : FNetVarNodePtr();
 }
 
+// (mc helper #56) 0x14957CD20 (Num 0x14957CD28; .data { nullptr }, Num 1, like GNetVarCloneFns): per-type value equality, indexed by
+// FNetworkedVariable::Type. Callers inline `Type < Num && Fns[Type](A, B)` (a type outside the table counts as "different"):
+// FNetVarStoreData::ReplaceNode 0x14467d010 (A = the new node) and the object/array entry 0x144705bb0 for each child pair. Name INFERRED.
+using FNetVarEqualFn = bool (*)(const FNetworkedVariable* A, const FNetworkedVariable* B);
+extern NETVARS_API TArray<FNetVarEqualFn> GNetVarEqualFns;
+// (mc helper #56) 0x14957CD30 (Num 0x14957CD38; .data { nullptr }, Num 1): per-type value assignment Dest <- Src (the object/array entry is
+// the empty function 0x140f9a450). Callers inline `Dest->Type < Num ? Fns[Type](Dest, Src)`: ReplaceNode 0x14467d010 and
+// ReplacePendingNode 0x14467dd90. Name INFERRED.
+using FNetVarAssignFn = void (*)(FNetworkedVariable* Dest, const FNetworkedVariable* Src);
+extern NETVARS_API TArray<FNetVarAssignFn> GNetVarAssignFns;
+
 // Node factories (INFERRED names): new node with the default value + allocation stats, returned as the owning pointer.
 NETVARS_API FNetVarNodePtr NetVarMakeNumberNode(const FName& InName); // 0x1446432d0
 NETVARS_API FNetVarNodePtr NetVarMakeBoolNode(const FName& InName);   // 0x1446434e0

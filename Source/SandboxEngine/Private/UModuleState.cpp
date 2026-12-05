@@ -7,6 +7,7 @@
 // NOTE: finding: subscriber storage is non-reflected (TArray/TMap of dynamic delegates at +0x2A0..+0x5FF, see header).
 // NOTE: finding: team scores / rounds are float values keyed by FName(FString::FromInt(Team)) and returned truncated to int.
 // NOTE: no ctor/virtual dump exists for this class.
+// NOTE: (mc helper #56) RefreshTeamSizes complete (MaxTeamSizes snapshot through TNetVarMapView<float>::GetValues 0x1446DF7D0).
 // NOTE: left: native config-variable accessors (Get{Bool,Number,String}ConfigVariable) are stubs; they read the native Luau config table.
 #include "UModuleState.h"
 #include "UBoolNetVar.h"
@@ -209,8 +210,10 @@ void UModuleState::RefreshTeamSizes()
 		TOptional<FNetVarRef> MaxSizesRef = Settings.GetValue().FindChild(FName("MaxTeamSizes"));
 		if (MaxSizesRef.IsSet())
 		{
-			TMap<FName, float> Values;
-			// TODO(ida 0x14469A700/0x1446C2950/0x1446DF7D0): Values = number-map snapshot of MaxSizesRef (same reader as GetScore/GetRoundsWon).
+			// (mc helper #56) number map view (FNetVarRef() 0x14469A700, empty map), Ref moved in (0x1446C2950), snapshot 0x1446DF7D0.
+			TNetVarMapView<float> View;
+			View.Ref = MoveTemp(MaxSizesRef.GetValue());
+			TMap<FName, float> Values = View.GetValues();
 			MaxTeamSizes.Empty(); // +0x280
 			for (const TPair<FName, float>& Pair : Values)
 			{
@@ -268,10 +271,15 @@ static_assert(STRUCT_OFFSET(UModuleState, VariablesRef) == 0xA0 && STRUCT_OFFSET
 	&& STRUCT_OFFSET(UModuleState, SlotID) == 0x208 && STRUCT_OFFSET(UModuleState, GameRunningRef) == 0x608
 	&& STRUCT_OFFSET(UModuleState, OnGameStarted) == 0x680, "UModuleState native refs (0x14463FE20 / 0x1446443B0 callers)");
 // (mc helper #45) ATicketManager cluster members
+static_assert(STRUCT_OFFSET(UModuleState, RootRef) == 0x28 && STRUCT_OFFSET(UModuleState, ScoresWatcher) == 0x240
+	&& STRUCT_OFFSET(UModuleState, RoundsWatcher) == 0x248 && STRUCT_OFFSET(UModuleState, TeamDisplayStringsWatcher) == 0x258,
+	"UModuleState root ref and map watchers (0x1446E89B0; mc helper #56)");
 static_assert(STRUCT_OFFSET(UModuleState, OnMulticastConfigChanged) == 0x80 && STRUCT_OFFSET(UModuleState, TeamSizesWatcher) == 0x250
 	&& STRUCT_OFFSET(UModuleState, TeamSizes) == 0x260 && STRUCT_OFFSET(UModuleState, MaxTeamSizes) == 0x280
 	&& STRUCT_OFFSET(UModuleState, OnTeamSizesUpdated) == 0x6A0 && STRUCT_OFFSET(UModuleState, bModuleEmpty) == 0x6D0
 	&& STRUCT_OFFSET(UModuleState, OnTicketManagerSpawned) == 0x6E8 && STRUCT_OFFSET(UModuleState, OnTicketManagerRemoved) == 0x700
 	&& STRUCT_OFFSET(UModuleState, OnTeamSizesChangedNative) == 0x718 && sizeof(UModuleState) == 0x790,
 	"UModuleState ATicketManager members (0x1446F6C80 / 0x1447192c0 / 0x14471f060)");
+// (mc #55) ATeamDisplay lambda 0x14538eac0 / EndPlay 0x14539eb80
+static_assert(STRUCT_OFFSET(UModuleState, OnTeamDisplayStringsChanged) == 0x760, "UModuleState +0x760 (ATeamDisplay 0x14538eac0)");
 #endif

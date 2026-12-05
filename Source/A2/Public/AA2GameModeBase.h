@@ -65,6 +65,9 @@ public:
 
 	// Non-reflected members (shipping offsets)
 	int32 PlayerIndexCounter = 0;            // shipping +0x340 (last PlayerIndex handed out by SetupPlayerAfterLogin; wraps 1..254)
+	// (mc #55) 0x1453EB5C0 (3 callers, e.g. the ticket-manager test 0x1453BBE90; SetupPlayerAfterLogin inlines the same loop):
+	// advances PlayerIndexCounter to the next index with no AVRPawn::GetPlayerByID match. Name INFERRED.
+	uint8 GetNextFreePlayerIndex();
 	TCircularBuffer<float> FrameTimeHistory{256, 0.011f}; // shipping +0x3D0 (IndexMask) / +0x3D8 (Elements): 256 x 0.011f
 	bool bPlayerStartsInitialized = false;   // shipping +0x3E8 (set by InitializePlayerStarts once any APlayerStart was found)
 	int32 NextPlayerStartIndex = 0;          // shipping +0x420 (round-robin cursor of ChoosePlayerStart; 8-byte slot in shipping)

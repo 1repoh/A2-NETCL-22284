@@ -3,7 +3,7 @@
 // A2ViewerAids.Build.cs needs "A2InstancedRendering" added to PrivateDependencyModuleNames.
 //
 //   a2.InstancedTestOrigin x y z | off   (fixed spawn origin for the two tests below; default = floor trace in front of the camera)
-//   a2.InstancedVFTest <StaticMeshPath> [Count=16] [Spacing=0 (auto)] [Yaw=30]
+//   a2.InstancedVFTest <StaticMeshPath> [Count=16] [Spacing=0 (auto)] [Yaw=30] [LightingScale (default: leave component value)]
 //      Spawns AActor + UA2InstancedStaticMeshComponent on the floor in front of the first perspective viewport camera
 //      (a downward trace picks the floor), Count instances on a grid, every instance rotated by Yaw. A stock
 //      UStaticMeshComponent of the same mesh with the same rotation stands one Spacing to the left (-Y) of instance 0 as
@@ -150,6 +150,7 @@ static void A2InstancedVFTest(const TArray<FString>& Args)
 	UA2InstancedStaticMeshComponent* Comp = NewObject<UA2InstancedStaticMeshComponent>(Actor, TEXT("A2InstancedVFTestComp"), RF_Transient);
 	Actor->SetRootComponent(Comp);
 	Comp->InitFromStaticMeshComponent(Source, /*bInUseDynamicData*/ false);
+	if (Args.Num() > 4) { Comp->LightingScale = FCString::Atof(*Args[4]); } // +0x584 -> GLightingScale (game code normally sets it; default 0)
 	Comp->RegisterComponent();
 
 	// Stock reference: same mesh, same rotation, one Spacing to the left of instance 0.
@@ -315,7 +316,7 @@ static void A2InstancedVFShaderCheck(const TArray<FString>& Args)
 	}
 }
 
-static FAutoConsoleCommand GA2InstancedVFTestCmd(TEXT("a2.InstancedVFTest"), TEXT("a2.InstancedVFTest <StaticMeshPath> [Count] [Spacing] [Yaw]"),
+static FAutoConsoleCommand GA2InstancedVFTestCmd(TEXT("a2.InstancedVFTest"), TEXT("a2.InstancedVFTest <StaticMeshPath> [Count] [Spacing] [Yaw] [LightingScale]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&A2InstancedVFTest));
 static FAutoConsoleCommand GA2InstancedSkinTestCmd(TEXT("a2.InstancedSkinTest"), TEXT("a2.InstancedSkinTest <SkeletalMeshPath> [Count] [Spacing] [ref|identity] [Yaw]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&A2InstancedSkinTest));

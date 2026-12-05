@@ -1,4 +1,5 @@
 // NOTE: NOT marked: TODO(ida) items remain here and in UModuleState.cpp (mc helper #45 removed the premature @reconstructed marker).
+// NOTE: (mc helper #56) +0x28 RootRef and the +0x240..+0x258 watchers declared (typed).
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -7,6 +8,7 @@
 #include "UObject/NoExportTypes.h"
 #include "UTicketHolder.h"
 #include "NetVarRef.h"
+#include "NetVarMapView.h" // (mc helper #56) TNetVarMapWatcher
 #include "UModuleState.generated.h"
 
 class AModuleSlot;
@@ -40,7 +42,11 @@ public:
 	DECLARE_DYNAMIC_DELEGATE_TwoParams(FScoreChangedDelegate, int32, Team, int32, Score);
 	DECLARE_DYNAMIC_DELEGATE_OneParam(FTeamRoundsWonChangedDelegate, int32, Rounds);
 	DECLARE_DYNAMIC_DELEGATE_OneParam(FTeamScoreChangedDelegate, int32, Score);
-	uint8 Pad_0028[0x58] = {};
+	// (mc helper #56) non-reflected, shipping +0x28: the module state's root ref. 0x1446E89B0 copy-assigns its argument here (0x1446C2A30) and
+	// derives +0xA0 "SubVariables", +0xE8 "Config", +0x130/+0x178/+0x1C0 config overrides and the four watchers below from it; ATicketManager
+	// reads it (FindChild "TeamSizes" / "TeamDisplayStrings"). Name INFERRED. TODO(ida 0x1446E89B0): that init function is not reconstructed.
+	FNetVarRef RootRef;         // shipping +0x28
+	uint8 Pad_0070[0x10] = {};
 	// non-reflected, shipping +0x80 (verified non-reflected). ATicketManager AddUniqueDynamic/RemoveDynamic(OnConfigChanged) in 0x1447192c0 /
 	// 0x14471f060; 0x1446CF310 broadcasts it (0x143232340) after RefreshTeamSizes.
 	FOnMulticastConfigChanged OnMulticastConfigChanged;
@@ -63,10 +69,11 @@ public:
 	// Native (non-reflected) subscriber storage
 	// +0x240/+0x248/+0x250/+0x258: owned 0xF0-byte net-var table watchers created in 0x1446E89B0 (Malloc 0xF0, ctor 0x1446BE1B0 on the
 	// "Scores"/"Rounds"/"TeamSizes"/"TeamDisplayStrings" child refs; reset/delete 0x14469C9F0, 0x14469CAC0 for +0x258).
-	// TODO(ida 0x1446BE1B0): watcher type not reconstructed; only +0x250 is declared (as an opaque pointer, so it is not freed here).
-	uint8 Pad_0240[0x10] = {};
-	void* TeamSizesWatcher = nullptr;          // shipping +0x250 ("TeamSizes" watcher; handlers 0x1446C40E0/0x1446C4180/0x1446C4210)
-	uint8 Pad_0258[0x8] = {};
+	// (mc helper #56) typed: TNetVarMapWatcher (NetVarMapView.h), owned (unique pointers: the deleters above run when a slot is replaced).
+	TUniquePtr<TNetVarMapWatcher<float>> ScoresWatcher;                 // shipping +0x240 ("Scores"; handlers 0x1446CD180 / 0x1446CD1F0)
+	TUniquePtr<TNetVarMapWatcher<float>> RoundsWatcher;                 // shipping +0x248 ("Rounds"; handlers 0x1446CD250 / 0x1446CD2C0)
+	TUniquePtr<TNetVarMapWatcher<float>> TeamSizesWatcher;              // shipping +0x250 ("TeamSizes"; handlers 0x1446C40E0 set / 0x1446C4180 remove)
+	TUniquePtr<TNetVarMapWatcher<FString>> TeamDisplayStringsWatcher;   // shipping +0x258 ("TeamDisplayStrings"; handler 0x1446C4210)
 	TArray<int32> TeamSizes;                   // shipping +0x260 (written by the "TeamSizes" handlers: Sizes[wtoi(Key)] = value, -1 on remove)
 	TArray<FString> TeamDisplayStringValues;   // shipping +0x270 (written by handler 0x1446C4210, then copied to +0x760 via 0x140FDA410)
 	TArray<int32> MaxTeamSizes;                // shipping +0x280 (RefreshTeamSizes: config TicketManagerSettings.MaxTeamSizes)
@@ -164,5 +171,12 @@ public:
 	FOnTeamSizesChangedNative OnTeamSizesChangedNative;                                     // shipping +0x718
 	FOnVerifiedTicketHoldersChanged OnVerifiedTicketHoldersChanged;                          // shipping +0x730 (broadcast by ATicketManager::OnRep_VerifiedTicketHolders)
 	FOnWhitelistChanged OnWhitelistChanged;                                                  // shipping +0x748
-	uint8 Pad_0760[0x30] = {};
+	// (mc #55) non-reflected, shipping +0x760: native multicast; ATeamDisplay's ModuleState-ready lambda 0x14538eac0 adds a
+	// (const TArray<FString>&) handler (Execute 0x14538dfd0 reads Strings[TeamIndex]) and EndPlay 0x14539eb80 removes it. Name INFERRED.
+	// Broadcast (0x140FDA410 = TMulticastDelegate::Broadcast) with TeamDisplayStringValues (+0x270) by the "TeamDisplayStrings" handler
+	// 0x1446C4210 (Values[wtoi(Key)] = Value, then Broadcast, then RefreshTeamSizes). TODO(ida 0x1446C4210): that handler belongs to the
+	// +0x258 watcher (TeamDisplayStringsWatcher), whose handler bind is not reconstructed (NetVarMapView.h), so nothing broadcasts this yet.
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnTeamDisplayStringsChanged, const TArray<FString>& /*TeamDisplayStrings*/);
+	FOnTeamDisplayStringsChanged OnTeamDisplayStringsChanged;                                // shipping +0x760
+	uint8 Pad_0778[0x18] = {};
 };

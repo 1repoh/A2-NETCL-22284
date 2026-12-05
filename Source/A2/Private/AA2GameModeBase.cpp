@@ -364,6 +364,34 @@ void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 	NewPlayer->Possess(VRPawn); // 0x1438303d0
 }
 
+// (mc #55) shipping 0x1453EB5C0, the out-of-line copy of SetupPlayerAfterLogin's index loop (same log record, A2GameModeBase.cpp:328).
+uint8 AA2GameModeBase::GetNextFreePlayerIndex()
+{
+	bool bFoundFreeIndex = false;
+	for (int32 Attempts = 0;;)
+	{
+		++PlayerIndexCounter;
+		if ((uint32)PlayerIndexCounter >= 0xFF)
+		{
+			PlayerIndexCounter = 1;
+		}
+		if (AVRPawn::GetPlayerByID(GetWorld(), PlayerIndexCounter) == nullptr) // 0x1454eb5e0
+		{
+			bFoundFreeIndex = true;
+		}
+		if (++Attempts > 255)
+		{
+			break;
+		}
+		if (bFoundFreeIndex)
+		{
+			return (uint8)PlayerIndexCounter;
+		}
+	}
+	UE_LOG(LogTemp, Error, TEXT("ERROR: A2GameModeBase attempted to find a free index for player joining but couldn't! Assigning the same index as an existing player!"));
+	return (uint8)PlayerIndexCounter;
+}
+
 // shipping 0x1453e1de0
 void AA2GameModeBase::InitializePlayerStarts()
 {

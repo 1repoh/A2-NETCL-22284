@@ -444,10 +444,7 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 	{
 		if (IsValid(VRPawn))
 		{
-			// TODO(ida 0x1454e2000): AVRPawn member (owner: AVRPawn), undeclared: settings persistence load request. if (!bool +0x1ED8)
-			//   { Persistence = 0x145450BC0(GetGameInstance()); if (Persistence) { +0x1ED8 = true; +0x1EC0 = bind(Persistence+0x30, this,
-			//   0x1454E1BF0) via 0x1454D39D0; +0x1EC8 = bind(Persistence+0x48, this, 0x1454E1ED0) via 0x1453CE3F0;
-			//   0x145431940(Persistence, 0, key qword_149C5D238); } else UE_LOG(LogA2Persistence, Error, off_148576DD8); }
+			VRPawn->ClientReadSettingsAndSafetyPersistentData(); // 0x1454e2000 (mc #54)
 			VRPawn->RefreshOnlineInventory();
 		}
 	}

@@ -31,7 +31,9 @@ UVectorNetVar* UVectorNetVar::MakeVector(FName VariableName, const FVector& Valu
 // native thunk 0x14467f830
 void UVectorNetVar::SetValue(const FVector& Value)
 {
-	// TODO(ida 0x1446445a0): see NOTE
+	// TODO(ida 0x14467f830): (mc helper #56) the thunk body is: if the detached value is set (byte +0x80), its node (+0x78) gets Value at +0x38;
+	// if the ref is set (TOptional<FNetVarRef> at +0x28, is-set +0x70), NetVarSetVector(Ref, Value) (0x1446445a0, NetVarStore.h; its observer call
+	// 0x144644659 is wired there). Blocked on declaring those UNetVar members (UNetVar.h, non-reflected, not done here).
 }
 
 // native thunk 0x14467fb80

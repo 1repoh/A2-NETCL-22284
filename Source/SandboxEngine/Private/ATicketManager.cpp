@@ -13,7 +13,8 @@
 // NOTE:   RunTicketManagerTests (static TicketManagerTestsDelegate = global 0x149C09EF8), native members placed with asserts.
 // NOTE: (mc helper #49) real: CheckOverlappingPawnTickets 0x14471b000 (ITeamChangeActorInterface slot 2), CheckWhitelist's transform
 // NOTE:   (0x140FCE8A0 = FString::ToLower() const&), the "" status literal (0x14733bb60).
-// NOTE: left: NetVar map writes in UpdateTeamSizes/GenerateTeamDisplayStrings (NetVars set-map/push API), the TSet/TMap at +0x428
+// NOTE: (mc helper #56) real: the NetVar map writes in UpdateTeamSizes/GenerateTeamDisplayStrings (TNetVarMapView, NetVarMapView.h).
+// NOTE: left: the TSet/TMap at +0x428
 // NOTE:   (element type unknown, no user outside ctor/dtor). AVRPawn must override the new ITicketHolder slots (see UTicketHolder.h)
 // NOTE:   and ATeamChangeActor the ITeamChangeActorInterface slots for them to do anything.
 // NOTE: finding: ITicketHolder is a native 37-slot interface; slots used here are declared in UTicketHolder.h (names from behavior,
@@ -30,6 +31,7 @@
 #include "EngineUtils.h"
 #include "AModuleSlot.h"
 #include "UModuleState.h"
+#include "NetVarMapView.h" // (mc helper #56)
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -511,8 +513,12 @@ void ATicketManager::GenerateTeamDisplayStrings()
 	{
 		DisplayValues.Add(FName(FString::FromInt(Index)), TeamDisplayStrings[Index].ToString()); // FName(len, chars) 0x141139F60
 	}
-	// TODO(ida 0x1446401D0/0x1446C2950/0x1446D8F40/0x14467D010): ModuleSlot->ModuleState (no null check) +0x28 root ref
-	// FindChild("TeamDisplayStrings"), record the node, set it to DisplayValues (string map) and push it.
+	// (mc helper #56) ModuleState (no null check) +0x28 root ref FindChild 0x1446401D0, moved into a string map view (0x1446C2950; the
+	// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140FD65E0), MakeNode 0x1446D8F40,
+	// store replace 0x14467D010 (bRemoveMissing true, empty exclude set).
+	TNetVarMapView<FString> View;
+	View.Ref = MoveTemp(ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")).GetValue());
+	View.SetValues(DisplayValues);
 }
 
 // native thunk 0x1446acbf0
@@ -590,6 +596,55 @@ bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, in
 	if (bCheckOverlapping)
 	{
 		CheckOverlappingPawnTickets(Pawn);
+	}
+	return bResult;
+}
+
+// (mc #55) 0x14471B130, not a UFUNCTION. Holder interface slots: 12 GetCurrentTicket (called twice), 10 GetTicketTeamIndex,
+// 14 SetTicketTeamIndex, 27 SetTicketModuleSlot, 5 Client_TicketCheckSuccess. Contains 0x144708100, Remove 0x143D0A380, the
+// AddToVerifiedTicketHolders / UpdateTeamSizes / CheckOverlappingPawnTickets impls are called directly. Name INFERRED.
+bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 TeamIndex, bool bCheckOverlapping, bool bSilent)
+{
+	bool bResult = false;
+	if (TeamIndex < 0 || TeamIndex >= TeamSizes.Num() || TeamIndex >= MaxTeamSizes.Num())
+	{
+		return false;
+	}
+
+	if (VerifiedTicketHolders.Contains(Pawn) || TeamSizes[TeamIndex] >= MaxTeamSizes[TeamIndex]
+		|| (float)Pawn->GetCurrentTicket() > RequiredTicket || Pawn->GetCurrentTicket() == -1)
+	{
+		// Already verified: switch team if the target team has room.
+		if (VerifiedTicketHolders.Contains(Pawn) && TeamSizes[TeamIndex] < MaxTeamSizes[TeamIndex] && Pawn->GetTicketTeamIndex() != TeamIndex)
+		{
+			if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
+			{
+				VerifiedTicketHolders.Remove(Pawn);
+				Pawn->SetTicketTeamIndex((uint8)TeamIndex);
+				Pawn->SetTicketModuleSlot(OwnerSlot);
+				Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
+				AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260
+				UpdateTeamSizes();                // impl 0x14472BF60
+				bResult = true;
+			}
+		}
+	}
+	else
+	{
+		bTicketGiven = true; // +0x400, stored before the owner cast
+		if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
+		{
+			Pawn->SetTicketTeamIndex((uint8)TeamIndex);
+			Pawn->SetTicketModuleSlot(OwnerSlot);
+			Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
+			AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260
+			bResult = true;
+		}
+	}
+
+	if (bCheckOverlapping)
+	{
+		CheckOverlappingPawnTickets(Pawn); // impl 0x14471B000 (copy of Pawn passed, unused by the impl)
 	}
 	return bResult;
 }
@@ -941,8 +996,11 @@ void ATicketManager::UpdateTeamSizes()
 	{
 		TeamSizeValues.Add(FName(FString::FromInt(Index)), (float)Counts[Index]); // FName(len, chars) 0x141139F60
 	}
-	// TODO(ida 0x1446401D0/0x142FB3590/0x1446D8C20/0x14467D010): ModuleSlot->ModuleState +0x28 root ref FindChild("TeamSizes"),
-	// set it to TeamSizeValues (number map) and push it.
+	// (mc helper #56) ModuleState +0x28 root ref FindChild("TeamSizes") 0x1446401D0, moved into a number map view (no IsSet test, as
+	// shipping), then the inlined set: record node, Values = TeamSizeValues (0x142FB3590), MakeNode 0x1446D8C20, store replace 0x14467D010.
+	TNetVarMapView<float> View; // lives to the end of the function (freed after GenerateTeamDisplayStrings, as shipping)
+	View.Ref = MoveTemp(ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamSizes")).GetValue());
+	View.SetValues(TeamSizeValues);
 
 	ApplyTeamSizes(Counts, TArray<int32>(MaxTeamSizes)); // 0x144728CB0
 	GenerateTeamDisplayStrings();

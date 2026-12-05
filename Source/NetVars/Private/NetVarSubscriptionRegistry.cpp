@@ -9,6 +9,7 @@
 // NOTE: (older) Left (TODO(ida)): MarkDirty 0x144666860 (dirty-node tree in the registry's first 0xA0 bytes; stub), the registrars' pushes into
 // NOTE:   GNetVarPropertyUpdateFns (NetworkedVariable.cpp, not mine: until then nothing is dispatched), the callers of the two notifications (store set 0x14466e740,
 // NOTE:   0x14466f740, 0x14467c580, 0x144670e40), and the registry construction in UNetVarSystem's ctor 0x14464c430.
+// NOTE: (mc helper #56) Done: UnregisterAll 0x14467be90.
 // NOTE: Finding: the subscription context is the UNetVarSystem itself (registry at +0x80, manager = new {this}).
 #include "NetVarSubscriptionRegistry.h"
 #include "NetVarStore.h"
@@ -111,6 +112,21 @@ FNetVarSubscriptionHandle FNetVarSubscriptionRegistry::Register(UObject* Listene
 	ListenerHandles.FindOrAdd(Listener);     // AddByHash 0x14463d520 on a miss; result unused
 	ListenerHandles[Listener].Add(Handle);   // Emplace 0x14463d8a0 (copy)
 	return Handle;
+}
+
+// 0x14467be90 (mc helper #56, decomp scratchpad\mc56\a2.c:464). Name from the IDA DB (INFERRED).
+void FNetVarSubscriptionRegistry::UnregisterAll(UObject* Listener)
+{
+	if (!ListenerHandles.Contains(Listener)) // inlined probe (PointerHash)
+	{
+		return;
+	}
+	const TSet<FNetVarSubscriptionHandle> Handles = ListenerHandles.FindChecked(Listener); // second probe + set copy 0x14464f060
+	for (const FNetVarSubscriptionHandle& Handle : Handles)
+	{
+		Unregister(Listener, Handle); // 0x14467c280 (handle copied by value)
+	}
+	ListenerHandles.Remove(Listener); // 0x144673fb0
 }
 
 // 0x14467c280
