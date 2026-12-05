@@ -66,6 +66,9 @@
 // NOTE: mc #54: UpdateHandCollisions push-off / gravity section real (+ UpdateFrictionClimb 0x1454DC060, sampler GetLatest 0x1454AF330),
 // NOTE:   loop 3 skeleton (grab reset, climb grace, non-sliding push-off; solver / 0x1454DC350 / 0x145440B80 / 0x1454FC780 TODO),
 // NOTE:   IsHandCarving 0x1454EC8F0 real.
+// NOTE: mc #58: loop-3 sliding solver 0x1454fac74..0x1454fc463 real (from the disassembly; + ComputeSurfaceFrictionStrength 0x1454DCEE0),
+// NOTE:   contact haptics UpdateHandContactHaptics 0x1454FC780 real (args + Perlin noise from the disassembly), palm stop
+// NOTE:   UpdatePalmStop 0x1454DC350 real (+ ComputePalmStopFactor 0x1454DFEA0). The renderer call 0x145440B80 remains open.
 #include "AVRPawn.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
@@ -5566,6 +5569,23 @@ namespace AVRPawnMovementCalls
 {
 	/** 0x149C5D234 (.bss, init 0x140f0be40 = MomentumTransferRange * 0.3f): DecayPushOffMomentum speed threshold when not climbing. */
 	static float ClimbMomentumKeepSpeed = MomentumTransferRange * 0.3f;
+	// UpdateHandCollisions loop-3 sliding solver globals (mc helper #58; .data initial values read from the exe, each has a single
+	// reference = the solver read, so no writer; names inferred).
+	/** 0x1495DFA8C (1250.0): magnet-hand friction at 45 deg (ramp top) when the hand may not slide. */
+	static float MagnetHandFrictionMax = 1250.0f;
+	/** 0x1495DFA90 (200.0): magnet-hand friction ramp bottom. */
+	static float MagnetHandFrictionMin = 200.0f;
+	/** 0x1495DFB31 (byte, 1): paddle / easy-gain slide keeps the slide speed after dropping the off-axis part. */
+	static bool bPaddleKeepsSlideSpeed = true;
+	/** 0x1495DFB24 (2275.0): carve turn rate floor (units/s per second). */
+	static float CarveTurnMinSpeed = 2275.0f;
+	/** 0x1495DFB28 (0x3FFB3334 = 1.9625001): carve turn rate per unit of slide speed. */
+	static float CarveTurnSpeedScale = 1.9625001f;
+	/** 0x1495DFB2C (400.0): carve brake ramp rate. */
+	static float CarveBrakeRate = 400.0f;
+	/** 0x149C5D262 (.bss byte, 0; only reference is the read at 0x1454dc97d, writer not identified): palm stop also tests the surface
+	 *  41.25 units ahead along the slide (line trace). */
+	static bool bPalmStopTraceAhead = false;
 
 	// shipping 0x1454EC890 (0x4c bytes, AVRPawn.cpp range, name inferred; 2 callers): is the grabber holding a component owned by a pawn.
 	// Owner (+0x98) is not null-checked in shipping.
@@ -6036,17 +6056,14 @@ void AVRPawn::UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta,
 	UpdateFrictionClimb(DeltaSeconds); // 0x1454DC060
 
 	// ---- loop 3 (0x1454fa33b..0x1454fc698; h1.c:1765-2823; mc helper #54 from scratchpad\mc50\uhc.asm) ----
-	// Skeleton: contact timer / free-hand location, grab reset, climb grace window, the non-sliding push-off and the loop control flow
-	// are real. The sliding solver, the palm stop 0x1454DC350, the renderer call 0x145440B80 and the haptics 0x1454FC780 are TODO
-	// (see each block). Hex-Rays drops live xmm values in this region (e.g. the 0x1454FC780 xmm2/xmm3 arguments), so the solver must be
-	// translated from uhc.asm, not from h1.c.
+	// Contact timer / free-hand location, grab reset, climb grace window, the non-sliding push-off, the sliding solver (mc #58) and the
+	// haptics call / palm stop (mc #58) are real, translated from the disassembly (Hex-Rays drops live xmm values in this region).
+	// The renderer call 0x145440B80 is TODO (see its block).
 	for (int32 Hand = 0; Hand < 2; ++Hand)
 	{
 		if (*CfgEnablePalmStop) // +0xB68
 		{
-			// TODO(ida 0x1454DC350): palm stop, called (this, Hand, &HandTargetTransforms[Hand] ([rbp+0xe10] + 0x60 * Hand), DeltaSeconds)
-			// at 0x1454fa3aa; 0xb8c bytes, Hex-Rays in scratchpad\mc50\j1.c:330-722 (VInterpTo, GetGravityImpulse, GetLatest,
-			// 0x1454DFEA0, IsHandMovingAlongSurface). Not reconstructed.
+			UpdatePalmStop(Hand, HandTargetTransforms[Hand], DeltaSeconds); // 0x1454DC350 at 0x1454fa3aa ([rbp+0xe10] + 0x60 * Hand)
 		}
 		FA2PawnHandContactState& Contact = HandContacts[Hand];
 		if (!Contact.bColliding) // +0x1478
@@ -6062,8 +6079,10 @@ void AVRPawn::UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta,
 			{
 				ContactNormal *= -1.0;
 			}
-			// (the solver also uses Vector228 projected on the contact plane and -(float)(Vector228 | ContactNormal), computed here at
-			// 0x1454fa45e..0x1454fa4d2)
+			// hand sweep velocity split at the contact plane (0x1454fa45e..0x1454fa4d2; read by the sliding solver)
+			const float HandNormalSpeed = (float)(Contact.Vector228 | ContactNormal);                           // cvtsd2ss
+			const float HandIntoSurfaceSpeed = -HandNormalSpeed;                                                // [rbp-0x60]
+			const FVector HandTangentVelocity = Contact.Vector228 - ContactNormal * (double)HandNormalSpeed;    // [rbp+0x10]
 
 			// grab reset (0x1454fa4d7..0x1454fa933): a magnet hand on a surface with friction remembers where it touched down
 			if (HandSurfaceStates[Hand].bMagnetHand && RegrabCooldown <= 0.f) // +0x1AFD + 0x24 * Hand, +0x1C7C
@@ -6111,16 +6130,204 @@ void AVRPawn::UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta,
 			{
 				if (bAllHandsSliding && !bClimbing)
 				{
-					// TODO(ida 0x1454F7FC0 @ 0x1454fac74..0x1454fc4xx, h1.c:1880-2694): sliding solver not reconstructed. Shape from
-					// Hex-Rays (verify against uhc.asm): PreviousHit.Time < 1 (+0xFC) removes the PawnVelocity part into the previous
-					// impact normal; NormalPart = ContactNormal | PawnVelocity splits PawnVelocity; carving angle (acos, degrees) between
-					// the planar velocity and gravity vs Vector1788 (+0x1788) / +0x17A0 time (0.8 s, 400, 145 / 120 deg limits);
-					// FrictionStrength (surface +0x08) via 0x1454DCEE0 when surface +0x0C, slide permission 0x1454E0820 /
-					// 0x1454E9F60 ramp (0x1495DFA88..0x1495DFA90) unless bFrictionClimbing; SoccerChinLowerBodyMaxSpeed /
-					// ..Friction (+0x1AD0 / +0x1AD4) floor friction; ComputeSlidingFriction 0x1454E06F0 -> Contact.Float278;
-					// paddle / carve along-velocity handling (surface +0x00 / +0x18 / +0x1C, 0x1495DFB31, 0x1495DFB24..2C ->
-					// contact +0x1F4 CarvingTurnForce); PushOffMomentum clamp; 0x1454E12F0 -> PawnVelocity (MaxPawnSpeed clamp) and
-					// Vector1788 / +0x17A0 when !bRecentlyClimbed; LastFreeHandLocation refresh.
+					// ---- sliding solver (0x1454fac8a..0x1454fc463; mc helper #58 from the disassembly, Hex-Rays loses xmm values here) ----
+					// (a) the previous sweep hit still blocks: drop the PawnVelocity part going into it
+					if (Contact.PreviousHit.Time < 1.f) // +0xFC (comiss 1.0, Time)
+					{
+						FVector PrevNormal = Contact.PreviousHit.ImpactNormal; // +0x150
+						if ((PrevNormal | Contact.PreviousHit.Normal) < 0.0)   // +0x138
+						{
+							PrevNormal *= -1.0;
+						}
+						const double PrevNormalSpeed = PrevNormal | PawnVelocity; // +0xDF0
+						if (!((float)PrevNormalSpeed > 0.f))                     // cvtsd2ss; ja skips
+						{
+							PawnVelocity -= PrevNormal * PrevNormalSpeed;
+						}
+					}
+
+					// (b) split PawnVelocity at the contact normal
+					float NormalSpeed = (float)(ContactNormal | PawnVelocity);          // [rbp] (cvtpd2ps)
+					FVector NormalVelocity = ContactNormal * (double)NormalSpeed;       // [rbp+0x60] / [rbp-0x40] / [rbp+0xf0]
+					FVector TangentVelocity = PawnVelocity - NormalVelocity;            // xmm9 / xmm8 / [rbp+0x40]
+
+					// (c) a fresh contact on an overhang keeps the previous slide speed (Vector1788) for 0.8 s
+					if (!GravityComponent->IsZeroG()) // 0x145373B10
+					{
+						const FVector NormalDir = ContactNormal.GetSafeNormal();
+						const FVector GravityDir = GravityComponent->GetGravityDir().GetSafeNormal(); // 0x145370480
+						const float NormalGravityAngle = (float)FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(GravityDir | NormalDir, -1.0, 1.0))); // [rbp-0x70]
+						const FVector VelocityDir = PawnVelocity.GetSafeNormal();
+						const float VelocityNormalAngle = (float)FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(VelocityDir | ContactNormal.GetSafeNormal(), -1.0, 1.0)));
+						if (!PrevContacts[Hand].bColliding                                   // [rbp+0xaa0 + 0x280 * Hand]
+							&& TangentVelocity.Size() < Vector1788.Size()
+							&& NormalGravityAngle > 145.f                                    // 0x14857807c
+							&& VelocityNormalAngle < 120.f                                   // 0x1473670a4
+							&& Vector1788Time - GetWorld()->TimeSeconds > (double)-0.8f      // +0x17A0, World +0x6C0
+							&& TangentVelocity.Size() > 400.0)
+						{
+							TangentVelocity = TangentVelocity.GetSafeNormal() * Vector1788.Size();
+						}
+					}
+
+					// (d) friction strength for this contact
+					const FA2PawnHandSurfaceState& Surface = HandSurfaceStates[Hand];
+					float FrictionStrength = Surface.FrictionStrength; // +0x1AF0 (xmm13)
+					bool bApplyFriction = Surface.bGrabFriction;       // +0x1AFC (bl)
+					if (Surface.Byte0C && FrictionStrength > 0.f)      // +0x1AF4
+					{
+						FrictionStrength = ComputeSurfaceFrictionStrength(DeltaSeconds, FrictionStrength, Hand); // 0x1454DCEE0
+					}
+					if (!bFrictionClimbing && Surface.bMagnetHand) // +0x1B31, +0x1AFD
+					{
+						if (!IsHandSlideAllowed(Hand)) // 0x1454E0820
+						{
+							// magnet hand that may not slide: friction falls from MagnetHandFrictionMax as the surface tilts past 45 deg
+							const float Alpha = (GetHandContactSurfaceAngle(Hand) - AVRPawnMovementCalls::HandSlideMaxSurfaceAngle)
+								/ (90.f - AVRPawnMovementCalls::HandSlideMaxSurfaceAngle); // 0x1454E9F60, 0x1495DFA88, 0x147350028
+							const float Ramp = Alpha * (AVRPawnMovementCalls::MagnetHandFrictionMax - AVRPawnMovementCalls::MagnetHandFrictionMin)
+								+ AVRPawnMovementCalls::MagnetHandFrictionMin;
+							const float Clamped = Ramp >= AVRPawnMovementCalls::MagnetHandFrictionMin
+								? FMath::Min(Ramp, AVRPawnMovementCalls::MagnetHandFrictionMax) : AVRPawnMovementCalls::MagnetHandFrictionMin;
+							FrictionStrength = AVRPawnMovementCalls::MagnetHandFrictionMax - Clamped;
+							if (RegrabCooldown > 0.f) // +0x1C7C (comiss 0, cooldown; jae keeps)
+							{
+								FrictionStrength = 0.f;
+							}
+						}
+					}
+
+					// (e) floor friction while slow on an upward-facing surface (or in zero-g)
+					const double TangentSpeed = TangentVelocity.Size(); // [rbp+0xb0]
+					if (TangentSpeed < (double)SoccerChinLowerBodyMaxSpeed && !Contact.bSlidePaddling) // +0x1AD0, +0x1F2
+					{
+						const FVector GravityDir = GravityComponent->GetGravityDir(); // 0x145370480
+						const float UpFacing = FMath::Max(FMath::Min((float)-(ContactNormal | GravityDir), 1.f), 0.f); // minss / maxss
+						if (UpFacing > 0.99f || GravityComponent->IsZeroG()) // 0x1476b7064
+						{
+							const float FloorFriction = SoccerChinLowerBodyFriction / (float)FMath::Max((double)DeltaSeconds * TangentSpeed, 1.0); // +0x1AD4
+							if (FloorFriction > FrictionStrength)
+							{
+								FrictionStrength = FloorFriction;
+								bApplyFriction = true;
+							}
+						}
+					}
+
+					// (f) sliding friction from the hand's push into the surface
+					if (HandIntoSurfaceSpeed > 0.f || bApplyFriction)
+					{
+						TangentVelocity += ComputeSlidingFriction(DeltaSeconds, HandTangentVelocity, HandIntoSurfaceSpeed, FrictionStrength); // 0x1454E06F0
+					}
+					else
+					{
+						FrictionStrength = 0.f;
+					}
+					Contact.Float278 = FrictionStrength; // +0x278
+
+					// (g) root velocity into the surface; paddle / carve handling of the along-surface velocity
+					const FVector TangentVelocityIn = TangentVelocity; // [rbp+0xa8] / [rbp+0x10] / [rbp-0x60]
+					const double RootNormalSpeed = ContactNormal | RootVelocity;
+					if (RootNormalSpeed > (double)AVRPawnMovementCalls::ClimbMomentumKeepSpeed || Contact.bSlidePaddling) // 0x149C5D234
+					{
+						NormalVelocity = ContactNormal * RootNormalSpeed; // [rbp+0xe0] / [rbp+0xe8] / [rbp+0xf0]
+						if (Contact.bSlidePaddling)
+						{
+							if (!Surface.bEasyPaddleSpeedGain && !Contact.bCarving) // +0x1AE8, +0x1F3
+							{
+								if (!Surface.bEasyPaddleSpeedGain) // re-tested in shipping (0x1454fb724)
+								{
+									const float PaddleBlend = Surface.Float18; // +0x1B00
+									if (PaddleBlend >= 1.f && !Contact.bCarving)
+									{
+										TangentVelocity = RootVelocity - NormalVelocity;
+									}
+									else
+									{
+										const float Blend = Contact.bCarving ? Surface.Float1C : PaddleBlend; // +0x1B04
+										TangentVelocity += ((RootVelocity - NormalVelocity) - TangentVelocity) * (double)Blend;
+									}
+								}
+							}
+							else
+							{
+								// keep only the part along the root's surface velocity
+								const FVector RootTangent = RootVelocity - NormalVelocity; // [rbp-0x20] / [rbp+0x98] / [rbp+8]
+								const FVector RootTangentDir = RootTangent.GetSafeNormal();
+								const FVector Perpendicular = TangentVelocity - RootTangentDir * (RootTangentDir | TangentVelocity);
+								TangentVelocity -= Perpendicular;
+								if (AVRPawnMovementCalls::bPaddleKeepsSlideSpeed) // 0x1495DFB31
+								{
+									TangentVelocity = TangentVelocity.GetSafeNormal() * TangentVelocityIn.Size();
+								}
+								const FVector Along = RootTangentDir * (RootTangentDir | TangentVelocity);
+								const FVector Remainder = RootTangent - Along;
+								if ((Remainder | Along) < 0.0 && !Contact.bCarving) // 0x14733d7d8 (0.0)
+								{
+									TangentVelocity += Remainder.GetClampedToMaxSize(Along.Size());
+								}
+							}
+						}
+						NormalSpeed = (float)(NormalVelocity | ContactNormal); // [rbp] (cvtpd2ps)
+						if (Contact.bCarving)
+						{
+							// carving turns the slide toward the hand direction at a limited rate
+							const FVector CarveVelocity = TangentVelocity.GetSafeNormal() * TangentVelocityIn.Size();
+							if (RootNormalSpeed < 125.0) // 0x148578058
+							{
+								NormalSpeed = 0.f;
+								NormalVelocity = FVector::ZeroVector;
+							}
+							const float TurnDelta = (float)(CarveVelocity - TangentVelocityIn).Size();
+							const double CarveSpeed = CarveVelocity.Size();
+							const float MaxTurn = (float)FMath::Max((double)AVRPawnMovementCalls::CarveTurnSpeedScale * CarveSpeed,
+								(double)AVRPawnMovementCalls::CarveTurnMinSpeed) * DeltaSeconds; // 0x1495DFB28, 0x1495DFB24
+							Contact.CarvingTurnForce = FMath::Max(FMath::Min(TurnDelta / MaxTurn, 1.f), 0.f); // +0x1F4
+							TangentVelocity = CarveVelocity;
+							if (TurnDelta > MaxTurn)
+							{
+								const float Excess = TurnDelta - MaxTurn;
+								float Brake = FMath::Max(FMath::Min(Excess / (DeltaSeconds * AVRPawnMovementCalls::CarveBrakeRate), 1.f), 0.f) * Excess; // 0x1495DFB2C
+								if ((double)Brake > CarveSpeed)
+								{
+									Brake = (float)CarveSpeed;
+								}
+								TangentVelocity = CarveVelocity - CarveVelocity.GetSafeNormal() * (double)Brake;
+							}
+						}
+					}
+
+					// (h) no push into the surface; PushOffMomentum follows the slide
+					if (!(NormalSpeed > 0.f))
+					{
+						NormalVelocity = FVector::ZeroVector;
+					}
+					if (Contact.bSlidePaddling && !Contact.bCarving)
+					{
+						const float MomentumNormal = (float)(ContactNormal | PushOffMomentum); // +0xE20
+						if (MomentumNormal < 0.f)
+						{
+							PushOffMomentum -= ContactNormal * (double)MomentumNormal;
+						}
+					}
+					else
+					{
+						const float MomentumSize = (float)FMath::Min((TangentVelocity + NormalVelocity).Size(), PushOffMomentum.Size());
+						PushOffMomentum = TangentVelocity.GetSafeNormal() * (double)MomentumSize;
+					}
+
+					// (i) the slide velocity becomes the pawn velocity
+					const FVector SlideVelocity = ComputePushOffVelocity(TangentVelocity + NormalVelocity); // 0x1454E12F0 (out [rsp+0x70])
+					if (!bRecentlyClimbed)
+					{
+						Vector1788 = SlideVelocity;                    // +0x1788
+						Vector1788Time = GetWorld()->TimeSeconds;      // +0x17A0
+						SetVelocity(SlideVelocity, false);             // inlined 0x145504240 (MaxPawnSpeed +0xD78 clamp)
+					}
+					if (PrevContacts[Hand].bColliding && !Contact.bSlidePaddling)
+					{
+						Contact.LastFreeHandLocation = GetHandCollisionTransform(static_cast<EControllerHand>(Hand), false).GetTranslation(); // 0x1454E9D70
+					}
 				}
 			}
 			else
@@ -6147,9 +6354,29 @@ void AVRPawn::UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta,
 		// LABEL_369
 		if (vrController != nullptr && AVRPawnMovementCalls::bHandContactHaptics) // +0x1C30, 0x1495DFB30
 		{
-			// TODO(ida 0x1454FC780): per-hand contact haptics (0x62f bytes; ends in a tail jump to 0x1454DB9F0 with (Hand != 0, 1.0f,
-			// intensity)). Its xmm2/xmm3 arguments are computed at 0x1454fc62f..0x1454fc676 from solver values (Hex-Rays lost them;
-			// j1.c:968-1086 is also missing the PerlinNoise results). Not reconstructed.
+			// arguments (0x1454fc564..0x1454fc676): hand correction speed (xmm2) and hand collision speed (xmm3), both 0 when free
+			float CorrectionSpeed = 0.f; // xmm2
+			float HandSpeed = 0.f;       // xmm3
+			if (Contact.bColliding) // +0x1478
+			{
+				const float InvDeltaSecondsF = 1.f / DeltaSeconds; // divss 0x1454fc5ed
+				HandSpeed = (float)(HandStartLocations[Hand] - HandCollisions[Hand]->GetComponentLocation()).Size() * InvDeltaSecondsF; // [rbp+0x200], [rbp+0x1f0]
+				float CorrectionSize = (float)HandCorrection[Hand].Size(); // [rbp+0x180 + 0x18 * Hand]
+				if (CorrectingHandCount == 2) // [rbp-0x68]
+				{
+					const float AverageCorrectionSize = (float)FMath::Sqrt(Correction.SizeSquared()); // [rbp+0x70] (squared at 0x1454fa35e)
+					if (AverageCorrectionSize < CorrectionSize && CorrectionSize > 1e-8f) // 0x14734ff70
+					{
+						CorrectionSize = AverageCorrectionSize;
+					}
+				}
+				CorrectionSpeed = CorrectionSize * InvDeltaSecondsF;
+				if (PrevContacts[Hand].bColliding && !Contact.bSliding) // +0x1F1
+				{
+					HandSpeed = 0.f;
+				}
+			}
+			UpdateHandContactHaptics(Hand, CorrectionSpeed, HandSpeed); // 0x1454FC780
 		}
 	}
 
@@ -6205,6 +6432,283 @@ void AVRPawn::UpdateStuckHandRecovery(int32 Hand, const FTransform& HandTargetTr
 	HandPushSampleCounts[HandIndex] = 0;
 }
 
+// shipping 0x1454DCEE0 (0x6d9 bytes, name inferred; 1 caller: the loop-3 sliding solver of 0x1454F7FC0). mc helper #58 from the disassembly
+// (scratchpad\mc58\dcee0.asm; Hex-Rays j1.c:723-966 agrees). The 2nd argument (xmm1 = DeltaSeconds at the call 0x1454fb3a6) is not read.
+// Scales FrictionStrength by two angles: SlideAngle between the hand's move away from where it touched down (rotated by the actor quat,
+// projected on the contact plane) and the planar PawnVelocity, and LiftAngle between that move and -ContactNormal.
+float AVRPawn::ComputeSurfaceFrictionStrength(float /*DeltaSeconds (unread)*/, float FrictionStrength, int32 Hand)
+{
+	const FA2PawnHandContactState& Contact = HandContacts[Hand];
+	FVector ContactNormal = Contact.Hit.ImpactNormal;
+	if ((ContactNormal | Contact.Hit.Normal) < 0.0)
+	{
+		ContactNormal *= -1.0; // 0x147352CA8
+	}
+	if (!IsHandMovingAlongSurface(Hand, ContactNormal) && !Contact.bSlidePaddling) // 0x1454ED8C0, +0x1F2
+	{
+		return FrictionStrength;
+	}
+	const FVector VelocityDir = (PawnVelocity - ContactNormal * (PawnVelocity | ContactNormal)).GetSafeNormal(); // +0xDF0
+	const FVector HandDelta = GetHandCollisionTransform(static_cast<EControllerHand>(Hand), false).GetTranslation() - Contact.LastFreeHandLocation; // 0x1454E9D70, +0x248
+	if (HandSurfaceStates[Hand].Byte0D && Contact.ContactTime > 0.38f) // +0x1AF5, +0x240, 0x147fd067c
+	{
+		return FrictionStrength;
+	}
+	const FVector HandMove = GetActorQuat().RotateVector(HandDelta); // RootComponent +0x1A8 -> ComponentToWorld rotation (identity when null)
+	const FVector AwayFromHand = -HandMove;
+	const FVector AwayDir = (AwayFromHand - ContactNormal * (AwayFromHand | ContactNormal)).GetSafeNormal();
+	const float SlideAngle = FMath::Acos(FMath::Clamp((float)(AwayDir | VelocityDir), -1.f, 1.f)); // acosf 0x1471c76b5
+	const FVector HandMoveDir = HandMove.GetSafeNormal();
+	const float LiftAngle = FMath::Acos(FMath::Clamp((float)(-ContactNormal | HandMoveDir), -1.f, 1.f));
+
+	// radian ramps: 20..40 deg (lift), 20..60 deg (slide), 60..100 deg (overhang)
+	float LiftScale = 1.f;
+	if (LiftAngle < 0.34906584f) // 0x148577fe0
+	{
+		LiftScale = 0.f;
+	}
+	else if (LiftAngle < 0.69813168f) // 0x148577fe8
+	{
+		LiftScale = (LiftAngle - 0.34906584f) * 2.86478901f; // 0x148578040
+	}
+	float SlideScale = 1.f;
+	float OverhangScale = 0.f;
+	if (SlideAngle < 0.34906584f)
+	{
+		SlideScale = 0.f;
+	}
+	else if (SlideAngle > 1.04719758f) // 0x14749fe08
+	{
+		OverhangScale = 1.f;
+		if (SlideAngle < 1.74532926f) // 0x148578020
+		{
+			OverhangScale = (SlideAngle - 1.04719758f) * 1.4323945f; // 0x14857801c (0x3FB758B4)
+		}
+	}
+	else
+	{
+		SlideScale = (SlideAngle - 0.34906584f) * 1.43239439f; // 0x148578018 (0x3FB758B3)
+	}
+	return ((LiftScale * LiftScale) * (LiftScale * LiftScale) * OverhangScale + SlideScale * LiftScale) * FrictionStrength;
+}
+
+// shipping 0x1454DC350 (0xb8c bytes, name inferred; 1 caller: loop 3 of 0x1454F7FC0 when *CfgEnablePalmStop). mc helper #58 from the
+// disassembly (scratchpad\mc58\dc350.asm; Hex-Rays j1.c:330-722). A palm pushed against the contact (palm direction vs the slide)
+// turns the hand's surface state into a high-friction stop. The palm direction is the hand target rotation times a -5 deg pitch
+// (mirrored for the left hand), applied to the right vector (negated for the right hand).
+void AVRPawn::UpdatePalmStop(int32 Hand, const FTransform& HandTargetTransform, float DeltaSeconds)
+{
+	const FRotator PalmRotator(-5.0, 0.0, 0.0); // 0x1485780A0 {-5.0, 0.0} + Roll 0.0
+	FQuat PalmQuat(PalmRotator);                // 0x141091BD0
+	if (Hand == 0)
+	{
+		PalmQuat.X *= -1.0; // 0x1473673F0
+		PalmQuat.Z *= -1.0;
+	}
+	PalmQuat.Normalize(); // vectorised (tolerance 1e-8, identity fallback 0x147362C30)
+	FQuat HandQuat = HandTargetTransform.GetRotation() * PalmQuat; // inlined VectorQuaternionMultiply (signs 0x147362DB0..0x147362E00)
+	HandQuat.Normalize();
+	FVector PalmDir = HandQuat.RotateVector(FVector::RightVector); // 0x1494BC370; [rbp-0x40]
+	if (Hand == 1)
+	{
+		PalmDir = -PalmDir;
+	}
+
+	FA2PawnHandContactState& Contact = HandContacts[Hand];
+	FA2PawnHandSurfaceState& Surface = HandSurfaceStates[Hand];
+	if ((!*CfgEnableHockeyStop && !*CfgEnablePalmStop) || !Contact.bColliding || Surface.bMagnetHand) // +0xB60, +0xB68, +0x1F0, +0x15
+	{
+		Contact.Vector260 = FVector::ZeroVector; // 0x1454dceaf
+		return;
+	}
+	FVector ContactNormal = Contact.Hit.ImpactNormal; // [rsp+0x70]
+	if ((ContactNormal | Contact.Hit.Normal) < 0.0)
+	{
+		ContactNormal *= -1.0;
+	}
+	float StopFactor = ComputePalmStopFactor(PawnVelocity, PalmDir, ContactNormal, 0.506145477f, 0.959931076f); // 0x1454DFEA0 (29 / 55 deg)
+
+	// smoothed contact normal (+0x260): snaps to a new normal, else follows it at 0.75 and is tested again
+	FVector& SmoothedNormal = Contact.Vector260;
+	if (SmoothedNormal.SizeSquared() < UE_SMALL_NUMBER || (ContactNormal | SmoothedNormal) > 0.99999999) // 0x147A0C618
+	{
+		SmoothedNormal = ContactNormal;
+	}
+	else
+	{
+		SmoothedNormal = FMath::VInterpTo(SmoothedNormal, ContactNormal, DeltaSeconds, 0.75f).GetSafeNormal(); // 0x1410A4450
+		StopFactor = FMath::Min(ComputePalmStopFactor(PawnVelocity, PalmDir, SmoothedNormal, 0.506145477f, 0.959931076f), StopFactor);
+		if (StopFactor > 1e-8f && AVRPawnMovementCalls::bPalmStopTraceAhead) // 0x14734ff70, 0x149C5D262
+		{
+			// look 41.25 units ahead along the slide for the next WorldStatic surface
+			const FVector TraceStart = ContactNormal * 2.5 + Contact.Hit.ImpactPoint; // 0x1473D5D48
+			const FVector TraceDir = (PawnVelocity - ContactNormal * (ContactNormal | PawnVelocity)).GetSafeNormal();
+			TArray<AActor*> ActorsToIgnore;
+			ActorsToIgnore.Add(this);
+			FHitResult TraceHit; // 0x1432E8260
+			TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+			ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic)); // 0x1438D6250(0)
+			const FVector TraceEnd = TraceStart + TraceDir * 2.5 * 16.5; // 0x148578038 (x folded to 41.25 = 0x148578050 in shipping)
+			if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), TraceStart, TraceEnd, ObjectTypes, true, ActorsToIgnore, EDrawDebugTrace::None,
+				TraceHit, true, FLinearColor::Red, FLinearColor::Green, 5.0f)) // 0x143A24CF0
+			{
+				FVector TraceNormal = TraceHit.ImpactNormal;
+				if ((TraceNormal | TraceHit.Normal) < 0.0)
+				{
+					TraceNormal *= -1.0; // mulsd / mulpd 0x1473673F0
+				}
+				StopFactor = FMath::Min(ComputePalmStopFactor(PawnVelocity, PalmDir, TraceNormal, 0.506145477f, 0.959931076f), StopFactor);
+			}
+		}
+	}
+
+	const bool bMovingAlong = IsHandMovingAlongSurface(Hand, ContactNormal); // 0x1454ED8C0
+	FVector RootVelocity = VelocitySampler720.GetLatest();                     // 0x1454AF330
+	const FVector Gravity = GravityComponent->GetGravityImpulse(DeltaSeconds);  // 0x1453704A0
+	RootVelocity += ContactNormal * (Gravity | ContactNormal);
+	float Strength;
+	if (*CfgPalmStopActivatesOnPaddle && (Contact.bSlidePaddling || bMovingAlong) && Contact.bColliding // +0xB78, +0x1F2, +0x1F0
+		&& (ContactNormal | RootVelocity) > (double)(AVRPawnMovementCalls::MomentumTransferRange * 0.3f)) // 0x1495DF4EC, 0x147366e14
+	{
+		Strength = AVRPawnMovementCalls::GrabFrictionStrength; // 0x1495DFAAC
+	}
+	else if (StopFactor > 1e-8f)
+	{
+		Strength = AVRPawnMovementCalls::GrabFrictionStrength * StopFactor;
+	}
+	else
+	{
+		return;
+	}
+	Surface.FrictionStrength = Strength;                       // +0x08
+	Surface.NoSlideImpactAngle = *CfgHandsNoSlideImpactAngle;  // +0x04 (+0x11E8)
+	Surface.bGrabFriction = true;                              // +0x14
+	Surface.Byte0C = true;                                     // +0x0C (word store 1 at +0x0C)
+	Surface.Byte0D = false;                                    // +0x0D
+}
+
+// shipping 0x1454DFEA0 (0x849 bytes, name inferred; 3 calls, all from 0x1454DC350 with Velocity = &PawnVelocity and angles 29 / 55 deg).
+// mc helper #58 from the disassembly (scratchpad\mc58\dfea0.asm) and Hex-Rays (mc58\d1.c:1-322). Returns 0..1: how squarely the palm
+// faces into the surface (ramp over 0.5 deg above MinPalmAngle). With hockey stop the palm is first projected off the slide side axis,
+// and a palm plane direction further than MaxSlideAngle from the slide direction gives 0. 0 when the surface faces more than 70 deg
+// away from -gravity. The 10000 speed test reads PawnVelocity (+0xDF0) directly, not the Velocity argument.
+float AVRPawn::ComputePalmStopFactor(const FVector& Velocity, const FVector& PalmDir, const FVector& SurfaceNormal, float MinPalmAngle, float MaxSlideAngle)
+{
+	const FVector PalmPlaneDir = (PalmDir - SurfaceNormal * (SurfaceNormal | PalmDir)).GetSafeNormal();
+	FVector Palm = PalmDir;
+	const bool bHockeyStop = *CfgEnableHockeyStop; // +0xB60 (dil)
+	if (bHockeyStop)
+	{
+		const FVector SideDir = (Velocity.GetSafeNormal() ^ SurfaceNormal).GetSafeNormal();
+		Palm = (PalmDir - SideDir * (SideDir | PalmDir)).GetSafeNormal();
+	}
+	const FVector PalmN = Palm.GetSafeNormal();
+	const float PalmAngle = FMath::Acos(FMath::Clamp((float)(-SurfaceNormal | PalmN), -1.f, 1.f)); // acosf 0x1471c76b5
+	float Factor;
+	if (PalmAngle > 1.57079637f) // 0x14734ffe0
+	{
+		Factor = 0.f;
+	}
+	else if (PalmAngle > MinPalmAngle + 0.00872664619f) // 0x1476b7060 (0.5 deg)
+	{
+		Factor = 1.f;
+	}
+	else if (PalmAngle >= MinPalmAngle)
+	{
+		Factor = (PalmAngle - MinPalmAngle) * 114.59156f; // 0x148578078
+	}
+	else
+	{
+		Factor = 0.f;
+	}
+	if (bHockeyStop && Factor > 1e-8f && PawnVelocity.SizeSquared() > 10000.0) // 0x14734ff70, +0xDF0, 0x14733b678
+	{
+		const FVector SlideDir = (Velocity - SurfaceNormal * (Velocity | SurfaceNormal)).GetSafeNormal();
+		const FVector PalmPlaneN = PalmPlaneDir.GetSafeNormal();
+		if (FMath::Acos(FMath::Clamp((float)(SlideDir | PalmPlaneN), -1.f, 1.f)) > MaxSlideAngle)
+		{
+			Factor = 0.f;
+		}
+	}
+	const FVector GravityDir = GravityComponent->GetGravityDir(); // 0x145370480
+	if (FMath::Acos(FMath::Clamp((float)-(SurfaceNormal | GravityDir), -1.f, 1.f)) > 1.22173047f) // 0x148578004 (70 deg)
+	{
+		return 0.f;
+	}
+	return Factor;
+}
+
+// shipping 0x1454FC780 (0x62f bytes, name inferred; 1 caller: loop 3 of 0x1454F7FC0). mc helper #58 from the disassembly
+// (scratchpad\mc58\fc780.asm): Hex-Rays (j1.c:968-1086) drops the xmm3 argument, the correction-speed averaging and every PerlinNoise2D
+// result. Amplitude = max(impact (cubed correction speed), Perlin surface texture scaled by the hand speed); carving hard = full.
+void AVRPawn::UpdateHandContactHaptics(int32 Hand, float CorrectionSpeed, float HandSpeed)
+{
+	UGrabComponent* Grabber = Hand != 0 ? RightGrabber : LeftGrabber;                          // +0x718 / +0x710
+	USphereComponent* HandCollision = Hand != 0 ? rightHandCollision : leftHandCollision;     // +0x5F8 / +0x600
+	float Amplitude = 0.f; // xmm9
+	if (!Grabber->IsHolding()) // 0x1454B31A0
+	{
+		FA2PawnHandContactState& Contact = HandContacts[Hand];
+		if (Contact.bColliding) // +0x1478
+		{
+			const bool bFrictionHaptics = *CfgEnablePalmStop || (*CfgGrabIncreasesFriction && !*CfgEnableMagnetHands); // +0xB68, +0xB88, +0xB90 (r14b)
+			if (bFrictionHaptics && Contact.bSliding && Contact.Float278 > 2000.f) // +0x1F1, +0x278, 0x147663ea4
+			{
+				CorrectionSpeed = FMath::Max(CorrectionSpeed, 65.f); // 0x147fd2414
+			}
+			const float RawCorrectionSpeed = CorrectionSpeed;
+			if (Contact.HapticCorrectionSpeed > 1e-8f) // +0x27C, 0x14734ff70
+			{
+				CorrectionSpeed = (Contact.HapticCorrectionSpeed + CorrectionSpeed) * 0.5f;
+			}
+			Contact.HapticCorrectionSpeed = RawCorrectionSpeed;
+			float Impact = FMath::Max(FMath::Min(CorrectionSpeed * 0.008f, 1.f), 0.f); // 0x148577fd4
+			Impact = Impact * (Impact * Impact);
+
+			// surface texture: 4-octave Perlin noise of the hand location in the contact plane
+			const FVector SurfaceNormal = Contact.Hit.Normal;                  // +0x40 (Normal, not ImpactNormal)
+			const FVector HandLocation = HandCollision->GetComponentLocation(); // ComponentToWorld translation +0x1F0
+			FVector TangentA = FVector::UpVector - SurfaceNormal * (SurfaceNormal | FVector::UpVector); // 0x1494BC310
+			if (!(TangentA.Size() > (double)0.1f)) // 0x147366ee8
+			{
+				TangentA = FVector::ForwardVector - SurfaceNormal * (SurfaceNormal | FVector::ForwardVector); // 0x1494BC340
+			}
+			TangentA.Normalize();
+			FVector TangentB = TangentA ^ SurfaceNormal;
+			TangentB.Normalize();
+			const FVector2D NoiseLocation(TangentB | HandLocation, TangentA | HandLocation);
+			const float Noise0 = FMath::PerlinNoise2D(NoiseLocation); // 0x141095AF0
+			const FVector2D NoiseOffset = NoiseLocation + 3000.0;      // 0x148578060
+			const float Noise1 = FMath::PerlinNoise2D(NoiseOffset + NoiseOffset);
+			const float Noise2 = FMath::PerlinNoise2D(NoiseOffset * 4.0);
+			const float Noise3 = FMath::PerlinNoise2D(NoiseOffset * 8.0);
+			const float Noise = (Noise3 * 0.125f + Noise2 * 0.25f) + (Noise1 * 0.5f + Noise0); // shipping summation order
+
+			const float SpeedRef = AVRPawnMovementCalls::MomentumTransferRange; // 0x1495DF4EC
+			float SpeedAlpha = FMath::Max(FMath::Min((HandSpeed - SpeedRef * 0.4f) / (SpeedRef * 4.f - SpeedRef * 0.4f), 1.f), 0.f);
+			SpeedAlpha *= SpeedAlpha;
+			float GripScale = 0.62f; // 0x147fd06ac
+			if (*CfgGrabIncreasesFriction && ((ControllerState.bLeftGrip && Hand == 0) || (ControllerState.bRightGrip && Hand == 1))) // +0x418 / +0x428 bit 0
+			{
+				GripScale = 0.f;
+			}
+			if (bFrictionHaptics && Contact.bSliding && Contact.Float278 > 2000.f)
+			{
+				Amplitude = FMath::Max(Noise * 0.6f * SpeedAlpha, Impact); // 0x1474315b0
+			}
+			else
+			{
+				Amplitude = FMath::Max(((1.f - GripScale) * Noise * 0.6f + GripScale * 0.1f) * SpeedAlpha, Impact); // 0x147366dec
+			}
+			if (Contact.bSliding && Contact.bCarving && !(0.9f > Contact.CarvingTurnForce)) // +0x1F3, +0x1F4, 0x14743241c
+			{
+				Amplitude = 1.f;
+			}
+		}
+	}
+	PlayControllerHaptics(Hand != 0 ? EControllerHand::Right : EControllerHand::Left, 1.0f, Amplitude); // tail jump 0x1454DB9F0
+}
+
 // ---- UpdateHandCollisions loop-1 callees (pawn helper #10; offline disassembly in scratchpad\pawn10, Hex-Rays pawn8\h2.c / pawn9\d1.c) ----
 
 // Per-hand block layouts (handoffs\native_struct_layouts.md). FHitResult holds FNames, so the contact/aux blocks only match
@@ -6244,6 +6748,7 @@ static_assert(STRUCT_OFFSET(FA2PawnHandContactState, ContactTime) == 0x240, "FA2
 static_assert(STRUCT_OFFSET(FA2PawnHandContactState, LastFreeHandLocation) == 0x248, "FA2PawnHandContactState::LastFreeHandLocation");
 static_assert(STRUCT_OFFSET(FA2PawnHandContactState, Vector260) == 0x260, "FA2PawnHandContactState::Vector260");
 static_assert(STRUCT_OFFSET(FA2PawnHandContactState, Float278) == 0x278, "FA2PawnHandContactState::Float278");
+static_assert(STRUCT_OFFSET(FA2PawnHandContactState, HapticCorrectionSpeed) == 0x27C, "FA2PawnHandContactState::HapticCorrectionSpeed");
 #endif
 
 // shipping 0x1454B12C0 (AVRPawn ctor, 8 samplers)

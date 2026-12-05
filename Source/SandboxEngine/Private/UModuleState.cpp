@@ -8,12 +8,17 @@
 // NOTE: finding: team scores / rounds are float values keyed by FName(FString::FromInt(Team)) and returned truncated to int.
 // NOTE: no ctor/virtual dump exists for this class.
 // NOTE: (mc helper #56) RefreshTeamSizes complete (MaxTeamSizes snapshot through TNetVarMapView<float>::GetValues 0x1446DF7D0).
+// NOTE: (mc helper #59) InitNetVars 0x1446E89B0 (RootRef + child refs, watchers + Bind, net event listeners), handlers 0x1446EE200 /
+// NOTE:   0x1446EE270 / 0x1446CF310 / 0x1446F0050; see the TODOs in InitNetVars for the parts left.
 // NOTE: left: native config-variable accessors (Get{Bool,Number,String}ConfigVariable) are stubs; they read the native Luau config table.
 #include "UModuleState.h"
 #include "UBoolNetVar.h"
 #include "UNumberNetVar.h"
 #include "UStringNetVar.h"
 #include "UNetEventsManager.h"
+#include "UObjectNetVar.h"
+#include "UNetVarsManager.h"
+#include "UModuleStateLuaAPI.h"
 #include "Engine/World.h"
 
 // native thunk 0x14469e9b0
@@ -265,12 +270,198 @@ void UModuleState::RefreshTeamSizes()
 	OnTeamSizesUpdated.Broadcast(TeamSizes, MaxTeamSizes); // +0x6A0
 }
 
+// (mc helper #59) file-static byte_149C09AC8: InitNetVars skips its config block when it is set. Only this reader is known; no writer was found,
+// so it keeps its .bss zero. Name INFERRED.
+static bool GModuleStateSkipConfigInit = false;
+
+// (mc helper #59) 0x1446E89B0. Name INFERRED. Only caller: ULoadedGameMode's load step 0x1446EE2E0 (0x1446ee806), after
+// ModuleState.Get() (ULoadedGameMode +0x28C), with FNetVarRef(RootRef.FindChild("moduleState").GetValue()) (copy 0x1446488B0, no IsSet test).
+void UModuleState::InitNetVars(FNetVarRef Root)
+{
+	RootRef = MoveTemp(Root); // 0x1446C2A30 (Root stays registered; released at the end)
+	// FindChild 0x1446401D0 + assign 0x1446C2A30, no IsSet test; each optional is destroyed right after
+	VariablesRef = MoveTemp(RootRef.FindChild(FName("SubVariables")).GetValue());
+	ConfigRef = MoveTemp(RootRef.FindChild(FName("Config")).GetValue());
+	DefaultConfigRef = MoveTemp(RootRef.FindChild(FName("DefaultConfig")).GetValue());
+	BasicConfigOverridesRef = MoveTemp(RootRef.FindChild(FName("BasicConfigOverrides")).GetValue());
+	DashboardConfigOverridesRef = MoveTemp(RootRef.FindChild(FName("DashboardConfigOverrides")).GetValue());
+
+	UNetEventsManager* NetEvents = UWorld::GetSubsystem<UNetEventsManager>(GetWorld()); // GetWorld vslot 49
+	InitialPlayerEnteredListener = NetEvents->AddListener<FString>(this, &UModuleState::HandleInitialPlayerEnteredEvent,
+		SlotID.ToString() + FString("_ModuleState_InitialPlayerEntered")); // 0x1446B6B00, +0x6D8
+	LastPlayerLeftListener = NetEvents->AddListener<FString>(this, &UModuleState::HandleLastPlayerLeftEvent,
+		SlotID.ToString() + FString("_ModuleState_LastPlayerLeft")); // +0x6E0
+
+	if (!GModuleStateSkipConfigInit) // byte_149C09AC8
+	{
+		// TODO(ida 0x1446B9720): three lambda subscriptions [this] on DefaultConfigRef, BasicConfigOverridesRef and DashboardConfigOverridesRef
+		// (0x1446B9720(&Handle, &Ref, this, &Lambda), handles discarded); the lambda body is not decompiled.
+		ConfigRef.Holder->SubscriptionManager->Subscribe(ConfigRef, this, &UModuleState::HandleConfigChanged); // 0x1446B9240, handle discarded
+		RefreshTeamSizes();                  // 0x1446F6C80
+		OnMulticastConfigChanged.Broadcast(); // 0x143232340
+		if (LuaAPI != nullptr)
+		{
+			LuaAPI->OnConfigChanged.Broadcast(); // LuaAPI +0x30
+		}
+	}
+
+	UObjectNetVar* Variables = NewObject<UObjectNetVar>(this); // 0x14463A780 StaticClass, 0x141385620
+	// TODO(ida 0x1446E89B0): shipping then sets Variables +0x88 = this and Variables +0x28 (TOptional<FNetVarRef>, bIsSet +0x70) = a copy of
+	// VariablesRef; those UNetVar members are not declared (UNetVar.h).
+	// TODO(ida 0x1446E89B0): shipping runs the next two steps only when UNetVarsManager::Get(GetWorld()) (0x144664960)->bServerInitialized
+	// (+0x50) is set; that member is private in UNetVarsManager.h (not this file's owner; access request sent to Theo), so they are not run:
+	// SetupDefaultVariablesCallback.ExecuteIfBound(Variables) (0x1446D3240), then 0x144671850(NetVarsManager, copy of VariablesRef, 0)
+	// (-> 0x1446716C0 on manager +0x58; TODO(ida 0x144671850), not reconstructed).
+	OnVariablesReadyCallback.ExecuteIfBound(Variables); // inlined IsBound (name, weak object, FindFunction), then 0x14469DEF0
+
+	// The four map watchers: Malloc 0xF0 + ctor 0x1446BE1B0 on a copy (0x1446488B0) of the child (FindChild, no IsSet test); the previous
+	// watcher is deleted (0x14469C9F0 / 0x14469CAC0); then Bind 0x1446FBD10 / 0x1446FC000 with [this] functors (functor vtable 0x14733D608).
+	{
+		ScoresWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(FNetVarRef(RootRef.FindChild(FName("Scores")).GetValue())));
+		auto OnScore = [this](const FName& Key, const float& Value) // 0x1446CD180
+		{
+			const int32 Score = (int32)Value;
+			NotifyScoreChanged(FCString::Atoi(*Key.ToString()), Score); // wtoi
+		};
+		ScoresWatcher->Bind(OnScore, [this](const FName& Key) // 0x1446CD1F0
+		{
+			NotifyScoreChanged(FCString::Atoi(*Key.ToString()), 0);
+		}, OnScore);
+	}
+	{
+		RoundsWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(FNetVarRef(RootRef.FindChild(FName("Rounds")).GetValue())));
+		auto OnRounds = [this](const FName& Key, const float& Value) // 0x1446CD250
+		{
+			const int32 Rounds = (int32)Value;
+			NotifyRoundsWonChanged(FCString::Atoi(*Key.ToString()), Rounds);
+		};
+		RoundsWatcher->Bind(OnRounds, [this](const FName& Key) // 0x1446CD2C0
+		{
+			NotifyRoundsWonChanged(FCString::Atoi(*Key.ToString()), 0);
+		}, OnRounds);
+	}
+	{
+		TeamSizesWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(FNetVarRef(RootRef.FindChild(FName("TeamSizes")).GetValue())));
+		auto OnTeamSize = [this](const FName& Key, const float& Value) // 0x1446CD020 -> 0x1446C40E0
+		{
+			const int32 Index = FCString::Atoi(*Key.ToString()); // wtoi
+			if (Index >= TeamSizes.Num()) // +0x260
+			{
+				TeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No); // 0x141302910
+			}
+			TeamSizes[Index] = (int32)Value;
+			RefreshTeamSizes();
+		};
+		TeamSizesWatcher->Bind(OnTeamSize, [this](const FName& Key) // 0x1446CD030 -> 0x1446C4180
+		{
+			const int32 Index = FCString::Atoi(*Key.ToString());
+			if (Index >= TeamSizes.Num())
+			{
+				TeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No);
+			}
+			TeamSizes[Index] = -1;
+			RefreshTeamSizes();
+		}, OnTeamSize);
+	}
+	TeamDisplayStringsWatcher = TUniquePtr<TNetVarMapWatcher<FString>>(
+		new TNetVarMapWatcher<FString>(FNetVarRef(RootRef.FindChild(FName("TeamDisplayStrings")).GetValue())));
+	TeamDisplayStringsWatcher->Bind([this](const FName& Key, const FString& Value) // 0x1446CD040 -> 0x1446C4210
+	{
+		const int32 Index = FCString::Atoi(*Key.ToString());
+		if (Index >= TeamDisplayStringValues.Num()) // +0x270
+		{
+			TeamDisplayStringValues.SetNum(Index + 1, EAllowShrinking::No); // 0x141302990
+		}
+		TeamDisplayStringValues[Index] = Value;
+		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues); // +0x760, 0x140FDA410
+		RefreshTeamSizes();
+	}, [this](const FName& Key) // 0x1446CD050 -> 0x1446C42D0
+	{
+		const int32 Index = FCString::Atoi(*Key.ToString());
+		if (Index >= TeamDisplayStringValues.Num())
+		{
+			TeamDisplayStringValues.SetNum(Index + 1, EAllowShrinking::No);
+		}
+		TeamDisplayStringValues[Index] = FString(""); // ANSI "" temp, move-assigned
+		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues);
+	}, [this](const FName& Key, const FString& Value) // 0x1446CD060 -> 0x1446C43C0
+	{
+		const int32 Index = FCString::Atoi(*Key.ToString());
+		if (Index >= TeamDisplayStringValues.Num())
+		{
+			TeamDisplayStringValues.SetNum(Index + 1, EAllowShrinking::No);
+		}
+		TeamDisplayStringValues[Index] = Value;
+		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues);
+	});
+
+	GameRunningRef = MoveTemp(RootRef.FindLeaf(FName("IsGameRunning")).GetValue()); // 0x14463FE20, assign inlined, no IsSet test
+	// TODO(ida 0x1446B9570): a lambda subscription [this] on GameRunningRef (0x1446B9570(&Handle, &GameRunningRef, this, &Lambda, false),
+	// lambda invoker 0x1446C4470); not decompiled.
+	// TODO(ida 0x1446B7E80 / 0x1446B80C0 / 0x1446B8300 / 0x1446B8540 / 0x1446B6200 / 0x1446B6440 / 0x1446B6680 / 0x1446B68C0): eight net
+	// event listeners on UNetEventsManager (same manager as above) for FString::Printf(L"GamemodeEvent_%s_Void|Number|String|Bool",
+	// *SlotID.ToString()), twice each (server set 0x1446ED490 / 0x1446ED210 / 0x1446ED300 / 0x1446ED110, multicast set 0x1446ED030 /
+	// 0x1446ECDC0 / 0x1446ECEB0 / 0x1446ECCD0); handlers and listener kinds not decompiled.
+	// Root (by value) is released here (0x144675A60).
+}
+
+// (mc helper #59) 0x1446EE200
+void UModuleState::HandleInitialPlayerEnteredEvent(FString Payload)
+{
+	InitialPlayerEntered.Broadcast(SlotID.ToString()); // +0x220, 0x14469DDD0
+}
+
+// (mc helper #59) 0x1446EE270
+void UModuleState::HandleLastPlayerLeftEvent(FString Payload)
+{
+	LastPlayerLeft.Broadcast(SlotID.ToString()); // +0x230
+}
+
+// (mc helper #59) 0x1446CF310
+void UModuleState::HandleConfigChanged()
+{
+	RefreshTeamSizes();
+	OnMulticastConfigChanged.Broadcast(); // +0x80, 0x143232340
+	if (LuaAPI != nullptr)                // +0x90
+	{
+		LuaAPI->OnConfigChanged.Broadcast(); // LuaAPI +0x30
+	}
+}
+
+// (mc helper #59) 0x1446F0050
+void UModuleState::NotifyScoreChanged(int32 Team, int32 Score)
+{
+	if (TArray<FTeamScoreChangedDelegate>* TeamSubscribers = TeamScoreChangedSubscribers.Find(Team)) // +0x2B0
+	{
+		for (const FTeamScoreChangedDelegate& Subscriber : *TeamSubscribers)
+		{
+			FTeamScoreChangedDelegate Delegate = Subscriber; // 16-byte copy
+			Delegate.Execute(Score);                         // 0x14469DF40 (no bound check)
+		}
+	}
+	for (const FScoreChangedDelegate& Subscriber : ScoreChangedSubscribers) // +0x2A0
+	{
+		FScoreChangedDelegate Delegate = Subscriber;
+		Delegate.Execute(Team, Score); // 0x14469DEA0
+	}
+}
+
+// (mc helper #59) 0x1446EFD70
+void UModuleState::NotifyRoundsWonChanged(int32 Team, int32 Rounds)
+{
+	// TODO(ida 0x1446EFD70): body not decompiled (expected counterpart of NotifyScoreChanged 0x1446F0050 over TeamRoundsWonChangedSubscribers
+	// +0x310 / RoundsWonChangedSubscribers +0x300, unverified).
+}
+
 // (mc helper #1, X_UModuleStateRefs) native refs: 0x14463FE20 / 0x1446443B0 callers
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(UModuleState, VariablesRef) == 0xA0 && STRUCT_OFFSET(UModuleState, ConfigRef) == 0xE8
 	&& STRUCT_OFFSET(UModuleState, SlotID) == 0x208 && STRUCT_OFFSET(UModuleState, GameRunningRef) == 0x608
 	&& STRUCT_OFFSET(UModuleState, OnGameStarted) == 0x680, "UModuleState native refs (0x14463FE20 / 0x1446443B0 callers)");
 // (mc helper #45) ATicketManager cluster members
+static_assert(STRUCT_OFFSET(UModuleState, DefaultConfigRef) == 0x130 && STRUCT_OFFSET(UModuleState, BasicConfigOverridesRef) == 0x178
+	&& STRUCT_OFFSET(UModuleState, DashboardConfigOverridesRef) == 0x1C0 && STRUCT_OFFSET(UModuleState, InitialPlayerEnteredListener) == 0x6D8
+	&& STRUCT_OFFSET(UModuleState, LastPlayerLeftListener) == 0x6E0, "UModuleState InitNetVars members (0x1446E89B0; mc helper #59)");
 static_assert(STRUCT_OFFSET(UModuleState, RootRef) == 0x28 && STRUCT_OFFSET(UModuleState, ScoresWatcher) == 0x240
 	&& STRUCT_OFFSET(UModuleState, RoundsWatcher) == 0x248 && STRUCT_OFFSET(UModuleState, TeamDisplayStringsWatcher) == 0x258,
 	"UModuleState root ref and map watchers (0x1446E89B0; mc helper #56)");

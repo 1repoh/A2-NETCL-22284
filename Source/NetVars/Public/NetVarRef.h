@@ -89,8 +89,10 @@ struct NETVARS_API FNetVarRef
 	// Inlined everywhere (e.g. 0x145358380): if (Holder) Holder->ReleaseRef(ParentId, *this) (0x144675a60).
 	~FNetVarRef();
 
-	// Copy ctor / copy-assign: not observed in shipping.
-	FNetVarRef(const FNetVarRef&) = delete;
+	// (mc helper #59) 0x1446488b0 (7 callers, e.g. UModuleState 0x1446e89b0 for the watcher refs, TNetVarMapWatcher::Bind 0x1446fbd10):
+	// bValid = 1, every field copied, then Holder->RefTracker->Register(ParentId, *this) (0x144651880 called directly, no null check).
+	FNetVarRef(const FNetVarRef& Other);
+	// Copy-assign: not observed in shipping.
 	FNetVarRef& operator=(const FNetVarRef&) = delete;
 	// Inlined in UNetVarSystem's ctor 0x14464c430 (0x14464c99e..0x14464cb8e, RootRef = temp). Unlike the move ctor it leaves Other registered
 	// (Other's dtor releases it afterwards) and does not assign bValid. A copy-assign would compile identically; declared as move per the design.

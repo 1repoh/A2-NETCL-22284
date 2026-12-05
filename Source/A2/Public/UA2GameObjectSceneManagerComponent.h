@@ -39,4 +39,20 @@ public:
 	void UnregisterGameObject(UStaticMeshComponent* A2StaticMeshComponent); // thunk 0x1452e4530
 	UFUNCTION(BlueprintCallable, Category="A2")
 	static void UnregisterGameObjectNoManager(UStaticMeshComponent* A2StaticMeshComponent); // thunk 0x1452e45c0
+
+	UA2GameObjectSceneManagerComponent(); // 0x1453d7880 (ictor 0x1452e1c10)
+
+	// vtable 0x14847c7f0 (149 slots, same length as UActorComponent): only these three slots and the destructor (0x1452e25e0, members only) differ.
+	virtual void BeginPlay() override;                                                                                        // slot 118: 0x1446cc040 (ICF'd Super-only thunk)
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;                                                  // slot 119: 0x1453e8320
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121: 0x1453fbad0
+
+protected:
+	// Non-virtual helpers (names inferred).
+	/** 0x1453ed770: finds the 'CharacterLightingLocation' tagged actor or spawns one at ActorForRenderingLocation. */
+	void EnsureActorForRendering();
+	/** 0x1453e7470: new ISM component on ActorForRendering + its renderer object; nullptr if the mesh has no LODs. */
+	UA2SceneGameObjectRenderer* CreateRenderer(UStaticMeshComponent* A2StaticMeshComponent, bool bHasCosmetic, bool bIsBatchable);
+	/** 0x1453e15e0: pushes each renderer's visible counts per LOD to its ISM component and resets the write cursors. */
+	void UpdateRendererInstanceCounts();
 };

@@ -95,8 +95,8 @@ struct FA2PawnHandContactState
 	uint8 Pad244[0x4] = {};                  // +0x244
 	FVector LastFreeHandLocation = FVector::ZeroVector; // +0x248 (loop 3: GetHandCollisionTransform(Hand, false) translation while not colliding)
 	FVector Vector260 = FVector::ZeroVector; // +0x260
-	float Float278 = 0.f;                    // +0x278 (slide brake when bSliding && > 5000; writer not reconstructed)
-	uint8 Pad27C[0x4] = {};                  // +0x27C
+	float Float278 = 0.f;                    // +0x278 (sliding friction strength; loop-3 solver of 0x1454F7FC0; slide brake when bSliding && > 5000)
+	float HapticCorrectionSpeed = 0.f;       // +0x27C (was Pad27C; 0x1454FC780 averages the hand correction speed with this previous raw value)
 };
 
 /**
@@ -1118,7 +1118,8 @@ public:
 	float PushOffMomentumSampleTimer = 0.f;                      // shipping +0xE68
 	float SurfaceContactTimer = 0.f;                             // shipping +0xE70
 	FVector ClimbGrabOffset = FVector::ZeroVector;               // shipping +0xF38 (UpdateClimbing 0x1454F6C50: ComputeGrabOffset translation; other writers not checked)
-	FVector Vector1788 = FVector::ZeroVector;                    // shipping +0x1788 (zeroed when a non-conveyor climb is checked)
+	FVector Vector1788 = FVector::ZeroVector;                    // shipping +0x1788 (zeroed when a non-conveyor climb is checked; loop-3 solver: last slide velocity)
+	double Vector1788Time = -1.0;                                // shipping +0x17A0 (ctor 0x1454d8cfe: -1.0; World->TimeSeconds when the solver stored Vector1788; name inferred)
 	FHitResult LowerBodyHit;                                     // shipping +0x17A8 (Location -> headToFloorDistance, ImpactNormal -> gravity cancel)
 	bool bLowerBodyColliding = false;                            // shipping +0x18A0
 	bool bInMovementUpdate = false;                              // shipping +0x1BD8 (true while 0x145507980 runs)
@@ -1139,6 +1140,17 @@ public:
 	float FrictionClimbSlipTimer = -1.f;      // shipping +0xD18 (FrictionClimbSlipDuration after the timer ran out; no friction climb while > 0)
 	/** shipping 0x1454DC060 (0x2e8 bytes, name inferred; 1 caller UpdateHandCollisions): two-hand friction climb raises both hands' FrictionStrength. */
 	void UpdateFrictionClimb(float DeltaSeconds);
+	/** shipping 0x1454DCEE0 (0x6d9 bytes, name inferred; 1 caller: loop-3 solver of UpdateHandCollisions): scales FrictionStrength by the
+	 *  angles of the hand's move (since it touched down) against the slide direction and the contact normal. DeltaSeconds (xmm1) is unread. */
+	float ComputeSurfaceFrictionStrength(float DeltaSeconds, float FrictionStrength, int32 Hand);
+	/** shipping 0x1454FC780 (0x62f bytes, name inferred; 1 caller: loop 3 of UpdateHandCollisions): per-hand contact haptics (impact from
+	 *  the correction speed, Perlin surface texture from the hand speed), tail call PlayControllerHaptics 0x1454DB9F0. */
+	void UpdateHandContactHaptics(int32 Hand, float CorrectionSpeed, float HandSpeed);
+	/** shipping 0x1454DC350 (0xb8c bytes, name inferred; 1 caller: loop 3 of UpdateHandCollisions when *CfgEnablePalmStop): palm against
+	 *  the contact -> high-friction hand surface state (FrictionStrength / NoSlideImpactAngle / bGrabFriction / Byte0C). */
+	void UpdatePalmStop(int32 Hand, const FTransform& HandTargetTransform, float DeltaSeconds);
+	/** shipping 0x1454DFEA0 (0x849 bytes, name inferred; called only by 0x1454DC350): 0..1 palm-stop factor for one surface normal. */
+	float ComputePalmStopFactor(const FVector& Velocity, const FVector& PalmDir, const FVector& SurfaceNormal, float MinPalmAngle, float MaxSlideAngle);
 	float SoccerChinLowerBodyMaxSpeed = 400.f;  // shipping +0x1AD0 (ctor 0x1454d8e1b; name inferred: speed below which 0x1454EE540 applies floor friction)
 	float SoccerChinLowerBodyFriction = 500.f;  // shipping +0x1AD4 (ctor 0x1454d8e25; name inferred: friction strength passed to 0x1454E06F0)
 	FA2PawnVelocitySampler VelocitySampler720; // shipping +0x720 (rootCollision location, sampled in 0x1454F7FC0 after the root move)

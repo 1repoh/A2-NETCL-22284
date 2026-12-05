@@ -37,6 +37,12 @@
 #include "UA2InstancedStaticMeshComponent.h"
 #include "UA2InstancedSkinningMeshComponent.h"
 #include "A2InstancedVertexFactories.h"
+#include "StaticMeshComponentLODInfo.h"
+#include "LightMap.h"
+#include "ShadowMap.h"
+#include "Engine/MapBuildDataRegistry.h"
+#include "Engine/Texture2D.h"
+#include "PrimitiveSceneProxy.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2InstancedVFTest, Log, All);
 
@@ -324,3 +330,84 @@ static FAutoConsoleCommand GA2ViewLevelBoundsCmd(TEXT("a2.ViewLevelBounds"), TEX
 	FConsoleCommandWithArgsDelegate::CreateStatic(&A2ViewLevelBounds));
 static FAutoConsoleCommand GA2InstancedVFShaderCheckCmd(TEXT("a2.InstancedVFShaderCheck"), TEXT("a2.InstancedVFShaderCheck <MaterialPath>"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&A2InstancedVFShaderCheck));
+
+// a2.LightmapCensus [PackageSubstring]: per level, how many UStaticMeshComponents have baked lighting data from BuiltData.
+//   cands   = component wants static lighting (Mobility Static, HasValidSettingsForStaticLighting)
+//   lodbd   = LOD0 has FMeshMapBuildData (GetMeshMapBuildData resolves the MapBuildDataId)
+//   lm2d    = that build data carries an FLightMap2D; tex = its HQ/LQ texture(s) resolved; smap = shadow map present
+//   proxyst = render proxy reports HasStaticLighting()
+static void A2LightmapCensus(const TArray<FString>& Args)
+{
+	UWorld* World = GEditor ? GEditor->GetEditorWorldContext().World() : nullptr;
+	if (!World) { return; }
+	const FString Filter = Args.Num() > 0 ? Args[0] : FString();
+	struct FRow { int32 Total = 0, Cands = 0, LodBD = 0, LM2D = 0, Tex = 0, LQTex = 0, SMap = 0, ProxySt = 0; };
+	TMap<FString, FRow> Rows;
+	TSet<const UTexture2D*> Textures;
+	for (ULevel* Level : World->GetLevels())
+	{
+		if (!Level) { continue; }
+		const FString Pkg = Level->GetOutermost()->GetName();
+		UE_LOG(LogA2InstancedVFTest, Display, TEXT("lmcensus level %s MapBuildData=%s scenario=%d visible=%d"), *Pkg,
+			Level->MapBuildData ? *Level->MapBuildData->GetPathName() : TEXT("null"), (int32)Level->bIsLightingScenario, (int32)Level->bIsVisible);
+	}
+	for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
+	{
+		UStaticMeshComponent* C = *It;
+		if (!C->IsRegistered() || C->GetWorld() != World || C->HasAnyFlags(RF_ClassDefaultObject)) { continue; }
+		ULevel* Level = C->GetComponentLevel();
+		const FString Pkg = Level ? Level->GetOutermost()->GetName() : TEXT("?");
+		if (!Filter.IsEmpty() && !Pkg.Contains(Filter)) { continue; }
+		FRow& R = Rows.FindOrAdd(Pkg);
+		R.Total++;
+		if (!C->HasValidSettingsForStaticLighting(false)) { continue; }
+		R.Cands++;
+		if (C->SceneProxy && C->SceneProxy->HasStaticLighting()) { R.ProxySt++; }
+		if (C->LODData.Num() == 0) { continue; }
+		const FMeshMapBuildData* BD = C->GetMeshMapBuildData(C->LODData[0]);
+		if (!BD) { continue; }
+		R.LodBD++;
+		if (BD->ShadowMap.IsValid()) { R.SMap++; }
+		const FLightMap2D* LM = BD->LightMap.IsValid() ? BD->LightMap->GetLightMap2D() : nullptr;
+		if (!LM) { continue; }
+		R.LM2D++;
+		if (LM->IsValid(0)) { R.Tex++; Textures.Add(LM->GetTexture(0)); }
+		if (LM->IsValid(1)) { R.LQTex++; Textures.Add(LM->GetTexture(1)); }
+	}
+	FRow Sum;
+	for (const TPair<FString, FRow>& P : Rows)
+	{
+		const FRow& R = P.Value;
+		Sum.Total += R.Total; Sum.Cands += R.Cands; Sum.LodBD += R.LodBD; Sum.LM2D += R.LM2D; Sum.Tex += R.Tex; Sum.LQTex += R.LQTex; Sum.SMap += R.SMap; Sum.ProxySt += R.ProxySt;
+		UE_LOG(LogA2InstancedVFTest, Display, TEXT("lmcensus %5d smc %5d cands %5d lodbd %5d lm2d %5d hqtex %5d lqtex %5d smap %5d proxyst  %s"),
+			R.Total, R.Cands, R.LodBD, R.LM2D, R.Tex, R.LQTex, R.SMap, R.ProxySt, *P.Key);
+	}
+	UE_LOG(LogA2InstancedVFTest, Display, TEXT("lmcensus TOTAL %d smc %d cands %d lodbd %d lm2d %d hqtex %d lqtex %d smap %d proxyst, %d distinct lightmap textures"),
+		Sum.Total, Sum.Cands, Sum.LodBD, Sum.LM2D, Sum.Tex, Sum.LQTex, Sum.SMap, Sum.ProxySt, Textures.Num());
+	int32 Shown = 0;
+	for (const UTexture2D* T : Textures)
+	{
+		if (T && Shown++ < 5) { UE_LOG(LogA2InstancedVFTest, Display, TEXT("lmcensus tex %s %dx%d resident mips %d"), *T->GetPathName(), T->GetSizeX(), T->GetSizeY(), T->GetNumResidentMips()); }
+	}
+}
+
+// a2.ShowFlag <Name> <0|1>: sets an engine show flag on every perspective level viewport (e.g. GlobalIllumination for a lightmap A/B).
+static void A2ShowFlag(const TArray<FString>& Args)
+{
+	if (Args.Num() < 2) { return; }
+	const int32 Index = FEngineShowFlags::FindIndexByName(*Args[0]);
+	if (Index == INDEX_NONE) { UE_LOG(LogA2InstancedVFTest, Warning, TEXT("a2.ShowFlag: unknown flag %s"), *Args[0]); return; }
+	const bool bOn = FCString::Atoi(*Args[1]) != 0;
+	for (FLevelEditorViewportClient* Client : GEditor->GetLevelViewportClients())
+	{
+		if (!Client || !Client->IsPerspective()) { continue; }
+		Client->EngineShowFlags.SetSingleFlag(Index, bOn);
+		Client->Invalidate();
+	}
+	UE_LOG(LogA2InstancedVFTest, Display, TEXT("a2.ShowFlag %s = %d"), *Args[0], (int32)bOn);
+}
+
+static FAutoConsoleCommand GA2LightmapCensusCmd(TEXT("a2.LightmapCensus"), TEXT("a2.LightmapCensus [PackageSubstring]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&A2LightmapCensus));
+static FAutoConsoleCommand GA2ShowFlagCmd(TEXT("a2.ShowFlag"), TEXT("a2.ShowFlag <Name> <0|1>"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&A2ShowFlag));

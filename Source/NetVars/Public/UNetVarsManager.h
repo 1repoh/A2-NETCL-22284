@@ -17,6 +17,10 @@ class NETVARS_API UNetVarsManager : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
+	// DEVIATION D-CODE-2 (CODE_DEVIATIONS.md): access path for UModuleState::InitNetVars 0x1446E89B0, which reads
+	// bServerInitialized (+0x50) directly in shipping. May not be how the original source granted access.
+	friend class UModuleState;
+
 private:
 	// (gm helper #1) Explicit native layout before the reflected member (offsets asserted in UNetVarsManager.cpp). USubsystem ends at +0x30.
 	uint8 Pad30[0x50 - 0x30] = {};   // +0x30 TODO(ida 0x1446557a4): holds the array InitNetVarSystem empties at +0x38

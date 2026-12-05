@@ -126,6 +126,19 @@ FNetVarRef::FNetVarRef(FNetVarRef&& Other)
 	Other.Id = FNetVarId(); // 0x14464c330
 }
 
+// (mc helper #59) 0x1446488b0
+FNetVarRef::FNetVarRef(const FNetVarRef& Other)
+	: bValid(1)
+	, ParentId(Other.ParentId)
+	, Id(Other.Id)
+	, Holder(Other.Holder)
+	, Unknown40(Other.Unknown40)
+	, Unknown41(Other.Unknown41)
+	, bSkipCache(Other.bSkipCache)
+{
+	Holder->RefTracker->Register(ParentId, *this); // 0x144651880 (Holder +0x28), no null check
+}
+
 FNetVarRef::~FNetVarRef()
 {
 	if (Holder)
