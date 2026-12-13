@@ -1,0 +1,3438 @@
+{
+	"entries": [
+		{
+			"iD": "B9E9549641EAC070C0F12090700CD99E",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "7BB295444C8A86C232F1709A8FA6A34B",
+					"weight": 1
+				},
+				{
+					"iD": "59259FE944A3EEB3123D5EBA6DBEEB71",
+					"weight": 1
+				},
+				{
+					"iD": "B09B1AFE4BE2879EB5F02F99833500A1",
+					"weight": 1
+				},
+				{
+					"iD": "CAE371F9427F8F5CF0A013B0201FDE20",
+					"weight": 1
+				},
+				{
+					"iD": "7FBC3CC14A098168FB2D8892290E1EBA",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Explorer_Glyphs",
+			"glyphId": "Spade",
+			"description": "Find the Glyphs in Tackleball District",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7BB295444C8A86C232F1709A8FA6A34B",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_Glyphs_1",
+			"glyphId": "Spade",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "59259FE944A3EEB3123D5EBA6DBEEB71",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_Glyphs_2",
+			"glyphId": "Spade",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "A6C18E814105E0A2792F8791961B6289",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "D98304AA4D030ECF481E8DB7E0BE432C",
+					"weight": 1
+				},
+				{
+					"iD": "4CF1B1204332C614738216A8A9F64513",
+					"weight": 1
+				},
+				{
+					"iD": "E714CE6544EC75103BF3F1828FF20C84",
+					"weight": 1
+				},
+				{
+					"iD": "E3D9991C40F962E93754DAA0D6355D53",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_CZG_Glyphs",
+			"glyphId": "Plus",
+			"description": "Find the Glyphs in Central Zero-Gravity",
+			"bTestQuest": false
+		},
+		{
+			"iD": "D98304AA4D030ECF481E8DB7E0BE432C",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CZG_Glyphs_1",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4CF1B1204332C614738216A8A9F64513",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CZG_Glyphs_2",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E714CE6544EC75103BF3F1828FF20C84",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CZG_Glyphs_3",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4876682349D657733ABA5898F61FE49A",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.BinaryUnique3"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"B9E9549641EAC070C0F12090700CD99E"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "515A714946601F4F8BA62C999A61B488",
+					"weight": 1
+				},
+				{
+					"iD": "E7C8D6A44A3CAF2E5D7DD6851133C759",
+					"weight": 1
+				},
+				{
+					"iD": "AEB99F184BDD2D8132CE70B3FFE3C441",
+					"weight": 1
+				},
+				{
+					"iD": "7E565FF442661B62EAC4A19096993AA8",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Explorer_RedCoinNormal",
+			"glyphId": "Nut",
+			"description": "Complete Gold Nut challenges (normal)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "8EC76BFF4CB48410A77353ADC079E640",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.BinaryUnique3"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"4876682349D657733ABA5898F61FE49A"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "4572E1774BA8582E5232C4ADDA80E7B5",
+					"weight": 1
+				},
+				{
+					"iD": "7A7B320E47FEFE1599DABFB4F41EE3E4",
+					"weight": 1
+				},
+				{
+					"iD": "862C311E4457E77654E18EAA860D00B5",
+					"weight": 1
+				},
+				{
+					"iD": "3F9369064D170383D64D32AFEDF5C75C",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Explorer_RedCoinHard",
+			"glyphId": "Nut",
+			"description": "Complete Gold Nut challenges (hard)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "82AC5C37405B3B1A36699F9C09DC83A1",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "CD45FAF844B814BA46C613B76987ED25",
+					"weight": 1
+				},
+				{
+					"iD": "48A414AC4BC6A835EA81D1AD63C66F7E",
+					"weight": 1
+				},
+				{
+					"iD": "6C23BEF34167C9D95C9BB9A82562E243",
+					"weight": 1
+				},
+				{
+					"iD": "6616F9014423020B82D783BA93849A3B",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Golf.T_QuestGlyph_Golf'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_CLB_Golf1",
+			"glyphId": "GolfTee",
+			"description": "Intro to Golf",
+			"bTestQuest": false
+		},
+		{
+			"iD": "48A414AC4BC6A835EA81D1AD63C66F7E",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "2001.01.01-04.00.00",
+			"endDate": "2100.01.01-04.00.00",
+			"repetition": "Daily",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"CD45FAF844B814BA46C613B76987ED25"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Golf.T_QuestGlyph_Golf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf1_FirstHole",
+			"glyphId": "GolfTee",
+			"description": "Complete a hole of golf",
+			"bTestQuest": false
+		},
+		{
+			"iD": "515A714946601F4F8BA62C999A61B488",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2018.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinNormal_1",
+			"glyphId": "Nut",
+			"description": "One of four normal",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E7C8D6A44A3CAF2E5D7DD6851133C759",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinNormal_2",
+			"glyphId": "Nut",
+			"description": "One of four normal",
+			"bTestQuest": false
+		},
+		{
+			"iD": "AEB99F184BDD2D8132CE70B3FFE3C441",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinNormal_3",
+			"glyphId": "Nut",
+			"description": "One of four normal",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7E565FF442661B62EAC4A19096993AA8",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinNormal_4",
+			"glyphId": "Nut",
+			"description": "One of four normal",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4572E1774BA8582E5232C4ADDA80E7B5",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinHard_1",
+			"glyphId": "Nut",
+			"description": "One of four hard",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7A7B320E47FEFE1599DABFB4F41EE3E4",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinHard_2",
+			"glyphId": "Nut",
+			"description": "One of four hard",
+			"bTestQuest": false
+		},
+		{
+			"iD": "862C311E4457E77654E18EAA860D00B5",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinHard_3",
+			"glyphId": "Nut",
+			"description": "One of four hard",
+			"bTestQuest": false
+		},
+		{
+			"iD": "3F9369064D170383D64D32AFEDF5C75C",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "2000.01.01-00.00.00",
+			"endDate": "2100.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_RedCoinHard_4",
+			"glyphId": "Nut",
+			"description": "One of four hard",
+			"bTestQuest": false
+		},
+		{
+			"iD": "B09B1AFE4BE2879EB5F02F99833500A1",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_Glyphs_3",
+			"glyphId": "Spade",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "CAE371F9427F8F5CF0A013B0201FDE20",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_Glyphs_4",
+			"glyphId": "Spade",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7FBC3CC14A098168FB2D8892290E1EBA",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_04.T_QuestGlyph_04'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_Explorer_Glyphs_5",
+			"glyphId": "Spade",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E3D9991C40F962E93754DAA0D6355D53",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CZG_Glyphs_4",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7455F03B46BF14ABB2F9F281D8C465DA",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "E66C26354E3B2BF486652DB7ADAF1242",
+					"weight": 1
+				},
+				{
+					"iD": "51B4099A4A7820CBF4E153A800655E2C",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_02.T_QuestGlyph_02'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_Test",
+			"glyphId": "Heart",
+			"description": "Master Test 1 For Testing",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E66C26354E3B2BF486652DB7ADAF1242",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "C917C01549A9B3988A83F295E377ABE0",
+					"weight": 1
+				},
+				{
+					"iD": "8E0E3F0C41C00A0FB080A6BC9045A1C4",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_02.T_QuestGlyph_02'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Test",
+			"glyphId": "Heart",
+			"description": "Sub Test #1, 2 Parts",
+			"bTestQuest": false
+		},
+		{
+			"iD": "C917C01549A9B3988A83F295E377ABE0",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_02.T_QuestGlyph_02'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Sub_Test_1",
+			"glyphId": "Heart",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "8E0E3F0C41C00A0FB080A6BC9045A1C4",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_02.T_QuestGlyph_02'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Sub_Test_2",
+			"glyphId": "Heart",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "90825863461AB592B9D6378B404AFA80",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "5124F06243ECF7569CCB9BB2C046A0E8",
+					"weight": 1
+				},
+				{
+					"iD": "F928AEDA44533FD15C0C06AA9D596F1D",
+					"weight": 1
+				},
+				{
+					"iD": "508A1D5F4F3C6EEF35F568B8B1BF940F",
+					"weight": 1
+				},
+				{
+					"iD": "64707D4748449147034DC4AF2C0559B8",
+					"weight": 1
+				},
+				{
+					"iD": "FA309E80402D8114A8F009B28AFA191E",
+					"weight": 1
+				},
+				{
+					"iD": "75A4CCC7451F4A0ECD75F99431924107",
+					"weight": 1
+				},
+				{
+					"iD": "B4275C4649DD15C2D9A2F78E58021640",
+					"weight": 1
+				},
+				{
+					"iD": "39B70EAD4AC71ED7704F18B434A6D401",
+					"weight": 1
+				},
+				{
+					"iD": "4FAB58404F3F5C8713FB11BB84EDE7C8",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_TKB_Tackleball",
+			"glyphId": "DribbleGolf",
+			"description": "Master for all tackleball related quests",
+			"bTestQuest": false
+		},
+		{
+			"iD": "5124F06243ECF7569CCB9BB2C046A0E8",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballGoalScored",
+			"glyphId": "DribbleGolf",
+			"description": "When a goal is scored by a player in tackleball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F928AEDA44533FD15C0C06AA9D596F1D",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballBallClear",
+			"glyphId": "DribbleGolf",
+			"description": "When a player clears the ball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "508A1D5F4F3C6EEF35F568B8B1BF940F",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballBallSteal",
+			"glyphId": "DribbleGolf",
+			"description": "When a player steals the ball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "64707D4748449147034DC4AF2C0559B8",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballBallShot",
+			"glyphId": "DribbleGolf",
+			"description": "When a player shoots the ball on goal.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "FA309E80402D8114A8F009B28AFA191E",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballBallSaved",
+			"glyphId": "DribbleGolf",
+			"description": "When the player saves a shot.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "75A4CCC7451F4A0ECD75F99431924107",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballGameWon",
+			"glyphId": "DribbleGolf",
+			"description": "When a player wins a game of tackleball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "B4275C4649DD15C2D9A2F78E58021640",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballGamePlayed",
+			"glyphId": "DribbleGolf",
+			"description": "When a player finishes a game of tackleball, win or lose.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "39B70EAD4AC71ED7704F18B434A6D401",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballRoundWon",
+			"glyphId": "DribbleGolf",
+			"description": "When a player wins a round of tackleball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4FAB58404F3F5C8713FB11BB84EDE7C8",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_TKB_TackleballRoundPlayed",
+			"glyphId": "DribbleGolf",
+			"description": "When a player plays a round of tackleball.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "145641384C278E22EFFEC2B62C638F77",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "A09886FF407E8067140969BF84F9C9D0",
+					"weight": 1
+				},
+				{
+					"iD": "038DECF8447BCFD22436808ED96A66D7",
+					"weight": 1
+				},
+				{
+					"iD": "09B1CCF949B5D17D6747178A950D3DCE",
+					"weight": 1
+				},
+				{
+					"iD": "D0B23C2E4F5CA1E24C217A9E60341F87",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_TKB_Tackleball1",
+			"glyphId": "DribbleGolf",
+			"description": "Intro to Tackleball",
+			"bTestQuest": false
+		},
+		{
+			"iD": "A09886FF407E8067140969BF84F9C9D0",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball1_ShootPrac",
+			"glyphId": "DribbleGolf",
+			"description": "Complete Shooting Practice",
+			"bTestQuest": false
+		},
+		{
+			"iD": "038DECF8447BCFD22436808ED96A66D7",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"A09886FF407E8067140969BF84F9C9D0"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball1_GoalPrac",
+			"glyphId": "DribbleGolf",
+			"description": "Complete Goalie Practice",
+			"bTestQuest": false
+		},
+		{
+			"iD": "09B1CCF949B5D17D6747178A950D3DCE",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"038DECF8447BCFD22436808ED96A66D7"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball1_HalfCourt",
+			"glyphId": "DribbleGolf",
+			"description": "Visit Halfcourt Arena",
+			"bTestQuest": false
+		},
+		{
+			"iD": "D0B23C2E4F5CA1E24C217A9E60341F87",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"09B1CCF949B5D17D6747178A950D3DCE"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball1_Game",
+			"glyphId": "DribbleGolf",
+			"description": "Play a game of Tackleball",
+			"bTestQuest": false
+		},
+		{
+			"iD": "43D61E4C49233678E0484D97F82041E6",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"145641384C278E22EFFEC2B62C638F77"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "C2A07433497D88D38986E88DFCABE633",
+					"weight": 1
+				},
+				{
+					"iD": "1A69E5C045511CBF088A288E8F513DD6",
+					"weight": 1
+				},
+				{
+					"iD": "2EE4A94C4F0C2A4A73A0C4B4384F7A2D",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_TKB_Tackleball2",
+			"glyphId": "DribbleGolf",
+			"description": "A rising star!",
+			"bTestQuest": false
+		},
+		{
+			"iD": "C2A07433497D88D38986E88DFCABE633",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"145641384C278E22EFFEC2B62C638F77"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball2_Win",
+			"glyphId": "DribbleGolf",
+			"description": "Win a game of Tackleball",
+			"bTestQuest": false
+		},
+		{
+			"iD": "1A69E5C045511CBF088A288E8F513DD6",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"C2A07433497D88D38986E88DFCABE633"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball2_Score",
+			"glyphId": "DribbleGolf",
+			"description": "Score a goal in Tackleball",
+			"bTestQuest": false
+		},
+		{
+			"iD": "2EE4A94C4F0C2A4A73A0C4B4384F7A2D",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					},
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"1A69E5C045511CBF088A288E8F513DD6"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_DribbleGolf.T_QuestGlyph_DribbleGolf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_TKB_Tackleball2_Win3",
+			"glyphId": "DribbleGolf",
+			"description": "Win 3 Tackleball Games",
+			"bTestQuest": false
+		},
+		{
+			"iD": "ECB50DD24C8BA5C699975E8BE778F8C6",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "B9E9549641EAC070C0F12090700CD99E",
+					"weight": 1
+				},
+				{
+					"iD": "4876682349D657733ABA5898F61FE49A",
+					"weight": 1
+				},
+				{
+					"iD": "8EC76BFF4CB48410A77353ADC079E640",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_07.T_QuestGlyph_07'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_TKB_Explorer",
+			"glyphId": "InvertedHollowTriangle",
+			"description": "District Explorer",
+			"bTestQuest": false
+		},
+		{
+			"iD": "B164C745415FC5817A9631B93C33AD2B",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "E329E52046051162D0603EBA9F476C41",
+					"weight": 1
+				},
+				{
+					"iD": "447619BF461429BBBE233D8A081871FE",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_PKR_Skater",
+			"glyphId": "Nut",
+			"description": "Skater Bot",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E329E52046051162D0603EBA9F476C41",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "4E81372C4588927A8A12F4B3DF36428E",
+					"weight": 1
+				},
+				{
+					"iD": "0038BD564760CF43BBCBAD8128B820B7",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Skater_RedCoinEasy",
+			"glyphId": "Nut",
+			"description": "Beat Skate Park's Gold Nuts Challenge (Easy)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "447619BF461429BBBE233D8A081871FE",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"E329E52046051162D0603EBA9F476C41"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "F7EBBC304BFAAEA3EDA808AE1C91B61F",
+					"weight": 1
+				},
+				{
+					"iD": "A0692BDC4B6DC263BC85E59111398ACE",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Skater_RedCoinHard",
+			"glyphId": "Nut",
+			"description": "Beat Skate Park's Gold Nuts Challenge (Hard)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4E81372C4588927A8A12F4B3DF36428E",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Skater_RedCoinEasy_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "0038BD564760CF43BBCBAD8128B820B7",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Skater_RedCoinEasy_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F7EBBC304BFAAEA3EDA808AE1C91B61F",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"E329E52046051162D0603EBA9F476C41"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Skater_RedCoinHard_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "A0692BDC4B6DC263BC85E59111398ACE",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"E329E52046051162D0603EBA9F476C41"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Skater_RedCoinHard_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "CB9043124B295A79A627D99998F8455D",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "611D896A4E0E091A3F0236A2B3E0D417",
+					"weight": 1
+				},
+				{
+					"iD": "862DBFEA4CE6F8FB0858AE99AB486D64",
+					"weight": 1
+				},
+				{
+					"iD": "72ADF63A49CD4D645FB82BB454876988",
+					"weight": 1
+				},
+				{
+					"iD": "EB3D4983426D9C424ABD5EA8B4973CFF",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_07.T_QuestGlyph_07'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_PKR_Climber",
+			"glyphId": "InvertedHollowTriangle",
+			"description": "Climber Bot",
+			"bTestQuest": false
+		},
+		{
+			"iD": "985B39294D09142E0DC7439A66D4259E",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Climber_BeepBoop",
+			"glyphId": "None",
+			"description": "Play a game of beepboop",
+			"bTestQuest": false
+		},
+		{
+			"iD": "611D896A4E0E091A3F0236A2B3E0D417",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "29107847466B0AF14E6FADBF11218878",
+					"weight": 1
+				},
+				{
+					"iD": "877F9C9F4A61FC23965118AD05E2A013",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Climber_RedCoinEasy",
+			"glyphId": "Nut",
+			"description": "Beat All Gold Nuts Challenge in climbing gym (Easy)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "862DBFEA4CE6F8FB0858AE99AB486D64",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"611D896A4E0E091A3F0236A2B3E0D417"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "EE8020E84DFDDA499670CAB389AEBE36",
+					"weight": 1
+				},
+				{
+					"iD": "C7E470ED4E5511B3194FA39B71E053FF",
+					"weight": 1
+				},
+				{
+					"iD": "74C3DF824C114963D7C057AE64918BF9",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Climber_GlyphsEasy",
+			"glyphId": "Plus",
+			"description": "Find all Cross-shaped Glyphs in the district",
+			"bTestQuest": false
+		},
+		{
+			"iD": "72ADF63A49CD4D645FB82BB454876988",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"862DBFEA4CE6F8FB0858AE99AB486D64"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "CA97A4CA422875AF2F7BE88CF22EDAF4",
+					"weight": 1
+				},
+				{
+					"iD": "722947CC49584E15C6F804B41737235F",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Climber_RedCoinHard",
+			"glyphId": "Nut",
+			"description": "Beat All Gold Nuts Challenge in climbing gym (Hard)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "EB3D4983426D9C424ABD5EA8B4973CFF",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"72ADF63A49CD4D645FB82BB454876988"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "7583AA34407D4423C44E9D8B55FA1E37",
+					"weight": 1
+				},
+				{
+					"iD": "61D06EC540E08C2B989559A22C091AB4",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_08.T_QuestGlyph_08'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_PKR_Climber_GlyphsHard",
+			"glyphId": "Star",
+			"description": "Find all Star-shaped Glyphs in the district",
+			"bTestQuest": false
+		},
+		{
+			"iD": "29107847466B0AF14E6FADBF11218878",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_RedCoinEasy_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "877F9C9F4A61FC23965118AD05E2A013",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_RedCoinEasy_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "EE8020E84DFDDA499670CAB389AEBE36",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"611D896A4E0E091A3F0236A2B3E0D417"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_GlyphsEasy_1",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "C7E470ED4E5511B3194FA39B71E053FF",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"611D896A4E0E091A3F0236A2B3E0D417"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_GlyphsEasy_2",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "74C3DF824C114963D7C057AE64918BF9",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"611D896A4E0E091A3F0236A2B3E0D417"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_09.T_QuestGlyph_09'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_GlyphsEasy_3",
+			"glyphId": "Plus",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "CA97A4CA422875AF2F7BE88CF22EDAF4",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"862DBFEA4CE6F8FB0858AE99AB486D64"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_RedCoinHard_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "722947CC49584E15C6F804B41737235F",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"862DBFEA4CE6F8FB0858AE99AB486D64"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_RedCoinHard_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "7583AA34407D4423C44E9D8B55FA1E37",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"72ADF63A49CD4D645FB82BB454876988"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_08.T_QuestGlyph_08'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_GlyphsHard_1",
+			"glyphId": "Star",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "61D06EC540E08C2B989559A22C091AB4",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"72ADF63A49CD4D645FB82BB454876988"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_08.T_QuestGlyph_08'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_PKR_Climber_GlyphsHard_2",
+			"glyphId": "Star",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "6C23BEF34167C9D95C9BB9A82562E243",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"48A414AC4BC6A835EA81D1AD63C66F7E"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf1_Bottom9",
+			"glyphId": "None",
+			"description": "Complete Bottom 9 Holes",
+			"bTestQuest": false
+		},
+		{
+			"iD": "6616F9014423020B82D783BA93849A3B",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"6C23BEF34167C9D95C9BB9A82562E243"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf1_Top9",
+			"glyphId": "None",
+			"description": "Complete Top 9 Holes",
+			"bTestQuest": false
+		},
+		{
+			"iD": "FB049DFC432521DD9C2388BD6332B7E8",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"82AC5C37405B3B1A36699F9C09DC83A1"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "A368E4404D691CC4F563AB938B2E0130",
+					"weight": 1
+				},
+				{
+					"iD": "1DC5FAA3414A436B651CD586CDA358E5",
+					"weight": 1
+				},
+				{
+					"iD": "6664A93D4A88B9EE3C78C1A25E385A32",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Golf.T_QuestGlyph_Golf'",
+			"optionalRequiredProgress": 0,
+			"title": "Master_CLB_Golf2",
+			"glyphId": "GolfTee",
+			"description": "Golf Pro",
+			"bTestQuest": false
+		},
+		{
+			"iD": "A368E4404D691CC4F563AB938B2E0130",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"82AC5C37405B3B1A36699F9C09DC83A1"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf2_Bottom9Par",
+			"glyphId": "None",
+			"description": "Complete Bottom 9 in par",
+			"bTestQuest": false
+		},
+		{
+			"iD": "1DC5FAA3414A436B651CD586CDA358E5",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2030.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"A368E4404D691CC4F563AB938B2E0130"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf2_Top9Par",
+			"glyphId": "None",
+			"description": "Complete the top 9 in par",
+			"bTestQuest": false
+		},
+		{
+			"iD": "6664A93D4A88B9EE3C78C1A25E385A32",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"1DC5FAA3414A436B651CD586CDA358E5"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf_2HoleInOne",
+			"glyphId": "None",
+			"description": "Sink a hole in one",
+			"bTestQuest": false
+		},
+		{
+			"iD": "9FDE91834319273FEA314B886AA6BD35",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2030.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "F8C017AF46F30B412B93BF9D8BD3907C",
+					"weight": 1
+				},
+				{
+					"iD": "C25FCC7E456FD3C4FCF46BAE729197A0",
+					"weight": 1
+				},
+				{
+					"iD": "8297917C44223817A9D6698E6B70B996",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Master_CLB_Explorer",
+			"glyphId": "Cross",
+			"description": "Club Hopper",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F8C017AF46F30B412B93BF9D8BD3907C",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "E68BAC0C44131D9D8355739D79D153D0",
+					"weight": 1
+				},
+				{
+					"iD": "71EDEAB24818E0D422E225B46A67A0F3",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Explorer_RedCoinEasy",
+			"glyphId": "Nut",
+			"description": "Complete Gold Nuts Challenge in Club District",
+			"bTestQuest": false
+		},
+		{
+			"iD": "C25FCC7E456FD3C4FCF46BAE729197A0",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "DDF878AE429F61F70FA2288C7001CF39",
+					"weight": 1
+				},
+				{
+					"iD": "90F239FA4C632CA84CFF36ABF466B333",
+					"weight": 1
+				},
+				{
+					"iD": "84C8464D457040E374D1CC8539D4BC06",
+					"weight": 1
+				},
+				{
+					"iD": "4FA485CB4A7676EC1FA502AF52D5FEE0",
+					"weight": 1
+				},
+				{
+					"iD": "F03CD74B4371454C5D67F3B09BBE89A3",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Explorer_Glyphs",
+			"glyphId": "Club",
+			"description": "Final all glyphs in Club District",
+			"bTestQuest": false
+		},
+		{
+			"iD": "8297917C44223817A9D6698E6B70B996",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"C25FCC7E456FD3C4FCF46BAE729197A0"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "6005F185431830B3673D92A63D0DB336",
+					"weight": 1
+				},
+				{
+					"iD": "3C2D3E9841D176AFE8E9EBA3E688A21B",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Explorer_RedCoinHard",
+			"glyphId": "Nut",
+			"description": "Complete Gold Nuts Challenges (Hard)",
+			"bTestQuest": false
+		},
+		{
+			"iD": "51B4099A4A7820CBF4E153A800655E2C",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"E66C26354E3B2BF486652DB7ADAF1242"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "F8E4DF164DD9BB224A924481B41F2A4D",
+					"weight": 1
+				},
+				{
+					"iD": "F2F50E6046F2F744EE9D458C25C64A02",
+					"weight": 1
+				},
+				{
+					"iD": "6420982144B79834FBC3739667181CA3",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Test_2",
+			"glyphId": "None",
+			"description": "Subtest #2 with 3 Parts",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F8E4DF164DD9BB224A924481B41F2A4D",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Sub_Test_2_A",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F2F50E6046F2F744EE9D458C25C64A02",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"F8E4DF164DD9BB224A924481B41F2A4D"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Sub_Test_2_B",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "6420982144B79834FBC3739667181CA3",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"F2F50E6046F2F744EE9D458C25C64A02"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_Sub_Test_2_C",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E32722AC495125F779B12E942AF246E2",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "F6DADEDC42E45F85055167B60B35EF75",
+					"weight": 1
+				},
+				{
+					"iD": "138AFCE143DE7764B9B021BDD26AB4BE",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Master_Test_2",
+			"glyphId": "Cross",
+			"description": "Another Master Test",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F6DADEDC42E45F85055167B60B35EF75",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Test_2_Sub_A",
+			"glyphId": "None",
+			"description": "Sub A for Test @2.",
+			"bTestQuest": false
+		},
+		{
+			"iD": "138AFCE143DE7764B9B021BDD26AB4BE",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2050.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [
+				"F6DADEDC42E45F85055167B60B35EF75"
+			],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Test_2_Sub_B",
+			"glyphId": "None",
+			"description": "Sub Test B for Test 2",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E68BAC0C44131D9D8355739D79D153D0",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_RedCoinEasy_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "71EDEAB24818E0D422E225B46A67A0F3",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_RedCoinEasy_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "DDF878AE429F61F70FA2288C7001CF39",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_Glyphs_1",
+			"glyphId": "Club",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "90F239FA4C632CA84CFF36ABF466B333",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_Glyphs_2",
+			"glyphId": "Club",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "84C8464D457040E374D1CC8539D4BC06",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_Glyphs_3",
+			"glyphId": "Club",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "4FA485CB4A7676EC1FA502AF52D5FEE0",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_Glyphs_4",
+			"glyphId": "Club",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "F03CD74B4371454C5D67F3B09BBE89A3",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_05.T_QuestGlyph_05'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_Glyphs_5",
+			"glyphId": "Club",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "6005F185431830B3673D92A63D0DB336",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_RedCoinHard_1",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "3C2D3E9841D176AFE8E9EBA3E688A21B",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Sub"
+					}
+				]
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Nut.T_QuestGlyph_Nut'",
+			"optionalRequiredProgress": 0,
+			"title": "Sub_CLB_Explorer_RedCoinHard_2",
+			"glyphId": "Nut",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "CD45FAF844B814BA46C613B76987ED25",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "/Script/Engine.Texture2D'/Game/A2/Progression/Kiosk/T_QuestGlyph_Golf.T_QuestGlyph_Golf'",
+			"optionalRequiredProgress": 0,
+			"title": "Quest_CLB_Golf1_Drive",
+			"glyphId": "GolfTee",
+			"description": "",
+			"bTestQuest": false
+		}
+	],
+	"folders": []
+}

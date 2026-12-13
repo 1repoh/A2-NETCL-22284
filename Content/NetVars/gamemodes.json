@@ -1,0 +1,19 @@
+{
+  "value": [
+    {
+      "name": "Arena_Classic",
+      "path" : "LevelDefinitions/arena_test.json",
+      "position" : [0,0,0]
+    },
+    {
+      "name": "Arena_Classic",
+      "path" : "LevelDefinitions/arena_test.json",
+      "position" : [0,0,10000]
+    },
+    {
+      "name": "Arena_Gravity",
+      "path" : "LevelDefinitions/arena_gravity_test.json",
+      "position" : [0,0,0]
+    }	
+  ]
+}

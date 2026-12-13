@@ -1,0 +1,813 @@
+{
+  "value": {
+    "objects": {
+      "00000000-7AE4-4C1C-9DF5-DAB42E64290A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Goal B",
+          "position": [ 2000, 500, 600 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": 1,
+          "idx": "00000000-7AE4-4C1C-9DF5-DAB42E64290A",
+          "serverData": {
+            "default__isEnabled": true,
+            "default__goalShape": 3,
+            "default__team": 2
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GoalC",
+          "components": {
+            "goal.luau": {
+              "Script": "goal.luau",
+              "props": {
+                "Team": {
+                  "Key": "team",
+                  "_value": 2
+                }
+              },
+              "serverOnly": false
+            }
+          },
+          "outgoingConnections": {
+            "goal.luau": {
+              "00000000-477A-E331-683A-629FC0D2142A": {
+                "halfcourtGamemode.luau": {
+                  "OnTeamScored": "OnScored"
+                }
+              },
+              "00000000-436A-ABBB-7B80-66888BE41B50": {
+                "halfcourtPickup.luau": {
+                  "onScored": "OnScored"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-459F-5DDA-B855-598449A96D89": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard 4",
+          "position": [ 2000, 909.796875, 948.69573974609375 ],
+          "rotation": [ 0, 180, 0 ],
+          "scale": 1,
+          "idx": "00000000-459F-5DDA-B855-598449A96D89",
+          "serverData": {
+            "default__roundTime": 0,
+            "default__arena": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "ScoreboardHalfCourt",
+          "components": {
+            "scoreboard.luau": {
+              "Script": "scoreboard.luau",
+              "props": {
+              },
+              "serverOnly": false
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4C89-F5A0-BC35-7ABFAD175463": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard Manager",
+          "position": [ 6207.2119140625, -3614.728515625, -552.85101318359375 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C89-F5A0-BC35-7ABFAD175463",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "scoreboardManager.luau": {
+              "Script": "scoreboardManager.luau",
+              "props": {
+                "maxScore": {
+                  "Key": "maxScore",
+                  "_value": 10
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+            "scoreboardManager.luau": {
+              "00000000-459F-5DDA-B855-598449A96D89": {
+                "gameTime": {
+                  "GameStartTimer": "GameStartTimer",
+                  "PauseTimer": "PauseTimer",
+                  "ResetTimer": "ResetTimer",
+                  "LuaStartCountdown": "LuaStartCountdown",
+                  "LuaSetGameBegun": "LuaSetGameBegun",
+                  "LuaStartCountup": "LuaStartCountup",
+                  "LuaStopCountup": "LuaStopCountup",
+                  "LuaSkipCountdown": "LuaSkipCountdown"
+                },
+                "scoreboard.luau": {
+                  "SetMaxTime": "SetMaxTime"
+                },
+                "Score": {
+                  "IncrementScore": "IncrementScore",
+                  "ResetScore": "ResetScore"
+                }
+              },
+              "00000000-477A-E331-683A-629FC0D2142A": {
+                "halfcourtGamemode.luau": {
+                  "OnTimerCountdownFinished": "CountdownEnd"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 6282.64111328125, -3672.40771484375, -565.009765625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "halfcourtGamemode.luau": {
+              "Script": "halfcourtGamemode.luau",
+              "props": {
+                "matchLengthSeconds": {
+                  "Key": "matchLengthSeconds",
+                  "_value": 480
+                },
+                "mercyWinDifference": {
+                  "Key": "mercyWinDifference",
+                  "_value": 12
+                },
+                "overtimeLengthSeconds": {
+                  "Key": "overtimeLengthSeconds",
+                  "_value": 480
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+            "halfcourtGamemode.luau": {
+              "00000000-4C89-F5A0-BC35-7ABFAD175463": {
+                "scoreboardManager.luau": {
+                  "GameStartTimer": "GameStartTimer",
+                  "ResetTimer": "ResetTimer",
+                  "PauseTimer": "PauseTimer",
+                  "SetMaxTime": "SetMaxTime",
+                  "IncrementScore": "IncrementScore",
+                  "ResetScore": "ResetScore",
+                  "LuaStartCountdown": "LuaStartCountdown",
+                  "LuaSetGameBegun": "LuaSetGameBegun",
+                  "LuaStartCountup": "LuaStartCountup",
+                  "LuaStopCountup": "LuaStopCountup",
+                  "LuaSkipCountdown": "LuaSkipCountdown"
+                }
+              },
+              "00000000-3392-4025-B280-CB4EF21511A8": {
+                "Timer": {
+                  "Start": "StartBasicTimer"
+                }
+              },
+              "00000000-7AE4-4C1C-9DF5-DAB42E64290A": {
+                "toggleable": {
+                  "Enable": "EnableGoalEffects",
+                  "Disable": "DisableGoalEffects"
+                },
+                "Goal": {
+                  "SetColorByIndex": "SetGoalColorByIndex",
+                  "ResetColor": "ResetGoalColor",
+                  "UpdateCppTeam": "UpdateCppTeam"
+                }
+              },
+              "00000000-0990-45C7-9CDB-6A8B2073E01A": {
+                "GameStateManager": {
+                  "UpdateGameStateManager": "UpdateGameStateManager"
+                }
+              },
+              "00000000-4776-7112-87DA-5FAC4B7B9292": {
+                "ballSpawner.luau": {
+                  "ResetBallToSpawn": "SpawnBall"
+                },
+                "ballSpawner": {
+                  "SmoothResetBall": "SmoothResetBall"
+                }
+              }
+            }
+          },
+          "references": {
+            "00000000-459F-5DDA-B855-598449A96D89": {
+              "Name": "primaryScoreboard",
+              "idx": "00000000-459F-5DDA-B855-598449A96D89",
+              "_type": "score"
+            },
+            "00000000-4776-7112-87DA-5FAC4B7B9292": {
+              "Name": "primarySpawner",
+              "idx": "00000000-4776-7112-87DA-5FAC4B7B9292",
+              "_type": "BallSpawner"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-0990-45C7-9CDB-6A8B2073E01A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Main Game State Manager",
+          "position": [ 1992.4410400390625, -3985.540283203125, 1843.5513916015625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-0990-45C7-9CDB-6A8B2073E01A",
+          "serverData": {
+            "default__arena": 1,
+            "default__currentState": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameStateManager",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-3392-4025-B280-CB4EF21511A8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode Timer",
+          "position": [ 6800, -3600, 2350 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-3392-4025-B280-CB4EF21511A8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Timer",
+          "components": {
+          },
+          "outgoingConnections": {
+            "Timer": {
+              "00000000-477A-E331-683A-629FC0D2142A": {
+                "halfcourtGamemode.luau": {
+                  "BasicTimerFinished": "Finished"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-440A-BC36-EF85-8C8223AFE58C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "",
+          "position": [ 1678.528076171875, -9666.50390625, 686.4520263671875 ],
+          "rotation": 0,
+          "scale": [ 2.187999963760376, 1, 0.25 ],
+          "idx": "00000000-440A-BC36-EF85-8C8223AFE58C",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-A9B5-4923-8279-94AD5C74635E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "NetworkRepeater",
+          "position": [ 3900, -2300, 200 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-A9B5-4923-8279-94AD5C74635E",
+          "serverData": {
+            "TriggerEvent": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "NetworkRepeater",
+          "components": {
+          },
+          "outgoingConnections": {
+            "NetworkRepeater": {
+              "00000000-477A-E331-683A-629FC0D2142A": {
+                "halfcourtGamemode.luau": {
+                  "OnEndGameButtonPress": "OnEvent"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-DBC7-4D1B-A247-91C2FD68494B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Ball Respanwer",
+          "position": [ 2000, -4000, 1200 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-DBC7-4D1B-A247-91C2FD68494B",
+          "serverData": {
+            "TriggerEvent": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "NetworkRepeater",
+          "components": {
+          },
+          "outgoingConnections": {
+            "NetworkRepeater": {
+              "00000000-4776-7112-87DA-5FAC4B7B9292": {
+                "ballSpawner.luau": {
+                  "ResetBallToSpawn": "OnEvent",
+                  "SmoothResetBallToSpawn": "OnEvent"
+                },
+                "ballSpawner": {
+                  "SmoothResetBallToSpawn": "OnEvent"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-F019-4F23-ABFE-72121D6CB175": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "LevelSwapper",
+          "position": [ 6282.64111328125, -3672.40771484375, -494.89947509765625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-F019-4F23-ABFE-72121D6CB175",
+          "serverData": {
+            "default__arena": "1",
+            "default__currentLevel": "_Geo_Layout_4",
+            "default__arenaWallsLoaded": "_Walls2",
+            "default__currentBubble": "_Bubble_Layout_1",
+            "default__currentTunnels": "_Tunnels2"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "LevelSwapper",
+          "components": {
+            "levelSwapper.luau": {
+              "Script": "levelSwapper.luau",
+              "props": {
+              },
+              "serverOnly": false
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "E21D512A-88FD-4C98-B9F7-DC091888E23A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Blue Ball Spawner",
+          "position": [ 400.29864501953125, -1121.856689453125, 440.9727783203125 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "E21D512A-88FD-4C98-B9F7-DC091888E23A",
+          "serverData": {
+            "default__arena": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+            "ballSpawner.luau": {
+              "Script": "ballSpawner.luau",
+              "props": {
+                "ballSpawnOnStart": {
+                  "Key": "ballSpawnOnStart",
+                  "_value": false
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-3839-45B9-8ABF-26B41B8ACD04": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueSwitcher",
+          "position": [ 91.29864501953125, -1121.856689453125, 440.9727783203125 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.5, 2, 2 ],
+          "idx": "00000000-3839-45B9-8ABF-26B41B8ACD04",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+            "teamChange": {
+              "E21D512A-88FD-4C98-B9F7-DC091888E23A": {
+                "ballSpawner.luau": {
+                  "SpawnManyBall": "JoinedTeam",
+                  "KillManyBall": "LeftTeam"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "05F06622-8C0E-4257-A25F-F40383AA8876": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Red Ball Spawner",
+          "position": [ 400.29864501953125, -623.8748779296875, 440.9727783203125 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "05F06622-8C0E-4257-A25F-F40383AA8876",
+          "serverData": {
+            "default__arena": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+            "ballSpawner.luau": {
+              "Script": "ballSpawner.luau",
+              "props": {
+                "ballSpawnOnStart": {
+                  "Key": "ballSpawnOnStart",
+                  "_value": false
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-403B-2F81-879C-A0B79D2C1D7C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "RedSwitcher",
+          "position": [ 91.298660278320312, -623.8748779296875, 440.9727783203125 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.5, 2, 2 ],
+          "idx": "00000000-403B-2F81-879C-A0B79D2C1D7C",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+            "teamChange": {
+              "05F06622-8C0E-4257-A25F-F40383AA8876": {
+                "ballSpawner.luau": {
+                  "SpawnManyBall": "JoinedTeam",
+                  "KillManyBall": "LeftTeam"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "6E70BA8E-B8BE-44CE-BB55-86628FAF316A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Green Ball Spawner",
+          "position": [ 400.29864501953125, -125.856689453125, 440.9727783203125 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "6E70BA8E-B8BE-44CE-BB55-86628FAF316A",
+          "serverData": {
+            "default__arena": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+            "ballSpawner.luau": {
+              "Script": "ballSpawner.luau",
+              "props": {
+                "ballSpawnOnStart": {
+                  "Key": "ballSpawnOnStart",
+                  "_value": false
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "EAA78881-71CB-4A27-8FD0-7CB17048E979": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GreenSwitcher",
+          "position": [ 91.29864501953125, -125.856689453125, 440.9727783203125 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.5, 2, 2 ],
+          "idx": "EAA78881-71CB-4A27-8FD0-7CB17048E979",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 2
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+            "teamChange": {
+              "6E70BA8E-B8BE-44CE-BB55-86628FAF316A": {
+                "ballSpawner.luau": {
+                  "SpawnManyBall": "JoinedTeam",
+                  "KillManyBall": "LeftTeam"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4776-7112-87DA-5FAC4B7B9292": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Purple Ball Spawner",
+          "position": [ 400.29864501953125, -1619.8748779296875, 440.9727783203125 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4776-7112-87DA-5FAC4B7B9292",
+          "serverData": {
+            "default__arena": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+            "ballSpawner.luau": {
+              "Script": "ballSpawner.luau",
+              "props": {
+                "ballSpawnOnStart": {
+                  "Key": "ballSpawnOnStart",
+                  "_value": false
+                }
+              },
+              "serverOnly": true
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "4892FF04-C56F-4613-8F82-01013B9E69C6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PurpleSwitcher",
+          "position": [ 91.298660278320312, -1619.8748779296875, 440.9727783203125 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.5, 2, 2 ],
+          "idx": "4892FF04-C56F-4613-8F82-01013B9E69C6",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 3
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+            "teamChange": {
+              "00000000-4776-7112-87DA-5FAC4B7B9292": {
+                "ballSpawner.luau": {
+                  "SpawnManyBall": "JoinedTeam",
+                  "KillManyBall": "LeftTeam"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "3945F045-E1AF-4F8D-B227-E0EBC8284BA8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "HalfCourtBackWall",
+          "position": [ 2000, -2620, 850 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.5, 0.5, 0.46500000000000002 ],
+          "idx": "3945F045-E1AF-4F8D-B227-E0EBC8284BA8",
+          "serverData": {
+            "default__isEnabled": true,
+            "default__isVisible": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "InvisibleDiscTrigger",
+          "components": {
+            "forcefield.luau": {
+              "Script": "forcefield.luau",
+              "props": {
+              },
+              "serverOnly": false
+            }
+          },
+          "outgoingConnections": {
+            "PhysicalComponent": {
+              "00000000-477A-E331-683A-629FC0D2142A": {
+                "halfcourtGamemode.luau": {
+                  "OnBallHitsBackWall": "OnOverlapByDisc"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "project": {
+      "projectID": "1145B54043992AE53E08A8A7FCE2BF4C",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "RelativePath": "OLDarena_halfcourt",
+      "SavedVersion": 1,
+      "PreferredSlotID": "",
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    }
+  },
+  "key": "None"
+}

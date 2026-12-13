@@ -1,0 +1,68 @@
+{
+  "value": {
+    "objects": {
+      "5A9CC0BA-4A30-4524-AB2A-249170390BBC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable",
+          "position": [ 38.399997666443426, -304.45957717959482, 138.31198080143076 ],
+          "rotation": 0,
+          "scale": 0.07505906357818963,
+          "idx": "00000000-4A30-4524-AB2A-249170390BBC",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "BAAAAAQAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAAAAAACwAAAENvbHVtbkdhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAUm93R2FwcwAPAAAAU3RydWN0UHJvcGVydHkAAAAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "SubVariables": {
+      },
+      "IsGameRunning": false
+    },
+    "running": true,
+    "project": {
+      "projectID": "909FDD8A40DB38CA7899C8AF0975E678",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "RelativePath": "events/grandprix",
+      "SavedVersion": 1,
+      "PreferredSlotID": "",
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    }
+  },
+  "key": "TKB_Custom_Full_410138755"
+}

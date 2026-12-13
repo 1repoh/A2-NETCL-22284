@@ -1,0 +1,14 @@
+{
+	"value": {
+		"config": {
+			"player": {
+				"defaultPlayerGravity": {
+					"value": 0,
+					"minValue": -1000,
+					"maxValue": 1000
+				},
+				"enableBoostEconomy": false
+			}
+		}
+	}
+}

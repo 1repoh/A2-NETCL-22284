@@ -1,0 +1,103 @@
+{
+	"entries": [
+		{
+			"iD": "C20F3CFA4138ABD4E881C58F646E062D",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "0001.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest 1",
+			"glyphId": "None",
+			"description": "Runtime Quests",
+			"bTestQuest": false
+		},
+		{
+			"iD": "1BBF366B4BA06D5E51EFEC8B81832AF0",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "0001.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest 2",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "B25BBB50448484AAA12813A6DDBB9D2D",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "0001.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Quest 3",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		}
+	],
+	"folders": [
+		{
+			"iD": "76A96F5A4771408C48EA93B0AAF99695",
+			"parentQuest": "00000000000000000000000000000000",
+			"title": "Runtime Quests",
+			"glyphId": "None",
+			"description": "",
+			"subQuests": [
+				"C20F3CFA4138ABD4E881C58F646E062D",
+				"1BBF366B4BA06D5E51EFEC8B81832AF0",
+				"B25BBB50448484AAA12813A6DDBB9D2D"
+			],
+			"subFolders": []
+		}
+	]
+}

@@ -1,0 +1,207 @@
+{
+  "value": {
+    "objects": {
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 6282.64111328125, -3672.40771484375, -565.009765625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+                "matchLengthSeconds": {
+                  "key": "matchLengthSeconds",
+                  "_value": 240
+                },
+                "mercyWinDifference": {
+                  "key": "mercyWinDifference",
+                  "_value": 12
+                },
+                "overtimeLengthSeconds": {
+                  "key": "overtimeLengthSeconds",
+                  "_value": 240
+                }
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4E47-56CC-B8AE-E5B72E6ACD7FbasicButtongamemode.luau": {
+              "name": "StartButton",
+              "idx": "00000000-4E47-56CC-B8AE-E5B72E6ACD7F",
+              "_type": "basicButton",
+              "target": "gamemode.luau"
+            },
+            "00000000-4623-D354-AB2F-ABAEAB236838basicButtongamemode.luau": {
+              "name": "EndButton",
+              "idx": "00000000-4623-D354-AB2F-ABAEAB236838",
+              "_type": "basicButton",
+              "target": "gamemode.luau"
+            },
+            "00000000-440A-B7A2-7B59-CFA392AD6BC7ballSpawnergamemode.luau": {
+              "name": "BallSpawner",
+              "idx": "00000000-440A-B7A2-7B59-CFA392AD6BC7",
+              "_type": "ballSpawner",
+              "target": "gamemode.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scripts"
+          }
+        }
+      },
+      "49965043-4E47-56CC-B8AE-E5B72E6ACD7F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BasicButton",
+          "position": [ -1725, -1025, -100 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4E47-56CC-B8AE-E5B72E6ACD7F",
+          "serverData": {
+            "default__buttonText": "Start Testing",
+            "default__cooldownLength": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BADDF69A-440A-B7A2-7B59-CFA392AD6BC7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "JakeBallSpawner",
+          "position": [ -2450, -875, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-440A-B7A2-7B59-CFA392AD6BC7",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "JakeBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BADDF69A-4623-D354-AB2F-ABAEAB236838": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BasicButton_2",
+          "position": [ -1725, -1125, -100 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4623-D354-AB2F-ABAEAB236838",
+          "serverData": {
+            "default__buttonText": "End Testing",
+            "default__cooldownLength": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "58BC4448-442D-A1B5-9BDF-4B9D31362D28": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ -2450, -875, -100 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-442D-A1B5-9BDF-4B9D31362D28",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "IsGameRunning": false
+    },
+    "running": false,
+    "project": {
+      "projectID": "4D75D64E429B9B143C51F893D2F56E9B",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    }
+  },
+  "key": "defaultslot"
+}

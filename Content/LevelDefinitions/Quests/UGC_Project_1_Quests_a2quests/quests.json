@@ -1,0 +1,74 @@
+{
+	"entries": [
+		{
+			"iD": "19B8E2F948A23BEACC9932BF953C247B",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "New Quest 123",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "9A2B3DBA45318B93AA4B0B9EFDB6634C",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "New Quest 1234",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		}
+	],
+	"folders": [
+		{
+			"iD": "1D88A39340BC3798FEA8DCBB25708199",
+			"parentQuest": "00000000000000000000000000000000",
+			"title": "UGC Testing Quests",
+			"glyphId": "None",
+			"description": "",
+			"subQuests": [
+				"19B8E2F948A23BEACC9932BF953C247B",
+				"9A2B3DBA45318B93AA4B0B9EFDB6634C"
+			],
+			"subFolders": []
+		}
+	]
+}

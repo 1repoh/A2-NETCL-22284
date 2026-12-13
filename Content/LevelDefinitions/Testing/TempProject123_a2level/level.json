@@ -1,0 +1,123 @@
+{
+  "value": {
+    "objects": {
+      "41DADEF9-4233-A987-4772-76A1C4418D49": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_JBC_MiddleBridge",
+          "position": [ 24.942196426205101, 1884.0675395620856, -342.62194991668002 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": 1,
+          "idx": "00000000-4233-A987-4772-76A1C4418D49",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_JBC_MiddleBridge",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BB929F2E-4846-8EF1-E852-F29A8E9881EF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_JBC_1",
+          "position": [ -892.93194231297366, 3214.1591179351158, -428.21139053905063 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": 1,
+          "idx": "00000000-4846-8EF1-E852-F29A8E9881EF",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_JBC_MiddleBridge",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BB929F2E-4BD3-D6AE-A277-0E885E06FA2A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_JBC_2",
+          "position": [ 1166.9831846589104, 3176.6325342181176, -428.21139053905063 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": 1,
+          "idx": "00000000-4BD3-D6AE-A277-0E885E06FA2A",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_JBC_MiddleBridge",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;27EEB4D3407CF9CA6CDAB68EDD9FB075-000000"
+    },
+    "project": {
+      "projectID": "27EEB4D3407CF9CA6CDAB68EDD9FB075",
+      "Description": "",
+      "DisplayName": "Live Demo",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "IsGameRunning": false
+    },
+    "running": false
+  },
+  "key": "TKB_Custom_Full_72582085"
+}

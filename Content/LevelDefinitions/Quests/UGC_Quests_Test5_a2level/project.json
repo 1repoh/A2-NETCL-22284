@@ -1,0 +1,20 @@
+{
+	"settings":
+	{
+		"displayName": "UGC_Quests_Test5",
+		"description": "",
+		"iconName": "",
+		"subProjects": [
+			{
+				"projectId": "2B5932EB4031322A059D3789747410AD",
+				"dataSource": "BakedFile",
+				"versionNumber": 0,
+				"saveTime": "0001.01.01-00.00.00",
+				"digestString": ""
+			}
+		]
+	},
+	"saveTime": "2024.08.28-13.08.17",
+	"projectId": "42CDA1EB43B135CF3CE53A942F16F2B1",
+	"MetaProjectVersion": 7
+}

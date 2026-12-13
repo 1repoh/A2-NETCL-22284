@@ -1,0 +1,210 @@
+{
+  "value": {
+    "Objects": {
+      "F84CD2C9-4F45-087D-3754-F58FE2617758": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_JBC_MiddleBridge",
+          "position": [ 27273.91337427187, 9037.0269409486173, 13408.293708413037 ],
+          "rotation": [ -1.2522390836327078e-06, 90.000002168941691, 60.000001669652114 ],
+          "scale": 6.0492504062069656,
+          "idx": "00000000-4F45-087D-3754-F58FE2617758",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_JBC_MiddleBridge",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F84CD2C9-494E-2169-00BA-94A284A32FD1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_JBC_1",
+          "position": [ 26667.755678647238, 9037.0269330268329, 13758.259000157477 ],
+          "rotation": [ -1.2522390836327078e-06, 90.000002168941691, 60.000001669652114 ],
+          "scale": 6.0492504062069656,
+          "idx": "00000000-494E-2169-00BA-94A284A32FD1",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_JBC_MiddleBridge",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F84CD2C9-4A51-61F5-7457-F4BE484D242C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_GolfTrackB",
+          "position": [ 0, 0, 28625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4A51-61F5-7457-F4BE484D242C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_GolfTrackB",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F84CD2C9-4F7E-D840-AF4E-A3B913D280AE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_GolfRampA",
+          "position": [ 24958.875235869877, 293.88790091780334, 14817.965700362658 ],
+          "rotation": [ -60.000001669651631, -179.99998998208684, -8.6757674360105134e-06 ],
+          "scale": [ 1, 5.9953646564932237, 12.020202213590684 ],
+          "idx": "00000000-4F7E-D840-AF4E-A3B913D280AE",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_GolfRampA",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F84CD2C9-4098-FEFD-3868-63893F91B4B7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "position": [ 23389.025529750663, 2508.6140962178561, 14727.371468560374 ],
+          "rotation": [ 32.055988937902235, 180, 180 ],
+          "scale": [ 1, 1.5970549583435059, 1 ],
+          "idx": "00000000-4098-FEFD-3868-63893F91B4B7",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F84CD2C9-4D85-E697-9905-C0B85CE9A7EE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DeathrunResetTeleporter",
+          "position": [ 23815.148659141592, 2660.0158223491294, 14784.827685953105 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4D85-E697-9905-C0B85CE9A7EE",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DeathrunResetTeleporter",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "Settings": {
+      "Name": ""
+    },
+    "Project": {
+      "ProjectID": "D50BE2EE412C66092D2AF49607367B38",
+      "Description": "",
+      "DisplayName": "Temp Project",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    },
+    "ModuleState": {
+      "Scores": {
+      },
+      "SubVariables": {
+      },
+      "config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "IsGameRunning": false
+    },
+    "RUNNING": true
+  },
+  "key": "TKB_Custom_Full_72582085"
+}

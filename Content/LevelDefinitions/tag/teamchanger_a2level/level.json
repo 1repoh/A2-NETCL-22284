@@ -1,0 +1,137 @@
+{
+  "value": {
+    "objects": {
+      "A0BA9BCB-4067-B884-DB48-289AF4817A6C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "teamChange",
+          "position": [ -99.999997063887179, -93.081612590935038, 0 ],
+          "rotation": [ 0, 90.000002504478076, -0 ],
+          "scale": [ 0.5, 0.40921232104301453, 0.60568296909332275 ],
+          "idx": "00000000-4067-B884-DB48-289AF4817A6C",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A0BA9BCB-441B-81EB-6DFA-28BFB13681DA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "teamChange_2",
+          "position": [ 100.00000293611282, -93.081612590935038, 0 ],
+          "rotation": [ 0, 90.000002504478076, -0 ],
+          "scale": [ 0.5, 0.4423076351882429, 0.56172192096710205 ],
+          "idx": "00000000-441B-81EB-6DFA-28BFB13681DA",
+          "serverData": {
+            "teamIndex": 1,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AEA2925A-4450-BB44-DA76-F58FE1B9DB82": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TicketManagerSpawner",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4450-BB44-DA76-F58FE1B9DB82",
+          "serverData": {
+            "spawnOnStart": true,
+            "MaxTeamSizes": {
+              "0": 10,
+              "1": 10
+            },
+            "TeamColors": {
+              "0": 4,
+              "1": 0
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TicketManagerSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;ECB6D06D44C65E885986EFB5A1B069BF-000000",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      }
+    },
+    "project": {
+      "projectID": "ECB6D06D44C65E885986EFB5A1B069BF",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "SavedVersion": 1,
+      "UploadedVersion": 0,
+      "MetaProjectVersion": 4,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "Default_1157779114"
+}

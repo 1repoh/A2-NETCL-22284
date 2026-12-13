@@ -1,0 +1,166 @@
+{
+	"entries": [
+		{
+			"iD": "6ADEB46347FE0D1A3096F091328FFA1E",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2025.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Testing Quest 4",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "CDED719C42A8500CCCDFE9BD8E0CC50E",
+			"questType":
+			{
+				"gameplayTags": [
+					{
+						"tagName": "Quest.Type.Master"
+					}
+				]
+			},
+			"versionNumber": 4,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2025.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [
+				{
+					"iD": "218AD9164332258AF60021B1EFD8436C",
+					"weight": 1
+				},
+				{
+					"iD": "E7C6B6F54F247810B4154A8765DACF5E",
+					"weight": 1
+				},
+				{
+					"iD": "C5A303084F0F3FA154DC72AEE2DB8B07",
+					"weight": 1
+				},
+				{
+					"iD": "6ADEB46347FE0D1A3096F091328FFA1E",
+					"weight": 1
+				}
+			],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Testing Quest",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "218AD9164332258AF60021B1EFD8436C",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2025.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Testing Sub 1",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "E7C6B6F54F247810B4154A8765DACF5E",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2029.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Testing Sub 2",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		},
+		{
+			"iD": "C5A303084F0F3FA154DC72AEE2DB8B07",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "2025.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"rewards":
+			{
+				"gameplayTags": []
+			},
+			"childQuests": [],
+			"runtime_Glyph": "None",
+			"optionalRequiredProgress": 0,
+			"title": "Testing Sub 3",
+			"glyphId": "None",
+			"description": "",
+			"bTestQuest": false
+		}
+	],
+	"folders": []
+}

@@ -1,0 +1,2114 @@
+{
+  "ShaderCodeToAssets": [
+    {
+      "ShaderMapHash": "0140c424d2d6426ca40ee1e9338403f3bd0e7648",
+      "Assets": [
+        "/Game/A2/Enviro/Props/UnderConstruction/MI_CautionStripe_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "02426e7026f47ede4dfda0ceca776812b504983e",
+      "Assets": [
+        "/OculusXR/Materials/TouchForQuestRiftSControllerMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "02509cc56516949fccb6a54261c31b63a084f80b",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Arrows/MI_VFX_Arrows01A"
+      ]
+    },
+    {
+      "ShaderMapHash": "0296ca14830497093ac8bc7293d2e5422ffe3b22",
+      "Assets": [
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceVisorA",
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceMicA",
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceMonocleA"
+      ]
+    },
+    {
+      "ShaderMapHash": "0304b04bd093211b73e660754a8530c587f244a9",
+      "Assets": [
+        "/Engine/EditorMaterials/Dataflow/DataflowVertexMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "045426008ba31230b54c366bd652f8544beda7db",
+      "Assets": [
+        "/Game/A2/Characters/TransmissionEchoReceiver/MI_TransmissionBot"
+      ]
+    },
+    {
+      "ShaderMapHash": "04cdb1360412c526798945f2d739786ba649febc",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Archive_Deprecated/M_Base_Material"
+      ]
+    },
+    {
+      "ShaderMapHash": "04dee04cd1e5043e7576fb353de6aab6043b0465",
+      "Assets": [
+        "/Game/A2/Effects/MeshTrail/M_RibbonTrail_Tex01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "0583a6ca28e5770f86a87b6bc6a99fdad33eb2e6",
+      "Assets": [
+        "/Engine/EditorMaterials/PhAT_UnselectedMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "0757986a64659fc44a72494e9ca67b2b191dd6de",
+      "Assets": [
+        "/Interchange/Materials/PBRSurfaceMaterial_SG"
+      ]
+    },
+    {
+      "ShaderMapHash": "09c6da704043a985a513a12599c38d23d8b170aa",
+      "Assets": [
+        "/Interchange/Materials/ClearCoatMaterial_SG"
+      ]
+    },
+    {
+      "ShaderMapHash": "0a0113d9ee1a4b2f3a1be41da09c4ad3c61fced2",
+      "Assets": [
+        "/Game/Environments/A2/Materials/M_BlueTransparent"
+      ]
+    },
+    {
+      "ShaderMapHash": "0b24ae3ebfce1bfe5da279d97f5fe307f7e39e1f",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Archive_Deprecated/M_Emissive"
+      ]
+    },
+    {
+      "ShaderMapHash": "0b31d7378182249a50ddf27142d5fe121efc1eb6",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Crates/Material/MI_Crate_01a",
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Tile_02"
+      ]
+    },
+    {
+      "ShaderMapHash": "0b5e3a1f5da6a1fdef41b396d342dadb8d70a92e",
+      "Assets": [
+        "/WebBrowserWidget/WebTexture_TM"
+      ]
+    },
+    {
+      "ShaderMapHash": "0bd126a24e61d42ed2026b6bca3225accaee8d45",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Signs/MI_DriftBall_Sign_Mat"
+      ]
+    },
+    {
+      "ShaderMapHash": "0c053a6bbf92bbe92ff832c14e4b2afd64297587",
+      "Assets": [
+        "/Engine/EngineDebugMaterials/DebugEditorMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "0c535fcfaaa31905b7ea99b08e77ce100df047ff",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaBridge_TrimFrame",
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaBridge_Floor",
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaTrimLocker",
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaTrim",
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaTrim_Goal",
+        "/Game/A2/MaterialLibrary/Arenas/MI_TKB_ArenaFloor"
+      ]
+    },
+    {
+      "ShaderMapHash": "0c7364cc361820dcedb6c9013cf7973fe1695126",
+      "Assets": [
+        "/Game/A2/Enviro/LookDev/JamesK/Airlock/M_FlashingLight"
+      ]
+    },
+    {
+      "ShaderMapHash": "0cb4d8a1f266b9abf21abcc641bbc29e747919a2",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Tiles/MI_Paint_Tile_Purple",
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Triangle_Tile_DarkBlue",
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Tile_01",
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Hex_Tile_Blue",
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Tile_DarkGrey_02"
+      ]
+    },
+    {
+      "ShaderMapHash": "0e967c0c7071535da1828d4e807ac68f4a094504",
+      "Assets": [
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceMicA_Mannequin"
+      ]
+    },
+    {
+      "ShaderMapHash": "0ebf174efcb7753b1bfec0e22d21d2af01b1f7f7",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Default_Blend_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "0f50a7ed710418d8dd1eacef1c123bb7bc2c0c49",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Arenas/MM_Arena_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "0ffa3f232b6389b9c176c6c66f09632d0816c42d",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Masked"
+      ]
+    },
+    {
+      "ShaderMapHash": "12240713b9be47a8c0df99c08d45a9cc9ced1c8c",
+      "Assets": [
+        "/Engine/EngineSky/VolumetricClouds/m_SimpleVolumetricCloud"
+      ]
+    },
+    {
+      "ShaderMapHash": "142c7d03b8f15a85d7e23e87946ca4839bbab3fb",
+      "Assets": [
+        "/Engine/EngineDebugMaterials/DebugMeshMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "147c332fdd8da7d4e0bae479ffbdfdc7ddfb3cfd",
+      "Assets": [
+        "/Interchange/Materials/UnlitMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "14eb096ee2e94bafef7ec3c833720056eeb53986",
+      "Assets": [
+        "/Game/UI/CosmeticsKiosk/MI_CosmeticsKioskA"
+      ]
+    },
+    {
+      "ShaderMapHash": "181d17fcb93eb8ac744200221d1285f0dbd0b659",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Small_Machines/MI_JuiceMachine_02",
+        "/Game/A2/Enviro/UI/MI_Thrusters_Heartball_Sign",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_PosterWinner_01",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_TKB_ArenaGuide",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_White",
+        "/Game/A2/Enviro/Props/RecordPlayer/MI_RecordPlayer",
+        "/Game/A2/Enviro/Props/ElectricalBoxes/MI_ElectricalBox_Light_01a",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_Cool",
+        "/Game/A2/Enviro/Props/Shop_props/MI_Counter_01a_1",
+        "/Game/A2/Enviro/Props/Small_Machines/MI_VendingMachine_01",
+        "/Game/A2/Enviro/Props/ElectricalBoxes/MI_ElectricalBox_06a",
+        "/Game/A2/Enviro/Props/Shop_props/MI_BRwindow_01a",
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Ind_Red01",
+        "/Game/A2/Enviro/Props/Monitor_Large_01/Material/MI_Monitor_Large_03a",
+        "/Game/A2/Effects/Station/MainThrusters/MI_TrimSheet_MTEMS01a",
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Ind",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_Warm",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_MallMap",
+        "/Game/A2/Enviro/Sets/Tackleball/Arena/Materials/MI_TKB_Arena_RosterA",
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Ind_Yellow",
+        "/Game/A2/Enviro/Props/ElectricalBoxes/MI_ElectricalBox_04a",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_MVP_Pop_Board",
+        "/Game/A2/Enviro/Props/speakers/MI_Speakers_01a2",
+        "/Game/A2/Enviro/Props/ElectricalBoxes/MI_ElectricalBox_03a",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_Blue",
+        "/Game/A2/Enviro/Sets/Tackleball/Signs/MI_Station_NamePlaque_01a",
+        "/Game/A2/Enviro/Props/Catwalks/MI_Catwalk_Grey",
+        "/Game/A2/Enviro/Props/ElectricalBoxes/MI_ElectricalBox_01a1",
+        "/Game/A2/Progression/Button/MI_Quest_Start_Button",
+        "/Game/A2/Enviro/Props/Table_01/MI_Table_01",
+        "/Game/A2/Enviro/Sets/Tackleball/Signs/MI_Drift_Signs_01a3",
+        "/Game/A2/Enviro/Props/Crane/MI_Crane",
+        "/Game/A2/Enviro/Props/SpaceShips/MI_SpawnShuttle",
+        "/Game/UI/HalcyonLogo/MI_HalcyonLogo",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/Targets/MI_PC_Target01",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_Purple",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/Targets/MI_PC_Target02",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_CLB",
+        "/Game/A2/Enviro/Props/Trees/MI_TreesMech",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_PosterWinner_02",
+        "/Game/A2/Enviro/Sets/Tackleball/Sports_Bar/MI_SportsBar_Signage",
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_TKB_SparkysSuppliesLogo",
+        "/Game/A2/Enviro/Props/GameplayElements/Golf/MI_Sign_NextHole",
+        "/Game/A2/Enviro/Props/Catwalks/MI_Catwalk_Purple",
+        "/Game/UI/SettingsAndSafety/MI_SafteySettingsKioskA",
+        "/Game/A2/Enviro/Props/FloatingPlatform/MI_FloatingPlatform",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/Emissive/MI_Trim_Mech_03_E_Green",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_PKR"
+      ]
+    },
+    {
+      "ShaderMapHash": "196bc8e5d3aa3ba9f19c751cd351d1789d09f5bc",
+      "Assets": [
+        "/Game/A2/Effects/VolleyBall/Despawn/NS_VFX_VBReset01"
+      ]
+    },
+    {
+      "ShaderMapHash": "199f7340a14303293ef9a541a3628dd4baf755f0",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_ClearCoat_Opaque_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "1a072a4ee715f8f213978f21b3884d2b56a5eb35",
+      "Assets": [
+        "/Game/A2/Effects/Player/Thrusters/Mesh_Thrusters/MI_VFX_MeshVFX01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "1a64b7a6c7a2cea35d764a32cbf5d299bad4a267",
+      "Assets": [
+        "/Simplygon/Materials/M_ClippingPlaneVisualizer"
+      ]
+    },
+    {
+      "ShaderMapHash": "1aad7b8e61d4c59fda7458f1fd9a287b6bff35a1",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Sheen_Blend_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "1c2193b693746385637150656b8a4a4cefb881c9",
+      "Assets": [
+        "/Game/A2/Enviro/LookDev/JamesK/Animated/MM_VFX_Panning_Inst"
+      ]
+    },
+    {
+      "ShaderMapHash": "1c4be51662ccb650efab3ef61cdbc998958474f4",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/AC/Screens/MM_EntranceScreensTint01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "1d42e7dd0cf632d7866cd1147263a1c92e4b0ece",
+      "Assets": [
+        "/Game/PrototypeMaterials/M_BallOutline"
+      ]
+    },
+    {
+      "ShaderMapHash": "1da2ea2a49b893681b1fbda46ec3476090af5c49",
+      "Assets": [
+        "/Game/A2/Maps/LookDev/JaxonStrembitsky/Meshes/M_BlackWithWhiteLines"
+      ]
+    },
+    {
+      "ShaderMapHash": "1ef30b684405ce5955014d82d26b2ae56d479158",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/UI/hand_closed_Mat"
+      ]
+    },
+    {
+      "ShaderMapHash": "1f1ec983d9484079e0b5bf493da4af431f2569f7",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_UV3_Test02_SS_SpinnerArm_01",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_UV3_Test02_SS_Basket_Bottom_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "204767f4729fbf1c9b2ff753750dde7058dea211",
+      "Assets": [
+        "/Game/UI/Textures/M_HUD"
+      ]
+    },
+    {
+      "ShaderMapHash": "20555e5be30029daa2742fe8db5b9c1367c60833",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_DoorInfoScreen_01b"
+      ]
+    },
+    {
+      "ShaderMapHash": "207ceb121a6e8a7f453d4fac5084e406c6c0ebbb",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/MM_VFX_PanningOP01"
+      ]
+    },
+    {
+      "ShaderMapHash": "20a33643d3f26ed733f38e583c3a7b19af7d6dca",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Arena/Materials/MI_TKB_Arena_DoorA"
+      ]
+    },
+    {
+      "ShaderMapHash": "20fe963ab00f1757757c4b835236416a00f58742",
+      "Assets": [
+        "/Game/A2/Effects/VolleyBall/Floor/NS_VFX_VolleyDespawn01A"
+      ]
+    },
+    {
+      "ShaderMapHash": "215c4d7ab01a3a1b434113c5e487eb7d263feb8a",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Trims/TKB/MI_TKB_Trim_Mech_03_CSM",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/MI_Trim_Mech_03_CSM"
+      ]
+    },
+    {
+      "ShaderMapHash": "221746964b5d2fff3b3af8c1fb2a99d48b1b145b",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/MM_Environment_NotFullyRough"
+      ]
+    },
+    {
+      "ShaderMapHash": "229f04ef1937c3e33fcbac1eaaad236978b08bf3",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Close_Ind_01a",
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Close_Ind_Red"
+      ]
+    },
+    {
+      "ShaderMapHash": "230c82ba815913c74ebde4593745d436b09ce6be",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MM_DesignBlockOut_Emissive"
+      ]
+    },
+    {
+      "ShaderMapHash": "2335e60abf91235e268f151b483ec120c6b290ce",
+      "Assets": [
+        "/Interchange/Materials/SubsurfaceMaterial_MR"
+      ]
+    },
+    {
+      "ShaderMapHash": "23a146765aa313ef0d5edd66d0fabf12e0669fdf",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Unlit_Opaque_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "2402f422736eae3d403a03fe07cddab175ddecf2",
+      "Assets": [
+        "/Engine/EngineMaterials/DefaultLightFunctionMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "24bc6de6c75902c3887564658241a35e5f23b526",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Landscape/MI_CLB_Terrain02_Geo"
+      ]
+    },
+    {
+      "ShaderMapHash": "25ad8702c002e16c116bacd1b758ac5ee82fc3e6",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Sheen_Mask_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "26667281d85f6cc99722b49ed66f2456f0e4abe2",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Default_Blend"
+      ]
+    },
+    {
+      "ShaderMapHash": "27deb2bbe452b62b06da70567157f72f4a16e2c7",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_GoldMetallic",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MM_BasicColor",
+        "/Game/Developers/ChrisHands/MI_Dice_01a",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Hex",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_MVP_Team_Roster"
+      ]
+    },
+    {
+      "ShaderMapHash": "280a96b960ace2265de9d88f772324f3a0af9f94",
+      "Assets": [
+        "/Game/LevelPrototyping/Materials/MI_ArenaBallA_Blue"
+      ]
+    },
+    {
+      "ShaderMapHash": "2965f5db87abf3345fd2616ba2a674ed2425db9f",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Archive_Deprecated/MI_ForceFieldA"
+      ]
+    },
+    {
+      "ShaderMapHash": "298d12242f2e0ff7c1bbee03015766cfe1dfa058",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MM_Floor_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "29a152568e2a8858649b8b40b0e9a27422b84b74",
+      "Assets": [
+        "/Game/LevelPrototyping/Materials/MI_PrototypeGrid_Gray",
+        "/Game/LevelPrototyping/Materials/M_PrototypeGrid"
+      ]
+    },
+    {
+      "ShaderMapHash": "29b603ea02e329128e2d721346fc2e5c84b8adf4",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Midfield/MM_VFX_Midfield01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "2a04abf69d8b4c12b6a954eed1430fd70829e636",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_ForcefieldEdge_NoDoubleSided_Inside",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_ForcefieldEdge_NoDoubleSided",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_ForcefieldEdge_NoDoubleSided_White"
+      ]
+    },
+    {
+      "ShaderMapHash": "2b41a60ea0863393d83cdb7491fe0763025bd043",
+      "Assets": [
+        "/Interchange/gltf/M_SpecularGlossiness"
+      ]
+    },
+    {
+      "ShaderMapHash": "2bfa110b17a07af72d5f73ad57b0e6cc5e52cd82",
+      "Assets": [
+        "/Game/Environments/A2/Materials/M_RedTransparent"
+      ]
+    },
+    {
+      "ShaderMapHash": "2d7aec3c502a309441a706f6ff8bc472e1d3d514",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Transmission_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "2d7cde353b340c5ea1d9da7622c799b6b3987b32",
+      "Assets": [
+        "/OculusXR/Materials/M_DistanceMapOccupied"
+      ]
+    },
+    {
+      "ShaderMapHash": "2d9d628816bbcf03a928bc68f56123468987a02d",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev/GuideWays/MI_EmissivePan_HandRail"
+      ]
+    },
+    {
+      "ShaderMapHash": "2efac35eba519fbdc4072c6b9c74de55e6b25f11",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Goal/MainGoal/Materials/MI_VFX_TKBGoalText01a",
+        "/Game/A2/Effects/TackleBall/Goal/MainGoal/Materials/MI_VFX_TKBGoalPulse01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "2fce177a8967418eb842c5b7d3ec5be2f02f6b51",
+      "Assets": [
+        "/OculusXR/Materials/M_CreateMask"
+      ]
+    },
+    {
+      "ShaderMapHash": "30a0628bde2fa55c534b0a1c9cabf3ed6aa6fb5f",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_UV3_ScrapRun_Pit",
+        "/Game/Developers/MichaelHerrod/MI_UV3_ScrapRun_Pit_V2"
+      ]
+    },
+    {
+      "ShaderMapHash": "3103af4e82462850557e8be9f39a6af0890e4c86",
+      "Assets": [
+        "/Game/A2/Characters/A2RobotD/Materials/MI_A2RobotD_NonInstanceData"
+      ]
+    },
+    {
+      "ShaderMapHash": "3119f429fffbd55e6a4058555d8444e96189ade4",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Opaque_OneSided"
+      ]
+    },
+    {
+      "ShaderMapHash": "31377e6512f9f8d4678d3dc839fc433dc3a63965",
+      "Assets": [
+        "/Game/A2/Enviro/Props/GameplayElements/Golf/MI_Trim_Mech_Golf",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/TKB/MI_TKB_Trim_Mech_03_CS2",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/TKB/MI_TKB_Trim_Mech_03_CS"
+      ]
+    },
+    {
+      "ShaderMapHash": "3302037ef9ebd4976162cdd2f0b583023718c992",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Unlit_Blend_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "33cea4ca2be62cbd250ab54085e3278a430c428f",
+      "Assets": [
+        "/Interchange/gltf/M_Sheen"
+      ]
+    },
+    {
+      "ShaderMapHash": "34772c6e669393f6750369f426c454c766d152c8",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Default_Mask_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "34c66120d11a68175d34ee67e315027a0efaeef5",
+      "Assets": [
+        "/Interchange/Materials/OrenNayerMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "3641625d63730462b82967576f0db68aa98f1bda",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Character/MI_A2Robot_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "364c6914fd7f88ea6383148494ff2733776ca3cf",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_TKB_BuildingMessages"
+      ]
+    },
+    {
+      "ShaderMapHash": "372e9cf08e9db451ef35d96d8cfd147b1556642e",
+      "Assets": [
+        "/Game/A2/Enviro/Vista/CLB/MI_CLB_Vista01b",
+        "/Game/A2/Enviro/Vista/CLB/MI_CLB_Vista02b",
+        "/Game/A2/Enviro/Vista/CLB/MI_CLB_Vista01a",
+        "/Game/A2/Enviro/Vista/CLB/MI_CLB_Vista02a"
+      ]
+    },
+    {
+      "ShaderMapHash": "37e7137cf387d945cfc38b99874e9ba865d400d1",
+      "Assets": [
+        "/CommonUI/VideoPlayerMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "38209b84b8a74957469f20be2849deba0a460877",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Ind_RedFlashing"
+      ]
+    },
+    {
+      "ShaderMapHash": "3872aa2c95820a253cb5b082590873d89bb7685a",
+      "Assets": [
+        "/Interchange/Materials/LambertSurfaceMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "3a0670403a848f3648afab0219e90e5abb095c99",
+      "Assets": [
+        "/Engine/VREditor/SnapGrid/SnapGridMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "3a33bf6aa6ba2ff5a1c75a24c96d7e729c9c1325",
+      "Assets": [
+        "/Game/StarterContent/Materials/M_Basic_Wall"
+      ]
+    },
+    {
+      "ShaderMapHash": "3ba098bae050b392a8758156dd13b1ba8fae0a78",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Goal/MainGoal/Materials/MM_Flipbook"
+      ]
+    },
+    {
+      "ShaderMapHash": "3c81a16ca7a99da2bf3fcb088dd174376b70b286",
+      "Assets": [
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_DriftHatA_Mannequin"
+      ]
+    },
+    {
+      "ShaderMapHash": "3d7841fb8d5b3f29631bfae8e12b67d341c05655",
+      "Assets": [
+        "/Engine/EditorLandscapeResources/SplineEditorMeshMat"
+      ]
+    },
+    {
+      "ShaderMapHash": "3ed9860f78a9abffc2eb8b787800cea694d690ee",
+      "Assets": [
+        "/OculusXR/Materials/M_SceneObjectMask"
+      ]
+    },
+    {
+      "ShaderMapHash": "3fde602c752842470ff5801662862e52d2ea96e9",
+      "Assets": [
+        "/Interchange/gltf/M_Unlit"
+      ]
+    },
+    {
+      "ShaderMapHash": "40658ec879916024899b97421935e325a1d84ba4",
+      "Assets": [
+        "/OculusXR/Materials/M_DistanceMapFree"
+      ]
+    },
+    {
+      "ShaderMapHash": "4152bd29c250583cb84776d3f6f7036de1272deb",
+      "Assets": [
+        "/OculusXR/Materials/PokeAHoleMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "41752ff070350b9ba7478986f0719296621e0bca",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Brown",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Black_TwoSided"
+      ]
+    },
+    {
+      "ShaderMapHash": "423a668c46491014671a2fd4425162ab825e1f9b",
+      "Assets": [
+        "/Niagara/DefaultAssets/DefaultRIbbonMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "42711c63b95e54613881e053838f333d89e99c4f",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Floor_Triangle_Tile_Blue_Refl"
+      ]
+    },
+    {
+      "ShaderMapHash": "4307ceb0c009003408e3233bdc91fa4632a9ce6b",
+      "Assets": [
+        "/Game/A2/PlayerAssets/M_PlayerFace"
+      ]
+    },
+    {
+      "ShaderMapHash": "43764afb8fe00443c96dd6d9f46b73947222a974",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev/AsteroidBits/MI_StarStreak"
+      ]
+    },
+    {
+      "ShaderMapHash": "43bea04ac897c630579c291ef99395e024c4fc0a",
+      "Assets": [
+        "/Game/A2/Characters/TowBot/MI_TowBot_1a"
+      ]
+    },
+    {
+      "ShaderMapHash": "44674aff9f71744ded8aa4add10980f732e25c09",
+      "Assets": [
+        "/Engine/EditorMaterials/PhAT_NoCollisionMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "44cfd8a4d93657f5037f9dadf75772fc430fd95e",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Unlit_Blend"
+      ]
+    },
+    {
+      "ShaderMapHash": "45d47f5ecb37de07b945eb6c31e9b6eef72da7e8",
+      "Assets": [
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_Cockpit_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_INT_Front_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_INT_Back_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_INT_Front_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestAtrium_0_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_Cockpit_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_01_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EastConcourse_01_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_LandingPlatform_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestAtrium_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EastAtrium_0_HLOD"
+      ]
+    },
+    {
+      "ShaderMapHash": "45f7046a379acdc834d8801196b323a7ab539ddd",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_SpecularGlossiness_Blend"
+      ]
+    },
+    {
+      "ShaderMapHash": "472717af6b02ed7d84a8300f8ecbb37b7270e454",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MM_WPO_Door",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_WPO_DoorArena",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_WPO_DoorOnboarding_Large1",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_WPO_DoorOnboarding_Large",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_WPO_Door_EntryWay"
+      ]
+    },
+    {
+      "ShaderMapHash": "4739d85e46768955d85dd22545de813a964d81c1",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MM_CentralColumnIllumination"
+      ]
+    },
+    {
+      "ShaderMapHash": "475636acc49c2b51e1a788b64c246f6339985cdd",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Wall_Bounce/MM_VFX_WallBounce02a"
+      ]
+    },
+    {
+      "ShaderMapHash": "47dfa39b1b72379ad074215d7518f55ff9b92301",
+      "Assets": [
+        "/Engine/EngineMaterials/PPM_DefaultCalibrationGrayscale"
+      ]
+    },
+    {
+      "ShaderMapHash": "49bffa88357395301e61cd2208c6798250257001",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/UI/M_TextUnlit_Billboard"
+      ]
+    },
+    {
+      "ShaderMapHash": "4a81fae0f52fcd534878079d3590a32ecd112031",
+      "Assets": [
+        "/Engine/EngineMaterials/DefaultMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "4ba077b6ae25a3ea05ac430881b511c691c63923",
+      "Assets": [
+        "/SpeedTreeImporter/SpeedTree9/SpeedTreeMaster"
+      ]
+    },
+    {
+      "ShaderMapHash": "4bb17e597a2cb038f6d8783fd28a762f1beec578",
+      "Assets": [
+        "/Engine/VREditor/TransformGizmo/TranslucentTransformGizmoMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "4c3f4042248140239c8a014f74bc8dfca86a8dec",
+      "Assets": [
+        "/OculusXR/Materials/M_DistanceMapAll"
+      ]
+    },
+    {
+      "ShaderMapHash": "4cc5c00622baef4894ac406861e65b9a57c2855b",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Arena/MI_TKB_ArenaBoostA",
+        "/Game/A2/Enviro/Vista/TKB/MI_TKB_Vista01a",
+        "/Game/A2/Enviro/Props/Monitor_Large_01/Material/MI_Monitor_Screen_03a_ColorSwatch_Inst"
+      ]
+    },
+    {
+      "ShaderMapHash": "4cc5e061d21444b259638a9dbaea550f08423dfd",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Landscape/MI_CLB_Terrain01_Geo"
+      ]
+    },
+    {
+      "ShaderMapHash": "4e2af7635b307102a5d78a957b5923f4250ba36d",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_ClearCoat_Mask"
+      ]
+    },
+    {
+      "ShaderMapHash": "4e877863080cd2f6d0bdfd6a9122086c529d4712",
+      "Assets": [
+        "/Game/UI/M_ServerText"
+      ]
+    },
+    {
+      "ShaderMapHash": "514490002de20ddacff9a830fce3f42cc81b8dd6",
+      "Assets": [
+        "/Game/A2/Enviro/Props/UnderConstruction/Material/MI_Consturction_Barrier",
+        "/Game/A2/Enviro/Props/UnderConstruction/Material/MI_Consturction_Cone"
+      ]
+    },
+    {
+      "ShaderMapHash": "51d17f5d57dec6f8ece340df7c465ee40277bc93",
+      "Assets": [
+        "/Game/A2/Characters/SpectatorBot/MI_SpectatorBot_1a"
+      ]
+    },
+    {
+      "ShaderMapHash": "5309f98895346e0d380fd682b6e9f68b792cea36",
+      "Assets": [
+        "/Game/A2/Progression/Climbing/M_HandHold"
+      ]
+    },
+    {
+      "ShaderMapHash": "539c1e139940ef03e32238259cb22f689578f320",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Spectator_Lounge/MM_VFX_CelebrationBillboard01"
+      ]
+    },
+    {
+      "ShaderMapHash": "53c6652374a70db2e30dac914f2c3c68624d2961",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Glass_ShieldEmitter"
+      ]
+    },
+    {
+      "ShaderMapHash": "5426e378e8cea69d00ec09b45e83a05448b75bb5",
+      "Assets": [
+        "/Game/A2/Effects/Player/HandBall/MM_VFX_HandBallDissolve01"
+      ]
+    },
+    {
+      "ShaderMapHash": "562711b836af3f126e7ca823ed536ceb097ee0c2",
+      "Assets": [
+        "/Interchange/Materials/SheenMaterial_MR"
+      ]
+    },
+    {
+      "ShaderMapHash": "56f9b2cd330044e1d0186f2cef35258f84e18f61",
+      "Assets": [
+        "/Interchange/Materials/SheenMaterial_SG"
+      ]
+    },
+    {
+      "ShaderMapHash": "57a694d5bd264c03d934707f32ed50037a35169b",
+      "Assets": [
+        "/Interchange/gltf/M_Default"
+      ]
+    },
+    {
+      "ShaderMapHash": "583c0ede3099c01725b56e2e02f1821e07cf9d5d",
+      "Assets": [
+        "/Engine/EngineMaterials/EmissiveMeshMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "5b47acd47750a4e96303ad2787a1948fa208770b",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/Spectator/MI_SpectatorFade_FaceFace"
+      ]
+    },
+    {
+      "ShaderMapHash": "5b71825abf5eee553a60ab695bb2cd012a2de17c",
+      "Assets": [
+        "/ControlRig/M_Manip"
+      ]
+    },
+    {
+      "ShaderMapHash": "5bc5085f78e6c270738814e1c8f9932ed944a65c",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev/PortalVFX/MM_Thruster_02"
+      ]
+    },
+    {
+      "ShaderMapHash": "5c1577868507c483135f1b15d78e9396ff33e359",
+      "Assets": [
+        "/Game/A2/LevelEditor/MI_LevelEditorFade_FaceFace"
+      ]
+    },
+    {
+      "ShaderMapHash": "5c3f9197351471d853dcc61db5fa3e89ff983df6",
+      "Assets": [
+        "/Engine/VREditor/TransformGizmo/Main"
+      ]
+    },
+    {
+      "ShaderMapHash": "5d45a4a3a099457e040c7b73399bcb0cec92da31",
+      "Assets": [
+        "/Game/A2/Effects/Station/Station_Movement/Nebula01/MI_VFX_Nebula01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "5d6338ec3451ee96c32d24c793fc399dfde3db49",
+      "Assets": [
+        "/Interchange/Materials/PhongSurfaceMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "5dfb6e8185bf12137f36e0a48a035617563b09a0",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Trims/MI_SS_Trim_Mech_03_CSM"
+      ]
+    },
+    {
+      "ShaderMapHash": "5e0d4f27c4e0e2b216babda2238c5a706c708fd0",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_AC_ArenaEast",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_Arena",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_ArenaCentral",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_ArenaWest",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Screen_TKB_SupportersPack",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Screen_StationProtocols",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Screen_ServerKiosk_BG",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_BC",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_ArenaPrime",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_ArenaEast",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_StationHub",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Screen_EA_CoC",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_VegasEvent",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_VegasEvent02",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Monitor_AC_ArenaWest",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Screen_Notice",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_VegasShop",
+        "/Game/A2/MaterialLibrary/Enviro/Screens/MI_Monitor_Arena_Shadows"
+      ]
+    },
+    {
+      "ShaderMapHash": "5e1708bccf9ac2b211238ee44486f2e4592846fc",
+      "Assets": [
+        "/Game/netcore/Balls/Ball_TackleBall_A01/MI_BallTackleBallA01_NonInstanced"
+      ]
+    },
+    {
+      "ShaderMapHash": "5e7330082f98360bcb45884b03df927409510b40",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Arenas/M_TeamLogos"
+      ]
+    },
+    {
+      "ShaderMapHash": "5f818efc4926e929ad9789dd51f16444ea88bfba",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_ForcefieldEdge_05"
+      ]
+    },
+    {
+      "ShaderMapHash": "604c081fda2b0397b4f9681c351dbd9261063398",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/MM_VFX_PanningTS01",
+        "/Game/A2/Effects/GeneralFX/Indicators/Quest_Indicator01/MI_VFX_Questindicators01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "6326949db052b039c87b6ac8d743e07be4e18e8a",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_TKB_Wall_Tile_02_CS"
+      ]
+    },
+    {
+      "ShaderMapHash": "6371427b5bc78e8047f7a95504117b63b74d5e59",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Utility/MI_Transparent_Blue",
+        "/Game/A2/MaterialLibrary/Utility/MI_Transparent_Red",
+        "/Game/A2/MaterialLibrary/Utility/MI_Transparent_Green",
+        "/Game/A2/MaterialLibrary/Utility/MI_Transparent_White"
+      ]
+    },
+    {
+      "ShaderMapHash": "6463e661dbb38671cf9122f5d446178f001b95a0",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Lights/LightFixtures/MI_E_LightStrip_Orange_Pan"
+      ]
+    },
+    {
+      "ShaderMapHash": "647e3443b3dc20371ed24a0df1f786bdff9cf314",
+      "Assets": [
+        "/Game/Environments/A2/Materials/M_GrabbableRed"
+      ]
+    },
+    {
+      "ShaderMapHash": "65fa8df81d8eddaf2a03a1f8132d704bb8ef8a5b",
+      "Assets": [
+        "/OpenXR/Devices/M_XRController"
+      ]
+    },
+    {
+      "ShaderMapHash": "66b6c4837bcd9c21f78d439b2bf6029eb6727b34",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Unlit_Mask_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "6745d99d869a7fc183ab51855dfedb34fdb8987a",
+      "Assets": [
+        "/Engine/EngineMaterials/WorldGridMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "678ec8546e2cc322c680f52b17e2fe3d0bb41d62",
+      "Assets": [
+        "/OculusXR/Materials/TouchForQuest2Material"
+      ]
+    },
+    {
+      "ShaderMapHash": "6843914b2baff42111f0948a44fe8ade2284c4f4",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/MM_VFX_ParticleTex01A"
+      ]
+    },
+    {
+      "ShaderMapHash": "684b072e9e7615e41938b86e153dcac9bb89c7c2",
+      "Assets": [
+        "/Engine/EditorMaterials/PreviewShadowIndicatorMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "690a74b9281820db28469ba2ca4c95891fb79a20",
+      "Assets": [
+        "/Game/A2/Characters/A2RobotE/Materials/MI_A2RobotE"
+      ]
+    },
+    {
+      "ShaderMapHash": "699e402e0601eb1ed5be59ab98fd2856bc980931",
+      "Assets": [
+        "/Engine/EngineDebugMaterials/M_VolumeRenderSphereTracePP"
+      ]
+    },
+    {
+      "ShaderMapHash": "6b1618a8f56e771d04c668ece8bbe2e0a0fb5dce",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Sheen_Opaque_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "6b90d76e7c967b15efdb376b63d76ae70fc30cb9",
+      "Assets": [
+        "/Game/A2/Progression/Climbing/MI_HandHold"
+      ]
+    },
+    {
+      "ShaderMapHash": "6be3a5e7e753a5819539d65b2ef9aa81bc3a3308",
+      "Assets": [
+        "/Game/LevelPrototyping/Materials/Transparent_Pink"
+      ]
+    },
+    {
+      "ShaderMapHash": "6c9f54c5e7bbec71413fec4791d2aea6db5a7f9d",
+      "Assets": [
+        "/Game/PrototypeMaterials/M_GrabBubble"
+      ]
+    },
+    {
+      "ShaderMapHash": "6cea2bec3459745869556c4ca1196c20a24fb54d",
+      "Assets": [
+        "/ControlRig/Controls/ControlRigXRayMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "6d12290382b765b72cd002473b512c5c2ebf068a",
+      "Assets": [
+        "/Game/A2/Progression/TimedQuest/Material/MI_Quest_ChipCube"
+      ]
+    },
+    {
+      "ShaderMapHash": "6e243b3d1761d49b613dc47d22c08714e802a550",
+      "Assets": [
+        "/Interchange/Materials/DecalMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "705783cd5cf5ccbdea2960209801d1aa16ecbdce",
+      "Assets": [
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_SunglassesA",
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_TopHatA",
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_BaseballBatA"
+      ]
+    },
+    {
+      "ShaderMapHash": "70fe83b0c3ecf1203142469cc3985146856a00b1",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_Floor_SportsBar"
+      ]
+    },
+    {
+      "ShaderMapHash": "714fcb2cc7aae2ba79067e6322bebe4c39393e49",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Barrel/MI_Barrel_01c_ColorSwatch_Inst",
+        "/Game/A2/Enviro/Props/Crates/Material/MI_Crate_02b_ColorSwatch_Inst"
+      ]
+    },
+    {
+      "ShaderMapHash": "7170cc78ace458feb3e1385e566120b4104dddf4",
+      "Assets": [
+        "/Engine/EngineMaterials/FlattenMaterial",
+        "/Engine/EngineMaterials/FlattenMaterial_VT"
+      ]
+    },
+    {
+      "ShaderMapHash": "71dfa73f9c9af26b14c10c58291bf75d7263fe97",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Monitors/MI_VFX_HoloDoor_SportBar01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "72836f9a3825cd5f0b3ec54dfd37ff08d22ab826",
+      "Assets": [
+        "/Engine/EngineMaterials/GizmoMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "72b1001af28d8dcce04233258ed388a04405c4ea",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_SpecularGlossiness_Mask"
+      ]
+    },
+    {
+      "ShaderMapHash": "72ed88eca7e0e7c35ed1cb8f6f72ad91c63dfc57",
+      "Assets": [
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Onboarding_INT_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EntryWay_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementArena_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_BasementTunnels_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Arena_East_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Thoroughfare_Observation_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_TransitStation_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Skate_Building01_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_SportsBar_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_ArenaPrime_0_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Volleyball_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_MidSmallGardensEast_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Volleyball_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementArena_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_01_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_BasementTunnels_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementTraining_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_GrandEntrance_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Scraprun_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Arena_Central_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementArena_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_LandingPlatform_Unbugged_1_HLOD",
+        "/Game/A2/Maps/Districts/FakeDistricts/HLOD/District_Placeholder_03_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EastConcourse_01_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_01_2_HLOD",
+        "/Game/Simplygon/Standins/TKB_SportsBar_INT_Standins",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_INT_Back_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Skatepark_01_2_HLOD",
+        "/Game/A2/Maps/Districts/Central/HLOD/CZG_Frame_Exterior_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EastConcourse_01_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_TransitStation_Unbugged_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EastAtrium_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Thoroughfare_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Onboarding_INT_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Volleyball_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Arena_Underground_0_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_DrivingRange_2_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Scraprun_Soccer_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_LandingPlatform_Unbugged_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestAtrium_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_BowlingAlley_East_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Arena_Central_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Fake_NewUnbugged_2_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Entrance_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_EntryWay_1_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_SuperStructure_PKR_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Crystal_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_CatwalkLoop_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_TransitStation_Unbugged_2_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Onboarding_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Crystal_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Onboarding_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Fake_NewUnbugged_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Basement_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_LandingPlatform_Unbugged_2_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_TransitStation_Unbugged_0_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Golf_TEMP_2_HLOD",
+        "/Game/Simplygon/Standins/TKB_SportsBar_Standins",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Arena_West_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementHalfcourt_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_MoontowerParkWest_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Central_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Skatepark_01_0_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_Cockpit_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Arena_East_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Thoroughfare_Observation_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Golf_TEMP_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_MiniPlaza_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Arena_Central_2_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementTraining_2_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Terrain02_Geo_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_MidSmallGardensWest_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_WestConcourse_INT_Front_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_MoontowerParkEast_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_BasementTunnels_2_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_SuperStructure_CLB_0_HLOD",
+        "/Game/Developers/MitchelClayton/LookDev/CombinedShip/MI_OrionShip_01_0_HLOD",
+        "/Game/Simplygon/Standins/TKB_AC_BasementArena_Standins",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_DrivingRange_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Thoroughfare_2_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Central_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Terrain02_Geo_2_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Terrain02_Geo_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_DrivingRange_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_TransitStation_Unbugged_2_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Skate_Building01_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Arena_West_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Skatepark_01_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Fake_NewUnbugged_1_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_SuperStructure_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementTraining_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_BowlingAlley_West_1_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_Engine_1_HLOD",
+        "/Game/Simplygon/Standins/TKB_Arena_Central_Standins",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Scraprun_Soccer_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_TransitStation_Unbugged_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_Arena_Underground_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_BowlingAlley_West_2_HLOD",
+        "/Game/A2/Maps/Districts/Central/HLOD/CZG_UnderConstruction_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_Scraprun_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_BowlingAlley_East_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Scraprun_Entrance_Surface_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AC_BasementHalfcourt_1_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_AP_ArenaPrime_1_HLOD",
+        "/Game/A2/Maps/Districts/Central/HLOD/CZG_UnderConstruction_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_TransitStation_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Scraprun_Entrance_Surface_0_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/LD_PKR_Entrance_1_HLOD",
+        "/Game/A2/Maps/Districts/Parkour/HLOD/PKR_TransitStation_Unbugged_1_HLOD",
+        "/Game/A2/Maps/Station_Prime/HLOD/Prime_SuperStructure_TKB_0_HLOD",
+        "/Game/A2/Maps/Districts/TackleBall/HLOD/TKB_Onboarding_1_HLOD",
+        "/Game/A2/Maps/Districts/Club/HLOD/CLB_Golf_TEMP_1_HLOD"
+      ]
+    },
+    {
+      "ShaderMapHash": "733ef52213fc257f3d5cfe0ac4f0d6d8b88d5aa1",
+      "Assets": [
+        "/Engine/EngineDebugMaterials/M_SimpleUnlitTranslucent"
+      ]
+    },
+    {
+      "ShaderMapHash": "7385b938955be55fae802c2c21b420823dce055e",
+      "Assets": [
+        "/Engine/VREditor/TransformGizmo/TransformGizmoMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "73b4d56c8e15a1626b8910b99b6461d9752fabbb",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/Spectator/MM_SpectatorFade2"
+      ]
+    },
+    {
+      "ShaderMapHash": "7448595b9277a8ad176872e39dd7362534faf38c",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Holograms/Holo_Minimap/MI_VFX_HoloMinimapPulse01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "78a9994f6f358fd730ad7278816e08d2f5275412",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/Vista/MI_ForcefieldWindows",
+        "/Game/A2/MaterialLibrary/Archive_Deprecated/M_Materialize"
+      ]
+    },
+    {
+      "ShaderMapHash": "7b276366acc6b3f9dead78b34cdae834cd604ba6",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/M_TrippySphere"
+      ]
+    },
+    {
+      "ShaderMapHash": "7b4166a30d3045608fd9a69f6a9dd5a14e01cd8f",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/MM_SuperStructure"
+      ]
+    },
+    {
+      "ShaderMapHash": "7ccd84f9269770b2b4a8418df802112832c6d01a",
+      "Assets": [
+        "/Game/Developers/MichaelHerrod/Crate/Crate_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "7dbc78ba92344882010787d16ad4fa25b5a09a96",
+      "Assets": [
+        "/Game/A2/Effects/SpeedLines/M_SpeedLines"
+      ]
+    },
+    {
+      "ShaderMapHash": "7e83bd50fdc1cb349b181696803c3aca21672948",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Vista/MM_Skybox"
+      ]
+    },
+    {
+      "ShaderMapHash": "7f3e1ab4f3ebc86a9526c220c1e91ae9abac48f7",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_Grass_Tile_01",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/MI_Trim_Mech_01",
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Ind_Off",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/MI_Trim_Mech_02",
+        "/Game/A2/Enviro/Props/Small_Machines/MI_VChips_01",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/Trim_Mech/MI_Trim_Mech_03",
+        "/Game/A2/MaterialLibrary/Enviro/MM_Environment"
+      ]
+    },
+    {
+      "ShaderMapHash": "8245958cb58f92fc7baa2f8cf29d552bf7dab3fc",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Translucent_OneSided",
+        "/Game/A2/Effects/HUD/Widget3DPassThrough_NoDepth",
+        "/Engine/EngineMaterials/Widget3DPassThrough"
+      ]
+    },
+    {
+      "ShaderMapHash": "8353d2c6b58a08ce2db1f750ed68c9450f05a891",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_ClearCoat_Mask_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "838b602738e67fa0c17cdd850e1d3f91f558e3ed",
+      "Assets": [
+        "/Game/A2/Interactables/Buttons/MI_ButtonHexA"
+      ]
+    },
+    {
+      "ShaderMapHash": "83b8fe2598cf6d5e261a7c715209f358667f936c",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Utility/MM_HLOD_FlattenMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "84b64ee02e1963f39adadd0566bb5361d51a96e8",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Holograms/Holo_Minimap/MM_VFX_HoloMinimap01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "84c9663904583077c2412ce821b96644d5177473",
+      "Assets": [
+        "/Game/A2/Progression/ProgressBarTest/M_ProgressFill"
+      ]
+    },
+    {
+      "ShaderMapHash": "8629576f46fb77eb79344e9f78f4698e779c1791",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Signage_Blue",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Signage_Purple",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_GreenDesat",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_Signage_Gray",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_LightHex_TopFloor",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_LightHex_BotFloor"
+      ]
+    },
+    {
+      "ShaderMapHash": "8671013a7003686ee883ae7ecf2e3b55b0627034",
+      "Assets": [
+        "/Game/A2/Characters/A2RobotD/Materials/MI_A2RobotD"
+      ]
+    },
+    {
+      "ShaderMapHash": "86c481c67c6a9ed77f017670b4f3bd60072f68ff",
+      "Assets": [
+        "/MeshModelingToolset/Materials/M_DynamicMeshComponentVtxColor"
+      ]
+    },
+    {
+      "ShaderMapHash": "879cb860bd4df1059f050b4303c19243a14c55c7",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Spotlights/MM_VFX_Spotlight01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "88caa62383e0ac4f38e8e26ed5f82bf1d6fc04b9",
+      "Assets": [
+        "/Niagara/DefaultAssets/DefaultSpriteMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "891dc7bc972cc390b5ae5c80129117a1c6ab1890",
+      "Assets": [
+        "/Game/A2/Characters/LookDev/A2RobotA/Materials/M_A2RobotA_Face"
+      ]
+    },
+    {
+      "ShaderMapHash": "89dd2ae323ccbf73cc18cfe020e69ce9d8b0dd28",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_SpecularGlossiness_Opaque_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "8a39bca6699a011e806730529558a45b00a664d3",
+      "Assets": [
+        "/Game/A2/LevelEditor/InvisibleOutline"
+      ]
+    },
+    {
+      "ShaderMapHash": "8a7086fbd8c29263b891c230c2262b7415ea64ad",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Masked_OneSided",
+        "/Game/UI/Materials/M_Widget3DPassThrough_Masked_OneSided_Unlit"
+      ]
+    },
+    {
+      "ShaderMapHash": "8df282a373f65db8fe8e17d139a52eb5533c40de",
+      "Assets": [
+        "/OculusXR/Materials/LeftMetaQuestTouchProMaterial",
+        "/OculusXR/Materials/RightMetaQuestTouchProMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "913ee03aba53c468fc869819491970a477af60d0",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Character/Common/MM_Character",
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_DriftHatA",
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceMaskBreatherA",
+        "/Game/A2/Characters/Cosmetics/Face/Materials/MI_COS_FaceMaskGuardA"
+      ]
+    },
+    {
+      "ShaderMapHash": "93fd5cc97340fea555330404ab2ac62e5883acf9",
+      "Assets": [
+        "/Interchange/Materials/PBRSurfaceMaterial_MR"
+      ]
+    },
+    {
+      "ShaderMapHash": "94837c599eef6a18b10f66d562be39c237d6be11",
+      "Assets": [
+        "/Engine/EditorMaterials/Camera/CineMat"
+      ]
+    },
+    {
+      "ShaderMapHash": "94e23461fac882d2793b8340627bc62e917472bf",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MM_ForcefieldEdge"
+      ]
+    },
+    {
+      "ShaderMapHash": "95f3bb74093f899a1517a18fe60937a853e05b7e",
+      "Assets": [
+        "/Game/UI/Materials/M_PlaceBallSign_Cropped"
+      ]
+    },
+    {
+      "ShaderMapHash": "966cafed040e9a00fe012eabb7d80c1a710e5f7b",
+      "Assets": [
+        "/Game/A2/Effects/Station/MainThrusters/MM__VFX_ThrusterBig01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "97454d293f943e0f95827bb90018f8b0fa401d2f",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Midfield/MI_VFX_Midfield01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "97e2abe62510aa8da95952e634ee3624d9faaa8d",
+      "Assets": [
+        "/Engine/EngineMaterials/RemoveSurfaceMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "97edde7e4f4b841ea7f097999a53661fc151015e",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Default_Opaque_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "99b10208a84842e5edb254f13db1ba405c4500d6",
+      "Assets": [
+        "/Engine/VREditor/TransformGizmo/Xray"
+      ]
+    },
+    {
+      "ShaderMapHash": "99b48ef9a6e0f484125c5415d4a009f341b9ff64",
+      "Assets": [
+        "/Game/UI/Materials/M_LE_Outline"
+      ]
+    },
+    {
+      "ShaderMapHash": "9a17b7a2b2fb3cc374f756ea0bc28ec730bdd31c",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Small_Machines/MI_PulseMachine_01_Test"
+      ]
+    },
+    {
+      "ShaderMapHash": "9ac9f0a3a486827c33d16499beb321cf063e5694",
+      "Assets": [
+        "/Game/A2/Enviro/Props/Doors/MI_Door_Close_Ind_02a",
+        "/Game/A2/MaterialLibrary/Enviro/Trims/TKB/MI_TKB_Trim_Mech_03_Railing",
+        "/Game/A2/Interactables/Buttons/MI_ButtonHexB"
+      ]
+    },
+    {
+      "ShaderMapHash": "9d81b0a1af8771428bc9d2cc5d29372edf51a719",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/AC/Screens/MI_VFX_ACEntranceBillboard_Away",
+        "/Game/A2/Effects/TackleBall/AC/Screens/MI_VFX_ACEntranceBillboard_Home"
+      ]
+    },
+    {
+      "ShaderMapHash": "a1402fed33644fc6e40d94c713b7119a5267e6ff",
+      "Assets": [
+        "/Game/netcore/Balls/HeartBallA/MI_A2HeartBall_A01"
+      ]
+    },
+    {
+      "ShaderMapHash": "a1b84fbc08e973d266153b3197428c6dea491c66",
+      "Assets": [
+        "/Engine/EngineMaterials/PPM_DefaultCalibrationColor"
+      ]
+    },
+    {
+      "ShaderMapHash": "a3fc9d53c026dc21f43bb7745831656fc33b25f0",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Arenas/M_RadialProgressBar"
+      ]
+    },
+    {
+      "ShaderMapHash": "a57fdcdeb6ec8ce529f6a3f6879f4707740ee5c4",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_LightDisc_BotFloor",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_Store_TopFloor",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_EmissiveLight_Cool",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_EmissiveLight_Cool_Dim",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_GrayMedium_Emissive",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_LightTube_TopFloor",
+        "/Game/A2/Enviro/Sets/Tackleball/SpectatorLounge_01a/MI_E_LightDisc_TopFloor",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_EmissiveLight_Warm_Bright",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_EmissiveLight_Cool_Bright",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_EmissiveLight_Warm_Dim"
+      ]
+    },
+    {
+      "ShaderMapHash": "a77375f78e5e3943f451e929327cf6a49a9dfcb7",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Utility/MM_RenderTop"
+      ]
+    },
+    {
+      "ShaderMapHash": "a802be760d418681988f8a18315d53cdc28451b6",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_ClearCoat_Blend"
+      ]
+    },
+    {
+      "ShaderMapHash": "a8974f9143ae914f43aadd3ff180307ff8f6288b",
+      "Assets": [
+        "/Game/A2/Effects/MeshStack/MI_MeshStack_Sparks",
+        "/Game/A2/Effects/MeshStack/MI_MeshStack_TowBotBurst",
+        "/Game/A2/Effects/MeshStack/MI_MeshStack_StarParticles_01",
+        "/Game/A2/Effects/MeshStack/MI_MeshStack_RedCoinCollectBurst"
+      ]
+    },
+    {
+      "ShaderMapHash": "a9ae10407dbcc6e911006180924db059c374c956",
+      "Assets": [
+        "/WebBrowserWidget/WebTexture_M"
+      ]
+    },
+    {
+      "ShaderMapHash": "aa7a00a43d00b1eacee6203d0dfa6e0ffddd4ba9",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MM_UV3_Test02"
+      ]
+    },
+    {
+      "ShaderMapHash": "ab80af01acb0914ef9f2ee471096898004e58579",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/Vista/MI_VistaFlow_ExplodingStarBlue06_dim_animated",
+        "/Game/Developers/MitchelClayton/Vista/MI_VistaFlow_ExplodingStarBlue06"
+      ]
+    },
+    {
+      "ShaderMapHash": "af68d2eea5716ce13500b29daf63c67ff83d7712",
+      "Assets": [
+        "/Game/A2/Effects/Player/HandSlap/M_PlayerHandSlap"
+      ]
+    },
+    {
+      "ShaderMapHash": "af7ad17d56c89bbf9e80b7093adee1f3db9915f2",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/Vista/M_VistaFlow"
+      ]
+    },
+    {
+      "ShaderMapHash": "b042e48cf23877d45835e441e56b0888805d3971",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Unlit_Mask"
+      ]
+    },
+    {
+      "ShaderMapHash": "b2b0e907d60d9b49fad3be4f8c9b2075ff3f006b",
+      "Assets": [
+        "/OculusXR/Materials/RightMetaQuestTouchPlusMaterial",
+        "/OculusXR/Materials/LeftMetaQuestTouchPlusMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "b2ef6c445987a48fac09c86787705d43003584c9",
+      "Assets": [
+        "/Game/A2/Progression/TimedQuest/M_Progression_Glyph"
+      ]
+    },
+    {
+      "ShaderMapHash": "b3a6d18809911fbeaed533303957f09ad20fbe2d",
+      "Assets": [
+        "/ControlRig/Controls/ControlRigGizmoMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "b3f14f11b21127df8cfa386f856ca21ef53ceed6",
+      "Assets": [
+        "/OculusXR/Materials/M_FloorMask"
+      ]
+    },
+    {
+      "ShaderMapHash": "b59689f549f5c82ceb8bb987ccd00517a67c2a8d",
+      "Assets": [
+        "/Engine/BasicShapes/BasicShapeMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "b73c63ae1d0f4e54b54fc620936c498db5a5aba5",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Effects/MM_MeshStack"
+      ]
+    },
+    {
+      "ShaderMapHash": "b74076ef8b4c9913d2c45bc4d54bac097d5e6220",
+      "Assets": [
+        "/Game/UI/Materials/M_NextHoleRing"
+      ]
+    },
+    {
+      "ShaderMapHash": "b780276e953d3486075eaabaf9428f4abf221188",
+      "Assets": [
+        "/Interchange/Materials/ThinTranslucentMaterial_SG"
+      ]
+    },
+    {
+      "ShaderMapHash": "bb7c3d528356849ef082b01d00966b950abe5617",
+      "Assets": [
+        "/Game/A2/Effects/VolleyBall/Despawn/NS_VFX_VBReset01"
+      ]
+    },
+    {
+      "ShaderMapHash": "bbed0c9e4b964102219ff5d52946a8872b12d418",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/Spectator/MI_SpectatorFade_RedDot"
+      ]
+    },
+    {
+      "ShaderMapHash": "bc16258f35f32a4ececed87ae486b4c158f28964",
+      "Assets": [
+        "/Game/A2/Effects/Station/DistrictBoundsTransitions/MI_VFX_CautionSign01b",
+        "/Game/A2/Effects/GeneralFX/Indicators/Ping/MI_VFX_Ping01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "bc280322184726d1a2e15d0fc42cc71de0bced29",
+      "Assets": [
+        "/Engine/EngineMaterials/DefaultPostProcessMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "be4b329bd87df7f1cba78d5483fd8f5779472893",
+      "Assets": [
+        "/Engine/EngineMaterials/FlattenMaterial_WS_Normal_VT"
+      ]
+    },
+    {
+      "ShaderMapHash": "c0704031a11478e2b15f137db516d821dc2081fa",
+      "Assets": [
+        "/Game/A2/Effects/VolleyBall/Floor/NS_VFX_VolleyDespawn01A"
+      ]
+    },
+    {
+      "ShaderMapHash": "c12d876d180b03c96ec4483288e72d2305996407",
+      "Assets": [
+        "/Simplygon/Materials/MAT_SG_Visualizer",
+        "/OculusXR/Materials/OculusMR_OpaqueColoredMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "c14ac69409ab6d13d69c9e9bc8ded816a2a30f5b",
+      "Assets": [
+        "/Game/UI/M_Midfield"
+      ]
+    },
+    {
+      "ShaderMapHash": "c1681be6d4ea95d7369306857b77ea4ac8b94e65",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Sheen_Blend"
+      ]
+    },
+    {
+      "ShaderMapHash": "c2eadedf459586197fd2992b59107409062a1131",
+      "Assets": [
+        "/Game/Developers/MichaelHerrod/MI_UV3_ScrapRun_Decals_V2",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_UV3_ScrapRun_Decals"
+      ]
+    },
+    {
+      "ShaderMapHash": "c3cd15a6d2ca184811b71c944166701eb05269f1",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BlockGrid_Gray_50_Construction"
+      ]
+    },
+    {
+      "ShaderMapHash": "c56143cef492a662e68349aadbb4b7059f2f2c13",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev/GuideWays/M_FlashingLight"
+      ]
+    },
+    {
+      "ShaderMapHash": "c58eb40c7d92f1dd94c9b1e075e4cc39077fe296",
+      "Assets": [
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_HatEnergizerA",
+        "/Game/A2/Characters/Cosmetics/Materials/MI_COS_GlassesSportsFanA"
+      ]
+    },
+    {
+      "ShaderMapHash": "c5b44255558665e711ed8830203662e65770a074",
+      "Assets": [
+        "/Engine/EngineMaterials/DefaultDeferredDecalMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "c69b15e0e86f967886956158b31bfa4726615b76",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MM_DesignBlockOut"
+      ]
+    },
+    {
+      "ShaderMapHash": "c878ed2feddddb178cfc30cf3542b1d7880b0ea8",
+      "Assets": [
+        "/Interchange/gltf/M_ClearCoat"
+      ]
+    },
+    {
+      "ShaderMapHash": "c8a74905a94553d3f50bbc11a17754c7a6f22dca",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Default_Mask"
+      ]
+    },
+    {
+      "ShaderMapHash": "c8c4f670a4f53dfa32ad3bec765f9c18883baa98",
+      "Assets": [
+        "/Game/PrototypeMaterials/M_GolfNextTee"
+      ]
+    },
+    {
+      "ShaderMapHash": "c8c7173c65f2d1270c53fe253a0d08d364d67e62",
+      "Assets": [
+        "/Game/Environments/A2/Prototype/Accent"
+      ]
+    },
+    {
+      "ShaderMapHash": "cb3a58beda6f9a95a21b4d5db4822db3448eb0f7",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_VolleyFallNet_Blue"
+      ]
+    },
+    {
+      "ShaderMapHash": "cb41cca778e7745006de1f501a891e7ba8f04ac7",
+      "Assets": [
+        "/Game/StarterContent/Particles/Materials/M_Radial_Gradient"
+      ]
+    },
+    {
+      "ShaderMapHash": "cbb58345eaf897465032a0eb6123a323009cbbcc",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_TKB_BuildingMessagesB",
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_TKB_BuildingMessagesC",
+        "/Game/A2/MaterialLibrary/Enviro/MM_ScrollingText"
+      ]
+    },
+    {
+      "ShaderMapHash": "ccbe905aad6d0c3c0759e6a9cd508dbf2367ad1f",
+      "Assets": [
+        "/OpenXR/Devices/ValveIndex/Right/MI_right_ValveIndex"
+      ]
+    },
+    {
+      "ShaderMapHash": "ccbf341da6eb69d264780b3ce96535e77e7f18e1",
+      "Assets": [
+        "/Interchange/Materials/ThinTranslucentMaterial_MR"
+      ]
+    },
+    {
+      "ShaderMapHash": "cd495e54c6b2e947f7e5d49844a9c438b5e8c3a6",
+      "Assets": [
+        "/Game/_Dev/Materials/M_A2RoomVolumeVisualizer"
+      ]
+    },
+    {
+      "ShaderMapHash": "cd4f337a6567943b2a49c2a5575b990b57148630",
+      "Assets": [
+        "/Interchange/Materials/SubsurfaceMaterial_SG"
+      ]
+    },
+    {
+      "ShaderMapHash": "ce57b157d2bb6c9a745bf6db308b2f701236e4bf",
+      "Assets": [
+        "/Game/UI/Materials/M_PlaceBallSign"
+      ]
+    },
+    {
+      "ShaderMapHash": "ce7e02e09ea72c016f8f2c8b4006c7dcc43a2125",
+      "Assets": [
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Large_TKB",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Entrance",
+        "/Game/A2/Enviro/Props/StatusBoard/MM_StatusBaord_Fade",
+        "/Game/A2/Enviro/Props/StatusBoard/MI_StatusBoard_Small_02"
+      ]
+    },
+    {
+      "ShaderMapHash": "d0ba8ad264270550703208e35c4644df65f4690c",
+      "Assets": [
+        "/Engine/VREditor/BasicMeshes/M_Floor_01"
+      ]
+    },
+    {
+      "ShaderMapHash": "d17c3055df1b8ee791e6de31d0e7538dbd5a3b45",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Wall_Bounce/MI_WallBarrier01a",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_04",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_03",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_Exterior",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_Interior",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_Volleyball_Forcefield_Floor",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_01",
+        "/Game/A2/Effects/GeneralFX/Wall_Bounce/MI_WallBarrier02a"
+      ]
+    },
+    {
+      "ShaderMapHash": "d29150d511d6e15d3607e101dd050f8d61def2e3",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_ClearCoat_Blend_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "d335b2d33433141e7888d28e468746b64cf23b99",
+      "Assets": [
+        "/Game/A2/Enviro/LookDev/JamesK/Animated/MM_VFX_Panning"
+      ]
+    },
+    {
+      "ShaderMapHash": "d444e0e892267318541a3f9cad9d431bb62cff4e",
+      "Assets": [
+        "/Paper2D/OpaqueUnlitSpriteMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "d5776190fc28acd7c28363b35facba4caa4fca50",
+      "Assets": [
+        "/OculusXR/Materials/M_BlobShadow"
+      ]
+    },
+    {
+      "ShaderMapHash": "d66b048c6ef87018a3947308699efef89cd0d5ca",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Emissive/MI_Emissive_Blue",
+        "/Game/A2/MaterialLibrary/Enviro/Emissive/MI_Emissive_White",
+        "/Game/A2/MaterialLibrary/Enviro/Emissive/MI_Emissive_Purple",
+        "/Game/A2/MaterialLibrary/Enviro/Emissive/MI_Emissive_Red",
+        "/Game/A2/MaterialLibrary/Enviro/Emissive/MI_Emissive_Green"
+      ]
+    },
+    {
+      "ShaderMapHash": "d8d5186ab4ab8eff24c4c0d3b54b0b13be7c57c9",
+      "Assets": [
+        "/Engine/EngineMaterials/NaniteHiddenSectionMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "d989a83578d37c08664780e982104f3a0f84b991",
+      "Assets": [
+        "/Game/A2/Effects/Station/MainThrusters/MI__VFX_ThrusterBig01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "daf2689549c3908931beca99024c69e8b9bb9dd9",
+      "Assets": [
+        "/Paper2D/DefaultSpriteMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "dc00ddcbaf907f4fdbbcd369ebb9a729e467ea8f",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Opaque"
+      ]
+    },
+    {
+      "ShaderMapHash": "dc7809897b10ab4356983d550fba6626ac5ed684",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/TKB_PopIndicators/MI_VFX_PopIndicators01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "de3ceab257192e439463c1d7e9aafdf1867fb997",
+      "Assets": [
+        "/Game/A2/Effects/Player/Thrusters/Mesh_Thrusters/MM_VFX_MeshVFX01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "de413f8721d8ae13d1b793dc89d918eb363672ca",
+      "Assets": [
+        "/Game/A2/Progression/TimedQuest/M_Progression_RedCoin"
+      ]
+    },
+    {
+      "ShaderMapHash": "df1ca4c9990e51999a45d6db78a18b4392173800",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_SpecularGlossiness_Mask_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "dfd524d8603d7722a017ffcbd81c8ad543708c98",
+      "Assets": [
+        "/Interchange/Materials/ClearCoatMaterial_MR"
+      ]
+    },
+    {
+      "ShaderMapHash": "e15775f9fd1f0c0cdefd42c842666f66464052eb",
+      "Assets": [
+        "/Engine/EngineMaterials/DefaultTextMaterialOpaque"
+      ]
+    },
+    {
+      "ShaderMapHash": "e1858a06b9b1511508c219f0cdfd498766adc1cf",
+      "Assets": [
+        "/Game/A2/Characters/A2RobotD/Materials/MI_A2RobotD_Mannequin"
+      ]
+    },
+    {
+      "ShaderMapHash": "e1930ddd234e3f88b64fa23d81bdbcbe460c8b72",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_SpecularGlossiness_Blend_DS"
+      ]
+    },
+    {
+      "ShaderMapHash": "e23d0e10d6bf41d519290621571e692c8c57f125",
+      "Assets": [
+        "/Game/A2/Effects/Player/HandBall/MI_VFX_HandBallDissolve01"
+      ]
+    },
+    {
+      "ShaderMapHash": "e2c3b6d44ab9c6931cdc24e8823023fc1702e46e",
+      "Assets": [
+        "/Game/A2/Enviro/Sets/Tackleball/Onboarding/Materials/MI_Trim_Mech_04_CS"
+      ]
+    },
+    {
+      "ShaderMapHash": "e445154bbe363c5fd38d3d9cf91bae06586220bd",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/UI/M_HUDBallIndicator"
+      ]
+    },
+    {
+      "ShaderMapHash": "e64f1134455635e55a6cd74bb7a856cca1c97cac",
+      "Assets": [
+        "/Niagara/DefaultAssets/M_Gnomon_Alpha"
+      ]
+    },
+    {
+      "ShaderMapHash": "e6627d59eab6d1b2de8ea5aab8be49abe65781bf",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/UI/M_TextUnlit"
+      ]
+    },
+    {
+      "ShaderMapHash": "e83270919cde84cf8808d1e7b423a38a2dd1df81",
+      "Assets": [
+        "/Engine/EngineMaterials/Widget3DPassThrough_Translucent"
+      ]
+    },
+    {
+      "ShaderMapHash": "e91cefab44441ce1e80ee8f8e0be59a009c60449",
+      "Assets": [
+        "/SpeedTreeImporter/SpeedTree9/SpeedTreeBillboardMaster"
+      ]
+    },
+    {
+      "ShaderMapHash": "ea39b56c4dcea73cbdeec44250f1b152e95b6141",
+      "Assets": [
+        "/Game/A2/Effects/TackleBall/Goal/MainGoal/Materials/MM_Flipbook_AnimPhase01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "ec4ba2e9a2f9d4556dfa2e863d073a242bc17d3d",
+      "Assets": [
+        "/Engine/EngineMaterials/PhAT_JointLimitMaterial"
+      ]
+    },
+    {
+      "ShaderMapHash": "ee35bc2a9f13808ae782a8bf7450e67795a2298c",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_GrayLight_DTb",
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_BasicColor_GrayLight_DT"
+      ]
+    },
+    {
+      "ShaderMapHash": "ee531cf156ef60ab4cea2b5fcc006f1db209d6bb",
+      "Assets": [
+        "/Game/UI/Materials/M_TeamArena"
+      ]
+    },
+    {
+      "ShaderMapHash": "ef73ecfa12bff14b0ff470a4c6daa10fa2d4933c",
+      "Assets": [
+        "/Engine/EngineMaterials/M_InvalidLightmapSettings"
+      ]
+    },
+    {
+      "ShaderMapHash": "f0373d4090051d8232ad6bdaad2d7434a4a23178",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/MM_GlassFade"
+      ]
+    },
+    {
+      "ShaderMapHash": "f0873e37e895f4f957726790985f50946321d7b7",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/Spectator/MM_SpectatorFade"
+      ]
+    },
+    {
+      "ShaderMapHash": "f1a1a6f6acb1de1d9c7dc3bfeeb74a97ec0cf5b4",
+      "Assets": [
+        "/Interchange/gltf/MaterialInstances/MI_Sheen_Mask"
+      ]
+    },
+    {
+      "ShaderMapHash": "f3278c52dc53ccdb286047d98cca4801f9ebbb99",
+      "Assets": [
+        "/Game/A2/Effects/Station/Shield/Shield_Trim/MI_ShieldGradient01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "f3de2d4a1babff285202ff8e6fb8cdee6bc87085",
+      "Assets": [
+        "/OpenXR/Devices/MicrosoftMixedReality/MI_MicrosoftMixedReality",
+        "/OpenXR/Devices/OculusTouch/MI_OculusTouch",
+        "/OpenXR/Devices/ValveIndex/Left/MI_left_ValveIndex",
+        "/OpenXR/Devices/OculusTouch_v3/MI_OculusTouch_v3",
+        "/OpenXR/Devices/OculusTouch_v2/MI_OculusTouch_v2"
+      ]
+    },
+    {
+      "ShaderMapHash": "f3f33434262f59035554131f6da2712851c6492b",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/Enviro/Floors/TKB/MI_TKB_Floor_Tile_02_CS"
+      ]
+    },
+    {
+      "ShaderMapHash": "f649127a1a7646b9991db4f2952b59aee40ba7dd",
+      "Assets": [
+        "/OculusXR/Materials/M_JFAPass"
+      ]
+    },
+    {
+      "ShaderMapHash": "f739690812d3720b9b0f12e707a81761ed52fdfe",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_ForcefieldEdge_NoDoubleSided_CeilingMask"
+      ]
+    },
+    {
+      "ShaderMapHash": "f8d4d8d00dcd40ebe71e8980045c93561cb98399",
+      "Assets": [
+        "/Interchange/gltf/M_Transmission"
+      ]
+    },
+    {
+      "ShaderMapHash": "f8deb3c1e89cbc917fc4d61b31cbd43875fffbe9",
+      "Assets": [
+        "/Game/Developers/Larry/TestMaterial/MI_BlockOut_Grid_Green_2Side"
+      ]
+    },
+    {
+      "ShaderMapHash": "f9e8660582fe776ca2d4feb0a3ad8e39726c305d",
+      "Assets": [
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_CentralColumnIllumination_01",
+        "/Game/Developers/MitchelClayton/LookDev_Materials/MI_CentralColumnIllumination_02"
+      ]
+    },
+    {
+      "ShaderMapHash": "fbce18cbc929d5fdb1b7cf31700e93b4599e8ac5",
+      "Assets": [
+        "/Game/A2/Enviro/Vista/PKR/MI_Vista_StandinTest01"
+      ]
+    },
+    {
+      "ShaderMapHash": "fd0c43fc2f75a76fe23c059dc713dab535ad4a3c",
+      "Assets": [
+        "/Game/A2/Effects/Station/Station_Movement/Nebula01/MM_VFX_Nebula01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "fd1b94e929bcf06fa8dc97653af1214df51e24a8",
+      "Assets": [
+        "/Game/netcore/Balls/Ball_TackleBall_A01/MI_BallTackleBallA01"
+      ]
+    },
+    {
+      "ShaderMapHash": "fd95860151d322382ba0927591f1f5bbb2480435",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Monitors/MM_VFX_GE_Billboards01A"
+      ]
+    },
+    {
+      "ShaderMapHash": "fe1a3fdbb66e785856e39046cdec9f50c2f1a0ce",
+      "Assets": [
+        "/Game/A2/Effects/GeneralFX/Wall_Bounce/MM_VFX_WallBounce01a"
+      ]
+    },
+    {
+      "ShaderMapHash": "ff57dfd49addc46dc2e84f5d6999f3d7c39306d6",
+      "Assets": [
+        "/Game/A2/MaterialLibrary/PrototypeMats/MI_JakeBall_Forcefield_02"
+      ]
+    }
+  ]
+}

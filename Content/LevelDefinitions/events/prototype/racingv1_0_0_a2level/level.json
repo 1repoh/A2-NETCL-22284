@@ -1,0 +1,4497 @@
+{
+  "value": {
+    "objects": {
+      "66CA4B27-4B62-77D3-0076-BF8CF5359B9B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Results Board",
+          "position": [ -4843.0079776619941, 7644.5718429422177, -356.05874950861835 ],
+          "rotation": [ -0, -128.50049949574546, 0 ],
+          "scale": 0.239383564837368,
+          "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQUAAAAWAAAABgAAAAAAgD8FiZZABdTvPzhV5z8AAIBAXDbBQAAAgD8WAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAALAAAAQ29sdW1uR2FwcwAPAAAAU3RydWN0UHJvcGVydHkAXQAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAADAAAAFRhcmdldEluZGV4AAwAAABJbnRQcm9wZXJ0eQAEAAAAAAAAAAACAAAABAAAAEdhcAAOAAAARmxvYXRQcm9wZXJ0eQAEAAAAAAAAAAAAAEhCBQAAAE5vbmUAAQAAAAgAAABSb3dHYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAEAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAyEEFAAAATm9uZQA="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAsAAABUb3RhbCBUaW1lAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAABAAAACQAAAEJlc3QgTGFwAAAAAAAAAAAAAwAAAAAAAAADAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAGBwRQDAqkRYhFb28QAAAAAAAAAAAAAAAAAAAAQAAAD/////BAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Results Area"
+          }
+        }
+      },
+      "3DB426E1-4090-16D4-AB3E-6D8CF44773A2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "teamChange",
+          "position": [ -2127.0216411748033, 3141.716831540456, -118.13755025686987 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": 1,
+          "idx": "00000000-4090-16D4-AB3E-6D8CF44773A2",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 67,
+            "folderName": ""
+          }
+        }
+      },
+      "3DB426E1-4C41-1345-05E0-FFA205DE4181": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "teamChange",
+          "position": [ -2347.5276714648489, 3142.9681534911747, -130.77315693994024 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": 1,
+          "idx": "00000000-4C41-1345-05E0-FFA205DE4181",
+          "serverData": {
+            "teamIndex": 1,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 68,
+            "folderName": ""
+          }
+        }
+      },
+      "96BFC6DE-4A40-C815-A069-7D9AF7F7E5F9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Main Timer",
+          "position": [ -5537.610039467565, 8439.6056182413195, 70.700804437805346 ],
+          "rotation": [ -16.356222727901812, -90.000002504478175, 0 ],
+          "scale": 0.47940513491630554,
+          "idx": "00000000-4A40-C815-A069-7D9AF7F7E5F9",
+          "serverData": {
+            "default__IsMainCountdown": true,
+            "default__IsSecondaryCountdown": true,
+            "default__ClockEndLength": 0,
+            "default__SecondaryEndLength": 0,
+            "default__ShouldClockBounce": true,
+            "default__HasGameBegunTemp": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TimerDisplay",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 9,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "96BFC6DE-4270-F866-6C14-B0B4A40F47E3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Archway",
+          "position": [ -5509.2970717309272, 7651.6706870885373, 338.35283747653739 ],
+          "rotation": [ 90, 14.036243467926479, 104.03624597240464 ],
+          "scale": [ 2.5833508864078674, 1.4344379595753836, 1.9840589761734009 ],
+          "idx": "00000000-4270-F866-6C14-B0B4A40F47E3",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 10,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "96BFC6DE-453E-1CDC-0101-9092A08418EE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Results Board Backing",
+          "position": [ -4859.4394409405286, 7697.3757191039967, -332.86655502477151 ],
+          "rotation": [ -0, -128.68329350046565, 0 ],
+          "scale": [ 1, 1.8492876291275024, 1 ],
+          "idx": "00000000-453E-1CDC-0101-9092A08418EE",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_HalfPipeWall_3x1x4_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Results Area"
+          }
+        }
+      },
+      "0F809EFC-4FD9-806D-6E69-FCBBAC2A9607": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Live Board",
+          "position": [ -4594.0472052498972, 7387.1563374830794, -354.84477904112282 ],
+          "rotation": [ 0, -154.3335681001723, 0 ],
+          "scale": 0.239383564837368,
+          "idx": "00000000-4FD9-806D-6E69-FCBBAC2A9607",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQUAAAAWAAAABgAAAAAAgD8FiZZABdTvPzhV5z8AAIBAXDbBQAAAgD8WAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAALAAAAQ29sdW1uR2FwcwAPAAAAU3RydWN0UHJvcGVydHkAXQAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAADAAAAFRhcmdldEluZGV4AAwAAABJbnRQcm9wZXJ0eQAEAAAAAAAAAAACAAAABAAAAEdhcAAOAAAARmxvYXRQcm9wZXJ0eQAEAAAAAAAAAAAAAEhCBQAAAE5vbmUAAQAAAAgAAABSb3dHYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAEAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAyEEFAAAATm9uZQA="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BwAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAQAAAAUAAABUaW1lAAAAAAAAAAAAAwAAAAAAAAADAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAGBwRQDAqkRYhFb28QAAAAAAAAAAAAAAAAAAAAQAAAD/////BAAAAAAAAAAAAAAAAAAAAAEAAAACAQAAAAIAAAAVAAAAAwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "Results Area/Live Scoreboard"
+          }
+        }
+      },
+      "0F809EFC-4A60-58E1-EF58-2F9B1E26FCB5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Live Board Backing",
+          "position": [ -4584.4184239779079, 7445.4466153230387, -332.86655502477151 ],
+          "rotation": [ 0, -154.51636210489247, 0 ],
+          "scale": [ 1, 1.8492876291275024, 1 ],
+          "idx": "00000000-4A60-58E1-EF58-2F9B1E26FCB5",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_HalfPipeWall_3x1x4_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Results Area/Live Scoreboard"
+          }
+        }
+      },
+      "0F809EFC-4867-63D2-1782-709F7FEE3157": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ -538.87885162727923, 2790.3091335963154, -36.388469442117639 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4867-63D2-1782-709F7FEE3157",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DefaultMeshObject",
+          "components": {
+            "Race.luau": {
+              "script": "Race.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            },
+            "Client.luau": {
+              "script": "Client.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4A40-C815-A069-7D9AF7F7E5F9gameTimeRace.luau": {
+              "name": "GameTimer",
+              "idx": "00000000-4A40-C815-A069-7D9AF7F7E5F9",
+              "_type": "gameTime",
+              "target": "Race.luau"
+            },
+            "00000000-4E3C-C74B-8FC7-32868F79456BphysicalRace.luau": {
+              "name": "StartAreaVolume",
+              "idx": "00000000-4E3C-C74B-8FC7-32868F79456B",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-450A-4DD8-BF0B-8FBF3595574FdataTableRace.luau": {
+              "name": "RegisteredPlayersDataTable",
+              "idx": "00000000-450A-4DD8-BF0B-8FBF3595574F",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4030-16B4-887B-07B5747BE8C1physicalRace.luau": {
+              "name": "ExitAreaVolume1",
+              "idx": "00000000-4030-16B4-887B-07B5747BE8C1",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-46F7-D20B-D98E-C3A9E3E9D057physicalRace.luau": {
+              "name": "ExitAreaVolume2",
+              "idx": "00000000-46F7-D20B-D98E-C3A9E3E9D057",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-42EE-EE9D-2C75-C58F3DB32E6CphysicalRace.luau": {
+              "name": "ExitAreaVolume3",
+              "idx": "00000000-42EE-EE9D-2C75-C58F3DB32E6C",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-41A2-F829-01AA-B7A6FC5F7CD3physicalRace.luau": {
+              "name": "ExitAreaVolume4",
+              "idx": "00000000-41A2-F829-01AA-B7A6FC5F7CD3",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4E86-B1ED-DA3D-6AAA63FA63F8physicalRace.luau": {
+              "name": "ExitAreaVolume5",
+              "idx": "00000000-4E86-B1ED-DA3D-6AAA63FA63F8",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-45F9-45AC-7A25-73B886709D8CphysicalRace.luau": {
+              "name": "Checkpoint1",
+              "idx": "00000000-45F9-45AC-7A25-73B886709D8C",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4B7C-4B23-27AD-A9A308E859C6physicalRace.luau": {
+              "name": "Checkpoint2",
+              "idx": "00000000-4B7C-4B23-27AD-A9A308E859C6",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-491A-5E38-21D6-28A3D0003A0BphysicalRace.luau": {
+              "name": "Checkpoint3",
+              "idx": "00000000-491A-5E38-21D6-28A3D0003A0B",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4257-388B-62EF-1AB078D7A898physicalRace.luau": {
+              "name": "Checkpoint4",
+              "idx": "00000000-4257-388B-62EF-1AB078D7A898",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4FD9-806D-6E69-FCBBAC2A9607dataTableRace.luau": {
+              "name": "LiveSplitsBoard",
+              "idx": "00000000-4FD9-806D-6E69-FCBBAC2A9607",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4CB0-0E23-EB0F-738CCFCACEF5dataTableRace.luau": {
+              "name": "MiniBoard4",
+              "idx": "00000000-4CB0-0E23-EB0F-738CCFCACEF5",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-43D0-2717-2792-0EB375EBD8D6dataTableRace.luau": {
+              "name": "MiniBoard1",
+              "idx": "00000000-43D0-2717-2792-0EB375EBD8D6",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4370-0375-BAB9-DD9F66EBCA9BdataTableRace.luau": {
+              "name": "MiniBoard2",
+              "idx": "00000000-4370-0375-BAB9-DD9F66EBCA9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-40DD-5F4F-FEAD-A19D5F37A263dataTableRace.luau": {
+              "name": "MiniBoard3",
+              "idx": "00000000-40DD-5F4F-FEAD-A19D5F37A263",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4549-9D84-B9EC-85B10215C7F9physicalRace.luau": {
+              "name": "FinishVolume",
+              "idx": "00000000-4549-9D84-B9EC-85B10215C7F9",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-404A-1EC3-B11C-C8AA6B5A82D0physicalRace.luau": {
+              "name": "StartGameButton",
+              "idx": "00000000-404A-1EC3-B11C-C8AA6B5A82D0",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4C9E-7D66-EDD4-EAA146E61127physicalRace.luau": {
+              "name": "StartRoundButton",
+              "idx": "00000000-4C9E-7D66-EDD4-EAA146E61127",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4471-A413-7D09-A8AA9DCD8942physicalRace.luau": {
+              "name": "StopRoundButton",
+              "idx": "00000000-4471-A413-7D09-A8AA9DCD8942",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4546-AB7D-6CFE-84ADC9213414physicalRace.luau": {
+              "name": "StopGameButton",
+              "idx": "00000000-4546-AB7D-6CFE-84ADC9213414",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4BA0-C49A-E9B3-2AA6B304C8C0physicalRace.luau": {
+              "name": "RegisterListButton",
+              "idx": "00000000-4BA0-C49A-E9B3-2AA6B304C8C0",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-48ED-5107-FBD3-56BBD00D2FE5dataTableRace.luau": {
+              "name": "WarningListDataTable",
+              "idx": "00000000-48ED-5107-FBD3-56BBD00D2FE5",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-422A-8787-88F9-DBA7019E3226physicalRace.luau": {
+              "name": "StartLineVisual",
+              "idx": "00000000-422A-8787-88F9-DBA7019E3226",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4E5D-9475-DECD-9BB8489B221AphysicalRace.luau": {
+              "name": "StartLineBlocker",
+              "idx": "00000000-4E5D-9475-DECD-9BB8489B221A",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-454E-826F-6A4F-1E91B389C121dataTableRace.luau": {
+              "name": "MainStatusBoard",
+              "idx": "00000000-454E-826F-6A4F-1E91B389C121",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-44B9-A942-5505-DAA277027051eventClient.luau": {
+              "name": "EventReplicator",
+              "idx": "00000000-44B9-A942-5505-DAA277027051",
+              "_type": "event",
+              "target": "Client.luau"
+            },
+            "00000000-44B9-A942-5505-DAA277027051eventRace.luau": {
+              "name": "EventReplicator",
+              "idx": "00000000-44B9-A942-5505-DAA277027051",
+              "_type": "event",
+              "target": "Race.luau"
+            },
+            "00000000-4F18-3C7C-E097-3BA19FF7CD6DphysicalClient.luau": {
+              "name": "GetOnBlocker",
+              "idx": "00000000-4F18-3C7C-E097-3BA19FF7CD6D",
+              "_type": "physical",
+              "target": "Client.luau"
+            },
+            "00000000-4540-2BCF-E40A-75B92B23C6AEphysicalClient.luau": {
+              "name": "GetOffBlocker",
+              "idx": "00000000-4540-2BCF-E40A-75B92B23C6AE",
+              "_type": "physical",
+              "target": "Client.luau"
+            },
+            "00000000-4C11-EC23-BC9A-069CD9E4A846physicalRace.luau": {
+              "name": "DeregisterAsGameManager",
+              "idx": "00000000-4C11-EC23-BC9A-069CD9E4A846",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4462-4CC5-126A-C3B14D6AF67AphysicalRace.luau": {
+              "name": "RegisterAsGameManager",
+              "idx": "00000000-4462-4CC5-126A-C3B14D6AF67A",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-49B2-800E-B12D-7EBE420A51E2physicalRace.luau": {
+              "name": "StartZomeBoundsBlocker1",
+              "idx": "00000000-49B2-800E-B12D-7EBE420A51E2",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4587-674F-ABE0-FD9FF6D8CB52physicalRace.luau": {
+              "name": "StartZomeBoundsBlocker2",
+              "idx": "00000000-4587-674F-ABE0-FD9FF6D8CB52",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4F50-C74A-9808-32B69B58F1ADphysicalRace.luau": {
+              "name": "StartZomeBoundsBlocker3",
+              "idx": "00000000-4F50-C74A-9808-32B69B58F1AD",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-455F-3843-4AA7-A88DC889DA60physicalRace.luau": {
+              "name": "Checkpoint2",
+              "idx": "00000000-455F-3843-4AA7-A88DC889DA60",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4BB0-4388-69CA-1183F28A5A62physicalRace.luau": {
+              "name": "Checkpoint3",
+              "idx": "00000000-4BB0-4388-69CA-1183F28A5A62",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-42CC-7ACC-85FB-9FA097864992physicalRace.luau": {
+              "name": "Checkpoint5",
+              "idx": "00000000-42CC-7ACC-85FB-9FA097864992",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-49D9-AE01-9FD0-489638E39B5FphysicalRace.luau": {
+              "name": "Checkpoint4",
+              "idx": "00000000-49D9-AE01-9FD0-489638E39B5F",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-4517-A276-4B81-A3BF5E20C668physicalRace.luau": {
+              "name": "Checkpoint6",
+              "idx": "00000000-4517-A276-4B81-A3BF5E20C668",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-478B-87EC-64C0-9AB582837104physicalRace.luau": {
+              "name": "Checkpoint7",
+              "idx": "00000000-478B-87EC-64C0-9AB582837104",
+              "_type": "physical",
+              "target": "Race.luau"
+            },
+            "00000000-44D8-FA2E-64DE-57AE1B8C745FdataTableRace.luau": {
+              "name": "MiniBoard2",
+              "idx": "00000000-44D8-FA2E-64DE-57AE1B8C745F",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4E4D-4876-E446-24B3E8785849dataTableRace.luau": {
+              "name": "MiniBoard3",
+              "idx": "00000000-4E4D-4876-E446-24B3E8785849",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-43F4-11E0-A4D6-0B8B7F690ACEdataTableRace.luau": {
+              "name": "MiniBoard4",
+              "idx": "00000000-43F4-11E0-A4D6-0B8B7F690ACE",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-436E-6ED5-5BB7-FEA19EBB1FFCdataTableRace.luau": {
+              "name": "MiniBoard5",
+              "idx": "00000000-436E-6ED5-5BB7-FEA19EBB1FFC",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4092-A100-9061-5ABCF1AF2798dataTableRace.luau": {
+              "name": "MiniBoard6",
+              "idx": "00000000-4092-A100-9061-5ABCF1AF2798",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4611-4274-8643-FEBD803A33CFdataTableRace.luau": {
+              "name": "MiniBoard7",
+              "idx": "00000000-4611-4274-8643-FEBD803A33CF",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            },
+            "00000000-4852-030C-5A57-1BA6957C3267physicalRace.luau": {
+              "name": "FinishVolume",
+              "idx": "00000000-4852-030C-5A57-1BA6957C3267",
+              "_type": "physical",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "0F809EFC-4DB9-D06C-37E8-AFAF7A9EFE1C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Live Board Backing_2",
+          "position": [ -6692.5321575440366, 7526.2513827983739, 150.99779172842682 ],
+          "rotation": [ -0, -87.434653205395648, 0 ],
+          "scale": [ 1, 2.2506006949382709, 0.45004698634147644 ],
+          "idx": "00000000-4DB9-D06C-37E8-AFAF7A9EFE1C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_HalfPipeWall_3x1x4_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-49A8-E2BC-9F97-7CBDB54BFAC8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable",
+          "position": [ -6543.4364575320951, 7498.5761769052533, 36.392813363050664 ],
+          "rotation": [ -0, -87.434653205395648, 0 ],
+          "scale": 0.18569806087657154,
+          "idx": "00000000-49A8-E2BC-9F97-7CBDB54BFAC8",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQgAAAADAAAACAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACAPwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAHAAAACwAAAENvbHVtbkdhcHMADwAAAFN0cnVjdFByb3BlcnR5AIsCAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAAAQAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAAAgAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAAAwAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAABAAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAABQAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAABgAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAwAAABUYXJnZXRJbmRleAAMAAAASW50UHJvcGVydHkABAAAAAAAAAAABwAAAAQAAABHYXAADgAAAEZsb2F0UHJvcGVydHkABAAAAAAAAAAAAABIQgUAAABOb25lAAEAAAAIAAAAUm93R2FwcwAPAAAAU3RydWN0UHJvcGVydHkAXQAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAADAAAAFRhcmdldEluZGV4AAwAAABJbnRQcm9wZXJ0eQAEAAAAAAAAAAACAAAABAAAAEdhcAAOAAAARmxvYXRQcm9wZXJ0eQAEAAAAAAAAAAAAAEhCBQAAAE5vbmUA"
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8BAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAD/////AAAAAAAAAAABAAAADgAAAFJlZ2lzdGVyIExpc3QAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAEAAAALAAAAU3RhcnQgR2FtZQAAAAAAAgAAAAEAAAACAAAAAQAAAAAAAAAAAAAAAQAAAAwAAABTdGFydCBSb3VuZAAAAAAAAgAAAAIAAAACAAAAAgAAAAAAAAABAAAAAACAPwAAgD8AAIA/AACAPwEAAAAKAAAARW5kIFJvdW5kAAAAAAACAAAAAwAAAAIAAAADAAAAAAAAAAAAAAABAAAACQAAAEVuZCBHYW1lAAAAAAACAAAABAAAAAIAAAAEAAAA"
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-4BA0-C49A-E9B3-2AA6B304C8C0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Register Player List",
+          "position": [ -6375.2413785636845, 7511.4488796268843, 152.66507631385684 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4BA0-C49A-E9B3-2AA6B304C8C0",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-4C9E-7D66-EDD4-EAA146E61127": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Start Round",
+          "position": [ -6472.1922876933422, 7507.1051167890619, 153.07149193861551 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4C9E-7D66-EDD4-EAA146E61127",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-4471-A413-7D09-A8AA9DCD8942": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "End Round",
+          "position": [ -6521.1932276237076, 7504.9096916631006, 154.02510492252986 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4471-A413-7D09-A8AA9DCD8942",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-4546-AB7D-6CFE-84ADC9213414": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "End Full Game",
+          "position": [ -6566.9430749189123, 7502.8599276299319, 154.10119835484147 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4546-AB7D-6CFE-84ADC9213414",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "0F809EFC-4F44-7CC1-53C1-C9A1A0B306DB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Start Area Floor",
+          "position": [ -5803.9830147489665, 6926.6706847022779, -349.64674581809959 ],
+          "rotation": 0,
+          "scale": [ 3.9795082913144988, 3.9479510008056553, 0.72978748276946803 ],
+          "idx": "00000000-4F44-7CC1-53C1-C9A1A0B306DB",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_3x3x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-4E3C-C74B-8FC7-32868F79456B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Start Area Volume",
+          "position": [ -5788.0250252835685, 6926.6706847022779, 256.0290914131474 ],
+          "rotation": 0,
+          "scale": [ 3.7123651757419864, 4.0552757964497346, 12.338486885318281 ],
+          "idx": "00000000-4E3C-C74B-8FC7-32868F79456B",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_3x3x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-450A-4DD8-BF0B-8FBF3595574F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Racers List",
+          "position": [ -5548.7166051699496, 8471.0298454826589, -99.784877748719737 ],
+          "rotation": [ -16.467135157953201, -90.000002504478175, -3.316593076993967e-15 ],
+          "scale": 0.36907604336738586,
+          "idx": "00000000-450A-4DD8-BF0B-8FBF3595574F",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQIAAAAXAAAABAAAADXupj750ug/AACAPwAAgD8AAIA/FwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAABcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALAAAAQ29sdW1uR2FwcwAPAAAAU3RydWN0UHJvcGVydHkAAAAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAgAAABSb3dHYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAEAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQA="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BAAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8BAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAQAAAAAAAAAAAAAAAAAAAAAAgD8BAAAAAACAPwAAgD8AAIA/AACAPwAAAAABAAAAAAEAAAAAAAAA/////wAAAAAAAAAAAQAAAAAAgD8AAIA/AACAPwAAgD8BAAAABwAAAFJhY2VycwAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAFgAAAAEAAAA="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "663D16F5-4030-16B4-887B-07B5747BE8C1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Exit Volume 1",
+          "position": [ -5059.2970669583265, 7229.7408812137055, -225.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 1, 10.952612379355799, 3 ],
+          "idx": "00000000-4030-16B4-887B-07B5747BE8C1",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-46F7-D20B-D98E-C3A9E3E9D057": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Exit Volume 2",
+          "position": [ -6059.2970669583265, 7171.7969646752954, -225.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 1, 10.500000086990553, 3 ],
+          "idx": "00000000-46F7-D20B-D98E-C3A9E3E9D057",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-42EE-EE9D-2C75-C58F3DB32E6C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Exit Volume 3",
+          "position": [ -5534.2970669583265, 6676.6706847022779, -225.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 10.446770278525896, 1, 3 ],
+          "idx": "00000000-42EE-EE9D-2C75-C58F3DB32E6C",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-41A2-F829-01AA-B7A6FC5F7CD3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Exit Volume 4",
+          "position": [ -5568.897491231337, 7743.4457418225356, -225.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 10.697867952599955, 1, 3 ],
+          "idx": "00000000-41A2-F829-01AA-B7A6FC5F7CD3",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-4E86-B1ED-DA3D-6AAA63FA63F8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Exit Volume 5",
+          "position": [ -5534.2970669583265, 7188.5345150103331, -25.166120262150798 ],
+          "rotation": 0,
+          "scale": [ 10.575078214513933, 12.021512479391397, 1.0000000298023224 ],
+          "idx": "00000000-4E86-B1ED-DA3D-6AAA63FA63F8",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "663D16F5-404A-1EC3-B11C-C8AA6B5A82D0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Start Game",
+          "position": [ -6423.1777680586456, 7509.3011503364951, 153.50077837462231 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-404A-1EC3-B11C-C8AA6B5A82D0",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "663D16F5-4442-3076-C5D4-7B9925ABDC79": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch",
+          "position": [ -7163.1904162496703, 10357.210998158473, 192.6506074397912 ],
+          "rotation": [ 90, 132.78773835982881, -138.55091693475231 ],
+          "scale": [ 1, 0.72298151254653931, 1 ],
+          "idx": "00000000-4442-3076-C5D4-7B9925ABDC79",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "CP/1"
+          }
+        }
+      },
+      "D5115F33-45F9-45AC-7A25-73B886709D8C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger",
+          "position": [ -7184.6802297960721, 10360.683489287192, -93.878446988135693 ],
+          "rotation": [ -1.8118222046250432e-06, 1.3386588612862473, 90.000001729078122 ],
+          "scale": [ 3.3494338989257812, 4.8839324176960872, 0.70606384082547946 ],
+          "idx": "00000000-45F9-45AC-7A25-73B886709D8C",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/1"
+          }
+        }
+      },
+      "BA67942C-43D0-2717-2792-0EB375EBD8D6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_4",
+          "position": [ -7363.2299206689149, 11351.378292211881, -192.49180204200457 ],
+          "rotation": [ -31.461135624439994, -94.424540586790329, -1.6775845052649763e-07 ],
+          "scale": 0.50941802246883694,
+          "idx": "00000000-43D0-2717-2792-0EB375EBD8D6",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "CP/1"
+          }
+        }
+      },
+      "CCBE4942-48ED-5107-FBD3-56BBD00D2FE5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Warning List",
+          "position": [ -6155.2908523253354, 8471.0298646160718, -99.784877748719737 ],
+          "rotation": [ -16.467135157953201, -90.000002504478175, -3.316593076993967e-15 ],
+          "scale": 0.36907604336738586,
+          "idx": "00000000-48ED-5107-FBD3-56BBD00D2FE5",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQIAAAAXAAAABAAAADXupj750ug/AACAPwAAgD8AAIA/FwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAABcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALAAAAQ29sdW1uR2FwcwAPAAAAU3RydWN0UHJvcGVydHkAAAAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAgAAABSb3dHYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAEAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQA="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BAAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8BAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAAAQAAAAAAAAAAAAAAAAAAAAAAgD8BAAAAAACAPwAAgD8AAIA/AACAPwAAAAABAAAAAAEAAAAAAAAA/////wAAAAAAAAAAAQAAAAAAgD8AAIA/AACAPwAAgD8BAAAABwAAAFJhY2VycwAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAFgAAAAEAAAA="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "CCBE4942-422A-8787-88F9-DBA7019E3226": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Blocker Visualizer",
+          "position": [ -5831.0324771489231, 7620.7598232623259, -286.49873338829639 ],
+          "rotation": 0,
+          "scale": [ 2.8408939298132077, 1, 1 ],
+          "idx": "00000000-422A-8787-88F9-DBA7019E3226",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_GrassSlope_4m_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "723B84C4-4E5D-9475-DECD-9BB8489B221A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartBlocker",
+          "position": [ -5552.6412211499319, 7641.3198291791896, -173.96158358533648 ],
+          "rotation": 0,
+          "scale": [ 9.4247238970095175, 1, 8.485883195648114 ],
+          "idx": "00000000-4E5D-9475-DECD-9BB8489B221A",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "723B84C4-454E-826F-6A4F-1E91B389C121": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable",
+          "position": [ -6531.4426970006134, 8712.7294794303543, -794.78586009653009 ],
+          "rotation": [ -17.649889646083139, -90.000002759744874, 8.90342047207397e-08 ],
+          "scale": 1.2280066888423693,
+          "idx": "00000000-454E-826F-6A4F-1E91B389C121",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQIAAAAEAAAABAAAAKGbxD4S2c4/AACAPwAAgD8AAIA/BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAABAAAAAAAIEIAACBCAAAAAAAAAAAAAAAACwAAAENvbHVtbkdhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAUm93R2FwcwAPAAAAU3RydWN0UHJvcGVydHkAAAAAAAAAAAAKAAAATGF5b3V0R2FwAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AwAAAAEAAAAAAIA/AACAPwAAgD8AAAAAAQAAAAAAgD8AAIA/AACAPwAAAAAAAAAAAAAAAAAAAAABAAAA//////////8BAAAAAAAAAAAAAAAAAAAAAACAPwEAAAAAgPlEAIBnRABwAUUAwG1EAAAAAAEAAAABAAAAAAAAAAADAAAAAAAAAAAAAAABAAAAAACAPwAAAAAAAAAAAMBtRAAAAAAAAAAAAgAAAAAAAAADAAAAAAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 8,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "A1D83E15-4F18-3C7C-E097-3BA19FF7CD6D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "On The Platform Blocker",
+          "position": [ -5668.3346724544908, 8350.3742394317433, 229.31512958237363 ],
+          "rotation": [ 0, 0, -109.8811671413969 ],
+          "scale": [ 3.8808303167684244, 0.39434972225080334, 1 ],
+          "idx": "00000000-4F18-3C7C-E097-3BA19FF7CD6D",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_2x2x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "A1D83E15-4540-2BCF-E40A-75B92B23C6AE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Off The Platform Blocker",
+          "position": [ -5660.5769375951068, 8365.3662163460394, 190.19036526502532 ],
+          "rotation": [ 0, 0, -109.8811671413969 ],
+          "scale": [ 3.7551290318560859, 0.3268362290373843, 1 ],
+          "idx": "00000000-4540-2BCF-E40A-75B92B23C6AE",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_2x2x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "A1D83E15-4E12-72E5-6428-229AF057E252": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Backer",
+          "position": [ -5716.6638055923931, 8401.0728065240437, 34.878050627667108 ],
+          "rotation": [ 0, 0, -108.08848562470847 ],
+          "scale": [ 5.7761652549250728, 4.2529802369038903, 1.6141939163208008 ],
+          "idx": "00000000-4E12-72E5-6428-229AF057E252",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_2x2x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "A1D83E15-44B9-A942-5505-DAA277027051": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "EventRepeater",
+          "position": [ -665.16900858195595, 2961.3858693844595, -0.00026251523377140984 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-44B9-A942-5505-DAA277027051",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "EventRepeater",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 65,
+            "folderName": ""
+          }
+        }
+      },
+      "C4EACC83-4462-4CC5-126A-C3B14D6AF67A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Register As Game Manager",
+          "position": [ -6482.5574729966902, 7559.3074677129189, 152.66507631385684 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4462-4CC5-126A-C3B14D6AF67A",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "C4EACC83-4C11-EC23-BC9A-069CD9E4A846": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Un Register As Game Manager",
+          "position": [ -6744.0002533980987, 7545.3418243254828, 153.50077837462231 ],
+          "rotation": [ 0, 2.5653492990824973, -0 ],
+          "scale": 0.39278459548950195,
+          "idx": "00000000-4C11-EC23-BC9A-069CD9E4A846",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Control Station"
+          }
+        }
+      },
+      "C4EACC83-44E3-0AE3-D533-608ED8A6B3FD": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBounds_0",
+          "position": [ -5109.2970669583265, 7146.6706847022779, -383.15405287432077 ],
+          "rotation": 0,
+          "scale": [ 0.10000000149011612, 7.9999998874086353, 0.20000000298023224 ],
+          "idx": "00000000-44E3-0AE3-D533-608ED8A6B3FD",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-4E80-245B-4633-268E090B54D2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBounds_1",
+          "position": [ -5969.2970669583265, 7146.6706847022779, -383.15405287432077 ],
+          "rotation": 0,
+          "scale": [ 0.10000000149011612, 8.0000001202458861, 0.20000000298023224 ],
+          "idx": "00000000-4E80-245B-4633-268E090B54D2",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-438F-FB09-F769-9DBB1A06C740": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBounds_2",
+          "position": [ -5539.2970669583265, 6751.6706847022779, -383.15405287432077 ],
+          "rotation": 0,
+          "scale": [ 8.5000002545326261, 0.10000000299318972, 0.20000000298023224 ],
+          "idx": "00000000-438F-FB09-F769-9DBB1A06C740",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-49B2-800E-B12D-7EBE420A51E2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBoundsBlocker_0",
+          "position": [ -5109.2970669583265, 7146.6706847022779, -335.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 0.10000000149011612, 7.9999998874086353, 9.3000001385807991 ],
+          "idx": "00000000-49B2-800E-B12D-7EBE420A51E2",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-4587-674F-ABE0-FD9FF6D8CB52": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBoundsBlocker_1",
+          "position": [ -5969.2970669583265, 7146.6706847022779, -335.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 0.10000000149011612, 8.0000001202458861, 9.3000001385807991 ],
+          "idx": "00000000-4587-674F-ABE0-FD9FF6D8CB52",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-4F50-C74A-9808-32B69B58F1AD": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartZoneBoundsBlocker_2",
+          "position": [ -5539.2970669583265, 6751.6706847022779, -335.1661202621508 ],
+          "rotation": 0,
+          "scale": [ 8.5000002545326261, 0.10000000299318972, 9.3000001385807991 ],
+          "idx": "00000000-4F50-C74A-9808-32B69B58F1AD",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-4345-D9CE-E246-EE96380D3F42": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ -6020, 8710, -390 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4345-D9CE-E246-EE96380D3F42",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4B91-DFA4-155C-B5AA28492253": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_2",
+          "position": [ -6870, 9470, -290 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4B91-DFA4-155C-B5AA28492253",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-47C1-26A9-C723-6DB7D39AD141": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_3",
+          "position": [ -7180, 10360, 240 ],
+          "rotation": 0,
+          "scale": [ 0.4999999800940742, 0.5, 1.9058667421340942 ],
+          "idx": "00000000-47C1-26A9-C723-6DB7D39AD141",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/1"
+          }
+        }
+      },
+      "C4EACC83-455F-3843-4AA7-A88DC889DA60": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_2",
+          "position": [ -7128.8334475310885, 22011.354598494785, 800.74566304065229 ],
+          "rotation": [ -1.8118222046250432e-06, 1.3386588612862473, 90.000001729078122 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-455F-3843-4AA7-A88DC889DA60",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/2"
+          }
+        }
+      },
+      "C4EACC83-44D8-FA2E-64DE-57AE1B8C745F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_5",
+          "position": [ -7341.8904523512356, 23193.515521709942, 683.07384876679862 ],
+          "rotation": [ -31.461135624439994, -94.424540586790329, -1.6775845052649763e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-44D8-FA2E-64DE-57AE1B8C745F",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "CP/2"
+          }
+        }
+      },
+      "C4EACC83-4F77-A431-40C6-529945D776B6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_4",
+          "position": [ -7123.2486955365785, 22010.539015002909, 1199.150955940062 ],
+          "rotation": 0,
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-4F77-A431-40C6-529945D776B6",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/2"
+          }
+        }
+      },
+      "C4EACC83-4817-22D0-F0D6-599C2540D06A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_2",
+          "position": [ -7103.1904162496703, 22007.210998158473, 1142.6506074397912 ],
+          "rotation": [ 90, 132.78773835982881, -138.55091693475231 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-4817-22D0-F0D6-599C2540D06A",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "CP/2"
+          }
+        }
+      },
+      "C4EACC83-4BB0-4388-69CA-1183F28A5A62": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_3",
+          "position": [ -129.04681479246517, 30772.854029258768, 800.74566304065229 ],
+          "rotation": [ -1.8118222102904061e-06, -88.661343643191941, 90.000001729078079 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-4BB0-4388-69CA-1183F28A5A62",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/3"
+          }
+        }
+      },
+      "C4EACC83-4E4D-4876-E446-24B3E8785849": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_6",
+          "position": [ 1053.1141177357085, 30985.910982405017, 683.07384876679862 ],
+          "rotation": [ -31.461135624440043, 175.57545690873133, -1.6775843071781308e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-4E4D-4876-E446-24B3E8785849",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "CP/3"
+          }
+        }
+      },
+      "C4EACC83-4EED-6625-80DD-9094C484C548": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -129.86239852845881, 30767.269277299907, 1199.150955940062 ],
+          "rotation": [ -2.2263883882456358e-14, -90.000002504478175, -2.8624992272198096e-14 ],
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-4EED-6625-80DD-9094C484C548",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "CP/3"
+          }
+        }
+      },
+      "C4EACC83-4AE6-4E8D-89AE-67AADCABF53C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_3",
+          "position": [ -133.19041624967031, 30747.210998158473, 1142.6506074397912 ],
+          "rotation": [ 90, -164.91546035486158, 13.745886855035451 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-4AE6-4E8D-89AE-67AADCABF53C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "CP/3"
+          }
+        }
+      },
+      "C4EACC83-49D9-AE01-9FD0-489638E39B5F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_4",
+          "position": [ 7112.4526146695025, 22203.067395580376, 800.74566304065229 ],
+          "rotation": [ -1.8118221895174085e-06, -178.66134614767014, 90.000001729078107 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-49D9-AE01-9FD0-489638E39B5F",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "CP/4"
+          }
+        }
+      },
+      "C4EACC83-43F4-11E0-A4D6-0B8B7F690ACE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_7",
+          "position": [ 7325.509516141854, 21020.906453739186, 683.07384876679862 ],
+          "rotation": [ -31.461135624440054, 85.575454404253179, -1.6775843934041703e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-43F4-11E0-A4D6-0B8B7F690ACE",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "CP/4"
+          }
+        }
+      },
+      "C4EACC83-4DF2-992B-B366-B9B92896B5A3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_6",
+          "position": [ 7106.8678627462923, 22203.882979560487, 1199.150955940062 ],
+          "rotation": [ -1.2622825827263268e-14, 179.99999499104368, -4.4021806693291083e-14 ],
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-4DF2-992B-B366-B9B92896B5A3",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "CP/4"
+          }
+        }
+      },
+      "C4EACC83-48B3-45B3-C9AB-5EB8E047CE61": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_4",
+          "position": [ 7086.8095837503297, 22207.210998158473, 1142.6506074397912 ],
+          "rotation": [ 90, 180, 88.661349714375262 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-48B3-45B3-C9AB-5EB8E047CE61",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "CP/4"
+          }
+        }
+      },
+      "C4EACC83-42CC-7ACC-85FB-9FA097864992": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_5",
+          "position": [ 5662.6659800513407, 1941.5679674204225, -9.2543369593477109 ],
+          "rotation": [ -1.8118221307765392e-06, 91.338651347851666, 90.000001729078079 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-42CC-7ACC-85FB-9FA097864992",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "CP/5"
+          }
+        }
+      },
+      "C4EACC83-436E-6ED5-5BB7-FEA19EBB1FFC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_8",
+          "position": [ 4480.5050288971379, 1728.5111176219709, -126.92615123320138 ],
+          "rotation": [ -31.461135624440018, -4.4245481002250022, -1.6775850785516139e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-436E-6ED5-5BB7-FEA19EBB1FFC",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "CP/5"
+          }
+        }
+      },
+      "C4EACC83-4BDF-261F-D69B-6EBA632DDAF9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_7",
+          "position": [ 5663.4815642755684, 1947.1527193079826, 389.15095594006198 ],
+          "rotation": [ 3.8468515365647229e-14, 89.99999248656539, 1.4843901935601141e-15 ],
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-4BDF-261F-D69B-6EBA632DDAF9",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "CP/5"
+          }
+        }
+      },
+      "C4EACC83-4618-B377-A758-049F7FED1A31": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_5",
+          "position": [ 5666.8095837503297, 1967.2109981584726, 332.6506074397912 ],
+          "rotation": [ 90, 173.46336635120292, 172.1247185700563 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-4618-B377-A758-049F7FED1A31",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "CP/5"
+          }
+        }
+      },
+      "C4EACC83-4517-A276-4B81-A3BF5E20C668": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_6",
+          "position": [ -3267.3340199486593, 2601.5679674204225, -9.2543369593477109 ],
+          "rotation": [ -1.8118221307765392e-06, 91.338651347851666, 90.000001729078079 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-4517-A276-4B81-A3BF5E20C668",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "CP/6"
+          }
+        }
+      },
+      "C4EACC83-4092-A100-9061-5ABCF1AF2798": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_9",
+          "position": [ -4449.4949711028621, 2388.5111176219707, -126.92615123320138 ],
+          "rotation": [ -31.461135624440018, -4.4245481002250022, -1.6775850785516139e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-4092-A100-9061-5ABCF1AF2798",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "CP/6"
+          }
+        }
+      },
+      "C4EACC83-448C-9121-DC5E-DB998191A1D0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_8",
+          "position": [ -3266.5184357244316, 2607.1527193079828, 389.15095594006198 ],
+          "rotation": [ 3.8468515365647229e-14, 89.99999248656539, 1.4843901935601141e-15 ],
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-448C-9121-DC5E-DB998191A1D0",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "CP/6"
+          }
+        }
+      },
+      "C4EACC83-4587-F7B0-0DBA-9DB28C397885": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_6",
+          "position": [ -3263.1904162496703, 2627.2109981584726, 332.6506074397912 ],
+          "rotation": [ 90, 173.46336635120292, 172.1247185700563 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-4587-F7B0-0DBA-9DB28C397885",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "CP/6"
+          }
+        }
+      },
+      "C4EACC83-478B-87EC-64C0-9AB582837104": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Trigger_7",
+          "position": [ -4128.8334468065968, 4061.3546029783543, 520.74566304065229 ],
+          "rotation": [ -1.8118220678611918e-06, 1.3386488433734889, 90.000001729078164 ],
+          "scale": [ 3.9967605144520348, 5.8278230982735142, 0.84252090497999521 ],
+          "idx": "00000000-478B-87EC-64C0-9AB582837104",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "CP/7"
+          }
+        }
+      },
+      "C4EACC83-4611-4274-8643-FEBD803A33CF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP4 Board_10",
+          "position": [ -4341.8902449311481, 5243.5155634455687, 403.07384876679862 ],
+          "rotation": [ -31.461135624440157, -94.424550604703313, -1.6775856984469226e-07 ],
+          "scale": 0.6078704339281551,
+          "idx": "00000000-4611-4274-8643-FEBD803A33CF",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAFAAAABAAAAAAAgD8AAKBAAABAQAAAIEEAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAADIQgAAAAAAAAAAAQAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQBdAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAVGFyZ2V0SW5kZXgADAAAAEludFByb3BlcnR5AAQAAAAAAAAAAAIAAAAEAAAAR2FwAA4AAABGbG9hdFByb3BlcnR5AAQAAAAAAAAAAAAAoEEFAAAATm9uZQAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "BgAAAAEAAAAAAAAAAAAAAAAAAAAAAIA/AQAAAAAAgD8AAIA/AACAPwAAgD8AAAAAAAAAAAAAAAAAAAAA//////7///8AAAAAAAAAAAEAAAACAAAAIwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAwAAABQbGF5ZXIgTmFtZQAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAQAAAAYAAABTcGxpdAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAABAAAAJFUlRe5On0QAsCpFAAAAAAAAAAAAAAAAAAAAAAMAAAD/////AwAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "temporary__tableVisibleDistance": 2000
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4B62-77D3-0076-BF8CF5359B9BdataTableRace.luau": {
+              "name": "Scoreboard",
+              "idx": "00000000-4B62-77D3-0076-BF8CF5359B9B",
+              "_type": "dataTable",
+              "target": "Race.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "CP/7"
+          }
+        }
+      },
+      "C4EACC83-4BD8-E21D-9CB7-B3902B79BB28": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_9",
+          "position": [ -4123.2486949546874, 4060.5390185100091, 919.15095594006198 ],
+          "rotation": [ 8.935738359579223e-14, -1.0017912834450522e-05, -4.9404493607549691e-14 ],
+          "scale": [ 0.59663221844972447, 0.59663224220275879, 2.2742030953982635 ],
+          "idx": "00000000-4BD8-E21D-9CB7-B3902B79BB28",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "Start Line"
+          }
+        }
+      },
+      "C4EACC83-43D7-C394-8B24-A79732BEA21B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CP1 Arch_7",
+          "position": [ -4103.1904162496703, 4057.2109981584726, 862.6506074397912 ],
+          "rotation": [ 90, -160.14478563067897, -71.483430907347383 ],
+          "scale": [ 1.1932644844055176, 0.86270816180356746, 1.1932644844055176 ],
+          "idx": "00000000-43D7-C394-8B24-A79732BEA21B",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_FloatingPipe_Half_8x4x05_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "CP/7"
+          }
+        }
+      },
+      "C4EACC83-4852-030C-5A57-1BA6957C3267": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Finish",
+          "position": [ -5548.8334468065968, 7651.3546029783538, -359.25433695934771 ],
+          "rotation": [ -1.8118220678611918e-06, 1.3386488433734889, 90.000001729078164 ],
+          "scale": [ 6.9118307253326865, 11.616818654613239, 1.4570204686317634 ],
+          "idx": "00000000-4852-030C-5A57-1BA6957C3267",
+          "serverData": {
+            "default__isVisible": false,
+            "Default__CollisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "CP/8"
+          }
+        }
+      },
+      "C4EACC83-471A-B2A8-DE65-8BA240366C96": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_3",
+          "position": [ -6395.7028731105793, 11914.694439771129, 112.30530802140612 ],
+          "rotation": [ -69.287757773876791, 23.812036224393069, -1.5007366648377523 ],
+          "scale": [ 0.5, 3, 0.5 ],
+          "idx": "00000000-471A-B2A8-DE65-8BA240366C96",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4DD8-7633-AA2D-33B129BA6516": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_4",
+          "position": [ -7280, 11890, -40 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4DD8-7633-AA2D-33B129BA6516",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-407A-8385-9A47-5FA109EE5A7E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_4",
+          "position": [ -6420.8788717494499, 12012.851255305666, 75.816835092899382 ],
+          "rotation": [ -40.908709039353589, 93.09032915313206, -62.107415437348926 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-407A-8385-9A47-5FA109EE5A7E",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4D51-0BBB-1687-DE9E57687917": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -6449.9999978144306, 12000, 160 ],
+          "rotation": [ -41.909433279251999, -47.961741293373322, 61.635610276155788 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-4D51-0BBB-1687-DE9E57687917",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4745-A1FD-3B5D-C7B829AC2790": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -7747.7042854175716, 15019.008332399901, 284.44166801921892 ],
+          "rotation": [ -40.908708856696499, 93.090326638893728, -106.91087610397915 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-4745-A1FD-3B5D-C7B829AC2790",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-46D9-0367-CD98-C1AE8CA41764": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_4",
+          "position": [ -7754.5611251206492, 14917.092864470873, 318.59164819628495 ],
+          "rotation": [ -76.993206296583722, 159.13876825095699, -167.62403075525447 ],
+          "scale": [ 0.5, 3, 0.5 ],
+          "idx": "00000000-46D9-0367-CD98-C1AE8CA41764",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 8,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4B92-B014-C414-62BFD2EC7E49": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_6",
+          "position": [ -7728.7761574701344, 15011.795055275228, 372.13257179793436 ],
+          "rotation": [ -46.308853236240601, -111.81375320616728, 108.55702172616613 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-4B92-B014-C414-62BFD2EC7E49",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 9,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-44D1-A49B-E4E4-609AEBE54444": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_6",
+          "position": [ -6728.2462441255475, 18554.219727338208, 62.011794653011748 ],
+          "rotation": [ -26.741968927760126, 100.0274187426176, -69.735706455148502 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-44D1-A49B-E4E4-609AEBE54444",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 10,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-42CA-2344-05CD-4F957F9FC9B5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -6695.26463364752, 18452.086559503223, 71.013427741876512 ],
+          "rotation": [ -65.584237416245074, 63.693757086919284, -41.558210884734308 ],
+          "scale": [ 0.5, 3, 0.5 ],
+          "idx": "00000000-42CA-2344-05CD-4F957F9FC9B5",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 11,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-46FD-BBD1-2DE3-C3951BA4E4BB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_7",
+          "position": [ -6744.7329847604806, 18520.870485330837, 143.9630938542432 ],
+          "rotation": [ -56.905080169724009, -40.603716379791408, 55.495849144643543 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-46FD-BBD1-2DE3-C3951BA4E4BB",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 12,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4C71-7363-E0AF-3E862A4283A3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -6921.6758692918147, 23514.639099781998, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4C71-7363-E0AF-3E862A4283A3",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-492D-EF9E-75D6-99BA5739882F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_6",
+          "position": [ -6921.6758692918147, 24993.770397280783, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-492D-EF9E-75D6-99BA5739882F",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 14,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4884-47AD-B1B7-BEA902F3BDFA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_7",
+          "position": [ -6885.287496082813, 26371.451933979162, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4884-47AD-B1B7-BEA902F3BDFA",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 15,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4E55-9B78-C902-4DB387B06025": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_8",
+          "position": [ -6826.762664100429, 27760.24992600414, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4E55-9B78-C902-4DB387B06025",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 16,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-40D7-9006-28EE-B791A13BD055": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_5",
+          "position": [ -6721.310410728579, 29453.760902923612, 945.43151102961565 ],
+          "rotation": [ -87.355493178758721, 14.036371459744187, -103.65113888439903 ],
+          "scale": [ 0.5, 3, 0.5 ],
+          "idx": "00000000-40D7-9006-28EE-B791A13BD055",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 17,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4DCC-D497-FECD-B586A46C985B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_6",
+          "position": [ -6602.3185250878541, 29450.835634993306, 936.92822372798037 ],
+          "rotation": [ -42.426990537105617, 0.96951790885667333, -90.845279219921267 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-4DCC-D497-FECD-B586A46C985B",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 18,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-482C-6ACF-1230-EB97066A5FB1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_7",
+          "position": [ -6603.3435323049689, 29448.948417467549, 972.71547949773594 ],
+          "rotation": [ -47.566185609392839, 179.71671192098219, 90.924709678796162 ],
+          "scale": [ 0.5, 1.0000000298023224, 0.5 ],
+          "idx": "00000000-482C-6ACF-1230-EB97066A5FB1",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 19,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4177-A4C7-1631-4787AC72A65C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_9",
+          "position": [ -3504.2029451458661, 30042.295842122032, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4177-A4C7-1631-4787AC72A65C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 20,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-463C-A841-B875-309DD31587D9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_10",
+          "position": [ -1081.9690567576433, 30663.994729865331, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-463C-A841-B875-309DD31587D9",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 21,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-438D-F648-5997-5E8AB7BE6995": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_11",
+          "position": [ 347.48684049564167, 30697.738583948703, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-438D-F648-5997-5E8AB7BE6995",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 22,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4A3B-CE59-6EC2-B3B63F5AAE0E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_12",
+          "position": [ 1626.3861667796032, 30477.166836764245, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4A3B-CE59-6EC2-B3B63F5AAE0E",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 23,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-462D-A46E-428D-C789485D6DC3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_13",
+          "position": [ 2941.2945382810631, 30205.967898609997, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-462D-A46E-428D-C789485D6DC3",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 24,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-411E-E4CE-3D43-10A10CC07FAC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_14",
+          "position": [ 3979.0150265590078, 29538.257849420934, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-411E-E4CE-3D43-10A10CC07FAC",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 25,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-480A-8050-5654-F7B8EA93A0E4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_15",
+          "position": [ 4896.9328930203483, 29128.976573200995, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-480A-8050-5654-F7B8EA93A0E4",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 26,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4EC4-57C3-B2D8-F9ABBD4C426A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_16",
+          "position": [ 6369.7834876246125, 28715.751936046916, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4EC4-57C3-B2D8-F9ABBD4C426A",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 27,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4373-27F5-7A96-9BBC1F76C80A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_17",
+          "position": [ 7100.7265510997868, 28594.868502698679, 928.37055847230295 ],
+          "rotation": 0,
+          "scale": [ 0.5, 2.8420219421386719, 0.5 ],
+          "idx": "00000000-4373-27F5-7A96-9BBC1F76C80A",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 28,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4FAD-FCD0-3367-478B5593933E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_18",
+          "position": [ 7100.7265510997868, 28522.734742992019, 971.84987069988711 ],
+          "rotation": [ 0, 0, -36.324905063724927 ],
+          "scale": [ 0.5, 1.352453257050688, 0.5 ],
+          "idx": "00000000-4FAD-FCD0-3367-478B5593933E",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 29,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-436D-82E1-0A4D-D8B984344B21": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_19",
+          "position": [ 7100.7265510997868, 28524.065108593077, 889.2781235636503 ],
+          "rotation": [ -0, 0, 32.391519177234109 ],
+          "scale": [ 0.5, 1.352453257050688, 0.5 ],
+          "idx": "00000000-436D-82E1-0A4D-D8B984344B21",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 30,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4E65-B324-834D-4E945F3A85B4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_17",
+          "position": [ 6889.0458616674496, 26982.982306708607, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4E65-B324-834D-4E945F3A85B4",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 31,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4965-C4C0-8BFC-74A3EDB8057F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_18",
+          "position": [ 6961.4392388563856, 25599.634016453929, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4965-C4C0-8BFC-74A3EDB8057F",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 32,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4C03-6BDD-BCBF-06A3CDB2661D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_19",
+          "position": [ 7005.6480260442631, 24607.115838882422, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4C03-6BDD-BCBF-06A3CDB2661D",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 33,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4BCB-CB9F-6556-9ABDBD731EB1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_20",
+          "position": [ 7096.4395995974055, 23138.897286089035, 808.80841084766143 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4BCB-CB9F-6556-9ABDBD731EB1",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 34,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4B14-1047-E443-72B630440C71": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_21",
+          "position": [ 7087.5910997802557, 19961.156928983826, -19.525735651466675 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4B14-1047-E443-72B630440C71",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 35,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-48E5-A485-AE8C-23BF838D0682": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_22",
+          "position": [ 7087.5910997802557, 18979.798202591755, -19.525735651466675 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-48E5-A485-AE8C-23BF838D0682",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 36,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-40F5-AC8B-3D9D-E4940519A7B0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_23",
+          "position": [ 7087.5910997802557, 18067.230562641187, -19.525735651466675 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-40F5-AC8B-3D9D-E4940519A7B0",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 37,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4C4A-B3E0-650C-4196224C760C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_24",
+          "position": [ 7087.5910997802557, 16680.166961586958, -19.525735651466675 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4C4A-B3E0-650C-4196224C760C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 38,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-45CC-673F-3770-54AB87390F0A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_25",
+          "position": [ 7237.5748908486903, 15862.834844080275, -14.235618871836778 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-45CC-673F-3770-54AB87390F0A",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 39,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4B3B-335D-617D-2A9CEA3FBAE4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_26",
+          "position": [ 7237.5748908486903, 14577.985114954454, 558.91103542983547 ],
+          "rotation": [ -0, 0, 32.73885211578839 ],
+          "scale": 0.5,
+          "idx": "00000000-4B3B-335D-617D-2A9CEA3FBAE4",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 40,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4494-6BBD-6CD2-B2BEFCC0083D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_26",
+          "position": [ 7237.5748908486903, 13611.773677770065, 743.5577461883986 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4494-6BBD-6CD2-B2BEFCC0083D",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 41,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-444C-B8B9-D329-2D9323D39A59": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_27",
+          "position": [ 7237.5748908486903, 12303.411211053175, 743.5577461883986 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-444C-B8B9-D329-2D9323D39A59",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 42,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-41D1-B329-0EE2-2DA1B123A314": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_28",
+          "position": [ 7237.5748908486903, 11160.60064831919, 743.5577461883986 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-41D1-B329-0EE2-2DA1B123A314",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 43,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-44EB-608D-3921-73A8BBCBC4FB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_29",
+          "position": [ 7237.5748908486903, 9831.144636234385, 743.5577461883986 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-44EB-608D-3921-73A8BBCBC4FB",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 44,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4560-7AC4-69DB-D4BAF3E1A1D1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_30",
+          "position": [ 7237.5748908486903, 8480.9320516248754, 340.57762154794545 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4560-7AC4-69DB-D4BAF3E1A1D1",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 45,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4017-32FD-F444-FF8C06A46E16": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_31",
+          "position": [ 7237.5748908486903, 6797.14204816233, 340.57762154794545 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4017-32FD-F444-FF8C06A46E16",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 46,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-46DA-04EE-41B3-2FA037F7229C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_32",
+          "position": [ 7237.5748908486903, 7567.6244631258469, 340.57762154794545 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-46DA-04EE-41B3-2FA037F7229C",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 47,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4642-7F53-945B-638C45902FA2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_32",
+          "position": [ 7237.5748908486903, 5551.8607546912081, 340.57762154794545 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4642-7F53-945B-638C45902FA2",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 48,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-42A9-F1B6-B9B3-848C970F30E5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_33",
+          "position": [ 7237.5748908486903, 3061.0324476068945, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-42A9-F1B6-B9B3-848C970F30E5",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 49,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-48B1-E75B-5E05-74A804354B24": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_34",
+          "position": [ 7237.5748908486903, 4385.9243365245475, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-48B1-E75B-5E05-74A804354B24",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 50,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4333-722E-8B44-CE82CB33846D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_34",
+          "position": [ 7237.5748908486903, 9546.0739574881954, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4333-722E-8B44-CE82CB33846D",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 51,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4DD1-DCC0-631C-F3898D97A330": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_34",
+          "position": [ 7237.5748908486903, 2031.6396057166639, 99.333648623683985 ],
+          "rotation": 0,
+          "scale": [ 3.5279650688171387, 0.5, 0.5 ],
+          "idx": "00000000-4DD1-DCC0-631C-F3898D97A330",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 52,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4000-BEAE-BF62-27BB83DFA913": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_35",
+          "position": [ 7149.1623824885328, 2031.6396057166639, 142.08036033432654 ],
+          "rotation": [ 35.304201453596512, 0, 0 ],
+          "scale": [ 1.6260085346433044, 0.5, 0.5 ],
+          "idx": "00000000-4000-BEAE-BF62-27BB83DFA913",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 53,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4856-81D6-1028-C68BF87FD8EF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_36",
+          "position": [ 7136.7512874264703, 2031.6396057166639, 59.263602732684376 ],
+          "rotation": [ -36.056638452880868, 0, -0 ],
+          "scale": [ 1.6260085346433044, 0.5, 0.5 ],
+          "idx": "00000000-4856-81D6-1028-C68BF87FD8EF",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 54,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4EF8-E504-EA37-F2A8E96967D3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_34",
+          "position": [ 3657.6648466936913, 2005.1853519578067, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4EF8-E504-EA37-F2A8E96967D3",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 55,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-40D6-56C3-4D67-06A0B7DA07EB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_35",
+          "position": [ 2601.1239265985532, 2393.3528967291022, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-40D6-56C3-4D67-06A0B7DA07EB",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 56,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4B21-B868-2FBB-4FBFD2098BEC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_36",
+          "position": [ 1419.2205582319837, 2484.8648902566401, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4B21-B868-2FBB-4FBFD2098BEC",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 57,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4268-FCEC-796F-92AA949A3BF8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_37",
+          "position": [ -441.02125656234807, 2484.8648902566401, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-4268-FCEC-796F-92AA949A3BF8",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 58,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-41CB-4516-8A15-0EB498002516": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_38",
+          "position": [ -2104.685488165383, 2484.8648902566401, -17.070962702993711 ],
+          "rotation": 0,
+          "scale": 0.5,
+          "idx": "00000000-41CB-4516-8A15-0EB498002516",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 59,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-43A4-3CD8-AE2A-F38EC7C14D06": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_39",
+          "position": [ -3810.6396451196374, 2630.3922837676828, 23.966911074188829 ],
+          "rotation": 0,
+          "scale": [ 0.189022496342659, 0.12520940601825714, 0.5 ],
+          "idx": "00000000-43A4-3CD8-AE2A-F38EC7C14D06",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 60,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-43E2-D4C8-4951-928FB3A3FAE8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_40",
+          "position": [ -3810.6396451196374, 2633.873411399059, 63.574847183317615 ],
+          "rotation": [ -0, 0, 9.2520439740710838 ],
+          "scale": [ 0.189022496342659, 0.12520940601825714, 0.5 ],
+          "idx": "00000000-43E2-D4C8-4951-928FB3A3FAE8",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 61,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4477-331C-1F67-7785C2A272E8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_41",
+          "position": [ -3810.6396451196374, 2648.7182865318455, 108.15131001200643 ],
+          "rotation": [ -0, 0, 26.107301210309696 ],
+          "scale": [ 0.189022496342659, 0.12520940601825714, 0.5 ],
+          "idx": "00000000-4477-331C-1F67-7785C2A272E8",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 62,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4961-0E03-5B08-3698ED6CD2C5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_42",
+          "position": [ -3810.6396451196374, 2636.6787472781916, 117.03659463986696 ],
+          "rotation": [ -0, 0, 68.10102561417294 ],
+          "scale": [ 0.189022496342659, 0.12520940601825714, 0.5 ],
+          "idx": "00000000-4961-0E03-5B08-3698ED6CD2C5",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 63,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4C9B-90AB-6B86-749E5D878E66": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue_43",
+          "position": [ -3810.6396451196374, 2657.0007073799538, 105.30588858758347 ],
+          "rotation": [ 0, 0, -0.70798657804602017 ],
+          "scale": [ 0.189022496342659, 0.12520940601825714, 0.5 ],
+          "idx": "00000000-4C9B-90AB-6B86-749E5D878E66",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 64,
+            "folderName": "Guide"
+          }
+        }
+      },
+      "C4EACC83-4E9A-76CF-2033-75B56497A683": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Start Area Floor_2",
+          "position": [ -5061.1933637786369, 4282.4607514065074, 178.27237869139572 ],
+          "rotation": 0,
+          "scale": [ 14.796104707054251, 6.0159310942055475, 0.72978748276946803 ],
+          "idx": "00000000-4E9A-76CF-2033-75B56497A683",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_Floor_3x3x025_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Start Area"
+          }
+        }
+      },
+      "C4EACC83-4BBB-B0DB-4453-A98F7CE1B6FE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Live Board Backing_3",
+          "position": [ -6739.3340797838564, 7517.3604288683464, 114.21282904310283 ],
+          "rotation": [ -0, -87.434653205395648, 0 ],
+          "scale": [ 5.3903409856576161, 2.8239371977248897, 0.12137200800112424 ],
+          "idx": "00000000-4BBB-B0DB-4453-A98F7CE1B6FE",
+          "serverData": {
+            "default__isVisible": true,
+            "Default__CollisionProfile": "BlockAll"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_SP_HalfPipeWall_3x1x4_A_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Control Station"
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;BA1295964E4477337801AA91CB9A9135-000000",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      }
+    },
+    "project": {
+      "projectID": "BA1295964E4477337801AA91CB9A9135",
+      "Description": "",
+      "DisplayName": "Temp Racing",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "MetaProjectVersion": 6,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+        "LapNumber": 1,
+        "PlayersToGetOff": "",
+        "PlayersToGetOn": "",
+        "TicketManagerSettings": {
+          "maxTeamSizes": {
+            "0": 20,
+            "1": 20
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "DefaultConfig": {
+        "LapNumber": 1,
+        "PlayersToGetOff": "",
+        "PlayersToGetOn": "",
+        "TicketManagerSettings": {
+          "maxTeamSizes": {
+            "0": 20,
+            "1": 20
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+        "0": 0,
+        "1": 0
+      },
+      "TeamDisplayStrings": {
+        "0": "empty",
+        "1": "empty"
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "TKB_Custom_Full_72582085"
+}

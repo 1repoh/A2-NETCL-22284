@@ -1,0 +1,358 @@
+{
+  "value": {
+    "objects": {
+      "64A43442-48AD-AC2A-0024-8387A3DD13C1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ -300, 0, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-48AD-AC2A-0024-8387A3DD13C1",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "64A43442-4E9D-A416-1C7C-A899B9020D44": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ 300, 400, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4E9D-A416-1C7C-A899B9020D44",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "54B43474-44C8-76F7-34FD-ADAF48B159E3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple_2",
+          "position": [ -600.63783943694227, -1089.9372104679678, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-44C8-76F7-34FD-ADAF48B159E3",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "54B43474-478C-09B2-12E1-AD9D17593A47": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple_3",
+          "position": [ -535.92346953281788, -116.01888949280908, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-478C-09B2-12E1-AD9D17593A47",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BFD70431-4935-7866-9EB0-10BB19DB6602": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple_2",
+          "position": [ 46.849620460034146, -546.42987968358693, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4935-7866-9EB0-10BB19DB6602",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BFD70431-4FFF-E6EE-7E7C-DEBB7103ACC8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple_3",
+          "position": [ 136.62881649048569, -140.01512469834529, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4FFF-E6EE-7E7C-DEBB7103ACC8",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F33B9819-4EA7-FED5-9563-ECB309995871": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ 200, -300, 0 ],
+          "rotation": 0,
+          "scale": 0.39021912217140198,
+          "idx": "00000000-4EA7-FED5-9563-ECB309995871",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F33B9819-430F-7AE5-500E-32A6F71542EB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ 82.934263348579407, -182.93426334857941, 0 ],
+          "rotation": 0,
+          "scale": 0.39021912217140198,
+          "idx": "00000000-430F-7AE5-500E-32A6F71542EB",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F33B9819-4278-F9BF-FBE5-AC8DD361CBC8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ 43.912351131439209, -260.9780877828598, 0 ],
+          "rotation": 0,
+          "scale": 0.39021912217140198,
+          "idx": "00000000-4278-F9BF-FBE5-AC8DD361CBC8",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F33B9819-4095-F902-E59A-6B846E0EBFAE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ 121.9561755657196, -260.9780877828598, 0 ],
+          "rotation": 0,
+          "scale": 0.39021912217140198,
+          "idx": "00000000-4095-F902-E59A-6B846E0EBFAE",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F33B9819-4DA6-02CE-FC88-D5BD0A6A8D6B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeBlue",
+          "position": [ -56.087648868560791, -439.0219122171402, 0 ],
+          "rotation": 0,
+          "scale": 0.39021912217140198,
+          "idx": "00000000-4DA6-02CE-FC88-D5BD0A6A8D6B",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;E7AD4CD1427E021691E93C9E5E6DEEFF-000000"
+    },
+    "project": {
+      "projectID": "E7AD4CD1427E021691E93C9E5E6DEEFF",
+      "Description": "",
+      "DisplayName": "Testing Project 14",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 1,
+      "MetaProjectVersion": 3,
+      "UploadedVersionHash": "7ff97cb36f"
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "IsGameRunning": false
+    },
+    "running": false
+  },
+  "key": "TKB_Custom_Full_72582085"
+}

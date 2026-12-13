@@ -1,0 +1,2895 @@
+{
+	"@roblox/globaltype/Vector":
+	{
+		"documentation": "A simple Vector type which holds 3 Numbers, X+ is Forward, Y+ is Right, Z+ is Up",
+		"keys":
+		{
+			"x": "@roblox/globaltype/Vector.x",
+			"y": "@roblox/globaltype/Vector.y",
+			"z": "@roblox/globaltype/Vector.z",
+			"__tostring": "@roblox/globaltype/Vector.__tostring",
+			"__mul": "@roblox/globaltype/Vector.__mul",
+			"__add": "@roblox/globaltype/Vector.__add",
+			"__sub": "@roblox/globaltype/Vector.__sub",
+			"__div": "@roblox/globaltype/Vector.__div",
+			"__unm": "@roblox/globaltype/Vector.__unm",
+			"__len": "@roblox/globaltype/Vector.__len",
+			"__render": "@roblox/globaltype/Vector.__render",
+			"new": "@roblox/globaltype/Vector.new"
+		}
+	},
+	"@roblox/global/Vector":
+	{
+		"documentation": "A simple Vector type which holds 3 Numbers, X+ is Forward, Y+ is Right, Z+ is Up",
+		"keys":
+		{
+			"new": "@roblox/global/Vector.new"
+		}
+	},
+	"@roblox/globaltype/Vector.x":
+	{
+		"documentation": "The X Component of the Vector, Positive is Forward"
+	},
+	"@roblox/globaltype/Vector.y":
+	{
+		"documentation": "The Y Component of the Vector, Positive is Right"
+	},
+	"@roblox/globaltype/Vector.z":
+	{
+		"documentation": "The Z Component of the Vector, Positive is Up"
+	},
+	"@roblox/global/Vector.new":
+	{
+		"documentation": "Construct a new Vector using 3 numbers",
+		"params": []
+	},
+	"@roblox/globaltype/New_Quat":
+	{
+		"documentation": "A simple Quaternion type which holds 4 Numbers",
+		"keys":
+		{
+			"x": "@roblox/globaltype/New_Quat.x",
+			"y": "@roblox/globaltype/New_Quat.y",
+			"z": "@roblox/globaltype/New_Quat.z",
+			"w": "@roblox/globaltype/New_Quat.w",
+			"__tostring": "@roblox/globaltype/New_Quat.__tostring",
+			"__mul": "@roblox/globaltype/New_Quat.__mul",
+			"new": "@roblox/globaltype/New_Quat.new",
+			"fromEuler": "@roblox/globaltype/New_Quat.fromEuler",
+			"fromDirection": "@roblox/globaltype/New_Quat.fromDirection",
+			"slerp": "@roblox/globaltype/New_Quat.slerp"
+		}
+	},
+	"@roblox/global/New_Quat":
+	{
+		"documentation": "A simple Quaternion type which holds 4 Numbers",
+		"keys":
+		{
+			"new": "@roblox/global/New_Quat.new",
+			"fromEuler": "@roblox/global/New_Quat.fromEuler",
+			"fromDirection": "@roblox/global/New_Quat.fromDirection",
+			"slerp": "@roblox/global/New_Quat.slerp"
+		}
+	},
+	"@roblox/globaltype/New_Quat.x":
+	{
+		"documentation": "The X Component of the Quaternion"
+	},
+	"@roblox/globaltype/New_Quat.y":
+	{
+		"documentation": "The Y Component of the Quaternion"
+	},
+	"@roblox/globaltype/New_Quat.z":
+	{
+		"documentation": "The Z Component of the Quaternion"
+	},
+	"@roblox/globaltype/New_Quat.w":
+	{
+		"documentation": "The W Component of the Quaternion"
+	},
+	"@roblox/global/New_Quat.new":
+	{
+		"documentation": "Create a new Quaternion",
+		"params": []
+	},
+	"@roblox/global/New_Quat.fromEuler":
+	{
+		"documentation": "Convert a vector of float Euler angles (in degrees) into a Quaternion.",
+		"params": []
+	},
+	"@roblox/global/New_Quat.fromDirection":
+	{
+		"documentation": "Return the Quaternion orientation corresponding to the direction in which the vector points.",
+		"params": []
+	},
+	"@roblox/globaltype/LinearColor":
+	{
+		"documentation": "A simple LinearColor type which holds 4 Numbers",
+		"keys":
+		{
+			"R": "@roblox/globaltype/LinearColor.R",
+			"G": "@roblox/globaltype/LinearColor.G",
+			"B": "@roblox/globaltype/LinearColor.B",
+			"W": "@roblox/globaltype/LinearColor.W",
+			"__tostring": "@roblox/globaltype/LinearColor.__tostring",
+			"__mul": "@roblox/globaltype/LinearColor.__mul",
+			"new": "@roblox/globaltype/LinearColor.new"
+		}
+	},
+	"@roblox/global/LinearColor":
+	{
+		"documentation": "A simple LinearColor type which holds 4 Numbers",
+		"keys":
+		{
+			"new": "@roblox/global/LinearColor.new"
+		}
+	},
+	"@roblox/globaltype/LinearColor.R":
+	{
+		"documentation": "The X Component of the LinearColor"
+	},
+	"@roblox/globaltype/LinearColor.G":
+	{
+		"documentation": "The Y Component of the LinearColor"
+	},
+	"@roblox/globaltype/LinearColor.B":
+	{
+		"documentation": "The Z Component of the LinearColor"
+	},
+	"@roblox/globaltype/LinearColor.W":
+	{
+		"documentation": "The W Component of the LinearColor"
+	},
+	"@roblox/global/LinearColor.new":
+	{
+		"documentation": "Create a new LinearColor",
+		"params": []
+	},
+	"@roblox/globaltype/LuauClock":
+	{
+		"documentation": "Luau Clock",
+		"keys":
+		{
+			"timeout": "@roblox/globaltype/LuauClock.timeout",
+			"getTime": "@roblox/globaltype/LuauClock.getTime",
+			"createTimer": "@roblox/globaltype/LuauClock.createTimer"
+		}
+	},
+	"@roblox/global/LuauClock":
+	{
+		"documentation": "Luau Clock",
+		"keys":
+		{
+			"timeout": "@roblox/global/LuauClock.timeout",
+			"getTime": "@roblox/global/LuauClock.getTime",
+			"createTimer": "@roblox/global/LuauClock.createTimer"
+		}
+	},
+	"@roblox/global/LuauClock.timeout":
+	{
+		"documentation": "Get a promise that will resolve in x seconds",
+		"params": [
+			{
+				"name": "",
+				"documentation": "@roblox/global/LuauClock.timeout/param/0"
+			},
+			{
+				"name": "",
+				"documentation": "@roblox/global/LuauClock.timeout/param/1"
+			}
+		]
+	},
+	"@roblox/global/LuauClock.timeout/param/0":
+	{
+		"documentation": ""
+	},
+	"@roblox/global/LuauClock.timeout/param/1":
+	{
+		"documentation": ""
+	},
+	"@roblox/global/LuauClock.getTime":
+	{
+		"documentation": "Get the current world time",
+		"params": [
+			{
+				"name": "",
+				"documentation": "@roblox/global/LuauClock.getTime/param/0"
+			}
+		]
+	},
+	"@roblox/global/LuauClock.getTime/param/0":
+	{
+		"documentation": ""
+	},
+	"@roblox/global/LuauClock.createTimer":
+	{
+		"documentation": "Create Timer",
+		"params": []
+	},
+	"@roblox/globaltype/LuauNetwork":
+	{
+		"documentation": "Luau Network",
+		"keys":
+		{
+			"isStandalone": "@roblox/globaltype/LuauNetwork.isStandalone",
+			"isServer": "@roblox/globaltype/LuauNetwork.isServer",
+			"isNetworkedWorld": "@roblox/globaltype/LuauNetwork.isNetworkedWorld",
+			"isListenServer": "@roblox/globaltype/LuauNetwork.isListenServer",
+			"isDedicatedServer": "@roblox/globaltype/LuauNetwork.isDedicatedServer",
+			"isClient": "@roblox/globaltype/LuauNetwork.isClient",
+			"hasWorldAuthority": "@roblox/globaltype/LuauNetwork.hasWorldAuthority"
+		}
+	},
+	"@roblox/global/LuauNetwork":
+	{
+		"documentation": "Luau Network",
+		"keys":
+		{
+			"isStandalone": "@roblox/global/LuauNetwork.isStandalone",
+			"isServer": "@roblox/global/LuauNetwork.isServer",
+			"isNetworkedWorld": "@roblox/global/LuauNetwork.isNetworkedWorld",
+			"isListenServer": "@roblox/global/LuauNetwork.isListenServer",
+			"isDedicatedServer": "@roblox/global/LuauNetwork.isDedicatedServer",
+			"isClient": "@roblox/global/LuauNetwork.isClient",
+			"hasWorldAuthority": "@roblox/global/LuauNetwork.hasWorldAuthority"
+		}
+	},
+	"@roblox/global/LuauNetwork.isStandalone":
+	{
+		"documentation": "Is Standalone",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.isServer":
+	{
+		"documentation": "Is Server",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.isNetworkedWorld":
+	{
+		"documentation": "Is Networked World",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.isListenServer":
+	{
+		"documentation": "Is Listen Server",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.isDedicatedServer":
+	{
+		"documentation": "Is Dedicated Server",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.isClient":
+	{
+		"documentation": "Is Client",
+		"params": []
+	},
+	"@roblox/global/LuauNetwork.hasWorldAuthority":
+	{
+		"documentation": "Has World Authority",
+		"params": []
+	},
+	"@roblox/globaltype/A2Object":
+	{
+		"documentation": "A2Object",
+		"keys":
+		{
+			"getGamePosition": "@roblox/globaltype/A2Object.getGamePosition"
+		}
+	},
+	"@roblox/globaltype/A2Object.getGamePosition":
+	{
+		"documentation": "Get Game Position",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/A2Object.getGamePosition/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState":
+	{
+		"documentation": "Module State Lua API",
+		"keys":
+		{
+			"startGame": "@roblox/globaltype/GamemodeState.startGame",
+			"setTeamScore": "@roblox/globaltype/GamemodeState.setTeamScore",
+			"setStringVariable": "@roblox/globaltype/GamemodeState.setStringVariable",
+			"setNumberVariable": "@roblox/globaltype/GamemodeState.setNumberVariable",
+			"setBoolVariable": "@roblox/globaltype/GamemodeState.setBoolVariable",
+			"endGamemode": "@roblox/globaltype/GamemodeState.endGamemode",
+			"broadcastEventString": "@roblox/globaltype/GamemodeState.broadcastEventString",
+			"broadcastEventNumber": "@roblox/globaltype/GamemodeState.broadcastEventNumber",
+			"broadcastEventBool": "@roblox/globaltype/GamemodeState.broadcastEventBool",
+			"broadcastEvent": "@roblox/globaltype/GamemodeState.broadcastEvent"
+		}
+	},
+	"@roblox/globaltype/GamemodeState.startGame":
+	{
+		"documentation": "Some environments have effects that respond to the \"State\" of your gamemode. This is used to tell the environment that a \"Gamemode\" has started.",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.startGame/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.setTeamScore":
+	{
+		"documentation": "Set Team Score",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.setTeamScore/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.setStringVariable":
+	{
+		"documentation": "Set String Variable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.setStringVariable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.setNumberVariable":
+	{
+		"documentation": "Set Number Variable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.setNumberVariable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.setBoolVariable":
+	{
+		"documentation": "Set Bool Variable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.setBoolVariable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.endGamemode":
+	{
+		"documentation": "Some environments have effects that respond to the \"State\" of your gamemode. This is used to tell the environment that a \"Gamemode\" has stopped.",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.endGamemode/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventString":
+	{
+		"documentation": "Broadcast Event String",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventString/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventNumber":
+	{
+		"documentation": "Broadcast Event Number",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventNumber/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventBool":
+	{
+		"documentation": "Broadcast Event Bool",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEventBool/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEvent":
+	{
+		"documentation": "Broadcast Event",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GamemodeState.broadcastEvent/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent":
+	{
+		"documentation": "Ball Spawner Component",
+		"keys":
+		{
+			"disc": "@roblox/globaltype/BallSpawnerComponent.disc",
+			"listenForBallGrounded": "@roblox/globaltype/BallSpawnerComponent.listenForBallGrounded",
+			"bListeningToBallRolling": "@roblox/globaltype/BallSpawnerComponent.bListeningToBallRolling",
+			"stopListeningForBallGrounded": "@roblox/globaltype/BallSpawnerComponent.stopListeningForBallGrounded",
+			"spawnSinglePersonalBall": "@roblox/globaltype/BallSpawnerComponent.spawnSinglePersonalBall",
+			"spawnPersonalBall": "@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall",
+			"spawnBallWithParameters": "@roblox/globaltype/BallSpawnerComponent.spawnBallWithParameters",
+			"spawnBallTest": "@roblox/globaltype/BallSpawnerComponent.spawnBallTest",
+			"spawnBall": "@roblox/globaltype/BallSpawnerComponent.spawnBall",
+			"smoothResetBall": "@roblox/globaltype/BallSpawnerComponent.smoothResetBall",
+			"resetBallTo": "@roblox/globaltype/BallSpawnerComponent.resetBallTo",
+			"resetBall": "@roblox/globaltype/BallSpawnerComponent.resetBall",
+			"placeBallOnFloor": "@roblox/globaltype/BallSpawnerComponent.placeBallOnFloor",
+			"placeBallOneUnitAboveFloor": "@roblox/globaltype/BallSpawnerComponent.placeBallOneUnitAboveFloor",
+			"killPersonalBallUsingDisc": "@roblox/globaltype/BallSpawnerComponent.killPersonalBallUsingDisc",
+			"killPersonalBall": "@roblox/globaltype/BallSpawnerComponent.killPersonalBall",
+			"killBall": "@roblox/globaltype/BallSpawnerComponent.killBall",
+			"gravitateBall": "@roblox/globaltype/BallSpawnerComponent.gravitateBall",
+			"getSpawnedBall": "@roblox/globaltype/BallSpawnerComponent.getSpawnedBall",
+			"getForwardVectorLuau": "@roblox/globaltype/BallSpawnerComponent.getForwardVectorLuau",
+			"discWasHit": "@roblox/globaltype/BallSpawnerComponent.discWasHit",
+			"destroyBall": "@roblox/globaltype/BallSpawnerComponent.destroyBall",
+			"beginListeningForBallGrounded": "@roblox/globaltype/BallSpawnerComponent.beginListeningForBallGrounded"
+		}
+	},
+	"@roblox/globaltype/BallSpawnerComponent.disc":
+	{
+		"documentation": "Magic Documentation for Disc property on BallSpawnerComponent"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.stopListeningForBallGrounded":
+	{
+		"documentation": "Stop Listening for Ball Grounded",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.stopListeningForBallGrounded/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnSinglePersonalBall":
+	{
+		"documentation": "Spawn a ball for a player that only they can interact with",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			},
+			{
+				"name": "PlayerIndex",
+				"documentation": "@roblox/globaltype/BallSpawnerComponent.spawnSinglePersonalBall/param/1"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnSinglePersonalBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnSinglePersonalBall/param/1":
+	{
+		"documentation": "The Target Player Index"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall":
+	{
+		"documentation": "Spawn a ball for a player that only they can interact with",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			},
+			{
+				"name": "PlayerIndex",
+				"documentation": "@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/1"
+			},
+			{
+				"name": "bShouldKillOtherPersonalBalls",
+				"documentation": "@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/2"
+			},
+			{
+				"name": "bCanSpawnMany",
+				"documentation": "@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/3"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/1":
+	{
+		"documentation": "The Target Player Index"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/2":
+	{
+		"documentation": "if we should automatically remove all other personal balls for this player. defaulted to true"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnPersonalBall/param/3":
+	{
+		"documentation": "if we should be able to spawn many balls from one spawner or remove the old ball when spawning a new ball. defaulted to false"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBallWithParameters":
+	{
+		"documentation": "Spawn Ball with Parameters",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBallWithParameters/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBallTest":
+	{
+		"documentation": "Spawn Ball Test",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBallTest/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBall":
+	{
+		"documentation": "Spawn Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.spawnBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.smoothResetBall":
+	{
+		"documentation": "Smooth Reset Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.smoothResetBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.resetBallTo":
+	{
+		"documentation": "Reset Ball To",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.resetBallTo/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.resetBall":
+	{
+		"documentation": "Reset Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.resetBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.placeBallOnFloor":
+	{
+		"documentation": "Place Ball on Floor",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.placeBallOnFloor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.placeBallOneUnitAboveFloor":
+	{
+		"documentation": "Place Ball One Unit Above Floor",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.placeBallOneUnitAboveFloor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killPersonalBallUsingDisc":
+	{
+		"documentation": "Kill Personal Ball Using Disc",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killPersonalBallUsingDisc/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killPersonalBall":
+	{
+		"documentation": "Kill Personal Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killPersonalBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killBall":
+	{
+		"documentation": "Kill Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.killBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.gravitateBall":
+	{
+		"documentation": "Gravitate Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.gravitateBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.getSpawnedBall":
+	{
+		"documentation": "Get Spawned Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.getSpawnedBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.getForwardVectorLuau":
+	{
+		"documentation": "Get Forward Vector Luau",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.getForwardVectorLuau/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.discWasHit":
+	{
+		"documentation": "Disc Was Hit",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.discWasHit/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.destroyBall":
+	{
+		"documentation": "Destroy Ball",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.destroyBall/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnerComponent.beginListeningForBallGrounded":
+	{
+		"documentation": "Begin Listening for Ball Grounded",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BallSpawnerComponent.beginListeningForBallGrounded/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BasicButtonComponent":
+	{
+		"documentation": "Basic Button Component",
+		"keys":
+		{
+			"luaEnableButton": "@roblox/globaltype/BasicButtonComponent.luaEnableButton",
+			"luaDisableButton": "@roblox/globaltype/BasicButtonComponent.luaDisableButton"
+		}
+	},
+	"@roblox/globaltype/BasicButtonComponent.luaEnableButton":
+	{
+		"documentation": "Lua Enable Button",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BasicButtonComponent.luaEnableButton/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BasicButtonComponent.luaDisableButton":
+	{
+		"documentation": "Lua Disable Button",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/BasicButtonComponent.luaDisableButton/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent":
+	{
+		"documentation": "Data Table Component",
+		"keys":
+		{
+			"test3": "@roblox/globaltype/DataTableComponent.test3",
+			"test2": "@roblox/globaltype/DataTableComponent.test2",
+			"isInDataTransaction": "@roblox/globaltype/DataTableComponent.isInDataTransaction",
+			"setSharedStyles": "@roblox/globaltype/DataTableComponent.setSharedStyles",
+			"setRowGaps": "@roblox/globaltype/DataTableComponent.setRowGaps",
+			"setLayoutStyle": "@roblox/globaltype/DataTableComponent.setLayoutStyle",
+			"setColumnGaps": "@roblox/globaltype/DataTableComponent.setColumnGaps",
+			"setCellTextColor": "@roblox/globaltype/DataTableComponent.setCellTextColor",
+			"setCellText": "@roblox/globaltype/DataTableComponent.setCellText",
+			"setCellBackgroundColor": "@roblox/globaltype/DataTableComponent.setCellBackgroundColor",
+			"getIndex": "@roblox/globaltype/DataTableComponent.getIndex",
+			"endDataTransaction": "@roblox/globaltype/DataTableComponent.endDataTransaction",
+			"clearCellTextColor": "@roblox/globaltype/DataTableComponent.clearCellTextColor",
+			"clearCellBackgroundColor": "@roblox/globaltype/DataTableComponent.clearCellBackgroundColor",
+			"beginDataTransaction": "@roblox/globaltype/DataTableComponent.beginDataTransaction"
+		}
+	},
+	"@roblox/globaltype/DataTableComponent.setSharedStyles":
+	{
+		"documentation": "Set Shared Styles",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setSharedStyles/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setRowGaps":
+	{
+		"documentation": "Set Row Gaps",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setRowGaps/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setLayoutStyle":
+	{
+		"documentation": "Set Layout Style",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setLayoutStyle/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setColumnGaps":
+	{
+		"documentation": "Set Column Gaps",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setColumnGaps/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setCellTextColor":
+	{
+		"documentation": "Set Cell Text Color",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setCellTextColor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setCellText":
+	{
+		"documentation": "Set Cell Text",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setCellText/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.setCellBackgroundColor":
+	{
+		"documentation": "Set Cell Background Color",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.setCellBackgroundColor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.getIndex":
+	{
+		"documentation": "Get Index",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.getIndex/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.endDataTransaction":
+	{
+		"documentation": "End Data Transaction",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.endDataTransaction/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.clearCellTextColor":
+	{
+		"documentation": "Clear Cell Text Color",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.clearCellTextColor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.clearCellBackgroundColor":
+	{
+		"documentation": "Clear Cell Background Color",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.clearCellBackgroundColor/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableComponent.beginDataTransaction":
+	{
+		"documentation": "Begin Data Transaction",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableComponent.beginDataTransaction/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableEntry":
+	{
+		"documentation": "Data Table Entry",
+		"keys":
+		{
+			"setText": "@roblox/globaltype/DataTableEntry.setText"
+		}
+	},
+	"@roblox/globaltype/DataTableEntry.setText":
+	{
+		"documentation": "Set Text",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableEntry.setText/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableWidget":
+	{
+		"documentation": "Data Table Widget",
+		"keys":
+		{
+			"setLayout": "@roblox/globaltype/DataTableWidget.setLayout",
+			"setCellText": "@roblox/globaltype/DataTableWidget.setCellText",
+			"isValidIndex": "@roblox/globaltype/DataTableWidget.isValidIndex",
+			"applyTextJustification": "@roblox/globaltype/DataTableWidget.applyTextJustification",
+			"applyCellStyleRange": "@roblox/globaltype/DataTableWidget.applyCellStyleRange"
+		}
+	},
+	"@roblox/globaltype/DataTableWidget.setLayout":
+	{
+		"documentation": "Set Layout",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableWidget.setLayout/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableWidget.setCellText":
+	{
+		"documentation": "Set Cell Text",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableWidget.setCellText/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableWidget.isValidIndex":
+	{
+		"documentation": "Is Valid Index",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableWidget.isValidIndex/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableWidget.applyTextJustification":
+	{
+		"documentation": "Apply Text Justification",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableWidget.applyTextJustification/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DataTableWidget.applyCellStyleRange":
+	{
+		"documentation": "Apply Cell Style Range",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DataTableWidget.applyCellStyleRange/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity":
+	{
+		"documentation": "Disc Entity",
+		"keys":
+		{
+			"unFreeze": "@roblox/globaltype/DiscEntity.unFreeze",
+			"setVisibilityOfDiscComponents": "@roblox/globaltype/DiscEntity.setVisibilityOfDiscComponents",
+			"setVelocity": "@roblox/globaltype/DiscEntity.setVelocity",
+			"setOwnerServer": "@roblox/globaltype/DiscEntity.setOwnerServer",
+			"setEnableHUDIndicator2": "@roblox/globaltype/DiscEntity.setEnableHUDIndicator2",
+			"setEnableHUDIndicator": "@roblox/globaltype/DiscEntity.setEnableHUDIndicator",
+			"setAngularVelocity": "@roblox/globaltype/DiscEntity.setAngularVelocity",
+			"server_SetVelocity": "@roblox/globaltype/DiscEntity.server_SetVelocity",
+			"getForwardVectorLuau": "@roblox/globaltype/DiscEntity.getForwardVectorLuau",
+			"getDiscVelocity": "@roblox/globaltype/DiscEntity.getDiscVelocity",
+			"freeze": "@roblox/globaltype/DiscEntity.freeze",
+			"addSpin": "@roblox/globaltype/DiscEntity.addSpin",
+			"addSmoothOffset": "@roblox/globaltype/DiscEntity.addSmoothOffset"
+		}
+	},
+	"@roblox/globaltype/DiscEntity.unFreeze":
+	{
+		"documentation": "Un Freeze",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.unFreeze/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setVisibilityOfDiscComponents":
+	{
+		"documentation": "Set Visibility Of Disc Components",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setVisibilityOfDiscComponents/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setVelocity":
+	{
+		"documentation": "Set Velocity",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setVelocity/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setOwnerServer":
+	{
+		"documentation": "Set Owner Server",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setOwnerServer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setEnableHUDIndicator2":
+	{
+		"documentation": "Set Enable HUDIndicator 2",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setEnableHUDIndicator2/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setEnableHUDIndicator":
+	{
+		"documentation": "Set Enable HUDIndicator",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setEnableHUDIndicator/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.setAngularVelocity":
+	{
+		"documentation": "Set Angular Velocity",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.setAngularVelocity/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.server_SetVelocity":
+	{
+		"documentation": "Server Set Velocity",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.server_SetVelocity/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.getForwardVectorLuau":
+	{
+		"documentation": "Get Forward Vector Luau",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.getForwardVectorLuau/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.getDiscVelocity":
+	{
+		"documentation": "Get Disc Velocity",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.getDiscVelocity/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.freeze":
+	{
+		"documentation": "Freeze",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.freeze/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.addSpin":
+	{
+		"documentation": "Add Spin",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.addSpin/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/DiscEntity.addSmoothOffset":
+	{
+		"documentation": "Add Smooth Offset",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/DiscEntity.addSmoothOffset/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/EventComponent":
+	{
+		"documentation": "Event Component",
+		"keys":
+		{
+			"triggerEventWithInt": "@roblox/globaltype/EventComponent.triggerEventWithInt",
+			"triggerEventWithData": "@roblox/globaltype/EventComponent.triggerEventWithData",
+			"getLocalPosition": "@roblox/globaltype/EventComponent.getLocalPosition",
+			"eventCompleteWithDiscArgument": "@roblox/globaltype/EventComponent.eventCompleteWithDiscArgument"
+		}
+	},
+	"@roblox/globaltype/EventComponent.triggerEventWithInt":
+	{
+		"documentation": "Trigger Event with Int",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/EventComponent.triggerEventWithInt/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/EventComponent.triggerEventWithData":
+	{
+		"documentation": "Trigger Event with Data",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/EventComponent.triggerEventWithData/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/EventComponent.getLocalPosition":
+	{
+		"documentation": "Get Local Position",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/EventComponent.getLocalPosition/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/EventComponent.eventCompleteWithDiscArgument":
+	{
+		"documentation": "Event Complete with Disc Argument",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/EventComponent.eventCompleteWithDiscArgument/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameStateManagerComponent":
+	{
+		"documentation": "Game State Manager Component",
+		"keys":
+		{
+			"updateGameState": "@roblox/globaltype/GameStateManagerComponent.updateGameState",
+			"skipGameStateTimer": "@roblox/globaltype/GameStateManagerComponent.skipGameStateTimer",
+			"callBallHitsStartTrigger": "@roblox/globaltype/GameStateManagerComponent.callBallHitsStartTrigger"
+		}
+	},
+	"@roblox/globaltype/GameStateManagerComponent.updateGameState":
+	{
+		"documentation": "Update Game State",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameStateManagerComponent.updateGameState/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameStateManagerComponent.skipGameStateTimer":
+	{
+		"documentation": "Skip Game State Timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameStateManagerComponent.skipGameStateTimer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameStateManagerComponent.callBallHitsStartTrigger":
+	{
+		"documentation": "Call Ball Hits Start Trigger",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameStateManagerComponent.callBallHitsStartTrigger/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent":
+	{
+		"documentation": "Game Time Component",
+		"keys":
+		{
+			"startTimerWithCountdown": "@roblox/globaltype/GameTimeComponent.startTimerWithCountdown",
+			"startTimer": "@roblox/globaltype/GameTimeComponent.startTimer",
+			"startCountdown": "@roblox/globaltype/GameTimeComponent.startCountdown",
+			"skipTimerToEnd": "@roblox/globaltype/GameTimeComponent.skipTimerToEnd",
+			"skipCountdown": "@roblox/globaltype/GameTimeComponent.skipCountdown",
+			"setRoundTime": "@roblox/globaltype/GameTimeComponent.setRoundTime",
+			"setClockBounce": "@roblox/globaltype/GameTimeComponent.setClockBounce",
+			"resetTimer": "@roblox/globaltype/GameTimeComponent.resetTimer",
+			"pauseTimer": "@roblox/globaltype/GameTimeComponent.pauseTimer",
+			"luaSetGameBegun": "@roblox/globaltype/GameTimeComponent.luaSetGameBegun",
+			"isCountdownRunning": "@roblox/globaltype/GameTimeComponent.isCountdownRunning",
+			"getMsInGameClock": "@roblox/globaltype/GameTimeComponent.getMsInGameClock",
+			"getGameTime": "@roblox/globaltype/GameTimeComponent.getGameTime",
+			"getGameSeconds": "@roblox/globaltype/GameTimeComponent.getGameSeconds",
+			"getGameMinutes": "@roblox/globaltype/GameTimeComponent.getGameMinutes",
+			"getCountdownSeconds": "@roblox/globaltype/GameTimeComponent.getCountdownSeconds",
+			"getCountdownMinutes": "@roblox/globaltype/GameTimeComponent.getCountdownMinutes"
+		}
+	},
+	"@roblox/globaltype/GameTimeComponent.startTimerWithCountdown":
+	{
+		"documentation": "Start Timer with Countdown",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.startTimerWithCountdown/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.startTimer":
+	{
+		"documentation": "Start Timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.startTimer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.startCountdown":
+	{
+		"documentation": "Start Countdown",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.startCountdown/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.skipTimerToEnd":
+	{
+		"documentation": "Skip Timer to End",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.skipTimerToEnd/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.skipCountdown":
+	{
+		"documentation": "Skip Countdown",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.skipCountdown/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.setRoundTime":
+	{
+		"documentation": "Set the max time of the timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			},
+			{
+				"name": "ms",
+				"documentation": "@roblox/globaltype/GameTimeComponent.setRoundTime/param/1"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.setRoundTime/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.setRoundTime/param/1":
+	{
+		"documentation": "The Ms of the max length of the timer"
+	},
+	"@roblox/globaltype/GameTimeComponent.setClockBounce":
+	{
+		"documentation": "Set Clock Bounce",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.setClockBounce/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.resetTimer":
+	{
+		"documentation": "Reset Timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.resetTimer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.pauseTimer":
+	{
+		"documentation": "Pause Timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.pauseTimer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.luaSetGameBegun":
+	{
+		"documentation": "Lua Set Game Begun",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.luaSetGameBegun/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.isCountdownRunning":
+	{
+		"documentation": "Is Countdown Running",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.isCountdownRunning/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getMsInGameClock":
+	{
+		"documentation": "Get Ms in Game Clock",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getMsInGameClock/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameTime":
+	{
+		"documentation": "Get Game Time",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameTime/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameSeconds":
+	{
+		"documentation": "Get Game Seconds",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameSeconds/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameMinutes":
+	{
+		"documentation": "Get Game Minutes",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getGameMinutes/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getCountdownSeconds":
+	{
+		"documentation": "Get Countdown Seconds",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getCountdownSeconds/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GameTimeComponent.getCountdownMinutes":
+	{
+		"documentation": "Get Countdown Minutes",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GameTimeComponent.getCountdownMinutes/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalComponent":
+	{
+		"documentation": "Goal Component",
+		"keys":
+		{
+		}
+	},
+	"@roblox/globaltype/GoalieTrainingComponent":
+	{
+		"documentation": "Goalie Training Component",
+		"keys":
+		{
+			"setMostSavesOnDifficulty": "@roblox/globaltype/GoalieTrainingComponent.setMostSavesOnDifficulty",
+			"setDifficulty": "@roblox/globaltype/GoalieTrainingComponent.setDifficulty",
+			"playerHasJoined": "@roblox/globaltype/GoalieTrainingComponent.playerHasJoined",
+			"luaEnable": "@roblox/globaltype/GoalieTrainingComponent.luaEnable",
+			"luaDisable": "@roblox/globaltype/GoalieTrainingComponent.luaDisable",
+			"endBecausePlayerLeft": "@roblox/globaltype/GoalieTrainingComponent.endBecausePlayerLeft"
+		}
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.setMostSavesOnDifficulty":
+	{
+		"documentation": "Set Most Saves on Difficulty",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.setMostSavesOnDifficulty/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.setDifficulty":
+	{
+		"documentation": "Set Difficulty",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.setDifficulty/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.playerHasJoined":
+	{
+		"documentation": "Player Has Joined",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.playerHasJoined/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.luaEnable":
+	{
+		"documentation": "Lua Enable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.luaEnable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.luaDisable":
+	{
+		"documentation": "Lua Disable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.luaDisable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.endBecausePlayerLeft":
+	{
+		"documentation": "End Because Player Left",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GoalieTrainingComponent.endBecausePlayerLeft/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfCupComponent":
+	{
+		"documentation": "Golf Cup Component",
+		"keys":
+		{
+			"self": "@roblox/globaltype/GolfCupComponent.self",
+			"setOutlineVisibility": "@roblox/globaltype/GolfCupComponent.setOutlineVisibility",
+			"setEnableHUDIndicator": "@roblox/globaltype/GolfCupComponent.setEnableHUDIndicator",
+			"setEnableArrowIndicator": "@roblox/globaltype/GolfCupComponent.setEnableArrowIndicator",
+			"setCupVisibility": "@roblox/globaltype/GolfCupComponent.setCupVisibility",
+			"ballInCup": "@roblox/globaltype/GolfCupComponent.ballInCup"
+		}
+	},
+	"@roblox/globaltype/GolfCupComponent.setOutlineVisibility":
+	{
+		"documentation": "Set Outline Visibility",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfCupComponent.setOutlineVisibility/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfCupComponent.setEnableHUDIndicator":
+	{
+		"documentation": "Set Enable HUDIndicator",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfCupComponent.setEnableHUDIndicator/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfCupComponent.setEnableArrowIndicator":
+	{
+		"documentation": "Set Enable Arrow Indicator",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfCupComponent.setEnableArrowIndicator/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfCupComponent.setCupVisibility":
+	{
+		"documentation": "Set Cup Visibility",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfCupComponent.setCupVisibility/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfCupComponent.ballInCup":
+	{
+		"documentation": "Ball in Cup",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfCupComponent.ballInCup/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfTee":
+	{
+		"documentation": "Golf Tee",
+		"keys":
+		{
+			"setEnableArrowIndicator": "@roblox/globaltype/GolfTee.setEnableArrowIndicator"
+		}
+	},
+	"@roblox/globaltype/GolfTee.setEnableArrowIndicator":
+	{
+		"documentation": "Set Enable Arrow Indicator",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfTee.setEnableArrowIndicator/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent":
+	{
+		"documentation": "Physical Component",
+		"keys":
+		{
+			"showLuaClientside": "@roblox/globaltype/PhysicalComponent.showLuaClientside",
+			"showLua": "@roblox/globaltype/PhysicalComponent.showLua",
+			"setTriggerCollision": "@roblox/globaltype/PhysicalComponent.setTriggerCollision",
+			"setDefaultCollision": "@roblox/globaltype/PhysicalComponent.setDefaultCollision",
+			"hideLuaClientside": "@roblox/globaltype/PhysicalComponent.hideLuaClientside",
+			"hideLua": "@roblox/globaltype/PhysicalComponent.hideLua",
+			"getLocalPosition": "@roblox/globaltype/PhysicalComponent.getLocalPosition",
+			"disableCollisionLua": "@roblox/globaltype/PhysicalComponent.disableCollisionLua"
+		}
+	},
+	"@roblox/globaltype/PhysicalComponent.showLuaClientside":
+	{
+		"documentation": "Show Lua Clientside",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.showLuaClientside/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.showLua":
+	{
+		"documentation": "Tooltips",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.showLua/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.setTriggerCollision":
+	{
+		"documentation": "Set Trigger Collision",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.setTriggerCollision/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.setDefaultCollision":
+	{
+		"documentation": "Set Default Collision",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.setDefaultCollision/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.hideLuaClientside":
+	{
+		"documentation": "Hide Lua Clientside",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.hideLuaClientside/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.hideLua":
+	{
+		"documentation": "Hide Lua",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.hideLua/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.getLocalPosition":
+	{
+		"documentation": "Get Local Position",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.getLocalPosition/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/PhysicalComponent.disableCollisionLua":
+	{
+		"documentation": "Disable Collision Lua",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/PhysicalComponent.disableCollisionLua/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/Quests":
+	{
+		"documentation": "Sandbox Stats Luau API",
+		"keys":
+		{
+			"eventNumber": "@roblox/globaltype/Quests.eventNumber",
+			"event": "@roblox/globaltype/Quests.event"
+		}
+	},
+	"@roblox/global/Quests":
+	{
+		"documentation": "Sandbox Stats Luau API",
+		"keys":
+		{
+			"eventNumber": "@roblox/global/Quests.eventNumber",
+			"event": "@roblox/global/Quests.event"
+		}
+	},
+	"@roblox/global/Quests.eventNumber":
+	{
+		"documentation": "Event Number",
+		"params": []
+	},
+	"@roblox/global/Quests.event":
+	{
+		"documentation": "Event",
+		"params": []
+	},
+	"@roblox/globaltype/ScoreComponent":
+	{
+		"documentation": "Score Component",
+		"keys":
+		{
+			"setTeamPoints": "@roblox/globaltype/ScoreComponent.setTeamPoints",
+			"resetScore": "@roblox/globaltype/ScoreComponent.resetScore",
+			"redTest": "@roblox/globaltype/ScoreComponent.redTest",
+			"incrementScoresTest": "@roblox/globaltype/ScoreComponent.incrementScoresTest",
+			"incrementScoreRed": "@roblox/globaltype/ScoreComponent.incrementScoreRed",
+			"incrementScoreBlue": "@roblox/globaltype/ScoreComponent.incrementScoreBlue",
+			"incrementScore": "@roblox/globaltype/ScoreComponent.incrementScore",
+			"getTeamPoints": "@roblox/globaltype/ScoreComponent.getTeamPoints",
+			"decrementScoreRed": "@roblox/globaltype/ScoreComponent.decrementScoreRed",
+			"decrementScoreBlue": "@roblox/globaltype/ScoreComponent.decrementScoreBlue",
+			"blueTest": "@roblox/globaltype/ScoreComponent.blueTest"
+		}
+	},
+	"@roblox/globaltype/ScoreComponent.setTeamPoints":
+	{
+		"documentation": "Set Team Points",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.setTeamPoints/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.resetScore":
+	{
+		"documentation": "Reset Score",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.resetScore/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.redTest":
+	{
+		"documentation": "Red Test",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.redTest/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoresTest":
+	{
+		"documentation": "Blueprint functions",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoresTest/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoreRed":
+	{
+		"documentation": "Increment Score Red",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoreRed/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoreBlue":
+	{
+		"documentation": "Increment Score Blue",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScoreBlue/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScore":
+	{
+		"documentation": "Blueprint functions",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.incrementScore/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.getTeamPoints":
+	{
+		"documentation": "Blue print callable functions",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.getTeamPoints/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.decrementScoreRed":
+	{
+		"documentation": "Decrement Score Red",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.decrementScoreRed/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.decrementScoreBlue":
+	{
+		"documentation": "Decrement Score Blue",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.decrementScoreBlue/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ScoreComponent.blueTest":
+	{
+		"documentation": "Blue Test",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ScoreComponent.blueTest/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent":
+	{
+		"documentation": "Shooting Training Component",
+		"keys":
+		{
+			"setMostGoalsOnDifficulty": "@roblox/globaltype/ShootingTrainingComponent.setMostGoalsOnDifficulty",
+			"setDifficulty": "@roblox/globaltype/ShootingTrainingComponent.setDifficulty",
+			"playerHasJoined": "@roblox/globaltype/ShootingTrainingComponent.playerHasJoined",
+			"luaEnable": "@roblox/globaltype/ShootingTrainingComponent.luaEnable",
+			"luaDisable": "@roblox/globaltype/ShootingTrainingComponent.luaDisable",
+			"getRelevantPawn": "@roblox/globaltype/ShootingTrainingComponent.getRelevantPawn",
+			"endBecausePlayerLeft": "@roblox/globaltype/ShootingTrainingComponent.endBecausePlayerLeft"
+		}
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.setMostGoalsOnDifficulty":
+	{
+		"documentation": "Set Most Goals on Difficulty",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.setMostGoalsOnDifficulty/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.setDifficulty":
+	{
+		"documentation": "Set Difficulty",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.setDifficulty/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.playerHasJoined":
+	{
+		"documentation": "Player Has Joined",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.playerHasJoined/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.luaEnable":
+	{
+		"documentation": "Lua Enable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.luaEnable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.luaDisable":
+	{
+		"documentation": "Lua Disable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.luaDisable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.getRelevantPawn":
+	{
+		"documentation": "Get Relevant Pawn",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.getRelevantPawn/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.endBecausePlayerLeft":
+	{
+		"documentation": "End Because Player Left",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ShootingTrainingComponent.endBecausePlayerLeft/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/SpectatorCamera":
+	{
+		"documentation": "Spectator Camera",
+		"keys":
+		{
+			"cameraPosition": "@roblox/globaltype/SpectatorCamera.cameraPosition",
+			"fieldOfView": "@roblox/globaltype/SpectatorCamera.fieldOfView",
+			"followedCamera": "@roblox/globaltype/SpectatorCamera.followedCamera",
+			"isTransitioning": "@roblox/globaltype/SpectatorCamera.isTransitioning",
+			"isFollowed": "@roblox/globaltype/SpectatorCamera.isFollowed",
+			"followCamera": "@roblox/globaltype/SpectatorCamera.followCamera"
+		}
+	},
+	"@roblox/globaltype/SpectatorCamera.cameraPosition":
+	{
+		"documentation": "Targets for Position, Rotation, and FOV"
+	},
+	"@roblox/globaltype/SpectatorCamera.isTransitioning":
+	{
+		"documentation": "Is Transitioning",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/SpectatorCamera.isTransitioning/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/SpectatorCamera.isFollowed":
+	{
+		"documentation": "Is Followed",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/SpectatorCamera.isFollowed/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/SpectatorCamera.followCamera":
+	{
+		"documentation": "Follow Camera",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/SpectatorCamera.followCamera/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TeamChangeComponent":
+	{
+		"documentation": "Team Change Component",
+		"keys":
+		{
+			"teamSize": "@roblox/globaltype/TeamChangeComponent.teamSize",
+			"teamMaxSize": "@roblox/globaltype/TeamChangeComponent.teamMaxSize",
+			"getTeamSize": "@roblox/globaltype/TeamChangeComponent.getTeamSize"
+		}
+	},
+	"@roblox/globaltype/TeamChangeComponent.getTeamSize":
+	{
+		"documentation": "Get Team Size",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TeamChangeComponent.getTeamSize/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TicketManager":
+	{
+		"documentation": "Ticket Manager",
+		"keys":
+		{
+			"updateTicketSettings": "@roblox/globaltype/TicketManager.updateTicketSettings"
+		}
+	},
+	"@roblox/globaltype/TicketManager.updateTicketSettings":
+	{
+		"documentation": "Update Ticket Settings",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TicketManager.updateTicketSettings/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TicketManagerSpawnerComponent":
+	{
+		"documentation": "Ticket Manager Spawner Component",
+		"keys":
+		{
+			"killTicketManager": "@roblox/globaltype/TicketManagerSpawnerComponent.killTicketManager",
+			"getSpawnedTicketManager": "@roblox/globaltype/TicketManagerSpawnerComponent.getSpawnedTicketManager"
+		}
+	},
+	"@roblox/globaltype/TicketManagerSpawnerComponent.killTicketManager":
+	{
+		"documentation": "Kill Ticket Manager",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TicketManagerSpawnerComponent.killTicketManager/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TicketManagerSpawnerComponent.getSpawnedTicketManager":
+	{
+		"documentation": "Get Spawned Ticket Manager",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TicketManagerSpawnerComponent.getSpawnedTicketManager/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TimerComponent":
+	{
+		"documentation": "Timer Component",
+		"keys":
+		{
+			"stopAndResetTimer": "@roblox/globaltype/TimerComponent.stopAndResetTimer",
+			"startCountUpFromZero": "@roblox/globaltype/TimerComponent.startCountUpFromZero",
+			"start": "@roblox/globaltype/TimerComponent.start"
+		}
+	},
+	"@roblox/globaltype/TimerComponent.stopAndResetTimer":
+	{
+		"documentation": "Stop and Reset Timer",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TimerComponent.stopAndResetTimer/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TimerComponent.startCountUpFromZero":
+	{
+		"documentation": "Start Count Up from Zero",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TimerComponent.startCountUpFromZero/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/TimerComponent.start":
+	{
+		"documentation": "Start",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/TimerComponent.start/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ToggleableComponent":
+	{
+		"documentation": "Toggleable Component",
+		"keys":
+		{
+			"isEnabled": "@roblox/globaltype/ToggleableComponent.isEnabled",
+			"luaEnable": "@roblox/globaltype/ToggleableComponent.luaEnable",
+			"luaDisable": "@roblox/globaltype/ToggleableComponent.luaDisable"
+		}
+	},
+	"@roblox/globaltype/ToggleableComponent.luaEnable":
+	{
+		"documentation": "Lua Enable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ToggleableComponent.luaEnable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/ToggleableComponent.luaDisable":
+	{
+		"documentation": "Lua Disable",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/ToggleableComponent.luaDisable/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/VRPawn":
+	{
+		"documentation": "VRPawn",
+		"keys":
+		{
+			"getTeamIndexByID": "@roblox/globaltype/VRPawn.getTeamIndexByID",
+			"getPlayerName": "@roblox/globaltype/VRPawn.getPlayerName",
+			"getPlayerByID": "@roblox/globaltype/VRPawn.getPlayerByID",
+			"getLocalPlayerIndex": "@roblox/globaltype/VRPawn.getLocalPlayerIndex"
+		}
+	},
+	"@roblox/global/VRPawn":
+	{
+		"documentation": "VRPawn",
+		"keys":
+		{
+			"getTeamIndexByID": "@roblox/global/VRPawn.getTeamIndexByID",
+			"getPlayerName": "@roblox/global/VRPawn.getPlayerName",
+			"getPlayerByID": "@roblox/global/VRPawn.getPlayerByID",
+			"getLocalPlayerIndex": "@roblox/global/VRPawn.getLocalPlayerIndex"
+		}
+	},
+	"@roblox/global/VRPawn.getTeamIndexByID":
+	{
+		"documentation": "Get Team Index by ID",
+		"params": []
+	},
+	"@roblox/global/VRPawn.getPlayerName":
+	{
+		"documentation": "Get Player Name",
+		"params": []
+	},
+	"@roblox/global/VRPawn.getPlayerByID":
+	{
+		"documentation": "Get Player by ID",
+		"params": []
+	},
+	"@roblox/global/VRPawn.getLocalPlayerIndex":
+	{
+		"documentation": "Get Local Player Index",
+		"params": []
+	},
+	"@roblox/globaltype/SpeakerComponent":
+	{
+		"documentation": "BP Speaker LE",
+		"keys":
+		{
+			"playSound": "@roblox/globaltype/SpeakerComponent.playSound"
+		}
+	},
+	"@roblox/globaltype/SpeakerComponent.playSound":
+	{
+		"documentation": "Play Sound",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/SpeakerComponent.playSound/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/SlidingPlatformComponent":
+	{
+		"documentation": "BP Sliding Platform",
+		"keys":
+		{
+			"setIsBlack": "@roblox/globaltype/SlidingPlatformComponent.setIsBlack"
+		}
+	},
+	"@roblox/globaltype/SlidingPlatformComponent.setIsBlack":
+	{
+		"documentation": "Set Is Black",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/SlidingPlatformComponent.setIsBlack/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/FloorPanelBComponent":
+	{
+		"documentation": "BP Floor Panel B LE",
+		"keys":
+		{
+			"resetPanel": "@roblox/globaltype/FloorPanelBComponent.resetPanel"
+		}
+	},
+	"@roblox/globaltype/FloorPanelBComponent.resetPanel":
+	{
+		"documentation": "Reset Panel",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/FloorPanelBComponent.resetPanel/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/GolfTeeComponent":
+	{
+		"documentation": "BP Golf Tee",
+		"keys":
+		{
+			"holeInfo": "@roblox/globaltype/GolfTeeComponent.holeInfo",
+			"setEnableArrow": "@roblox/globaltype/GolfTeeComponent.setEnableArrow"
+		}
+	},
+	"@roblox/globaltype/GolfTeeComponent.setEnableArrow":
+	{
+		"documentation": "Set Enable Arrow",
+		"params": [
+			{
+				"name": "self",
+				"documentation": "placeholder"
+			}
+		]
+	},
+	"@roblox/globaltype/GolfTeeComponent.setEnableArrow/param/0":
+	{
+		"documentation": "placeholder"
+	},
+	"@roblox/globaltype/BallSpawnParameters":
+	{
+		"documentation": "Ball Spawn Parameters",
+		"keys":
+		{
+			"isPersonalBall": "@roblox/globaltype/BallSpawnParameters.isPersonalBall",
+			"targetPlayerIndex": "@roblox/globaltype/BallSpawnParameters.targetPlayerIndex",
+			"position": "@roblox/globaltype/BallSpawnParameters.position",
+			"type": "@roblox/globaltype/BallSpawnParameters.type",
+			"new": "@roblox/globaltype/BallSpawnParameters.new"
+		}
+	},
+	"@roblox/global/BallSpawnParameters":
+	{
+		"documentation": "Ball Spawn Parameters",
+		"keys":
+		{
+			"new": "@roblox/global/BallSpawnParameters.new"
+		}
+	},
+	"@roblox/globaltype/BallSpawnParameters.type":
+	{
+		"documentation": "The type of the ball to spawn, If blank it will use the default"
+	},
+	"@roblox/global/BallSpawnParameters.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	},
+	"@roblox/globaltype/GoalInfo":
+	{
+		"documentation": "Goal Info",
+		"keys":
+		{
+			"scoringTeam": "@roblox/globaltype/GoalInfo.scoringTeam",
+			"velocity": "@roblox/globaltype/GoalInfo.velocity",
+			"distance": "@roblox/globaltype/GoalInfo.distance",
+			"goalPosition": "@roblox/globaltype/GoalInfo.goalPosition",
+			"playerScored": "@roblox/globaltype/GoalInfo.playerScored",
+			"goalPoints": "@roblox/globaltype/GoalInfo.goalPoints",
+			"bounces": "@roblox/globaltype/GoalInfo.bounces",
+			"passes": "@roblox/globaltype/GoalInfo.passes",
+			"playerScoredTeam": "@roblox/globaltype/GoalInfo.playerScoredTeam",
+			"timestamp": "@roblox/globaltype/GoalInfo.timestamp",
+			"new": "@roblox/globaltype/GoalInfo.new"
+		}
+	},
+	"@roblox/global/GoalInfo":
+	{
+		"documentation": "Goal Info",
+		"keys":
+		{
+			"new": "@roblox/global/GoalInfo.new"
+		}
+	},
+	"@roblox/global/GoalInfo.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	},
+	"@roblox/globaltype/CellStyle":
+	{
+		"documentation": "Cell Style",
+		"keys":
+		{
+			"backgroundColor": "@roblox/globaltype/CellStyle.backgroundColor",
+			"textColor": "@roblox/globaltype/CellStyle.textColor",
+			"defaultText": "@roblox/globaltype/CellStyle.defaultText",
+			"textJustification": "@roblox/globaltype/CellStyle.textJustification",
+			"new": "@roblox/globaltype/CellStyle.new"
+		}
+	},
+	"@roblox/global/CellStyle":
+	{
+		"documentation": "Cell Style",
+		"keys":
+		{
+			"new": "@roblox/global/CellStyle.new"
+		}
+	},
+	"@roblox/global/CellStyle.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	},
+	"@roblox/globaltype/StyleOverRange":
+	{
+		"documentation": "Style Over Range",
+		"keys":
+		{
+			"style": "@roblox/globaltype/StyleOverRange.style",
+			"startRow": "@roblox/globaltype/StyleOverRange.startRow",
+			"startCol": "@roblox/globaltype/StyleOverRange.startCol",
+			"endRow": "@roblox/globaltype/StyleOverRange.endRow",
+			"endCol": "@roblox/globaltype/StyleOverRange.endCol",
+			"new": "@roblox/globaltype/StyleOverRange.new"
+		}
+	},
+	"@roblox/global/StyleOverRange":
+	{
+		"documentation": "Style Over Range",
+		"keys":
+		{
+			"new": "@roblox/global/StyleOverRange.new"
+		}
+	},
+	"@roblox/global/StyleOverRange.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	},
+	"@roblox/globaltype/LayoutGap":
+	{
+		"documentation": "Layout Gap",
+		"keys":
+		{
+			"targetIndex": "@roblox/globaltype/LayoutGap.targetIndex",
+			"gap": "@roblox/globaltype/LayoutGap.gap",
+			"new": "@roblox/globaltype/LayoutGap.new"
+		}
+	},
+	"@roblox/global/LayoutGap":
+	{
+		"documentation": "Layout Gap",
+		"keys":
+		{
+			"new": "@roblox/global/LayoutGap.new"
+		}
+	},
+	"@roblox/global/LayoutGap.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	},
+	"@roblox/globaltype/LayoutSettings":
+	{
+		"documentation": "Layout Settings",
+		"keys":
+		{
+			"numColumns": "@roblox/globaltype/LayoutSettings.numColumns",
+			"numRows": "@roblox/globaltype/LayoutSettings.numRows",
+			"columnFill": "@roblox/globaltype/LayoutSettings.columnFill",
+			"defaultColumnFill": "@roblox/globaltype/LayoutSettings.defaultColumnFill",
+			"rowFill": "@roblox/globaltype/LayoutSettings.rowFill",
+			"defaultRowFill": "@roblox/globaltype/LayoutSettings.defaultRowFill",
+			"columnWidthOverride": "@roblox/globaltype/LayoutSettings.columnWidthOverride",
+			"rowHeightOverride": "@roblox/globaltype/LayoutSettings.rowHeightOverride",
+			"columnGaps": "@roblox/globaltype/LayoutSettings.columnGaps",
+			"rowGaps": "@roblox/globaltype/LayoutSettings.rowGaps",
+			"new": "@roblox/globaltype/LayoutSettings.new"
+		}
+	},
+	"@roblox/global/LayoutSettings":
+	{
+		"documentation": "Layout Settings",
+		"keys":
+		{
+			"new": "@roblox/global/LayoutSettings.new"
+		}
+	},
+	"@roblox/global/LayoutSettings.new":
+	{
+		"documentation": "Constructor",
+		"params": []
+	}
+}

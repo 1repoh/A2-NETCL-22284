@@ -1,0 +1,896 @@
+{
+  "value": {
+    "Scripts": {
+      "live_vollyball_centerSpawner.luau": "-- Placeholder --\r\n  \r\nfunction Invoke_SpawnDisc() : () end\r\nfunction BeginPlay()\r\n    Invoke_SpawnDisc();\r\nend",
+      "live_vollyball_goalHandler.luau": "-- Placeholder --\r\nfunction Invoke_OnScoredSimple() : () end;\r\nfunction Invoke_GoalEnable() : () end;\r\nfunction Invoke_DisableGoal() : () end;\r\n\r\nisEnabled = true\r\n\r\n\r\nfunction Delegate_OnScored()\r\n    Invoke_DisableGoal();\r\n    log(\"Scored\");\r\n    if isEnabled then \r\n        Invoke_OnScoredSimple();\r\n        isEnabled = false;\r\n    end\r\nend\r\n\r\n\r\nfunction Delegate_TurnGoalOn()\r\n    isEnabled = true;\r\n    Invoke_GoalEnable();\r\nend",
+      "live_local_coloring.luau": "-- Placeholder --\r\n\r\n\r\n\r\nfunction Invoke_SetGoalColor(color: LinearColor): () end\r\n\r\n\r\nfunction Delegate_SetRed() \r\n    Invoke_SetGoalColor(LinearColor(1.0,0.0,0.0,1.0))\r\nend\r\n\r\nfunction Delegate_SetBlue() \r\n    Invoke_SetGoalColor(LinearColor(0.0,1.0,0.0,1.0))\r\nend",
+      "live_scoreboard_test.luau": "-- Placeholder --\r\nfunction Invoke_SetTime(number: number): () end\r\n\r\nfunction Delegate_SetTime10Min()\r\n    Invoke_SetTime(10 * 60 * 1000)\r\nend",
+      "live_vollyball_BallSpawner.luau": "-- Placeholder --\r\nfunction Invoke_RespawnBall(): () end;\r\n\r\n\r\nfunction BeginPlay()\r\n    Invoke_RespawnBall();\r\nend",
+      "live_vollyball_Gamemode.luau": "-- Placeholder --\r\nfunction Invoke_SetTimer(number: number): () end;\r\nfunction Invoke_StartTimer(): () end;\r\n\r\n\r\nfunction Delegate_SetTime5Minutes()\r\n    Invoke_SetTimer(5 * 60 * 1000)\r\n    Invoke_StartTimer();\r\nend",
+      "live_vollyball_gamemodev2.luau": "-- Placeholder --\r\n\r\nfunction Invoke_DisableGoals(): () end;\r\nfunction Invoke_EnableGoals(): () end;\r\nfunction Invoke_BlueScored(): () end;\r\nfunction Invoke_RedScored(): () end;\r\n\r\n\r\nisEnabled = false;   \r\n\r\nfunction Delegate_EnableGamemode()\r\n    isEnabled = true;\r\nend\r\n\r\nfunction Delegate_OnBallInBlueGoal()\r\n    if not isEnabled then return end; \r\n    Invoke_DisableGoals();\r\n    isEnabled = false;   \r\n    Invoke_BlueScored();\r\nend\r\n\r\nfunction Delegate_OnBallInRedGoal()\r\n    if not isEnabled then return end; \r\n    Invoke_DisableGoals();\r\n    isEnabled = false;\r\n    Invoke_RedScored();\r\nend",
+      "live_vollyball_gamemodev3.luau": "-- Placeholder --\r\nfunction Invoke_IncrementBlue(): () end\r\nfunction Invoke_IncrementRed(): () end\r\nfunction Enable_Gamemode(): () end\r\nisEnabled = false;\r\n\r\nfunction Delegate_EnableGamemode()\r\n    isEnabled = true;\r\nend\r\n\r\nfunction Delegate_OnScoredOnBlueGoal()\r\n    if not isEnabled then return end;\r\n    Invoke_IncrementRed()\r\n    isEnabled = false;\r\nend\r\n\r\nfunction Delegate_OnScoredOnRedGoal()\r\n    if not isEnabled then return end;\r\n    Invoke_IncrementBlue()\r\n    isEnabled = false;\r\nend"
+    },
+    "Objects": [
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCylinderPurple",
+          "name": "PrimitiveCylinderPurple",
+          "position": [ 2450, -550, 2500 ],
+          "rotation": [ 0, 0, -90 ],
+          "scale": [ 0.06270793080329895, 0.06270793080329895, 0.6224750280380249 ],
+          "serverOnly": false,
+          "idx": "00000000-4E8E-0743-B81A-AD9353B3F861",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "WorldDynamicIgnoreAll"
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeYellow",
+          "name": "PrimitiveCubeYellow",
+          "position": [ 1600, -4550, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4846-0743-EBDF-C7A81F25F9AF",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCylinderYellow",
+          "name": "PrimitiveCylinderYellow",
+          "position": [ 1600, -4400, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-443A-8A3D-3C7B-1C8CAB579260",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveSphereYellow",
+          "name": "PrimitiveSphereYellow",
+          "position": [ 1600, -4250, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4332-519E-2DF3-F58582F94339",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveQuarterCylinderYellow",
+          "name": "PrimitiveQuarterCylinderYellow",
+          "position": [ 1600, -4100, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4C98-8ECD-8364-ABBE060365B9",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple",
+          "position": [ 1450, -4550, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-42A8-5425-2B99-28A357F911C7",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCylinderPurple",
+          "name": "PrimitiveCylinderPurple",
+          "position": [ 1450, -4400, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4CEC-334C-7ACC-63A5F7A2AA03",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveSpherePurple",
+          "name": "PrimitiveSpherePurple",
+          "position": [ 1450, -4250, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4F1B-3285-F2D6-79B9071B1FD9",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveQuarterCylinderPurple",
+          "name": "PrimitiveQuarterCylinderPurple",
+          "position": [ 1450, -4100, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-45B6-436E-FE6A-C488CFD633F6",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeBlue",
+          "name": "PrimitiveCubeBlue",
+          "position": [ 1300, -4550, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4046-CBF0-E54B-C3A9F6051690",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCylinderBlue",
+          "name": "PrimitiveCylinderBlue",
+          "position": [ 1300, -4400, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-42D4-BC4A-7227-D0A1692E931E",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveSphereBlue",
+          "name": "PrimitiveSphereBlue",
+          "position": [ 1300, -4250, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-43BA-4BAF-C2E3-0690BF94117D",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveQuarterCylinderBlue",
+          "name": "PrimitiveQuarterCylinderBlue",
+          "position": [ 1300, -4100, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4DB5-B6A4-EAD6-478E1AD09046",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "PrimitiveCubeForceField",
+          "position": [ 1150, -4550, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4BD2-75B1-BD81-ABBA4EBE217E",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCylinderForceField",
+          "name": "PrimitiveCylinderForceField",
+          "position": [ 1150, -4400, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4CC1-7FF6-984F-268FD8E69DF7",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveQuarterCylinderForceField",
+          "name": "PrimitiveQuarterCylinderForceField",
+          "position": [ 1150, -4100, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-47B5-C599-2817-1AB1B8D80442",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveSphereForceField",
+          "name": "PrimitiveSphereForceField",
+          "position": [ 1150, -4250, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-45C2-534B-8C0F-F2A9A70C2259",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "name": "PrimitiveCubeForceFieldYellow",
+          "position": [ 1150, -4700, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-42D0-0F04-52C4-09B4D631A964",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldA",
+          "name": "ForceFieldA",
+          "position": [ 1300, -4900, 3400 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.039999999105930328,
+          "serverOnly": false,
+          "idx": "00000000-4412-851D-4F5A-50BE942A2326",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldB",
+          "name": "ForceFieldB",
+          "position": [ 1650, -4700, 3400 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 0.075472533702850342,
+          "serverOnly": false,
+          "idx": "00000000-48D7-E298-7A1B-678F3C0E23C9",
+          "serverData": {
+            "default__isEnabled": true,
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldC",
+          "name": "ForceFieldC",
+          "position": [ 1300, -5150, 3400 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.039026211947202682,
+          "serverOnly": false,
+          "idx": "00000000-44D7-3099-D6CF-6CA20BE23107",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldD",
+          "name": "ForceFieldD",
+          "position": [ 1750, -4900, 3400 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.039999999105930328,
+          "serverOnly": false,
+          "idx": "00000000-4EF3-2BE0-4987-D18FBFE98E4C",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldE",
+          "name": "ForceFieldE",
+          "position": [ 1750, -5150, 3400 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.039999999105930328,
+          "serverOnly": false,
+          "idx": "00000000-4680-B38D-1FD5-32841FEAEF4A",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldF",
+          "name": "ForceFieldF",
+          "position": [ 2150, -4900, 3400 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.035016819834709167,
+          "serverOnly": false,
+          "idx": "00000000-4BAA-86A3-D927-F6B42DEFF92E",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "Scoreboard_OLD",
+          "name": "Scoreboard_OLD",
+          "position": [ 1750, -4100, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-448B-4076-3FBB-E9B93C6111C8",
+          "serverData": {
+            "default__arena": 0,
+            "default__roundTime": 300000
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BallSpawner",
+          "name": "BallSpawner",
+          "position": [ 1750, -4250, 3450 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4926-D1DE-0950-83ACFCA9BA80",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "teamChange",
+          "name": "teamChange",
+          "position": [ 1757.5064697265625, -4418.11767578125, 3481.801025390625 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": 0.43645006418228149,
+          "serverOnly": false,
+          "idx": "00000000-4B0B-A152-CDE9-149DBEB82CD5",
+          "serverData": {
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "GoalC",
+          "position": [ 1150, -3900, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.40000000596046448,
+          "serverOnly": false,
+          "idx": "00000000-4B34-F238-A960-84AFF0C65562",
+          "serverData": {
+            "default__goalShape": 0,
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "GoalC_Copy",
+          "position": [ 1450, -3900, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.40000000596046448,
+          "serverOnly": false,
+          "idx": "00000000-4022-65A1-F580-4187F029D0BB",
+          "serverData": {
+            "default__goalShape": 1,
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "GoalC_Copy_Copy",
+          "position": [ 1750, -3900, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.40000000596046448,
+          "serverOnly": false,
+          "idx": "00000000-4A03-80BF-002C-D18004215EA0",
+          "serverData": {
+            "default__goalShape": 2,
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "GoalC_Copy",
+          "position": [ 1300, -3900, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.40000000596046448,
+          "serverOnly": false,
+          "idx": "00000000-40C5-C20B-EEC3-458C8A69DAA7",
+          "serverData": {
+            "default__goalShape": 3,
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "GoalC_Copy_Copy",
+          "position": [ 1600, -3900, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.40000000596046448,
+          "serverOnly": false,
+          "idx": "00000000-4114-F508-E2DB-A18B558E25A6",
+          "serverData": {
+            "default__goalShape": 4,
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton",
+          "position": [ 1300, -4700, 3450 ],
+          "rotation": [ 90, 169.97502136230469, -10.024990081787109 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4514-B857-B4C6-98B912B21E72",
+          "serverData": {
+            "default__buttonText": "Press Me!"
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "Scoreboard",
+          "name": "Scoreboard",
+          "position": [ 1750, -4550, 3450 ],
+          "rotation": [ 0, 90, 0 ],
+          "scale": 0.15633095800876617,
+          "serverOnly": false,
+          "idx": "00000000-435C-5C32-8AD2-6488CB7B5843",
+          "serverData": {
+            "default__arena": 0,
+            "default__roundTime": 300000
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "All Objects"
+          }
+        }
+      }
+    ],
+    "Settings": {
+      "Name": "Arena_Classic_1"
+    }
+  }
+}

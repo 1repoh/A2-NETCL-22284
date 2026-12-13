@@ -1,0 +1,511 @@
+{
+  "value": {
+    "Objects": [
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "Start Game Button",
+          "position": [ 1617.6072998046875, -6957.439453125, -112.40673828125 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-41B1-8959-F175-CF93750BB064",
+          "serverData": {
+            "default__buttonText": "Start Game"
+          },
+          "components": [],
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-49A4-ABD4-B3A5-79A79DEDFC33": {
+                "networkRepeater": {
+                  "TriggerEvent": "OnPress"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple",
+          "position": [ 2005.0245361328125, -7050.86669921875, -272.06170654296875 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 25.61058235168457, 25.61058235168457, 1 ],
+          "serverOnly": false,
+          "idx": "00000000-4422-552A-F8B9-3684D897FD3B",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "Blue_Goal",
+          "position": [ 2004.6199951171875, -7625.8310546875, -102.35611724853516 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4197-65E9-4336-ACB20DFCEB6B",
+          "serverData": {
+            "default__goalShape": 0,
+            "default__isEnabled": false
+          },
+          "components": [
+            {
+              "script": "live_blue_goal_color_setter.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          ],
+          "outgoingConnections": {
+            "goal": {
+              "00000000-41A1-3540-FD54-37BEFE82F405": {
+                "score": {
+                  "IncrementScoreBlue": "OnGoal_Simple"
+                }
+              }
+            },
+            "live_blue_goal_color_setter.luau": {
+              "00000000-4197-65E9-4336-ACB20DFCEB6B": {
+                "goal": {
+                  "SetColor": "GoalColor"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "GoalC",
+          "name": "Red_Goal",
+          "position": [ 1981.0546875, -6360.91357421875, -104.03792572021484 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4B50-45EF-53D8-78834677C220",
+          "serverData": {
+            "default__goalShape": 0,
+            "default__isEnabled": false
+          },
+          "components": [
+            {
+              "script": "live_red_goal_color_setter.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          ],
+          "outgoingConnections": {
+            "goal": {
+              "00000000-41A1-3540-FD54-37BEFE82F405": {
+                "score": {
+                  "IncrementScoreRed": "OnGoal_Simple"
+                }
+              }
+            },
+            "live_red_goal_color_setter.luau": {
+              "00000000-4B50-45EF-53D8-78834677C220": {
+                "goal": {
+                  "SetColor": "GoalColor"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Roof",
+          "position": [ 2005.0245361328125, -7050.86669921875, 94.018081665039062 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 25.61058235168457, 25.61058235168457, 1 ],
+          "serverOnly": false,
+          "idx": "00000000-4370-EE96-C085-5C91CECBF9F7",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple",
+          "position": [ 1596.187744140625, -7007.0390625, -158.10040283203125 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 21.34736442565918, 7.1766161918640137 ],
+          "serverOnly": false,
+          "idx": "00000000-4356-7990-CA30-589F8D48391D",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple_Copy",
+          "position": [ 2403.23779296875, -7009.6474609375, -158.10040283203125 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 1, 21.34736442565918, 7.1766161918640137 ],
+          "serverOnly": false,
+          "idx": "00000000-4232-20ED-0574-2781AA591016",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple",
+          "position": [ 1991.1890869140625, -7676.4140625, -49.999996185302734 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 24.712669372558594, 1, 5.6773896217346191 ],
+          "serverOnly": false,
+          "idx": "00000000-4AB0-0F16-D31A-51B72885FC18",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "PrimitiveCubePurple_Copy",
+          "position": [ 1991.1890869140625, -6297.576171875, -49.999996185302734 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": [ 24.712669372558594, 1, 5.6773896217346191 ],
+          "serverOnly": false,
+          "idx": "00000000-40A1-960F-8659-0084ABA5EE68",
+          "serverData": {
+            "default__isVisible": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "Scoreboard",
+          "name": "Scoreboard",
+          "position": [ 1628.9642333984375, -6942.392578125, -18.218639373779297 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 0.3112868070602417,
+          "serverOnly": false,
+          "idx": "00000000-41A1-3540-FD54-37BEFE82F405",
+          "serverData": {
+            "default__roundTime": 300000,
+            "default__arena": 0
+          },
+          "components": [
+            {
+              "script": "live_small_gammeode_gammeode.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          ],
+          "outgoingConnections": {
+            "live_small_gammeode_gammeode.luau": {
+              "00000000-41A1-3540-FD54-37BEFE82F405": {
+                "gameTime": {
+                  "GameStartTimer": "GameStartTimer",
+                  "LuaSetRoundTime": "LuaSetTimerTime"
+                },
+                "score": {
+                  "ResetScore": "ResetScore"
+                }
+              },
+              "00000000-4B50-45EF-53D8-78834677C220": {
+                "goal": {
+                  "SetColor": "SetRedGoalColor"
+                },
+                "toggleable": {
+                  "Disable": "DisableGoals",
+                  "Enable": "EnableGoals"
+                }
+              },
+              "00000000-4197-65E9-4336-ACB20DFCEB6B": {
+                "goal": {
+                  "SetColor": "SetBlueGoalColor"
+                },
+                "toggleable": {
+                  "Disable": "DisableGoals",
+                  "Enable": "EnableGoals"
+                }
+              }
+            },
+            "gameTime": {
+              "00000000-41A1-3540-FD54-37BEFE82F405": {
+                "live_small_gammeode_gammeode.luau": {
+                  "OnTimerEnd": "TimerEnd"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BallSpawner",
+          "name": "BallSpawner",
+          "position": [ 1977.9593505859375, -6994.4951171875, -179.8043212890625 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-47D9-B249-AB51-D9BB95E7E8F8",
+          "serverData": {
+            "default__arena": 1
+          },
+          "components": [
+            {
+              "script": "ballSpawner.luau",
+              "serverOnly": true,
+              "props": {
+                "ballSpawnOnStart": {
+                  "key": "ballSpawnOnStart",
+                  "_value": true
+                }
+              }
+            }
+          ],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "NetworkRepeater",
+          "name": "Start GameRepeater",
+          "position": [ 1581.49755859375, -6961.47607421875, -119.70005035400391 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-49A4-ABD4-B3A5-79A79DEDFC33",
+          "serverData": {
+          },
+          "components": [],
+          "outgoingConnections": {
+            "networkRepeater": {
+              "00000000-41A1-3540-FD54-37BEFE82F405": {
+                "live_small_gammeode_gammeode.luau": {
+                  "OnStartButtonPressed": "OnEvent"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "Start Game Button_Copy",
+          "position": [ 1617.6072998046875, -7085.54443359375, -112.40673828125 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-480C-27A9-7DB4-79B109437D15",
+          "serverData": {
+            "default__buttonText": "Open Top"
+          },
+          "components": [],
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-4370-EE96-C085-5C91CECBF9F7": {
+                "physicalComponent": {
+                  "Show": "OnPress",
+                  "SetDefaultCollision": "OnPress"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "Start Game Button_Copy_Copy",
+          "position": [ 1617.6072998046875, -7116.93115234375, -112.40673828125 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4C26-B3A8-478A-15B9F9B1BB0E",
+          "serverData": {
+            "default__buttonText": "Close Top"
+          },
+          "components": [],
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-4370-EE96-C085-5C91CECBF9F7": {
+                "physicalComponent": {
+                  "Hide": "OnPress",
+                  "DisableCollision": "OnPress"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "Start Game Button_Copy_Copy",
+          "position": [ 1615.199462890625, -6246.96240234375, 122.62477874755859 ],
+          "rotation": [ 88.181526184082031, -92.290786743164062, 180 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-463C-3B06-3319-1587D14E4DC1",
+          "serverData": {
+            "default__buttonText": "Open Top"
+          },
+          "components": [],
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-4370-EE96-C085-5C91CECBF9F7": {
+                "physicalComponent": {
+                  "Hide": "OnPress",
+                  "DisableCollision": "OnPressName"
+                }
+              }
+            }
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      }
+    ],
+    "Settings": {
+      "Name": "Arena_Classic_1"
+    },
+    "Scripts": {
+      "Scripts/Gamemode/goal.luau": "Lots of",
+      "live_small_gammeode_gammeode.luau": "function Invoke_LuaSetTimerTime(number: number): () end\r\nfunction Invoke_GameStartTimer(): () end\r\nfunction Invoke_SetRedGoalColor(color: LinearColor): () end\r\nfunction Invoke_SetBlueGoalColor(color: LinearColor): () end\r\nfunction Invoke_EnableGoals(): () end\r\nfunction Invoke_DisableGoals(): () end\r\nfunction Invoke_ResetScore(): () end\r\n\r\nfunction Delegate_OnStartButtonPressed() \r\n    Invoke_ResetScore();\r\n    Invoke_LuaSetTimerTime(60 * 1000);\r\n    Invoke_GameStartTimer();\r\n    Invoke_EnableGoals();\r\nend\r\n\r\n\r\nfunction BeginPlay()\r\n    Invoke_DisableGoals();\r\n    redColor = LinearColor(1.0,0.0,0.0,1.0);\r\n    blueColor = LinearColor(0.0,0.0,1.0,1.0);\r\n    Invoke_ResetScore();\r\n\r\n    log(redColor);\r\n    log(blueColor);\r\n\r\n    Invoke_SetRedGoalColor(redColor);\r\n    Invoke_SetBlueGoalColor(blueColor);\r\nend\r\n\r\nfunction Delegate_OnTimerEnd()\r\n    Invoke_DisableGoals();\r\nend",
+      "live_red_goal_color_setter.luau": "-- Placeholder --\r\n\r\nfunction Invoke_GoalColor(color: LinearColor): () end\r\n\r\n\r\n\r\nfunction BeginPlay()\r\n    \r\n    redColor = LinearColor(1.0,0.0,0.0,1.0);\r\n    log(redColor)\r\n    Invoke_GoalColor(redColor)\r\nend",
+      "live_blue_goal_color_setter.luau": "-- Placeholder --\r\n\r\nfunction Invoke_GoalColor(color: LinearColor): () end\r\n\r\n\r\n\r\nfunction BeginPlay()\r\n    \r\n    blueColor = LinearColor(0.5,0.5,2.0,1.0);\r\n    log(blueColor)\r\n    Invoke_GoalColor(blueColor)\r\nend"
+    }
+  }
+}

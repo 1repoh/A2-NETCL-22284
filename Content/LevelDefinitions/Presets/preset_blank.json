@@ -1,0 +1,141 @@
+{
+  "value": {
+    "Scripts": {},
+    "Objects": [
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "ForceFieldF",
+          "name": "Force Field",
+          "position": [ 2000, -4000, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-8C40-4B96-9574-5547098AE3BA",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "LevelSwapper",
+          "name": "LevelSwapper",
+          "position": [ 6282.64111328125, -3672.40771484375, -494.89947509765625 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-F019-4F23-ABFE-72121D6CB175",
+          "serverData": {
+            "default__arena": "1",
+            "default__currentLevel": "_Geo_Layout_4",
+            "default__arenaWallsLoaded": "_Walls2",
+            "default__currentBubble": "_Bubble_Layout_1",
+            "default__currentTunnels": "_Tunnels2"
+          },
+          "components": [
+            {
+              "Script": "levelSwapper.luau",
+              "props": {
+              },
+              "serverOnly": false
+            }
+          ],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BallSpawner",
+          "name": "BallSpawner",
+          "position": [ 2220.1962890625, -4168.2373046875, 1314.4605712890625 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "CD6034D5-4DF9-98D2-44DB-068E84387BB1",
+          "serverData": {
+            "default__arena": 0
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BallSpawner",
+          "name": "BallSpawner",
+          "position": [ 2088.32958984375, -4091.065185546875, 1334.353759765625 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "1E91962D-434A-68AD-DF43-CA8087F4ACFE",
+          "serverData": {
+            "default__arena": 0
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BallSpawner",
+          "name": "BallSpawner_Copy",
+          "position": [ 1936.6832275390625, -4091.065185546875, 1334.353759765625 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4D15-84EF-4207-55A5AF3B6972",
+          "serverData": {
+            "default__arena": 0
+          },
+          "components": [],
+          "outgoingConnections": {
+          },
+          "references": [],
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      }
+    ],
+    "Settings": {
+      "Name": "Arena_Classic_1"
+    }
+  }
+}

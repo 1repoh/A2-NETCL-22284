@@ -1,0 +1,176 @@
+{
+	"latestState":
+	{
+		"luaBlueprintMigrationStates":
+		{
+			"none":
+			{
+				"latestVersion": 1
+			},
+			"a2Object":
+			{
+				"latestVersion": 1
+			},
+			"ballSpawner":
+			{
+				"latestVersion": 1
+			},
+			"basicButton":
+			{
+				"latestVersion": 1
+			},
+			"dataTable":
+			{
+				"latestVersion": 1
+			},
+			"driftballControlPanel":
+			{
+				"latestVersion": 1
+			},
+			"effectVolume":
+			{
+				"latestVersion": 1
+			},
+			"event":
+			{
+				"latestVersion": 1
+			},
+			"gamemodeLoader":
+			{
+				"latestVersion": 1
+			},
+			"gameStateManager":
+			{
+				"latestVersion": 1
+			},
+			"gameTime":
+			{
+				"latestVersion": 1
+			},
+			"goal":
+			{
+				"latestVersion": 1
+			},
+			"goalieTraining":
+			{
+				"latestVersion": 1
+			},
+			"golfCup":
+			{
+				"latestVersion": 1
+			},
+			"handhold":
+			{
+				"latestVersion": 1
+			},
+			"levelSwapper":
+			{
+				"latestVersion": 1
+			},
+			"netVarModifier":
+			{
+				"latestVersion": 1
+			},
+			"networkRepeater":
+			{
+				"latestVersion": 1
+			},
+			"passerSpawner":
+			{
+				"latestVersion": 1
+			},
+			"physical":
+			{
+				"latestVersion": 1
+			},
+			"progressionButton":
+			{
+				"latestVersion": 1
+			},
+			"progressionKiosk":
+			{
+				"latestVersion": 1
+			},
+			"redCoinTimedQuest":
+			{
+				"latestVersion": 3
+			},
+			"rockWallQuest":
+			{
+				"latestVersion": 2
+			},
+			"score":
+			{
+				"latestVersion": 1
+			},
+			"shootingTraining":
+			{
+				"latestVersion": 1
+			},
+			"teamBasedComponent":
+			{
+				"latestVersion": 1
+			},
+			"teamChange":
+			{
+				"latestVersion": 1
+			},
+			"questText":
+			{
+				"latestVersion": 1
+			},
+			"ticketManagerSpawner":
+			{
+				"latestVersion": 1
+			},
+			"timer":
+			{
+				"latestVersion": 1
+			},
+			"toggleable":
+			{
+				"latestVersion": 1
+			},
+			"trigger":
+			{
+				"latestVersion": 1
+			}
+		}
+	},
+	"currentMigrationVersion": 4,
+	"migrationChanges": [
+		{
+			"version": 0,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 1,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 2,
+			"blueprintNewVersions":
+			{
+				"redCoinTimedQuest": 2
+			}
+		},
+		{
+			"version": 3,
+			"blueprintNewVersions":
+			{
+				"redCoinTimedQuest": 3
+			}
+		},
+		{
+			"version": 4,
+			"blueprintNewVersions":
+			{
+				"rockWallQuest": 2
+			}
+		}
+	]
+}

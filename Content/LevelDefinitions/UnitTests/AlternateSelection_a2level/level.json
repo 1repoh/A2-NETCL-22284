@@ -1,0 +1,134 @@
+{
+  "value": {
+    "Objects": {
+      "00000000-37F2-4736-8363-4E5646F86130" : {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Selection_0",
+          "position": [ 2100, 400, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-37F2-4736-8363-4E5646F86130",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {
+          },
+          "references": {},
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-2578-4FA1-BD30-9006F524AA8F" : {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Selection_1",
+          "position": [ 2000, 400, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-2578-4FA1-BD30-9006F524AA8F",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {
+          },
+          "references": {},
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-0BF2-4D9D-B130-26B68E7FFF4C" : {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Selection_2",
+          "position": [ 1900, 400, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-0BF2-4D9D-B130-26B68E7FFF4C",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {
+          },
+          "references": {},
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-04A2-4EF3-A72F-9EA496EEBFA1" : {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Selection_3",
+          "position": [ 1800, 400, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-04A2-4EF3-A72F-9EA496EEBFA1",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {
+          },
+          "references": {},
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-9E0E-470F-A2F2-F8887AFD5B79" : {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Selection_4",
+          "position": [ 1700, 400, 0 ],
+          "rotation": [ 0, 0, 0 ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-9E0E-470F-A2F2-F8887AFD5B79",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {
+          },
+          "references": {},
+          "gameData": {
+          },
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      }
+    },
+    "Settings": {
+      "Name": "Arena_Classic_1"
+    }
+  }
+}

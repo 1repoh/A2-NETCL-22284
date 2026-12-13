@@ -1,0 +1,44 @@
+{
+  "value": {
+    "objects": {
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;8925631D48CC9CFF3524139EB32B1CEF-2024-08-29-14-57-56",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "8925631D48CC9CFF3524139EB32B1CEF",
+      "Description": "",
+      "DisplayName": "TKB_Quest",
+      "IconName": "",
+      "MetaProjectVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "TKB_Quest_Full"
+}

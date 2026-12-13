@@ -1,0 +1,5292 @@
+{
+  "value": {
+    "objects": {
+      "05BC2370-4AE3-2F4B-9274-9A9DD8DE85BA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "VolleyBall_LongNet",
+          "position": [ 0, 0, -20 ],
+          "rotation": 0,
+          "scale": [ 1.125, 1, 1 ],
+          "idx": "00000000-4AE3-2F4B-9274-9A9DD8DE85BA",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_LongNet",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AA22AC59-439B-C817-6581-F6A8BF9A5FAB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hex_Shield",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-439B-C817-6581-F6A8BF9A5FAB",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Hex_Shield",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AA22AC59-4C29-8994-F459-568B606C2C5C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Middle Blocker",
+          "position": 0,
+          "rotation": 0,
+          "scale": [ 22.49999962002039, 0.125, 4.125 ],
+          "idx": "00000000-4C29-8994-F459-568B606C2C5C",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AA22AC59-4295-FD1B-D19A-B8A606F99DFE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Red Reset Trigger",
+          "position": [ 0, 475, -125 ],
+          "rotation": 0,
+          "scale": [ 34.249999478411304, 14.249999996817317, 0.75 ],
+          "idx": "00000000-4295-FD1B-D19A-B8A606F99DFE",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+            "BallReseter.luau": {
+              "script": "BallReseter.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+            "physical": {
+              "3946B9AA-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4415-9111-2D0F-B2A3B75F7EF2": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-476A-D679-0DBD-7395A6C549F8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4769-C58A-FCF7-4A8E3666A3EA": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-48BA-732F-2C6A-A3A8F9D920EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4C85-D1A3-4CEA-5998E3C4B4B0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4914-19B5-EB3B-47B52C153D70": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4DCB-E0E2-6EE2-63A00C8DDC29": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4E0A-2B69-A4F8-3F8FE43584EC": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4B39-E330-95F6-6BB1A47E8766": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4EBE-A6B4-228B-FFBCC58F0877": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-40B6-4F06-352F-C79C0BC78A9A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4BF8-91F5-EC45-699D088570C8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-496F-6AE4-49DD-4D8C927942CB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4318-D017-50FD-D997F1C82109": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-47EE-5417-CC4D-B6877514AB3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-41E4-3520-1C22-A8AD94B8F6DE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-420B-B6BB-1B2B-2193E28DFA63": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-468F-89A3-CE87-F9BB3F2BD31F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-42D5-111C-6E4B-B4A453815C9F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4FD9-4988-3DD3-1AB8AB0394D5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-41F9-4DB4-6A45-F5AF0362AC5F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4B36-76F0-A510-96AA688F8A95": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-40EB-E691-6D1D-F29638884069": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4986-899C-D31D-31890F1CA6E8": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4711-0305-19F1-C990C1D3CE21": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4103-6592-A071-D291BCFFA2AF": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-451D-C9A0-D246-57A92EB9648F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "BallSpawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4295-FD1B-D19A-B8A606F99DFEphysical": {
+              "name": "Trigger",
+              "idx": "00000000-4295-FD1B-D19A-B8A606F99DFE",
+              "_type": "physical"
+            },
+            "00000000-436D-BA32-E54D-959BFCD1D3DFphysical": {
+              "name": "Target",
+              "idx": "00000000-436D-BA32-E54D-959BFCD1D3DF",
+              "_type": "physical"
+            },
+            "00000000-4637-CFA9-9316-0FAFBCA58C96speaker": {
+              "name": "Speaker",
+              "idx": "00000000-4637-CFA9-9316-0FAFBCA58C96",
+              "_type": "speaker"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AA22AC59-4C32-8F63-F23C-9AA830B0611C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Blue Reset Trigger",
+          "position": [ 0, -475, -125 ],
+          "rotation": 0,
+          "scale": [ 34.249999478411304, 14.249999996817317, 0.75 ],
+          "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+            "BallReseter.luau": {
+              "script": "BallReseter.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+            "physical": {
+              "80F59038-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E74B745C-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-4E96-8DEE-5F89-B7A47850CF13": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "1DDB7F42-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-4E96-8DEE-5F89-B7A47850CF13": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "E5C71345-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0A8F9871-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "92246D66-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "3946B9AA-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "17D7CC78-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "57F72E5E-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "0E2E9283-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "2E602F37-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-45B5-0673-DB45-A89F05E0C8E0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4ED5-2074-8F18-37A675BB78B6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-474A-11C8-C57D-5E94500F8A1A": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4DC2-F290-2DEF-C2916AA8A566": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4E6D-54DE-20FF-B3BD4000EB82": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4A35-F954-89A6-C3A88AFE5AB0": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4D4F-1944-B6AB-04977D54CF62": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4BD8-5CD4-C292-22AB17F7B788": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4D8E-20FF-2F3F-2C9588610865": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4734-01F4-DD71-89A7FFA09BE5": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-42DA-1FE5-4DB1-DA942B174C3C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-422F-20BC-43C3-73BB0777407C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4CC7-756D-E104-2D9F445360C9": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-445C-65D1-F562-309188529A42": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4A52-E026-0BB2-D9BC199756C6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-457D-43CC-C850-DC95BFD4E87D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-45ED-1608-2264-C7B33FE31147": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-44CB-DEBD-789E-358070E5F247": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4EE8-03E5-0EDC-8489B19FD448": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4F82-4318-2D92-98A812F2C66F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-438D-7591-21EF-D48258AE8AD3": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-49F0-2DD3-28BE-D899C8C4FB91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4E2B-F4AF-1858-89A5C5CFB913": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4EC7-18B2-37B7-1CB9FF70B5EB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4C43-8559-25C4-2CB245F053AD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-41ED-9DFC-15AA-1F82A3B2E380": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4FE5-87F2-D86D-AB8D5489534C": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-45A9-EA75-1DD4-02BBE181F160": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4472-6D23-FF3E-90BA4B55FA59": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4826-1EA3-8DE4-6B8CFBF25B3F": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-40B7-49B4-C045-F68375985B91": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-41A8-B251-1C02-598DCB4A02FE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-40FE-A751-5DE5-6A98C8E816A6": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4492-1BC6-3B70-338FC7C8F3BE": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-40E7-7B4F-9336-039DF0B7E72B": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4018-BFE2-0D81-59B27936EC9D": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-47A5-DB94-AC55-168507EECD67": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-461B-8470-D509-818E3D1F9136": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-4E16-2CCB-8F12-2380930F5ABD": {
+                "floorPanelB": {
+                  "ResetPanel": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "BallSpawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4173-6C0F-B7B4-DBACF99140A3physical": {
+              "name": "Target",
+              "idx": "00000000-4173-6C0F-B7B4-DBACF99140A3",
+              "_type": "physical"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "Trigger",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4637-CFA9-9316-0FAFBCA58C96speaker": {
+              "name": "Speaker",
+              "idx": "00000000-4637-CFA9-9316-0FAFBCA58C96",
+              "_type": "speaker"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AA22AC59-41AD-7818-02CD-DFA0EC40B6BF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "JakeBallSpawner",
+          "position": [ -250, -625, 45.119252925047476 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "JakeBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "647EE91C-4625-F958-1EC3-D08BC2394A82": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Blue Ball Respawn Post",
+          "position": [ -400, -850, 50 ],
+          "rotation": 0,
+          "scale": [ 0.11157949355996166, 0.11157949355996166, 0.99999999019126451 ],
+          "idx": "00000000-4625-F958-1EC3-D08BC2394A82",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BC01184B-4878-0A9D-6151-D9A5F116B694": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Red Ball Respawn Post",
+          "position": [ 450, 750, 50 ],
+          "rotation": 0,
+          "scale": [ 0.11157949355996166, 0.11157949355996166, 0.99999999019126451 ],
+          "idx": "00000000-4878-0A9D-6151-D9A5F116B694",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "IgnoreOnlyPawn"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "1FF7FDA3-445C-65D1-F562-309188529A42": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_0",
+          "position": [ -190, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-445C-65D1-F562-309188529A42",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4A52-E026-0BB2-D9BC199756C6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_1",
+          "position": [ 190, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4A52-E026-0BB2-D9BC199756C6",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-457D-43CC-C850-DC95BFD4E87D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_2",
+          "position": [ -380, -334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-457D-43CC-C850-DC95BFD4E87D",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-45ED-1608-2264-C7B33FE31147": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_3",
+          "position": [ -570, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-45ED-1608-2264-C7B33FE31147",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-44CB-DEBD-789E-358070E5F247": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_4",
+          "position": [ 380, -334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-44CB-DEBD-789E-358070E5F247",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4EE8-03E5-0EDC-8489B19FD448": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_5",
+          "position": [ 570, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4EE8-03E5-0EDC-8489B19FD448",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4F82-4318-2D92-98A812F2C66F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_6",
+          "position": [ 0, -334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4F82-4318-2D92-98A812F2C66F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-438D-7591-21EF-D48258AE8AD3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_7",
+          "position": [ -760, -334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-438D-7591-21EF-D48258AE8AD3",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-49F0-2DD3-28BE-D899C8C4FB91": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_8",
+          "position": [ 190, -668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-49F0-2DD3-28BE-D899C8C4FB91",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4E2B-F4AF-1858-89A5C5CFB913": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_9",
+          "position": [ -570, -668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4E2B-F4AF-1858-89A5C5CFB913",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4EC7-18B2-37B7-1CB9FF70B5EB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_10",
+          "position": [ -950, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4EC7-18B2-37B7-1CB9FF70B5EB",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "29B10347-4C43-8559-25C4-2CB245F053AD": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_11",
+          "position": [ -190, -668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C43-8559-25C4-2CB245F053AD",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-41ED-9DFC-15AA-1F82A3B2E380": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_12",
+          "position": [ 570, -668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-41ED-9DFC-15AA-1F82A3B2E380",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4AFB-3C6E-AAA0-7D89EDBB9AAB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_13",
+          "position": [ 760, -334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4AFB-3C6E-AAA0-7D89EDBB9AAB",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4FE5-87F2-D86D-AB8D5489534C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Up_14",
+          "position": [ 950, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4FE5-87F2-D86D-AB8D5489534C",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4415-9111-2D0F-B2A3B75F7EF2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_0",
+          "position": [ 0, 1002, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4415-9111-2D0F-B2A3B75F7EF2",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-476A-D679-0DBD-7395A6C549F8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_1",
+          "position": [ 380, 1002, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-476A-D679-0DBD-7395A6C549F8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4769-C58A-FCF7-4A8E3666A3EA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_2",
+          "position": [ -190, 668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4769-C58A-FCF7-4A8E3666A3EA",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-48BA-732F-2C6A-A3A8F9D920EB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_3",
+          "position": [ -380, 1002, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-48BA-732F-2C6A-A3A8F9D920EB",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4C85-D1A3-4CEA-5998E3C4B4B0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_4",
+          "position": [ 570, 668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C85-D1A3-4CEA-5998E3C4B4B0",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4914-19B5-EB3B-47B52C153D70": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_5",
+          "position": [ 190, 668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4914-19B5-EB3B-47B52C153D70",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4DCB-E0E2-6EE2-63A00C8DDC29": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_6",
+          "position": [ -570, 668, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4DCB-E0E2-6EE2-63A00C8DDC29",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4E0A-2B69-A4F8-3F8FE43584EC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_7",
+          "position": [ 380, 334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4E0A-2B69-A4F8-3F8FE43584EC",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4B39-E330-95F6-6BB1A47E8766": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_8",
+          "position": [ -380, 334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4B39-E330-95F6-6BB1A47E8766",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4EBE-A6B4-228B-FFBCC58F0877": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_9",
+          "position": [ 0, 334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4EBE-A6B4-228B-FFBCC58F0877",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-40B6-4F06-352F-C79C0BC78A9A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_10",
+          "position": [ 760, 334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-40B6-4F06-352F-C79C0BC78A9A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4BF8-91F5-EC45-699D088570C8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Up_11",
+          "position": [ -760, 334, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4BF8-91F5-EC45-699D088570C8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-496F-6AE4-49DD-4D8C927942CB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_0",
+          "position": [ 190, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-496F-6AE4-49DD-4D8C927942CB",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4318-D017-50FD-D997F1C82109": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_1",
+          "position": [ -190, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4318-D017-50FD-D997F1C82109",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-47EE-5417-CC4D-B6877514AB3F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_2",
+          "position": [ 380, 339, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-47EE-5417-CC4D-B6877514AB3F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-41E4-3520-1C22-A8AD94B8F6DE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_3",
+          "position": [ 570, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-41E4-3520-1C22-A8AD94B8F6DE",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-420B-B6BB-1B2B-2193E28DFA63": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_4",
+          "position": [ -380, 339, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-420B-B6BB-1B2B-2193E28DFA63",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-468F-89A3-CE87-F9BB3F2BD31F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_5",
+          "position": [ -570, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-468F-89A3-CE87-F9BB3F2BD31F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-42D5-111C-6E4B-B4A453815C9F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_6",
+          "position": [ 0, 339, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-42D5-111C-6E4B-B4A453815C9F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4FD9-4988-3DD3-1AB8AB0394D5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_7",
+          "position": [ 760, 339, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4FD9-4988-3DD3-1AB8AB0394D5",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-41F9-4DB4-6A45-F5AF0362AC5F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_8",
+          "position": [ -190, 673, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-41F9-4DB4-6A45-F5AF0362AC5F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4B36-76F0-A510-96AA688F8A95": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_9",
+          "position": [ 570, 673, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4B36-76F0-A510-96AA688F8A95",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-40EB-E691-6D1D-F29638884069": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_10",
+          "position": [ 950, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-40EB-E691-6D1D-F29638884069",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4986-899C-D31D-31890F1CA6E8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_11",
+          "position": [ 190, 673, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4986-899C-D31D-31890F1CA6E8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4711-0305-19F1-C990C1D3CE21": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_12",
+          "position": [ -570, 673, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4711-0305-19F1-C990C1D3CE21",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4103-6592-A071-D291BCFFA2AF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_13",
+          "position": [ -760, 339, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4103-6592-A071-D291BCFFA2AF",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-451D-C9A0-D246-57A92EB9648F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Red_Down_14",
+          "position": [ -950, 5, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-451D-C9A0-D246-57A92EB9648F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-45A9-EA75-1DD4-02BBE181F160": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_0",
+          "position": [ 0, -997, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-45A9-EA75-1DD4-02BBE181F160",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4472-6D23-FF3E-90BA4B55FA59": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_1",
+          "position": [ -380, -997, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4472-6D23-FF3E-90BA4B55FA59",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4826-1EA3-8DE4-6B8CFBF25B3F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_2",
+          "position": [ 190, -663, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4826-1EA3-8DE4-6B8CFBF25B3F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-40B7-49B4-C045-F68375985B91": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_3",
+          "position": [ 380, -997, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-40B7-49B4-C045-F68375985B91",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-41A8-B251-1C02-598DCB4A02FE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_4",
+          "position": [ -570, -663, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-41A8-B251-1C02-598DCB4A02FE",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-40FE-A751-5DE5-6A98C8E816A6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_5",
+          "position": [ -190, -663, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-40FE-A751-5DE5-6A98C8E816A6",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4492-1BC6-3B70-338FC7C8F3BE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_6",
+          "position": [ 570, -663, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4492-1BC6-3B70-338FC7C8F3BE",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-40E7-7B4F-9336-039DF0B7E72B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_7",
+          "position": [ -380, -329, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-40E7-7B4F-9336-039DF0B7E72B",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4018-BFE2-0D81-59B27936EC9D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_8",
+          "position": [ 380, -329, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4018-BFE2-0D81-59B27936EC9D",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-47A5-DB94-AC55-168507EECD67": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_9",
+          "position": [ 0, -329, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-47A5-DB94-AC55-168507EECD67",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-461B-8470-D509-818E3D1F9136": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_10",
+          "position": [ -760, -329, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-461B-8470-D509-818E3D1F9136",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FB89D7C4-4E16-2CCB-8F12-2380930F5ABD": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "FloorPanel_Blue_Down_11",
+          "position": [ 760, -329, 0 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4E16-2CCB-8F12-2380930F5ABD",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "VolleyBall_FloorPanelB",
+          "components": {
+            "Tile.luau": {
+              "script": "Tile.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-41AD-7818-02CD-DFA0EC40B6BFballSpawner": {
+              "name": "Spawner",
+              "idx": "00000000-41AD-7818-02CD-DFA0EC40B6BF",
+              "_type": "ballSpawner"
+            },
+            "00000000-4C32-8F63-F23C-9AA830B0611Cphysical": {
+              "name": "ResetVolume",
+              "idx": "00000000-4C32-8F63-F23C-9AA830B0611C",
+              "_type": "physical"
+            },
+            "00000000-4DC2-F290-2DEF-C2916AA8A566floorPanelB": {
+              "name": "Tile",
+              "idx": "00000000-4DC2-F290-2DEF-C2916AA8A566",
+              "_type": "floorPanelB"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "2F8F68F9-4173-6C0F-B7B4-DBACF99140A3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Blue Ball Respawn Point",
+          "position": [ -400, -849.7653628331409, 132.73340617015492 ],
+          "rotation": 0,
+          "scale": 0.16996298730373383,
+          "idx": "00000000-4173-6C0F-B7B4-DBACF99140A3",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "1FBFF6B7-436D-BA32-E54D-959BFCD1D3DF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Red Ball Respawn Point",
+          "position": [ 450.3789740053835, 750.34931975457766, 129.41098524658446 ],
+          "rotation": 0,
+          "scale": 0.16996298730373383,
+          "idx": "00000000-436D-BA32-E54D-959BFCD1D3DF",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A8C3A823-4637-CFA9-9316-0FAFBCA58C96": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Speaker",
+          "position": [ -45.542098999023438, 0, 328.45188338388289 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4637-CFA9-9316-0FAFBCA58C96",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Speaker",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": ""
+    },
+    "project": {
+      "projectID": "7F38285C4758E69D46287DBE43D4900D",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "RelativePath": "volleyfall_backup_kalebs",
+      "SavedVersion": 1,
+      "PreferredSlotID": "",
+      "UploadedVersion": 0,
+      "UploadedVersionHash": ""
+    }
+  },
+  "key": "Hex_Slot"
+}

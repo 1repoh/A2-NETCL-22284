@@ -1,0 +1,216 @@
+{
+  "value": {
+    "objects": {
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 3823.67138671875, 4312.7265625, -333.06619262695312 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "00000000-4F9B-66FD-FE0E-0D84AC8663B1eventgamemode.luau": {
+              "name": "TrainingEvent",
+              "idx": "00000000-4F9B-66FD-FE0E-0D84AC8663B1",
+              "_type": "event",
+              "target": "gamemode.luau"
+            },
+            "00000000-4F9B-66FD-FE0E-0D84AC8663B1goalieTraininggamemode.luau": {
+              "name": "GoalieTrainingComponent",
+              "idx": "00000000-4F9B-66FD-FE0E-0D84AC8663B1",
+              "_type": "goalieTraining",
+              "target": "gamemode.luau"
+            },
+            "00000000-4F9B-66FD-FE0E-0D84AC8663B1shootingTraininggamemode.luau": {
+              "name": "ShootingTrainingComponent",
+              "idx": "00000000-4F9B-66FD-FE0E-0D84AC8663B1",
+              "_type": "shootingTraining",
+              "target": "gamemode.luau"
+            },
+            "00000000-C98B-4523-BBE6-52255EB5FC9FteamChangegamemode.luau": {
+              "name": "TeamChanger",
+              "idx": "00000000-C98B-4523-BBE6-52255EB5FC9F",
+              "_type": "teamChange",
+              "target": "gamemode.luau"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-C98B-4523-BBE6-52255EB5FC9F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueSwitcher",
+          "position": [ -1.111227457561891e-06, 79.414446524019638, 34.788405815248552 ],
+          "rotation": [ -0, -90, 0 ],
+          "scale": [ 1.0583305358886719, 2.0273604717564515, 2.024972428566457 ],
+          "idx": "00000000-C98B-4523-BBE6-52255EB5FC9F",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 0,
+            "teamMaxSize": 3,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChangeTKBTraining",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 8,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4080-6F77-9515-54A276D41FC9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TicketManagerSpawner",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4080-6F77-9515-54A276D41FC9",
+          "serverData": {
+            "spawnOnStart": true,
+            "MaxTeamSizes": {
+              "0": 1
+            },
+            "TeamColors": {
+              "0": 4
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TicketManagerSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 9,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4F9B-66FD-FE0E-0D84AC8663B1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TackleballTrainingSystem",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4F9B-66FD-FE0E-0D84AC8663B1",
+          "serverData": {
+            "default__goalieTrainingEnabled": false,
+            "default__shootingTrainingEnabled": false,
+            "default__goalieTrainingDifficulty": 1,
+            "default__shootingTrainingDifficulty": 1,
+            "default__goalShape": 3,
+            "default__team": 0,
+            "default__goalieTrainingMostSavesOnEasy": 0,
+            "default__goalieTrainingHighScorePlayerEasy": "none",
+            "default__goalieTrainingMostSavesOnMedium": 0,
+            "default__goalieTrainingHighScorePlayerMedium": "none",
+            "default__goalieTrainingMostSavesOnHard": 0,
+            "default__goalieTrainingHighScorePlayerHard": "none",
+            "default__goalieTrainingMostSavesOnZen": 0,
+            "default__goalieTrainingHighScorePlayerZen": "none",
+            "shootingTrainingEnabled": false,
+            "shootingTrainingDifficulty": -1,
+            "default__shootingTrainingMostGoalsOnEasy": 0,
+            "default__shootingTrainingMostGoalsOnMedium": 0,
+            "default__shootingTrainingMostGoalsOnHard": 0,
+            "default__shootingTrainingMostGoalsOnZen": 0,
+            "default__shootingTrainingHighScorePlayerEasy": "none",
+            "default__shootingTrainingHighScorePlayerMedium": "none",
+            "default__shootingTrainingHighScorePlayerHard": "none",
+            "default__shootingTrainingHighScorePlayerZen": "none"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TackleballTrainingSystem",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 10,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;7D398CD34D0B447B12A4B0BD61EA58A1-000000",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAEAAAABAAAA"
+      }
+    },
+    "project": {
+      "projectID": "7D398CD34D0B447B12A4B0BD61EA58A1",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "SavedVersion": 1,
+      "UploadedVersion": 0,
+      "MetaProjectVersion": 4,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "TackleballTraining_1726469643"
+}

@@ -1,0 +1,593 @@
+{
+  "config": {
+    "player": {
+      "defaultPlayerGravity": {
+        "value": 0,
+        "minValue": -1000,
+        "maxValue": 1000
+      },
+      "brakeStrength": {
+        "value": 600,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "highSpeedBrakeStrength": {
+        "value": 1000,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "brakeHighSpeedThreshold": {
+        "value": 1200,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffAlwaysAdds": false,
+      "pushOffMomentumProjects": false,
+      "enableHeartBall": true,
+      "smallThrusterDeAccelAngleStart": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 90
+      },
+      "smallThrusterDeAccelMaxStrength": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterBeginStrength": {
+        "value": 450,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+
+      "smallThrusterEndStrength": {
+        "value": 450,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterBeginSpeedFalloff": {
+        "value": 350,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterEndSpeedFalloff": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "bigBoosterStrength": {
+        "value": 500,
+        "minValue": -1000,
+        "maxValue": 1000
+      },
+      "chargeBoostStrength": {
+        "value": 400,
+        "minValue": -2000,
+        "maxValue": 2000
+      },
+      "maxBigBoosterSpeed": {
+        "value": 1250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "maxThrusterSpeed": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      
+      "RookieStationLoaded": false,
+      "bigBoosterOnHand": false,
+      "enableThrusters": true,
+      "enableThrustersCausesDeAccel": false,
+      "enableThrustersCancelGravity": false,
+      "enableUpDirThrustersCancelGravity": true,
+      "enableThrustersFixedVerticalAccel": false,
+      "enableBoost": false,
+	  "enableBrake": false,
+	  "enableTools": false,
+      "enableStaticGrabbing": false,
+      "enableEdgeOnlyStaticGrabbing": false,
+      "enablePunch": false,
+      "enableHandPropBounce": true,
+      "enableChargeBoost": false,
+      "chargeBoostStunnerDuration": {
+        "value": 2.5,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      
+      "enableGrabBoost": false,
+      "enableThrowReleaseDampening": true,
+
+      "enableHockeyStop": false,
+      "enablePalmStop": false,
+      "enablePalmCollisionOffset": true,
+      "palmStopActivatesOnPaddle": false,
+
+
+      "enableEasyPaddleSpeedGain": false,
+      "grabIncreasesFriction": true,
+
+      "enableMagnetHands": true,
+
+      "enableBallControlHandling": false,
+      "enableBallPhysicsHandling": true,
+	  "enableBallPaddleHandling": true,
+      "enablePrototypeHandBallVisuals": true, 
+	  "hideBallWhenHoldingObject": false,
+	  "hideBallWhenNotColliding": true,
+	  "hideBallOnGripButton": true,
+	  "hideBallDuringMagnetHand": true,
+      "enableBallDragAfterHit": false,
+      "enableBallDragAlwaysOn": false,
+      "enableBallDragSpinBounces": false,
+      
+      "enableEnemyPlayerGrab": true,
+     
+     
+      "boostPowerFactor": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "enableBoostEconomy": true,
+      "boostRechargeRate": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "boostRechargeDelay": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "boostImpulseCooldown": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "boostImpulseCost": {
+        "value": 0.25,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "boostForceCostRate": {
+        "value": 0.25,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "headBounceRestitution": {
+        "value": 0.35,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "headBounceFriction": {
+        "value": 0.1,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffWindowInSecs": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "initialPushOffMaxSpeedDelta": {
+        "value": 500.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffMomentumGainCooldown": {
+        "value": 0.3,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffMomentumBounce": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "handsNoSlideImpactAngle": {
+        "value": 30.0,
+        "minValue": 0,
+        "maxValue": 360
+      },
+      "minVelForSlide": {
+        "value": 100.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingNormalForceMin": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingNormalForceMax": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingFrictionStrength": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "enableHandCollision": true,
+      "enableLaserPointers": false,
+      "showMesh": false,
+      "useComplexMesh": true,
+      "transferMomentumOnGrab": true,
+      "slideOnlyChecksImpactAngle": true,
+      "stunOnTackle": true, 
+      "stunSelfOnTackle": true,
+      "tackleEnemyTeamOnly": true,
+      "canTackleInitiator": false,
+      "transferMomentumStrength": {
+        "value": 1.5,
+        "minValue": 0,
+        "maxValue": 1.5
+      },
+      "tackleMinSpeed": {
+        "value": 200.0,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleMinDropSpeed": {
+        "value": 400.0,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleDisableGrabTime": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleAnchorTackleSpeed": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1600.0
+      },
+      "shouldClampSpeedOnGrabbed": true,
+      "clampSpeedOnGrabbed": {
+        "value": 1200.0,
+        "minValue": 0,
+        "maxValue": 4000
+      },
+		
+	  "speedLines": true,
+		
+	  "slidingRechargesBoost": false,
+	  "pushOffRechargesBoost": false,
+		
+	  "slidingRechargeBoostRate": {
+		  "value": 0.002,
+		  "minValue": 0,
+		  "maxValue": 1
+	  },
+	"pushOffRechargeBoostRate": {
+		"value": 0.05,
+		"minValue": 0,
+		"maxValue": 2
+	},
+
+	  "doTackleballSpeedDecay": false,
+      "doSpeedDecay": false,
+      "slidingPreventsDecay": false,
+      "timeToStartDecay": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayStart": {
+        "value": 400,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayEnd": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayStartRate": {
+        "value": 300,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "speedDecayEndRate": {
+        "value": 300,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "discInteractionDebug": false,
+      "clientPredictedHits": true,
+      "bigChinDistance": {
+        "value": 55,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "enableMagnetBall": false,
+      "magnetBallUsesGrip": true,
+      "magnetBallStrength": {
+        "value": 350,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "magnetBallDotOffset": {
+        "value": -1,
+        "minValue": -1,
+        "maxValue": 1
+      },
+      "canMagnetHandStopAnySurface": false,
+      "rollbackInputOffset": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "combineBallPushbackStrength": {
+        "value": 0.3,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "doRollbackCombineVel": false,
+      "doRollbackAlwaysPushback": false,
+      "rollbackAlwaysPushbackPct": {
+        "value": 0.15,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "doRollbackPlayerPushback": true,
+      "rollbackPlayerPushbackPct": {
+        "value": 0.15,
+        "minValue": 0,
+        "maxValue": 1
+      },
+		"rollbackPushbackBallSlowdown": {
+			"value": 0.1,
+			"minValue": 0,
+			"maxValue": 1
+		},
+		"rollbackPushbackClamp": {
+			"value": 300,
+			"minValue": 0,
+			"maxValue": 400
+		},
+		"rollbackPushbackDisableContactTime": 0.1,
+		"rollbackClientVerification": true, 
+		"rollbackClientRecord": false,
+		
+		"pushOffSpeedKey1": 500,
+		"pushOffSpeedKey2": 650,
+		"pushOffSpeedKey3": 900,
+		"pushOffSpeedKey4": 1050,
+		
+		"pushOffSpeedValue1": 150,
+		"pushOffSpeedValue2": 80,
+		"pushOffSpeedValue3": 50,
+		"pushOffSpeedValue4": 10,
+		"FrictionClimbFrictionStrength": {
+			"value": 0,
+			"minValue": 0,
+			"maxValue": 12000
+		},
+		"FrictionClimbGripFrictionStrength": {
+			"value": 6600,
+			"minValue": 0,
+			"maxValue": 12000
+		},
+		"StrongFrictionClimbImpactSurfaceAngleThreshold": {
+			"value": 45,
+			"minValue": 0,
+			"maxValue": 180
+		},
+		"WeakFrictionClimbImpactSurfaceAngleThreshold": {
+			"value": 75,
+			"minValue": 0,
+			"maxValue": 180
+		},
+		"EnableTouchUI": true
+	},
+    "ballSettings": {
+      "canHold": true,
+      "speedLimitWhileHolding": {
+        "value": 650,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "brakeStrengthWhileHolding": {
+        "value": 200,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "thrusterBeginStrengthWhileHolding": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "maxSpeed": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 100000
+      },
+      "gravityScale": {
+        "value": 1,
+        "minValue": -5,
+        "maxValue": 5
+      },
+      "restitution": {
+        "value": 0.6,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "pushOffClampDeltaMulti": {
+        "value": 0.6,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "ballHolderTerminalVelocity": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "rollingBounceSpeedThreshold": {
+        "value": 50,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "frictionAffectsBounceDirection": false,
+      "frictionBounceScale": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 100
+      },
+      "spinBounceFrictionScale": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 100
+      },
+      "crossSpinCurveStrength": {
+        "value": 0.001,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "crossSpinAngularDecayFactor": {
+        "value": 5,
+        "minValue": 0,
+        "maxValue": 100
+      },
+      "bounceMode": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 2
+      },
+      "massDistribution": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "useSurfacePhysicsMaterials": true,
+      "rollingFriction": {
+        "value": 0.05,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "kineticFriction": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "staticFriction": {
+        "value": 0.8,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "angularDamping": {
+        "value": 0.01,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "angularDampingWhenStopped": {
+        "value": 10,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "rollingGravityMultiplier": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "effectiveMass": {
+        "value": 0.6,
+        "minValue": 0.01,
+        "maxValue": 50
+      },
+      "applyMagnusEffect": false,
+	  "magnusEffectFactor": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 100
+      }
+    },
+    "gameStateSettings": {
+      "visualizePriorityProps": false
+    },
+    "ticketSettings": {
+      "homeMaxVerifiedTickets": 4,
+      "awayMaxVerifiedTickets": 4
+    },
+    "instantReplaySettings": {
+      "notablePlayerDistance": 300,
+      "playOnGoal": false,
+      "enabled": true,
+      "highQuality": true
+    },
+    "serverReplaySettings": {
+      "enableServerReplays": false,
+      "maxDurationSeconds": 300,
+      "maxSizeMb": 100
+    },
+	"networkingSettings": {
+	  "enableNetFiltering": false
+	},
+    "defaultUsername": {
+      "value": "Username123",
+      "maximumLength": 30
+    },
+    "canFly": true,
+    "debugMovingActorSpeed": {
+      "value": 400,
+      "minValue": 0,
+      "maxValue": 500
+    },
+    "practiceMode": false,
+    "halfcourtMode1": false,
+    "halfcourtMode2": false,
+    "featureFlags": {
+      "CoolFeatureString": "This value is even cooler, seriously"
+    },
+    "manualResetTrigger": 0,
+    "developmentInsightsProfileURL": "",
+	"developmentBotBehavior": "",
+	"stationConfig": {
+		"StationAnnouncement": "Welcome to Halcyon Ring",
+		"BoardTextureUrl1": "",
+		"BoardTextureUrl2": "",
+		"BoardTextureUrl3": "",
+		"BoardTextureUrl4": "",
+		"BoardTextureUrl5": "",
+		"BoardTextureUrl6": "",
+		"SignPlazaFront": "",
+		"SignPlazaWest": "",
+		"SignPlazaEast": "",
+		"SignComplexWest": "",
+		"SignComplexEast": "",
+		"SignComplexBasement": "",
+		"SignArenaPrime": "",
+		"statusBoardTKBMainUrl": "",
+		"statusBoardTKBSidesUrl": "",
+		"statusBoardTKBBack1Url": "",
+		"statusBoardTKBBack2Url": "",
+		"kingsCourtTeamLogosUrl": ""
+	},
+	"outOfBoundsSettings": {
+		"outOfBoundsMode": 0
+	},
+	"enableRoboRoaches": true,
+	"allowSpectatorVoip": false,
+	"spectator": {
+		"scaleRendererWhenClose": false,
+		"scaleRendererWhenCloseDistance": 500,
+		"disableNetworkPrioritization": false
+	},
+  "spawnPointSettings": {
+    "overrideSpawnPoint": false,
+    "overriddenSpawnLocationX": 0.00123,
+    "overriddenSpawnLocationY": 0.00123,
+    "overriddenSpawnLocationZ": 0.00123,
+    "overriddenSpawnRotationPitch": 0.00123,
+    "overriddenSpawnRotationYaw": 0.00123,
+    "overriddenSpawnRotationRoll": 0.00123
+  }
+  },
+  "worldObjects": [],
+  "luaObject": {}
+}

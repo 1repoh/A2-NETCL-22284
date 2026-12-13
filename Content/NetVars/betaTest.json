@@ -1,0 +1,12 @@
+{
+  "config": {
+    "player": {      
+      "smallThrusterBeginStrength":  {
+        "value": 4000,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterEndStrength" : 1000
+    }
+  }
+}

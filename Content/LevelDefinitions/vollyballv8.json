@@ -1,0 +1,806 @@
+{
+  "value": {
+    "objects": {
+      "00000000-4ECE-3313-20BC-E7BD677763E2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Floor",
+          "position": [
+            2000,
+            -550,
+            2325
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            8,
+            15,
+            1
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4ECE-3313-20BC-E7BD677763E2",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment"
+          }
+        }
+      },
+      "00000000-4D46-22E8-D9DD-C2B7AB3CDCEF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Wall_0",
+          "position": [
+            2375,
+            -550,
+            2725
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.5,
+            15,
+            7
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4D46-22E8-D9DD-C2B7AB3CDCEF",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Wall"
+          }
+        }
+      },
+      "00000000-448E-D4CB-FCB5-7DB692A4B43C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Wall_1",
+          "position": [
+            1625,
+            -550,
+            2725
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.5,
+            15,
+            7
+          ],
+          "serverOnly": false,
+          "idx": "00000000-448E-D4CB-FCB5-7DB692A4B43C",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Wall"
+          }
+        }
+      },
+      "00000000-484F-0629-CABB-01A6E14D4FB9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Wall_2",
+          "position": [
+            2000,
+            175,
+            2725
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7,
+            0.5,
+            7
+          ],
+          "serverOnly": false,
+          "idx": "00000000-484F-0629-CABB-01A6E14D4FB9",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Wall"
+          }
+        }
+      },
+      "00000000-42EC-9C1F-6EBC-2197AB480060": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Wall_3",
+          "position": [
+            2000,
+            -1275,
+            2725
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7,
+            0.5,
+            7
+          ],
+          "serverOnly": false,
+          "idx": "00000000-42EC-9C1F-6EBC-2197AB480060",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Wall"
+          }
+        }
+      },
+      "00000000-4770-1852-2CCC-439426BC8BC9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Roof",
+          "position": [
+            1950,
+            -550,
+            3050
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            6,
+            13.920000076293945,
+            0.5
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4770-1852-2CCC-439426BC8BC9",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Roof"
+          }
+        }
+      },
+      "00000000-49ED-7165-1CC9-4CAE7C7DC987": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Roof",
+          "position": [
+            2300,
+            -550,
+            3050
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            12,
+            0.5
+          ],
+          "serverOnly": false,
+          "idx": "00000000-49ED-7165-1CC9-4CAE7C7DC987",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Roof"
+          }
+        }
+      },
+      "00000000-4F08-7649-E71D-3EB60EF90C60": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "name": "Net",
+          "position": [
+            2000,
+            -550,
+            2425
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7,
+            0.25,
+            1.25
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4F08-7649-E71D-3EB60EF90C60",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "BlockAll"
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment"
+          }
+        }
+      },
+      "00000000-4C76-96FE-CC26-6F851D27DF69": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "name": "Player Blocker",
+          "position": [
+            2000,
+            -550,
+            2750
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7,
+            0.25,
+            5.250000476837158
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4C76-96FE-CC26-6F851D27DF69",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "BlockOnlyPlayer"
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment"
+          }
+        }
+      },
+      "00000000-451C-5BDD-749F-B4A9635CF236": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "Scoreboard",
+          "name": "Scoreboard",
+          "position": [
+            1664.681884765625,
+            -550,
+            2756.874755859375
+          ],
+          "rotation": [
+            0,
+            -90,
+            0
+          ],
+          "scale": 0.37669798731803894,
+          "serverOnly": false,
+          "idx": "00000000-451C-5BDD-749F-B4A9635CF236",
+          "serverData": {
+            "default__arena": 0,
+            "default__roundTime": 300000
+          },
+          "components": {
+            "live_vollyball_gamemodev3.luau": {
+              "script": "live_vollyball_gamemodev3.luau",
+              "serverOnly": true,
+              "props": {}
+            }
+          },
+          "outgoingConnections": {
+            "live_vollyball_gamemodev3.luau": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "score": {
+                  "IncrementScoreBlue": "IncrementBlue",
+                  "DecrementScoreRed": "IncrementRed"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true,
+            "folderName": "Gamemode"
+          }
+        }
+      },
+      "00000000-4043-68C4-2DA9-9592778191F9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton",
+          "position": [
+            1643.139892578125,
+            -456.78558349609375,
+            2699.4658203125
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4043-68C4-2DA9-9592778191F9",
+          "serverData": {
+            "default__buttonText": "Increment Red"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "score": {
+                  "IncrementScoreRed": "OnPressServer"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Gamemode/Buttons"
+          }
+        }
+      },
+      "00000000-4C3D-FF77-8131-C293A9D92E3C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton_Copy",
+          "position": [
+            1643.139892578125,
+            -488.9655456542969,
+            2699.4658203125
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4C3D-FF77-8131-C293A9D92E3C",
+          "serverData": {
+            "default__buttonText": "Decrement Red"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "score": {
+                  "DecrementScoreRed": "OnPressServer"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Gamemode/Buttons"
+          }
+        }
+      },
+      "00000000-4496-B49D-85AB-32B5A03B8B2B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton_Copy_Copy",
+          "position": [
+            1643.139892578125,
+            -670.494140625,
+            2699.4658203125
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4496-B49D-85AB-32B5A03B8B2B",
+          "serverData": {
+            "default__buttonText": "Decrement Blue"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "score": {
+                  "DecrementScoreBlue": "OnPressServer"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Gamemode/Buttons"
+          }
+        }
+      },
+      "00000000-40C3-53E6-E4F4-42B28E473C7A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton_Copy",
+          "position": [
+            1643.139892578125,
+            -633.8919677734375,
+            2699.4658203125
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-40C3-53E6-E4F4-42B28E473C7A",
+          "serverData": {
+            "default__buttonText": "Increment Blue"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "score": {
+                  "IncrementScoreBlue": "OnPressServer"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Gamemode/Buttons"
+          }
+        }
+      },
+      "00000000-4582-16CD-52E4-F7A2F603B128": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "BasicButton",
+          "name": "BasicButton_Copy_Copy",
+          "position": [
+            1643.139892578125,
+            -566.8948364257812,
+            2752.81201171875
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1,
+          "serverOnly": false,
+          "idx": "00000000-4582-16CD-52E4-F7A2F603B128",
+          "serverData": {
+            "default__buttonText": "Start Game"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "basicButton": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "gameTime": {
+                  "SetTimer5Min": "OnPressServer",
+                  "GameStartTimer": "OnPressServer"
+                },
+                "score": {
+                  "ResetScore": "OnPressServer"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Gamemode/Buttons"
+          }
+        }
+      },
+      "00000000-4E44-316A-5250-2EAC5CD99E36": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "BlueGoal",
+          "position": [
+            1998.3900146484375,
+            -919.0319213867188,
+            2372.921630859375
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7.4016852378845215,
+            7.25,
+            0.25
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4E44-316A-5250-2EAC5CD99E36",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "physicalComponent": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "live_vollyball_gamemodev3.luau": {
+                  "OnScoredOnBlueGoal": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-4224-7DA9-CE7F-3BA7750B80E5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "RedGoal",
+          "position": [
+            1998.3900146484375,
+            -186.66293334960938,
+            2372.921630859375
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7.4016852378845215,
+            7.25,
+            0.25
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4224-7DA9-CE7F-3BA7750B80E5",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "components": {},
+          "outgoingConnections": {
+            "physicalComponent": {
+              "00000000-451C-5BDD-749F-B4A9635CF236": {
+                "live_vollyball_gamemodev3.luau": {
+                  "OnScoredOnRedGoal": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true
+          }
+        }
+      },
+      "00000000-4DD8-9FF3-85FB-738EAC2FDCFA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Walls_3",
+          "position": [
+            2586.797607421875,
+            -550,
+            2578.883056640625
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.1292913258075714,
+            3.878739833831787,
+            1.8100786209106445
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4DD8-9FF3-85FB-738EAC2FDCFA",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true,
+            "folderName": "Enviroment/Casters Booth/Walls"
+          }
+        }
+      },
+      "00000000-4544-401D-1658-8C90DA1784E3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Walls_2",
+          "position": [
+            2489.8291015625,
+            -362.527587890625,
+            2578.883056640625
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.8100786209106445,
+            0.1292913258075714,
+            1.8100786209106445
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4544-401D-1658-8C90DA1784E3",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true,
+            "folderName": "Enviroment/Casters Booth/Walls"
+          }
+        }
+      },
+      "00000000-4249-B089-2E99-03809757955B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubeForceField",
+          "name": "Walls_0",
+          "position": [
+            2489.8291015625,
+            -737.472412109375,
+            2578.883056640625
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.8100786209106445,
+            0.1292913258075714,
+            1.8100786209106445
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4249-B089-2E99-03809757955B",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": true,
+            "folderName": "Enviroment/Casters Booth/Walls"
+          }
+        }
+      },
+      "00000000-4D33-9877-30B0-25BE6018DB96": {
+        "type": "ObjectPrefab",
+        "value": {
+          "prefabType": "PrimitiveCubePurple",
+          "name": "Floor_Copy",
+          "position": [
+            2489.8291015625,
+            -550,
+            2475.449951171875
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2.0686612129211426,
+            3.878739833831787,
+            0.2585826516151428
+          ],
+          "serverOnly": false,
+          "idx": "00000000-4D33-9877-30B0-25BE6018DB96",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "components": {},
+          "outgoingConnections": {},
+          "references": {},
+          "gameData": {},
+          "__metadata": {
+            "isInteractable": false,
+            "folderName": "Enviroment/Casters Booth"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+	"value": {
+		"config": {
+			"player": {
+				"enableThrusters": false,
+				"enableBoost": false,
+				"enableMagnetHands": false,
+				"tackleEnemyTeamOnly" : false
+			}
+		}
+	}
+}

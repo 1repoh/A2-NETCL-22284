@@ -1,0 +1,1842 @@
+{
+  "value": {
+    "objects": {
+      "DD9966CC-46D6-A83F-A3A9-93BB82FC2EF1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee1",
+          "position": [ -696.07352978226209, -1002.7603414897594, -21.974468132139009 ],
+          "rotation": [ -0, -89.999999999999986, 0 ],
+          "scale": 1,
+          "idx": "00000000-46D6-A83F-A3A9-93BB82FC2EF1",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "GolfTee.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAADAAAALQAMAAAAQmFsbFNwYXduZXIAAj+o1ka7k6mj8S78ggwAAABiYWxsU3Bhd25lcgAtAAUAAABIb2xlAALMrhNGiy04VN9K5vEJAAAAcGh5c2ljYWwALQAKAAAAVGVlQnV0dG9uAAI/qNZGu5Opo/Eu/IIJAAAAcGh5c2ljYWwA"
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 1"
+          }
+        }
+      },
+      "DD9966CC-4613-AECC-5438-2D8BF1E64ADF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup1",
+          "position": [ -509.04801431147189, 2717.2007692063562, -323.18928976535244 ],
+          "rotation": [ 0, 18.31037466267264, -0 ],
+          "scale": 1,
+          "idx": "00000000-4613-AECC-5438-2D8BF1E64ADF",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Hole 1"
+          }
+        }
+      },
+      "DD9966CC-4F46-0BC3-699A-D7B692311DDA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup2",
+          "position": [ 6275.747132326519, 4260.3938259500046, -300.77330398473714 ],
+          "rotation": [ 0, 15.294591807269651, -0 ],
+          "scale": 1,
+          "idx": "00000000-4F46-0BC3-699A-D7B692311DDA",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 2"
+          }
+        }
+      },
+      "DD9966CC-4086-61EA-D3FE-998556DCCF6D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee2",
+          "position": [ 3100.7361220701096, 4341.6098306895728, -404.58602485141819 ],
+          "rotation": [ -0, -179.8654578583824, 0 ],
+          "scale": 1,
+          "idx": "00000000-4086-61EA-D3FE-998556DCCF6D",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Hole 2"
+          }
+        }
+      },
+      "CD142D3E-4355-080F-4F21-F394F3AE8329": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup6",
+          "position": [ 9042.4906697049591, 16110.454772015109, 1728.5985508548258 ],
+          "rotation": [ -0, -1.0867898647588263, 0 ],
+          "scale": 1,
+          "idx": "00000000-4355-080F-4F21-F394F3AE8329",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 7,
+            "folderName": "Hole 6"
+          }
+        }
+      },
+      "CD142D3E-4CF1-C530-35DE-4481C5D52B6F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee7",
+          "position": [ 11033.258822014999, 14275.073809140329, 1176.8722230378239 ],
+          "rotation": [ -0, 89.709929835845529, 0 ],
+          "scale": 1,
+          "idx": "00000000-4CF1-C530-35DE-4481C5D52B6F",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 10,
+            "folderName": "Hole 7"
+          }
+        }
+      },
+      "CD142D3E-4A15-0579-A5FC-04B36EFCE138": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup7",
+          "position": [ 11777.171514626185, 10973.838824499733, 452.41200868681562 ],
+          "rotation": [ 0, 174.91722107303141, -0 ],
+          "scale": 1,
+          "idx": "00000000-4A15-0579-A5FC-04B36EFCE138",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 11,
+            "folderName": "Hole 7"
+          }
+        }
+      },
+      "CD142D3E-4CB9-DA46-AC93-BFB877B3BDC0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee8",
+          "position": [ 5872.1312195176606, 8782.2361762633736, 1336.5050444547996 ],
+          "rotation": [ 0, 89.285875240066744, -0 ],
+          "scale": 1,
+          "idx": "00000000-4CB9-DA46-AC93-BFB877B3BDC0",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 12,
+            "folderName": "Hole 8"
+          }
+        }
+      },
+      "CD142D3E-4B15-6339-88E9-3C89495437D4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup8",
+          "position": [ 5858.9589416146382, 7159.7784689096861, 2076.9113913564752 ],
+          "rotation": [ -0, -9.3721971492199199, 0 ],
+          "scale": 1,
+          "idx": "00000000-4B15-6339-88E9-3C89495437D4",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 13,
+            "folderName": "Hole 8"
+          }
+        }
+      },
+      "3A333246-4362-7ECA-252B-02B3C7DEC099": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee6",
+          "position": [ 9046.797584678483, 21575.725988583294, 1627.3891363287221 ],
+          "rotation": [ 0, 90.716116390324828, 0 ],
+          "scale": 1,
+          "idx": "00000000-4362-7ECA-252B-02B3C7DEC099",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 14,
+            "folderName": "Hole 6"
+          }
+        }
+      },
+      "8166DC2E-4A94-7A09-150B-6EA17C75C214": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee4",
+          "position": [ 2731.8612505098999, 15355.694877042613, 1177.9578174850058 ],
+          "rotation": [ 0, 1.1113052245025918, -0 ],
+          "scale": 1,
+          "idx": "00000000-4A94-7A09-150B-6EA17C75C214",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 17,
+            "folderName": "Hole 4"
+          }
+        }
+      },
+      "8166DC2E-4822-54C9-D82C-769D19400A16": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup4",
+          "position": [ -1207.5662875017942, 14456.291960595172, 1278.9705215107967 ],
+          "rotation": [ 0, 113.30924401174795, -0 ],
+          "scale": 1,
+          "idx": "00000000-4822-54C9-D82C-769D19400A16",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 18,
+            "folderName": "Hole 4"
+          }
+        }
+      },
+      "8166DC2E-4007-A074-24F6-00A7B271D29F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee5",
+          "position": [ -2195.739771196013, 15844.20019242851, 1174.505292397509 ],
+          "rotation": [ 0, -90.105757962886869, 0 ],
+          "scale": 1,
+          "idx": "00000000-4007-A074-24F6-00A7B271D29F",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 19,
+            "folderName": "Hole 5"
+          }
+        }
+      },
+      "8166DC2E-4F92-FA70-3C88-848FC1FE966D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup5",
+          "position": [ -2099.0160038943923, 20662.370027202734, 1278.9620150094411 ],
+          "rotation": [ 0, 26.595470695626055, -0 ],
+          "scale": 1,
+          "idx": "00000000-4F92-FA70-3C88-848FC1FE966D",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 20,
+            "folderName": "Hole 5"
+          }
+        }
+      },
+      "783F8721-4790-C82C-DD43-3D97B0A20CD8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee9",
+          "position": [ 9446.2708534709818, 5937.7686927041195, 1978.6545410341932 ],
+          "rotation": [ 0, 90.500677193605071, -0 ],
+          "scale": 1,
+          "idx": "00000000-4790-C82C-DD43-3D97B0A20CD8",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 9"
+          }
+        }
+      },
+      "783F8721-42F1-B19D-6138-4BB1CAAB19C8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup9",
+          "position": [ 8104.3589104215225, -662.83752629849096, 76.066366650934924 ],
+          "rotation": [ 0, -163.01222676931465, 0 ],
+          "scale": 1,
+          "idx": "00000000-42F1-B19D-6138-4BB1CAAB19C8",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 9"
+          }
+        }
+      },
+      "783F8721-4FF5-1119-5F13-35AFDD84C9A8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Tee3",
+          "position": [ 8394.9233016287417, 5009.5524677570666, -423.2284328070964 ],
+          "rotation": [ -0, -24.497380617146931, 0 ],
+          "scale": 1,
+          "idx": "00000000-4FF5-1119-5F13-35AFDD84C9A8",
+          "serverData": {
+            "default__arena": 1,
+            "spawnOnStart": false,
+            "default__isVisible": true,
+            "default__collisionProfile": "",
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfTee",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 3"
+          }
+        }
+      },
+      "783F8721-4C70-D197-10C7-F4AB1F10F075": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Cup3",
+          "position": [ 5250.3007710601114, 6426.7227658387674, -322.59521331866199 ],
+          "rotation": [ 0, 113.89489994090428, -0 ],
+          "scale": 1,
+          "idx": "00000000-4C70-D197-10C7-F4AB1F10F075",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfCup",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 3"
+          }
+        }
+      },
+      "88507D4A-4B5A-7413-7F88-B8B0DC47E68E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 500, -600, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4B5A-7413-7F88-B8B0DC47E68E",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "Course.luau": {
+              "script": "Course.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            },
+            "ServerCourseLogic.luau": {
+              "script": "ServerCourseLogic.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "Course.luau": {
+              "type": "NetworkedRawData",
+              "value": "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"
+            },
+            "ServerCourseLogic.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAAdAAAALQAPAAAARXZlbnRDb21wb25lbnQAAvm1wkqWsKbmMzNaAgYAAABldmVudAAtAA0AAABTY29yZWJvYXJkXzEAAr3lrUCy+DyTmxchmQoAAABkYXRhVGFibGUALQAIAAAARWRpdF9VcAACD7OqSrsvwtbitTSyCQAAAHBoeXNpY2FsAC0ACgAAAEVkaXRfRG93bgACR8hUTqFuF90W3OvQCQAAAHBoeXNpY2FsAC0ACgAAAEVkaXRfTGVmdAAC7ipCQavq6JEjyzjVCQAAAHBoeXNpY2FsAC0ACwAAAEVkaXRfUmlnaHQAAp479UCXofn5nJ62HQkAAABwaHlzaWNhbAAtAA4AAABFZGl0X1Njb3JlX1VwAALfpdJGpeMRQmYMrCcJAAAAcGh5c2ljYWwALQAQAAAARWRpdF9TY29yZV9Eb3duAAJDZgJPveEToO211OwJAAAAcGh5c2ljYWwALQAMAAAARWRpdF9Ub2dnbGUAAvSw0E+MGlt+OnO7WQkAAABwaHlzaWNhbAAtAAsAAABFZGl0X0NsZWFyAAJqDU5Aqubr56w1GgMJAAAAcGh5c2ljYWwALQAMAAAARWRpdF9EZWxldGUAAtLgyEW61yACg9TFQQkAAABwaHlzaWNhbAAtAAsAAABEZWJ1Z1RpbWVyAAKMTcJHr9VD2AyktJ8GAAAAdGltZXIALQANAAAAU2NvcmVib2FyZF8yAALcaJ5NiYQMFqUHUo4KAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfMwACtwE8S5KE9z6Fk+pRCgAAAGRhdGFUYWJsZQAtAA0AAABTY29yZWJvYXJkXzQAAr86C0S+8thru5y/egoAAABkYXRhVGFibGUALQANAAAAU2NvcmVib2FyZF81AAKFhM5MtyKCDgX8+AAKAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfNgACllrSQ4XG+dAdwWc6CgAAAGRhdGFUYWJsZQAtAA0AAABTY29yZWJvYXJkXzcAArHVrUazqrcHSndeTQoAAABkYXRhVGFibGUALQANAAAAU2NvcmVib2FyZF84AAJrvYRFlnGbEXMGBXMKAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfOQACc3SYT6cUxTwkjUfeCgAAAGRhdGFUYWJsZQAtAAsAAABHb2xmVGVlc18xAAI/qNZGu5Opo/Eu/IIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18yAALqYYZAhZn+023P3FYIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18zAAIZEfVPrzUTX6jJhN0IAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc180AAIJepRKoW4LFRTCdXwIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc181AAJ0oAdApwD2JJ/ScbIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc182AALKfmJDswIrJZnA3scIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc183AAIwxfFMgUTeNW8r1cUIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc184AAJG2rlMuL+TrMC9s3cIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQA="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "58EF5A35-41F4-B712-DCDE-B89B50B7FA59": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole1",
+          "position": [ -789.06252285562186, -1047.0685654282443, 23.97707832931701 ],
+          "rotation": [ -90, 133.37792072806349, 179.9999979646245 ],
+          "scale": 1,
+          "idx": "00000000-41F4-B712-DCDE-B89B50B7FA59",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Hole 1"
+          }
+        }
+      },
+      "58EF5A35-4B69-E0D8-633D-F3BA6465339E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole2",
+          "position": [ 3056.0318231121823, 4434.4194086509688, -360.0539854430026 ],
+          "rotation": [ -90, 39.999996476839563, 179.99999801745815 ],
+          "scale": 1,
+          "idx": "00000000-4B69-E0D8-633D-F3BA6465339E",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 2"
+          }
+        }
+      },
+      "58EF5A35-4F17-A3DB-75EB-BB93901F15C4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole3",
+          "position": [ 8396.1062925686747, 4906.1456601176233, -378.98263878142461 ],
+          "rotation": [ -90, 180, -157.48493453791679 ],
+          "scale": 1,
+          "idx": "00000000-4F17-A3DB-75EB-BB93901F15C4",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 3"
+          }
+        }
+      },
+      "58EF5A35-4454-8CF2-8D5B-DA9639C59DD3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole4",
+          "position": [ 2776.8760826314192, 15263.22543937615, 1222.1722354541234 ],
+          "rotation": [ -90, 153.434948822922, -108.43494757068288 ],
+          "scale": 1,
+          "idx": "00000000-4454-8CF2-8D5B-DA9639C59DD3",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 4"
+          }
+        }
+      },
+      "58EF5A35-478F-95C0-E40C-6A98AB3564ED": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole5",
+          "position": [ -2287.7768436627111, 15801.94350337224, 1218.5168036364666 ],
+          "rotation": [ -90, 0, -45.000001252239088 ],
+          "scale": 1,
+          "idx": "00000000-478F-95C0-E40C-6A98AB3564ED",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 5"
+          }
+        }
+      },
+      "58EF5A35-474F-5D2C-F80E-5EB67DE2E5E0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole6",
+          "position": [ 9138.2311202122874, 21619.788034713656, 1670.967163798985 ],
+          "rotation": [ -90, -4.7636416907261783, 139.76364544744342 ],
+          "scale": 1,
+          "idx": "00000000-474F-5D2C-F80E-5EB67DE2E5E0",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 6"
+          }
+        }
+      },
+      "58EF5A35-4D51-F45E-3208-EBBE5ABAA32F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole7",
+          "position": [ 11127, 14317, 1222 ],
+          "rotation": [ -90, -45.356919745590837, -179.99999829943238 ],
+          "scale": 1,
+          "idx": "00000000-4D51-F45E-3208-EBBE5ABAA32F",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 7"
+          }
+        }
+      },
+      "58EF5A35-4698-2896-C65D-EC97604D4C62": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole8",
+          "position": [ 5966, 8824, 1381 ],
+          "rotation": [ -90, 165.96375653207352, -30.963752775356284 ],
+          "scale": 1,
+          "idx": "00000000-4698-2896-C65D-EC97604D4C62",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 8"
+          }
+        }
+      },
+      "58EF5A35-49AD-25F7-0140-3FB64FD78B0A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole9",
+          "position": [ 9540.0000000117871, 5979.9999999960728, 2022.9793203221561 ],
+          "rotation": [ -90, -49.499320892071935, -179.99999889682067 ],
+          "scale": 1,
+          "idx": "00000000-49AD-25F7-0140-3FB64FD78B0A",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 9"
+          }
+        }
+      },
+      "58EF5A35-40AD-E5BD-933C-F8B29921179B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable",
+          "position": [ -828.91369974128975, -1084.5000670974314, 12.400523125391828 ],
+          "rotation": [ -0, -45.00000125223908, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-40AD-E5BD-933C-F8B29921179B",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "copyId": "Tackleball_Golf_1"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 1,
+            "folderName": "Hole 1"
+          }
+        }
+      },
+      "35DEBEF6-4AC2-B5F9-E6A6-B096025A3333": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "EventRepeater",
+          "position": [ -523.95659938438257, -1635.488365758154, -28.542239848808094 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4AC2-B5F9-E6A6-B096025A3333",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "EventRepeater",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-4142-2AEE-91E8-EAABD538CB23": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Left",
+          "position": [ -842.15493514823629, -1093.752491545868, 27.010676392113965 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": 0.088636979460716248,
+          "idx": "00000000-4142-2AEE-91E8-EAABD538CB23",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-40F5-3B9E-F9F9-A1971DB69E9C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Right",
+          "position": [ -857.51244249330284, -1110.1634449368148, 26.060311796969472 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": 0.088636979460716248,
+          "idx": "00000000-40F5-3B9E-F9F9-A1971DB69E9C",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-4AAA-B30F-D6C2-2FBBB234B5E2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Up",
+          "position": [ -849.90122990426244, -1102.0301422957291, 33.56329476684914 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": 0.088636979460716248,
+          "idx": "00000000-4AAA-B30F-D6C2-2FBBB234B5E2",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-4E54-C847-DD17-6EA1D0EBDC16": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Down",
+          "position": [ -849.80759303913692, -1101.9300824268876, 21.640203128834401 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": 0.088636979460716248,
+          "idx": "00000000-4E54-C847-DD17-6EA1D0EBDC16",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-46D2-A5DF-4211-E3A527AC0C66": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Score_Up",
+          "position": [ -865.2863627975612, -1118.4706161530157, 34.624360984154919 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": [ 0.088636979460716248, 0.043326279205888142, 0.088636979460716248 ],
+          "idx": "00000000-46D2-A5DF-4211-E3A527AC0C66",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7A0ACB44-4F02-6643-A013-E1BDECD4B5ED": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Score_Down",
+          "position": [ -865.18152315287898, -1118.3585850437667, 19.63721882844402 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": [ 0.088636979460716248, 0.041793654599822025, 0.088636979460716248 ],
+          "idx": "00000000-4F02-6643-A013-E1BDECD4B5ED",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BC44334A-4FD0-B0F4-7E5B-1A8C59BB733A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Toggle",
+          "position": [ -874.85554892279379, -1130.0217620701824, 17.801010417770158 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": [ 0.088636979460716248, 0.040990799077586321, 0.041832848906007747 ],
+          "idx": "00000000-4FD0-B0F4-7E5B-1A8C59BB733A",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AD774AF0-45C8-E0D2-0220-D7BA41C5D483": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Delete",
+          "position": [ -827.41930188915558, -1078.0060694207314, 18.534340458227234 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": [ 0.088636979460716248, 0.20768695482683877, 0.032345714750903198 ],
+          "idx": "00000000-45C8-E0D2-0220-D7BA41C5D483",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AD774AF0-404E-0D6A-E7EB-E6AA031A35AC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Edit_Clear",
+          "position": [ -827.99923421771655, -1078.625781939666, 33.877183148026234 ],
+          "rotation": [ -0, -43.100760863512619, 0 ],
+          "scale": [ 0.088636979460716248, 0.1991234828958568, 0.088636979460716248 ],
+          "idx": "00000000-404E-0D6A-E7EB-E6AA031A35AC",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": "OverlapOnlyPlayer"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeBlue",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "65B57F72-4D9E-68DC-160C-84898E5207A5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_2",
+          "position": [ 3016.4835059890361, 4474.1246016794157, -371.06340504013497 ],
+          "rotation": [ -0, -134.88288305839592, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-4D9E-68DC-160C-84898E5207A5",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 2"
+          }
+        }
+      },
+      "65B57F72-4B3C-01B7-3EF7-849251EA9385": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_3",
+          "position": [ 8415.7763531275286, 4851.6939294436143, -393.71422929855908 ],
+          "rotation": [ 0, 20.327889907626609, -0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-4B3C-01B7-3EF7-849251EA9385",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 3"
+          }
+        }
+      },
+      "65B57F72-440B-3ABF-6BD8-F2BE7ABF9CBB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_4",
+          "position": [ 2815.9851912278227, 15224.22037886245, 1201.7161471978998 ],
+          "rotation": [ 0, 46.363427969966878, -0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-440B-3ABF-6BD8-F2BE7ABF9CBB",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 4"
+          }
+        }
+      },
+      "65B57F72-4CCE-8485-0E82-22B700F8FC05": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_5",
+          "position": [ -2330.3698120418612, 15761.038422909303, 1198.4241456781979 ],
+          "rotation": [ -0, -45.173485439225246, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-4CCE-8485-0E82-22B700F8FC05",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 5"
+          }
+        }
+      },
+      "C73E4AF7-43D2-5A96-D0F9-C6853A67C11D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_6",
+          "position": [ 9180.0553990038843, 21661.30432582719, 1649.2146663500855 ],
+          "rotation": [ 0, 135.40694808859541, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-43D2-5A96-D0F9-C6853A67C11D",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 6"
+          }
+        }
+      },
+      "C73E4AF7-46AD-D5B1-07B7-AAB34D5E774A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_7",
+          "position": [ 11163.456285657745, 14356.305705093109, 1200.3618446320966 ],
+          "rotation": [ -0, 134.29168726292704, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-46AD-D5B1-07B7-AAB34D5E774A",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 7"
+          }
+        }
+      },
+      "C73E4AF7-4584-BD6B-119B-719673050673": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_8",
+          "position": [ 6008.1876130105165, 8863.9772428481374, 1359.0206775467486 ],
+          "rotation": [ 0, 134.25096684573592, 0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-4584-BD6B-119B-719673050673",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 8"
+          }
+        }
+      },
+      "C73E4AF7-4F98-7473-3CC5-14A7DE478D24": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DataTable_9",
+          "position": [ 9127.8147123271483, 6452.1933792454529, 2000.8866252724431 ],
+          "rotation": [ 0, 135.5150923333496, -0 ],
+          "scale": 0.060724056056675781,
+          "idx": "00000000-4F98-7473-3CC5-14A7DE478D24",
+          "serverData": {
+            "default__layoutSettings": {
+              "type": "NetworkedRawData",
+              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
+            },
+            "default__sharedStyles": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            },
+            "default__tableData": {
+              "type": "NetworkedRawData",
+              "value": "AAAAAA=="
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DataTable",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": false,
+            "orderPriority": 0,
+            "folderName": "Hole 9"
+          }
+        }
+      },
+      "4A680406-47C2-4D8C-D843-D5AF9FB4A40C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DebugTimer",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-47C2-4D8C-D843-D5AF9FB4A40C",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Timer",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "B160F11C-4AB6-A63C-BC3D-B790D34B506A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole1_Dribble",
+          "position": [ -804.920551380088, -1062.6651417627654, 23.695286906531692 ],
+          "rotation": [ -90, 157.38013505195957, 158.24165215669316 ],
+          "scale": 1,
+          "idx": "00000000-4AB6-A63C-BC3D-B790D34B506A",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "Hole 1"
+          }
+        }
+      },
+      "B160F11C-44F8-B148-BB4D-88BBCCE5245B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole2_Dribble",
+          "position": [ 3041.1790543849038, 4449.7417651605538, -360.00994533132689 ],
+          "rotation": [ -90, 173.12051221032741, 51.879551848180313 ],
+          "scale": 1,
+          "idx": "00000000-44F8-B148-BB4D-88BBCCE5245B",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 2"
+          }
+        }
+      },
+      "B160F11C-4022-6B35-40B6-12B2EAAB9D4F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole3_Dribble",
+          "position": [ 8403.0799820504762, 4886.6390429652347, -379.84124726135997 ],
+          "rotation": [ -90, 180, -160.96750665133919 ],
+          "scale": 1,
+          "idx": "00000000-4022-6B35-40B6-12B2EAAB9D4F",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 3"
+          }
+        }
+      },
+      "B160F11C-4672-0227-FEE4-1EB37A00250D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole4_Dribble",
+          "position": [ 2792.098203097572, 15249.119736750745, 1222.1974610512589 ],
+          "rotation": [ -90, 153.434948822922, -108.43494757068288 ],
+          "scale": 1,
+          "idx": "00000000-4672-0227-FEE4-1EB37A00250D",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 4"
+          }
+        }
+      },
+      "B160F11C-456D-71D9-A5BA-478D32DA8F97": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole5_Dribble",
+          "position": [ -2303.2865973472553, 15786.66661769856, 1219.1341218383277 ],
+          "rotation": [ -90, 180, 134.99999874776097 ],
+          "scale": 1,
+          "idx": "00000000-456D-71D9-A5BA-478D32DA8F97",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 5"
+          }
+        }
+      },
+      "B160F11C-47CA-7716-4C6B-37AEFB3D7050": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole6_Dribble",
+          "position": [ 9153.2179168629937, 21635.22164050092, 1671.1104456366884 ],
+          "rotation": [ -90, 177.6331904961209, -42.63324431330409 ],
+          "scale": 1,
+          "idx": "00000000-47CA-7716-4C6B-37AEFB3D7050",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 6"
+          }
+        }
+      },
+      "B160F11C-4006-1E6D-0B8B-1AA34B577908": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole7_Dribble",
+          "position": [ 11142.095684892225, 14332.095688723355, 1221.9999998163767 ],
+          "rotation": [ -90, -176.07055407672038, -48.92944039570591 ],
+          "scale": 1,
+          "idx": "00000000-4006-1E6D-0B8B-1AA34B577908",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 7"
+          }
+        }
+      },
+      "B160F11C-4A25-5401-D81D-8B953C44C4AC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole8_Dribble",
+          "position": [ 5980.2802734375, 8840.42578125, 1381 ],
+          "rotation": [ -90, -41.003343460226766, -179.99999850452832 ],
+          "scale": 1,
+          "idx": "00000000-4A25-5401-D81D-8B953C44C4AC",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 8"
+          }
+        }
+      },
+      "B160F11C-465B-BD87-9194-43BD2492368E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Hole9_Dribble",
+          "position": [ 9556.5709923537179, 5993.4964216680783, 2022.9793204615198 ],
+          "rotation": [ -90, -50.838538685383845, -179.99999882935288 ],
+          "scale": 1,
+          "idx": "00000000-465B-BD87-9194-43BD2492368E",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DribbleGolfHole",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Hole 9"
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "EE0CA6D3401474FC1173808BEE072BA0",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "MetaProjectVersion": 8
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "TKBGolf"
+}

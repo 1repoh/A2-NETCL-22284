@@ -1,0 +1,621 @@
+{
+  "value": {
+    "objects": {
+      "00000000-4C89-F5A0-BC35-7ABFAD175463": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard Manager",
+          "position": [ 6207.2119140625, -3614.728515625, -552.85101318359375 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C89-F5A0-BC35-7ABFAD175463",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-459F-5DDA-B855-598449A96D89": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1",
+          "position": [ 240.892822265625, -1109.18017578125, 2315.2742919921875 ],
+          "rotation": [ -3.1137665246205859e-07, 8.3433323972527559e-08, 2.953843482465743e-15 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-459F-5DDA-B855-598449A96D89",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 1,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 6282.64111328125, -3672.40771484375, -565.009765625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "gamemode.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAAMAAAALQAAAAAAAgAAAAAAAAAAAAAAAAUAAABOb25lAC0ACgAAAEdhbWVTY29yZQACx0WQCYtq25wa4HMgBgAAAFNjb3JlAC0ACwAAAEJhc2ljVGltZXIAAiVAkjNOy4CyqBEV8gYAAABUaW1lcgAtAAoAAABHYW1lVGltZXIAAsdFkAmLatucGuBzIAkAAABHYW1lVGltZQAtABEAAABHYW1lU3RhdGVNYW5hZ2VyAALHRZAJi2rbnBrgcyARAAAAR2FtZVN0YXRlTWFuYWdlcgAtAAkAAABCbHVlVGVhbQACJz/HQbwQXeCi/121CwAAAFRlYW1DaGFuZ2UALQAIAAAAUmVkVGVhbQACYgb6TrY8hmkTRR+xCwAAAFRlYW1DaGFuZ2UALQAOAAAAU3BsZWVmQmxvY2tlcgACCi6iTZdn2IJ0pivPCQAAAFBoeXNpY2FsAC0AEwAAAFRlYW1DaGFuZ2VCbG9ja2VyMQACDI/9TKaPv/ul3W6pCQAAAFBoeXNpY2FsAC0AEwAAAFRlYW1DaGFuZ2VCbG9ja2VyMgAC4PXlQ5VpIFO0sVFSCQAAAFBoeXNpY2FsAC0AEwAAAFRlYW1DaGFuZ2VCbG9ja2VyMwACMzj+TKn6VeoUYEQRCQAAAFBoeXNpY2FsAC0AEwAAAFRlYW1DaGFuZ2VCbG9ja2VyNAACxf2pRqNQG5/4RUnDCQAAAFBoeXNpY2FsAA=="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scripts"
+          }
+        }
+      },
+      "00000000-0990-45C7-9CDB-6A8B2073E01A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Main Game State Manager",
+          "position": [ 117.4410400390625, 289.459716796875, 3925.3406471886228 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-0990-45C7-9CDB-6A8B2073E01A",
+          "serverData": {
+            "default__currentState": 0,
+            "default__IsMainCountdown": true,
+            "default__IsSecondaryCountdown": true,
+            "default__ClockEndLength": 0,
+            "default__SecondaryEndLength": 0,
+            "default__ShouldClockBounce": true,
+            "default__HasGameBegunTemp": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameStateManager",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-3392-4025-B280-CB4EF21511A8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode Timer",
+          "position": [ 6800, -3600, 2350 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-3392-4025-B280-CB4EF21511A8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Timer",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A1AFD2D9-4DFA-3007-7376-5F8ACF2CC460": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "RedTeamChange",
+          "position": [ -1123.0196533914013, -1093.9766515996562, 2224.0768226581677 ],
+          "rotation": [ -0, -90.000002504478331, 0 ],
+          "scale": [ 1, 1.5696994454290945, 1.5476664304733276 ],
+          "idx": "00000000-4DFA-3007-7376-5F8ACF2CC460",
+          "serverData": {
+            "teamIndex": 1,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A1AFD2D9-4A82-3BF3-2014-27959EA89CA1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueTeamChange",
+          "position": [ -1323.0196533914013, 1506.0233484003438, 2224.0768226581677 ],
+          "rotation": [ 0, 179.99999499104351, 0 ],
+          "scale": [ 1, 1.5696994454290945, 1.5476664304733276 ],
+          "idx": "00000000-4A82-3BF3-2014-27959EA89CA1",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FA822A1C-4DA2-2E0A-82D8-6797CF2BA674": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SpleefBlocker2",
+          "position": [ 57.049836763603707, 293.49458492051781, 1996.9463224266074 ],
+          "rotation": [ -90, 180, 180 ],
+          "scale": [ 0.75, 27.250001508167429, 27.500001216286563 ],
+          "idx": "00000000-4DA2-2E0A-82D8-6797CF2BA674",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A1AFD2D9-4EFA-0662-6986-3CB6B11F4513": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "RedTeamChange2",
+          "position": [ 1276.9803466085987, 1706.0233484003438, 2224.0768226581677 ],
+          "rotation": [ 0, 89.999992486565347, -0 ],
+          "scale": [ 1, 1.5696994454290945, 1.5476664304733276 ],
+          "idx": "00000000-4EFA-0662-6986-3CB6B11F4513",
+          "serverData": {
+            "teamIndex": 1,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "A1AFD2D9-41C7-3F27-E05D-10BCB55DFFA2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueTeamChange2",
+          "position": [ 1476.9803466085987, -893.97665159965618, 2224.0768226581677 ],
+          "rotation": [ -0, -1.0017912821728299e-05, 0 ],
+          "scale": [ 1, 1.5696994454290945, 1.5476664304733276 ],
+          "idx": "00000000-41C7-3F27-E05D-10BCB55DFFA2",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F9B91485-4066-EE1D-F092-3DAB1C174641": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_2",
+          "position": [ -59.107177734375, 1690.81982421875, 2315.2742919921875 ],
+          "rotation": [ 3.1137665246205738e-07, -179.99999490761036, 2.4267569104021063e-14 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-4066-EE1D-F092-3DAB1C174641",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 2,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "F9B91485-4953-AE35-4C04-5FA59006AC81": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_3",
+          "position": [ -59.107177734375, 1690.81982421875, 1515.2742919921875 ],
+          "rotation": [ 3.1137665246205738e-07, -179.99999490761036, 2.4267569104021063e-14 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-4953-AE35-4C04-5FA59006AC81",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 3,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "F9B91485-4BC9-07E3-1A1F-EF9E2164DFB9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_2",
+          "position": [ 240.892822265625, -1109.18017578125, 1515.2742919921875 ],
+          "rotation": [ -3.1137665246205859e-07, 8.3433323972527559e-08, 2.953843482465743e-15 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-4BC9-07E3-1A1F-EF9E2164DFB9",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 4,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "F9B91485-462A-6245-BECE-FEB5BB3D14D1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_3",
+          "position": [ 240.892822265625, -1109.18017578125, 715.2742919921875 ],
+          "rotation": [ -3.1137665246205859e-07, 8.3433323972527559e-08, 2.953843482465743e-15 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-462A-6245-BECE-FEB5BB3D14D1",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 5,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "F9B91485-49C4-3C9F-6E24-D3BE6F4461D4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_4",
+          "position": [ -59.107177734375, 1690.81982421875, 715.2742919921875 ],
+          "rotation": [ 3.1137665246205738e-07, -179.99999490761036, 2.4267569104021063e-14 ],
+          "scale": 0.50000001490116119,
+          "idx": "00000000-49C4-3C9F-6E24-D3BE6F4461D4",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 6,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "4203FBC1-4CFD-8F0C-FBBF-8FA6A96EDDA5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow",
+          "position": [ -1125, -1100, 2200 ],
+          "rotation": 0,
+          "scale": [ 2.9999999793869034, 1.0000000236918609, 2.999999984425358 ],
+          "idx": "00000000-4CFD-8F0C-FBBF-8FA6A96EDDA5",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "81F2A3E1-43E5-F5E0-5320-69955251B1B4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow_2",
+          "position": [ 1275, 1700, 2200 ],
+          "rotation": 0,
+          "scale": [ 2.9999999793869034, 1.0000000236918609, 2.999999984425358 ],
+          "idx": "00000000-43E5-F5E0-5320-69955251B1B4",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "81F2A3E1-4CFE-3833-EA55-FAA911446014": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow_3",
+          "position": [ 1475, -900, 2200 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": [ 2.9999999793869034, 1.0000000236918609, 2.999999984425358 ],
+          "idx": "00000000-4CFE-3833-EA55-FAA911446014",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "81F2A3E1-46A9-FDC5-9F1B-50A3C34945F8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow_4",
+          "position": [ -1325, 1500, 2200 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": [ 2.9999999793869034, 1.0000000236918609, 2.999999984425358 ],
+          "idx": "00000000-46A9-FDC5-9F1B-50A3C34945F8",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;4B07274F01B64FA8A377EB2447BE3BD3-000000",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAEAAAABAAAA"
+      }
+    },
+    "project": {
+      "projectID": "4B07274F01B64FA8A377EB2447BE3BD3",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "MetaProjectVersion": 7,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 20,
+            "1": 20
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "DefaultConfig": {
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 20,
+            "1": 20
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+        "0": 0,
+        "1": 0
+      },
+      "TeamDisplayStrings": {
+        "0": "empty",
+        "1": "empty"
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "Spleef1"
+}

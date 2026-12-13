@@ -1,0 +1,583 @@
+{
+  "config": {
+    "player": {
+      "defaultPlayerGravity": {
+        "value": 0,
+        "minValue": -1000,
+        "maxValue": 1000
+      },
+      "brakeStrength": {
+        "value": 600,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "highSpeedBrakeStrength": {
+        "value": 1000,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "brakeHighSpeedThreshold": {
+        "value": 1200,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "maxPushOffSpeed": {
+        "value": 700,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "deltaPushOffBeginFalloff": {
+        "value": 200,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "deltaPushOffEndFalloff": {
+        "value": 50,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffClampOverMax": {
+        "value": 300,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffAlwaysAdds": false,
+      "pushOffMomentumProjects": false,
+      "enableHeartBall": true,
+      "smallThrusterDeAccelAngleStart": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 90
+      },
+      "smallThrusterDeAccelMaxStrength": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterBeginStrength": {
+        "value": 450,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+
+      "smallThrusterEndStrength": {
+        "value": 450,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterBeginSpeedFalloff": {
+        "value": 350,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "smallThrusterEndSpeedFalloff": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "bigBoosterStrength": {
+        "value": 500,
+        "minValue": -1000,
+        "maxValue": 1000
+      },
+      "chargeBoostStrength": {
+        "value": 400,
+        "minValue": -2000,
+        "maxValue": 2000
+      },
+      "maxBigBoosterSpeed": {
+        "value": 1250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "maxThrusterSpeed": {
+        "value": 1100,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      
+      "enableThrusters": true,
+      "enableThrustersCausesDeAccel": false,
+      "enableThrustersCancelGravity": false,
+      "enableUpDirThrustersCancelGravity": true,
+      "enableThrustersFixedVerticalAccel": false,
+      "enableBoost": false,
+      "enableBrake": false,
+      "enableStaticGrabbing": false,
+      "enableEdgeOnlyStaticGrabbing": false,
+      "enablePunch": false,
+      "enableHandPropBounce": true,
+      "enableChargeBoost": false,
+      "chargeBoostStunnerDuration": {
+        "value": 2.5,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      
+      "enableGrabBoost": false,
+      "enableThrowReleaseDampening": true,
+
+      "enableHockeyStop": false,
+      "enablePalmStop": false,
+      "enablePalmCollisionOffset": false,
+      "palmStopActivatesOnPaddle": false,
+
+
+      "enableEasyPaddleSpeedGain": true,
+      "grabIncreasesFriction": true,
+      "gravityCreatesFriction": false,
+
+      "enableMagnetHands": true,
+
+      "enableBallControlHandling": false,
+      "enableBallPhysicsHandling": true,
+      "enablePrototypeHandBallVisuals": true,
+      "enableBallDragAfterHit": false,
+      "enableBallDragAlwaysOn": false,
+      "enableBallDragSpinBounces": false,
+      
+      "enableEnemyPlayerGrab": true,
+     
+     
+      "boostPowerFactor": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "enableBoostEconomy": true,
+      "boostRechargeRate": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "boostRechargeDelay": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "boostImpulseCooldown": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "boostImpulseCost": {
+        "value": 0.25,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "boostForceCostRate": {
+        "value": 0.25,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "headBounceRestitution": {
+        "value": 0.35,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "headBounceFriction": {
+        "value": 0.1,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffWindowInSecs": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "initialPushOffMaxSpeedDelta": {
+        "value": 500.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffMaxSpeedDelta": {
+        "value": 200.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffMomentumGainCooldown": {
+        "value": 0.3,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "pushOffMomentumBounce": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingCollisionSpeedReduction": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "handsNoSlideImpactAngle": {
+        "value": 30.0,
+        "minValue": 0,
+        "maxValue": 360
+      },
+      "minVelForSlide": {
+        "value": 100.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingNormalForceMin": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingNormalForceMax": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "slidingFrictionStrength": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "enableHandCollision": true,
+      "enableLaserPointers": false,
+      "showMesh": false,
+      "useComplexMesh": true,
+      "transferMomentumOnGrab": true,
+      "slideOnlyChecksImpactAngle": true,
+      "stunOnTackle": true,
+      "tackleEnemyTeamOnly": true,
+      "canTackleInitiator": false,
+      "transferMomentumStrength": {
+        "value": 1.0,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleMinSpeed": {
+        "value": 200.0,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleMinDropSpeed": {
+        "value": 400.0,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleDisableGrabTime": {
+        "value": 0.25,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "tackleAnchorTackleSpeed": {
+        "value": 200.0,
+        "minValue": 0,
+        "maxValue": 1600.0
+      },
+      "shouldClampSpeedOnGrabbed": true,
+      "clampSpeedOnGrabbed": {
+        "value": 1200.0,
+        "minValue": 0,
+        "maxValue": 4000
+      },
+
+
+
+
+      "doSpeedDecay": false,
+      "slidingPreventsDecay": false,
+      "timeToStartDecay": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayStart": {
+        "value": 450,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayEnd": {
+        "value": 800,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "speedDecayStartRate": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "speedDecayEndRate": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "discInteractionDebug": true,
+      "clientPredictedHits": true,
+      "bigChinDistance": {
+        "value": 55,
+        "minValue": 0,
+        "maxValue": 2000
+      },
+      "enableMagnetBall": false,
+      "magnetBallUsesGrip": true,
+      "magnetBallStrength": {
+        "value": 350,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "magnetBallDotOffset": {
+        "value": -1,
+        "minValue": -1,
+        "maxValue": 1
+      },
+      "canMagnetHandStopAnySurface": false,
+      "rollbackInputOffset": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "combineBallPushbackStrength": {
+        "value": 0.3,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "doRollbackCombineVel": true,
+      "doRollbackAlwaysPushback": false,
+      "rollbackAlwaysPushbackPct": {
+        "value": 0.1,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "doRollbackPlayerPushback": true,
+      "rollbackPlayerPushbackPct": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 1
+      }
+    },
+    "ballSettings": {
+      "canHold": true,
+      "speedLimitWhileHolding": {
+        "value": 650,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "brakeStrengthWhileHolding": {
+        "value": 200,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "thrusterBeginStrengthWhileHolding": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "maxSpeed": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 100000
+      },
+      "gravityScale": {
+        "value": 1,
+        "minValue": -5,
+        "maxValue": 5
+      },
+      "bounciness": {
+        "value": 0.6,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "pushOffClampDeltaMulti": {
+        "value": 0.6,
+        "minValue": 0,
+        "maxValue": 1
+      },
+      "ballHolderTerminalVelocity": {
+        "value": 250,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "ballRollingBounceSpeedThreshold": {
+        "value": 50,
+        "minValue": 0,
+        "maxValue": 1000
+      },
+      "frictionAffectsBounceDirection": false,
+      "frictionBounceScale": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 100
+      },
+      "spinAffectsBounceDirection": false,
+      "spinBounceFrictionScale": {
+        "value": 1,
+        "minValue": 0,
+        "maxValue": 100
+      }
+    },
+    "gameStateSettings": {
+      "visualizePriorityProps": false
+    },
+    "ticketSettings": {
+      "homeMaxVerifiedTickets": 4,
+      "awayMaxVerifiedTickets": 4
+    },
+    "instantReplaySettings": {
+      "notablePlayerDistance": 300,
+      "playOnGoal": false,
+      "enabled": true,
+      "highQuality": true
+    },
+    "serverReplaySettings": {
+      "enableServerReplays": false,
+      "maxDurationSeconds": 300,
+      "maxSizeMb": 100
+    },
+    "networkingSettings": {},
+    "defaultUsername": {
+      "value": "Username123",
+      "maximumLength": 30
+    },
+    "canFly": true,
+    "debugMovingActorSpeed": {
+      "value": 400,
+      "minValue": 0,
+      "maxValue": 500
+    },
+    "practiceMode": false,
+    "halfcourtMode1": false,
+    "halfcourtMode2": false,
+    "featureFlags": {
+      "CoolFeatureString": "This value is even cooler, seriously"
+    },
+    "stationConfig": {}
+  },
+  "worldObjects": [],
+  "luaObject": {},
+  "loadedGamemodes": {},
+  "wantedGamemodes": {
+    "main1": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "main2": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "main3": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "gravityarena": {
+      "name": "Arena_Gravity",
+      "path": "arena_gravity_test"
+    },
+    "halfcourt1": {
+      "name": "Arena_Half_Court",
+      "path": "arena_halfcourt"
+    },
+    "main4": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "main5": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "main6": {
+      "name": "Arena_Classic_1",
+      "path": "arena_test"
+    },
+    "big1": {
+      "name": "Arena_Big_1",
+      "path": "arena_big"
+    },
+    "bigsmaller1": {
+      "name": "Arena_BigSmaller_1",
+      "path": "arena_bigsmaller"
+    },
+    "bridges": {
+      "name": "Arena_Bridges",
+      "path": "arena_bridges"
+    },
+    "bridges2": {
+      "name": "Arena_Bridges_Bigger",
+      "path": "arena_bridges_bigger"
+    },
+    "bridges3": {
+      "name": "Arena_Warehouse",
+      "path": "arena_warehouse"
+    },
+    "deathrun_gamejam": {
+      "name": "Deathrun_Gamejam",
+      "path": "deathrun_gamejam"
+    },
+    "jakeball1": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball2": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball3": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball4": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball5": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball6": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball7": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeball8": {
+      "name": "Arena_JakeBall",
+      "path": "arena_jakeball"
+    },
+    "jakeballB1": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB2": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB3": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB4": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB5": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB6": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB7": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballB8": {
+      "name": "Arena_JakeBallB",
+      "path": "arena_jakeballB"
+    },
+    "jakeballC1": {
+      "name": "Arena_JakeBallC",
+      "path": "arena_jakeballC"
+    },
+    "jakeballKingsCourt": {
+      "name": "Arena_JakeBallKingsCourt",
+      "path": "arena_jakeballKingsCourt"
+    }
+  }
+}

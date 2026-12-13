@@ -1,0 +1,168 @@
+{
+  "value": {
+    "objects": {
+      "B9C065C8-4285-ED86-B9D3-30A62BED3621": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_New_RedCoinTimedQuest",
+          "position": [ 200, 0, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4285-ED86-B9D3-30A62BED3621",
+          "serverData": {
+            "CoinTransforms_v2": {
+              "type": "NetworkedRawData",
+              "value": "AgAAAAAAAAA="
+            },
+            "TargetQuest": "C20F3CFA4138ABD4E881C58F646E062D",
+            "Duration": 10,
+            "DoubleTickSoundDuration": 7
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_New_RedCoinTimedQuest",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "B9C065C8-494E-7960-0161-19952AE69498": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ProgressionButton",
+          "position": [ 200, 200, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-494E-7960-0161-19952AE69498",
+          "serverData": {
+            "TargetQuest": "1BBF366B4BA06D5E51EFEC8B81832AF0"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ProgressionButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "B9C065C8-4480-DB00-8ADB-4FB8CCD502D5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_New_RedCoinTimedQuest",
+          "position": [ 100, 100, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4480-DB00-8ADB-4FB8CCD502D5",
+          "serverData": {
+            "CoinTransforms_v2": {
+              "type": "NetworkedRawData",
+              "value": "AgAAAAAAAAA="
+            },
+            "TargetQuest": "1BBF366B4BA06D5E51EFEC8B81832AF0",
+            "Duration": 10,
+            "DoubleTickSoundDuration": 7
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_New_RedCoinTimedQuest",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "B9C065C8-45D7-D2B1-81F7-90945554F7A6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ProgressionButton",
+          "position": [ 100, -0, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-45D7-D2B1-81F7-90945554F7A6",
+          "serverData": {
+            "TargetQuest": "C20F3CFA4138ABD4E881C58F646E062D"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ProgressionButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;42CDA1EB43B135CF3CE53A942F16F2B1-2024-08-28-13-04-40",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "42CDA1EB43B135CF3CE53A942F16F2B1",
+      "Description": "",
+      "DisplayName": "UGC_Quests_Test5",
+      "IconName": "",
+      "MetaProjectVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false
+    },
+    "running": false
+  },
+  "key": "TKB_UGC_Quest_Full_1"
+}

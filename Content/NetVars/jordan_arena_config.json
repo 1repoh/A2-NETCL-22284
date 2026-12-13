@@ -1,0 +1,85 @@
+{
+  "value": {
+    "config": {
+      "player": {
+
+        "enableStaticGrabbing": true,
+
+        "smallThrusterBeginStrength": {
+          "value": 275,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "smallThrusterEndStrength": {
+          "value": 225,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "maxThrusterSpeed": {
+          "value": 500,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+
+        "initialPushOffMaxSpeedDelta": {
+          "value": 500.0,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "pushOffMaxSpeedDelta": {
+          "value": 300.0,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+
+        "pushOffAlwaysAdds": false,
+
+
+
+
+
+        
+        "clampSpeedOnGrabbed": {
+          "value": 1500.0,
+          "minValue": 0,
+          "maxValue": 4000
+        },
+
+
+        "brakeStrength": {
+          "value": 700,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "highSpeedBrakeStrength": {
+          "value": 1000,
+          "minValue": 0,
+          "maxValue": 1000
+        }
+
+
+      },
+      "ballSettings": {
+
+        "speedLimitWhileHolding": {
+          "value": 450,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "brakeStrengthWhileHolding": {
+          "value": 500,
+          "minValue": 0,
+          "maxValue": 1000
+        },
+        "thrusterBeginStrengthWhileHolding": {
+          "value": 225,
+          "minValue": 0,
+          "maxValue": 1000
+        }
+  
+      }
+    }
+
+
+  }
+}

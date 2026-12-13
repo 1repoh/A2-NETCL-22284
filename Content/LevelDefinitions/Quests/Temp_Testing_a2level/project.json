@@ -1,0 +1,20 @@
+{
+	"settings":
+	{
+		"displayName": "Temp_Testing",
+		"description": "",
+		"iconName": "",
+		"subProjects": [
+			{
+				"projectId": "77FFAB1D4665751868E96BA1D610AA95",
+				"dataSource": "BakedFile",
+				"type": "Quests",
+				"versionIdentifier": "00000000-",
+				"saveTime": "0001.01.01-00.00.00"
+			}
+		]
+	},
+	"saveTime": "2024.09.09-18.00.35",
+	"projectId": "0C0E308340BF178AA93BAFBF376C6AD8",
+	"MetaProjectVersion": 7
+}

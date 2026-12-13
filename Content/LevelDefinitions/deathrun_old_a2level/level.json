@@ -1,0 +1,3123 @@
+{
+  "value": {
+    "objects": {
+      "00000000-459F-5DDA-B855-598449A96D89": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1",
+          "position": [ 2840.892822265625, -2809.18017578125, 1315.2742919921875 ],
+          "rotation": [ -3.2236130209640314e-07, 179.99994131284262, 15.000032810259073 ],
+          "scale": 1,
+          "idx": "00000000-459F-5DDA-B855-598449A96D89",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-4C89-F5A0-BC35-7ABFAD175463": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard Manager",
+          "position": [ 6207.2119140625, -3614.728515625, -552.85101318359375 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C89-F5A0-BC35-7ABFAD175463",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-4D57-DD5F-2038-29A9D5B77FE8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard4",
+          "position": [ 16590.892578125, -3809.18017578125, 1415.2742919921875 ],
+          "rotation": [ 6.3611093629270335e-15, 90.000002504478132, 15.000000417413094 ],
+          "scale": 1,
+          "idx": "00000000-4D57-DD5F-2038-29A9D5B77FE8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-44D5-1B40-B7A5-6E984DB52E00": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard12",
+          "position": [ -1739.945556640625, -3752.007080078125, 1338.801025390625 ],
+          "rotation": [ 1.5902773407317584e-14, -89.999999999999986, 17.769918369823429 ],
+          "scale": 1,
+          "idx": "00000000-44D5-1B40-B7A5-6E984DB52E00",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 6282.64111328125, -3672.40771484375, -565.009765625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+                "matchLengthSeconds": {
+                  "key": "matchLengthSeconds",
+                  "_value": 240
+                },
+                "mercyWinDifference": {
+                  "key": "mercyWinDifference",
+                  "_value": 12
+                },
+                "overtimeLengthSeconds": {
+                  "key": "overtimeLengthSeconds",
+                  "_value": 240
+                }
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "gamemode.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAABTAAAALQAKAAAAR2FtZVNjb3JlAALHRZAJi2rbnBrgcyAGAAAAc2NvcmUALQALAAAAQmFzaWNUaW1lcgACJUCSM07LgLKoERXyBgAAAHRpbWVyAC0AEgAAAFJ1bm5lclRlYW1DaGFuZ2VyAAIxVxZIkX5jeIcP9o8LAAAAdGVhbUNoYW5nZQAtABIAAABLaWxsZXJUZWFtQ2hhbmdlcgAC12rVQqFKMsp0/BSuCwAAAHRlYW1DaGFuZ2UALQANAAAAUmVzZXRUcmlnZ2VyAAKKsGNMsvqI+u5oVVwLAAAAdG9nZ2xlYWJsZQAtAAoAAABHYW1lVGltZXIAAsdFkAmLatucGuBzIAkAAABnYW1lVGltZQAtABEAAABHYW1lU3RhdGVNYW5hZ2VyAALHRZAJi2rbnBrgcyARAAAAZ2FtZVN0YXRlTWFuYWdlcgAtAAwAAABGb3JjZWZpZWxkMQACTNaCSbThL+j/13r6CQAAAHBoeXNpY2FsAC0ADAAAAEZvcmNlZmllbGQyAAJw5mZMpdsrNcSkZ1kJAAAAcGh5c2ljYWwALQARAAAAS2lsbGVyRm9yY2VmaWVsZAACnTPCS7m/wh8mkXotCQAAAHBoeXNpY2FsAC0ADQAAAFRyYXBUcmFwRG9vcgACjegnR6C8bW1DohoDCwAAAHRvZ2dsZWFibGUALQAMAAAAVHJhcFNwaW5uZXIAAh6vYkaJzJ9hXez+IAwAAABUcmFwU3Bpbm5lcgAtAA0AAABUcmFwU3Bpbm5lcjIAAlwEvkintZdYn7KxDAwAAABUcmFwU3Bpbm5lcgAtABAAAABUcmFwR3JhYkhhbmRsZXMAAl6EF0WE6c8RgBjGmgsAAAB0b2dnbGVhYmxlAC0AEQAAAFRyYXBGYWxsaW5nQmxvY2sAApF7DUmoXh5yIDTSpQsAAAB0b2dnbGVhYmxlAC0AEgAAAFRyYXBGYWxsaW5nQmxvY2syAAKUx9FEqG0kDXWfjioLAAAAdG9nZ2xlYWJsZQAtABIAAABUcmFwRmFsbGluZ0Jsb2NrMwACrjOKToDA7gfy88+8CwAAAHRvZ2dsZWFibGUALQASAAAAVHJhcEZhbGxpbmdCbG9jazQAAieglkmnPWZX9IgtrAsAAAB0b2dnbGVhYmxlAC0ACAAAAFRyYXBGYW4AAmZVjkeWQTJ8ACNROwsAAAB0b2dnbGVhYmxlAC0AEAAAAFRyYXBTdGlja3lTbGltZQACNE/KRIJrHaYWFqZ5CwAAAHRvZ2dsZWFibGUALQARAAAAVHJhcFN0aWNreVNsaW1lMgACi2dYQJbi9l/5to68CwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wMQACKJv3R71TzhjltwQlCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wMgACODNcRbiXttdOXayRCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wMwAChGtUR65fAx9CK5dnCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wNAACVFNxSJI5ykEvtPwoCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wNQACwmKDQ5C/zFCzHDJlCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wNgAC7idmSZxBuTJ37sznCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wNwACwhjCSYL3PNwLpR8fCwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wOAACoY8/TpCCyoc0BCu1CwAAAHRvZ2dsZWFibGUALQAOAAAAVHJhcEJ1bm55SG9wOQACj+ZvQqF/9vG4UmszCwAAAHRvZ2dsZWFibGUALQAPAAAAVHJhcEJ1bm55SG9wMTAAAqXA3UCIQOzOJDsLWAsAAAB0b2dnbGVhYmxlAC0ADwAAAFRyYXBCdW5ueUhvcDExAAL5iKtMrGUu/rQXWooLAAAAdG9nZ2xlYWJsZQAtAA8AAABUcmFwQnVubnlIb3AxMgACazsTTbwXvnQRSe3NCwAAAHRvZ2dsZWFibGUALQAMAAAAU3RhcnRCdXR0b24AAmue9k2YvRheKwpwaQwAAABiYXNpY0J1dHRvbgAtAAwAAABUcmFwMUJ1dHRvbgACfaweRLNweoZMB0EoDAAAAGJhc2ljQnV0dG9uAC0ADAAAAFRyYXAzQnV0dG9uAAJmhx1IoeYKuI9S8kwMAAAAYmFzaWNCdXR0b24ALQAMAAAAVHJhcDRCdXR0b24AAnksc02k1bikqtmGawwAAABiYXNpY0J1dHRvbgAtAAwAAABUcmFwNUJ1dHRvbgACNUU+Ra/5+eRyoOTRDAAAAGJhc2ljQnV0dG9uAC0ADAAAAFRyYXA2QnV0dG9uAALB+YBEna7SO1gVDIcMAAAAYmFzaWNCdXR0b24ALQALAAAARW5kVHJpZ2dlcgACZMlpRpRT8HgI6x56CQAAAHBoeXNpY2FsAC0ADAAAAFRyYXA5QnV0dG9uAAKGaOFPvaGiXVgj+FIMAAAAYmFzaWNCdXR0b24ALQAWAAAAVHJhcFJvdGF0aW5nUGxhdGZvcm0xAAKggE5GrTTZWzpZo5cVAAAAdHJhcFJvdGF0aW5nUGxhdGZvcm0ALQAWAAAAVHJhcFJvdGF0aW5nUGxhdGZvcm0yAAI8J3NFokgANPWT66UVAAAAdHJhcFJvdGF0aW5nUGxhdGZvcm0ALQAWAAAAVHJhcFJvdGF0aW5nUGxhdGZvcm0zAAK/bNNIiQudlrlcABIVAAAAdHJhcFJvdGF0aW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTEAAsmSnk+Ii2pNSehYhxAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTIAAmgigkK7VcZ8lspJahAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTMAAg13lE2BBArnVW1UfhAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTQAApwszU+adftPCUAZFRAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTUAArzu90CeeevYwTiNqRAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTYAAu69k0yXC6yfb20WgRAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTcAAn5tHEKUYpeVg0eWyRAAAABzbGlkaW5nUGxhdGZvcm0ALQAVAAAAVHJhcFNsaWRpbmdQbGF0Zm9ybTgAAhSrxU26oFLKoVod0hAAAABzbGlkaW5nUGxhdGZvcm0ALQANAAAAVHJhcDEwQnV0dG9uAALnFFFFiT6SKGfgkpkMAAAAYmFzaWNCdXR0b24ALQANAAAAVHJhcDExQnV0dG9uAALmu59CjduUi7Ed4pEMAAAAYmFzaWNCdXR0b24ALQAOAAAAVHJhcERlYXRoQmFsbAACiMYHT6YjtbT3e/ytDAAAAGJhbGxTcGF3bmVyAC0ADgAAAFNwbGVlZkJsb2NrZXIAAphZYki2KIvMzPIRkAsAAAB0b2dnbGVhYmxlAC0AFwAAAFJlc2V0VHJpZ2dlclRlbGVwb3J0ZXIAAoqwY0yy+oj67mhVXBgAAABEZWF0aHJ1blJlc2V0VGVsZXBvcnRlcgAtAA0AAABUcmFwU3Bpbm5lcjMAAitiH0KKn7agGObMCQwAAABUcmFwU3Bpbm5lcgAtAA0AAABUcmFwU3Bpbm5lcjQAAsz9Y0agAPMX2r+pQwwAAABUcmFwU3Bpbm5lcgAtAA0AAABUcmFwMkJ1dHRvbjIAApufFUy4uIWDqycnlQwAAABiYXNpY0J1dHRvbgAtAA0AAABUcmFwOUJ1dHRvbjIAAt1NTk+SwYyl/wPDAgwAAABiYXNpY0J1dHRvbgAtAA4AAABUcmFwVHJhcERvb3IyAAJLp2VNsJXmkCJAonALAAAAdG9nZ2xlYWJsZQAtAA4AAABUcmFwVHJhcERvb3IzAAIDC8lLsCrWEm51dTILAAAAdG9nZ2xlYWJsZQAtABIAAABUcmFwRmFsbGluZ0Jsb2NrNQACs+2qRICY1Cd2lJNxCwAAAHRvZ2dsZWFibGUALQASAAAAVHJhcEZhbGxpbmdCbG9jazYAAgvNCkavVYgdcVThAgsAAAB0b2dnbGVhYmxlAC0AEgAAAENoZWNrcG9pbnRCbG9ja2VyAAIMj/1Mpo+/+6XdbqkJAAAAcGh5c2ljYWwALQASAAAAQ2hlY2twb2ludFRyaWdnZXIAApiHUU+IeNapkFjhewkAAABwaHlzaWNhbAAtABQAAABUZWFtU3dpdGNoZXJCbG9ja2VyAAKEjtdEth4jzOP8bi4JAAAAcGh5c2ljYWwALQAUAAAAU3BsZWVmTG9ja0luQmxvY2tlcgACCi6iTZdn2IJ0pivPCQAAAHBoeXNpY2FsAC0AIQAAAFNwZWN0YXRvclNwbGVlZkNoZWNrcG9pbnRCbG9ja2VyAALM/v5BuKl/TQJvULMJAAAAcGh5c2ljYWwALQAPAAAAU3BsZWVmQmxvY2tlcjIAAgdKKZfqel6s73+hdgsAAAB0b2dnbGVhYmxlAC0AEgAAAFBsaW5rb1N0YXJ0QnV0dG9uAAJJcn5CqUiUAAAL8dgMAAAAYmFzaWNCdXR0b24ALQAMAAAAUGxpbmtvQmFsbDEAAk0OA0GcvPaJl9bRuAwAAABiYWxsU3Bhd25lcgAtAAwAAABQbGlua29CYWxsMgACpWwES4dozNiEyfpTDAAAAGJhbGxTcGF3bmVyAC0ADAAAAFBsaW5rb0JhbGwzAAIsTNdIgMyb2qvUCNsMAAAAYmFsbFNwYXduZXIALQAMAAAAUGxpbmtvQmFsbDQAAgU8skmS3fqLhyohegwAAABiYWxsU3Bhd25lcgAtAAwAAABQbGlua29CYWxsNgAC8YlURZ1h7LRmS8AHDAAAAGJhbGxTcGF3bmVyAC0ADAAAAFBsaW5rb0JhbGw1AAJrJM5BucMiMBATz9QMAAAAYmFsbFNwYXduZXIALQAXAAAAQ2hlY2twb2ludExpZ2h0U3dpdGNoMgACjcr+SISp5fmnO2yjCwAAAHRvZ2dsZWFibGUALQAXAAAAQ2hlY2twb2ludExpZ2h0U3dpdGNoMQACqFuZSLgfplNCtfRJCwAAAHRvZ2dsZWFibGUALQATAAAAQ2hlY2twb2ludEJsb2NrZXIyAALIE5ZCqBv3L4eZlewJAAAAcGh5c2ljYWwALQAZAAAAS2lsbGVybGVzc1J1bkxpZ2h0U3dpdGNoAAJlHsZJgauy1QPpNGgLAAAAdG9nZ2xlYWJsZQAtAAwAAABUcmFwMkJ1dHRvbgACk0KkWdpuBKYUf3zbDAAAAEJhc2ljQnV0dG9uAA=="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scripts"
+          }
+        }
+      },
+      "00000000-0990-45C7-9CDB-6A8B2073E01A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Main Game State Manager",
+          "position": [ -4330.8200093596588, -3735.5402594970483, 1966.7690675513004 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-0990-45C7-9CDB-6A8B2073E01A",
+          "serverData": {
+            "default__currentState": 0,
+            "default__IsMainCountdown": true,
+            "default__IsSecondaryCountdown": true,
+            "default__ClockEndLength": 0,
+            "default__SecondaryEndLength": 0,
+            "default__ShouldClockBounce": true,
+            "default__HasGameBegunTemp": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameStateManager",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-3392-4025-B280-CB4EF21511A8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode Timer",
+          "position": [ 6800, -3600, 2350 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-3392-4025-B280-CB4EF21511A8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Timer",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4816-5731-7863-7E918FF60F87": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChanger",
+          "position": [ -2940.80712890625, -3752.044921875, 628.07371977086711 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 0.99987754998700495, 4.8260916689588003, 2.7524113003070805 ],
+          "idx": "00000000-4816-5731-7863-7E918FF60F87",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 0,
+            "teamMaxSize": 20,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-42D5-6AD7-CA32-4AA1AE14FC74": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChanger_Copy",
+          "position": [ -2940.8071293434509, -2196.2440790669416, 639.8463877428203 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": [ 1.0001911530592333, 2.2400401701652264, 2.4815391052790146 ],
+          "idx": "00000000-42D5-6AD7-CA32-4AA1AE14FC74",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 1,
+            "teamMaxSize": 4,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4982-D64C-E82F-E1B4FA7AD7FF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartForcefield1",
+          "position": [ -1850, -3775, 640 ],
+          "rotation": 0,
+          "scale": [ 1, 10.499999523162842, 6.2499999056259696 ],
+          "idx": "00000000-4982-D64C-E82F-E1B4FA7AD7FF",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4C66-E670-352B-DBA55967A4C4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartForcefield2",
+          "position": [ -1850, -2200, 640 ],
+          "rotation": 0,
+          "scale": [ 0.95743471384048462, 5.1897177696228027, 6.3310966491699219 ],
+          "idx": "00000000-4C66-E670-352B-DBA55967A4C4",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4DF6-9E6B-5E18-BD9869700A2B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StartButton",
+          "position": [ -2330.4873046875, -2609.36181640625, 395.30209350585938 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-4DF6-9E6B-5E18-BD9869700A2B",
+          "serverData": {
+            "default__buttonText": "Start\nGame",
+            "default__cooldownLength": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4727-E88D-6D6D-BCA0031AA243": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapTrapDoor",
+          "position": [ 14200, -2700, 3225 ],
+          "rotation": [ 0, -0, -179.99999499104368 ],
+          "scale": [ 5, 6.9999999064538097, 1 ],
+          "idx": "00000000-4727-E88D-6D6D-BCA0031AA243",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapTrapDoor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-441E-AC7D-867A-70B32841074C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap1Button",
+          "position": [ 15217.241026625976, -2627.8010727875994, 3258.9378631788659 ],
+          "rotation": [ 30.000004123613817, 90.000058798621652, 1.5264378982525557e-10 ],
+          "scale": 1.5,
+          "idx": "00000000-441E-AC7D-867A-70B32841074C",
+          "serverData": {
+            "default__buttonText": "Activate\nTrapDoor",
+            "default__cooldownLength": 10
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4662-AF1E-619F-CC8920FEEC5D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapSpinner",
+          "position": [ 1988.0000000000009, -3764.0000000000036, 470.2255772653707 ],
+          "rotation": 0,
+          "scale": 0.75,
+          "idx": "00000000-4662-AF1E-619F-CC8920FEEC5D",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapSpinner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-59A4-4293-A604-6EDADB7C7F14": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap2Button",
+          "position": [ 2719.5126953125, -2609.36181640625, 395.30209350585938 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-59A4-4293-A604-6EDADB7C7F14",
+          "serverData": {
+            "default__buttonText": "Activate\nSpinner",
+            "default__cooldownLength": 12
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-481D-8766-B80A-E6A14CF2528F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap3Button",
+          "position": [ 6269.5126950346012, -2632.2004765774518, 552.49266922067886 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-481D-8766-B80A-E6A14CF2528F",
+          "serverData": {
+            "default__buttonText": "Activate\nBlocks",
+            "default__cooldownLength": 30
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4517-845E-11CF-E9849AC61880": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapGrabHandles",
+          "position": [ 7175.00000000001, -3750, -100 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4517-845E-11CF-E9849AC61880",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapGrabHandles",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4D73-2C79-A4B8-D5A46B86D9AA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap4Button",
+          "position": [ 8869.5126953125, -2609.36181640625, 395.30209350585938 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-4D73-2C79-A4B8-D5A46B86D9AA",
+          "serverData": {
+            "default__buttonText": "Activate\nFan",
+            "default__cooldownLength": 10
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-478E-5566-7C32-41963B512300": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFan",
+          "position": [ 8850, -3750, 1350 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-478E-5566-7C32-41963B512300",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFan",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-453E-4535-E4F9-F9AFD1E4A072": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap5Button",
+          "position": [ 11719.5126953125, -2609.36181640625, 395.30209350585938 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-453E-4535-E4F9-F9AFD1E4A072",
+          "serverData": {
+            "default__buttonText": "Activate\nSlime",
+            "default__cooldownLength": 12
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-44CA-4F34-A61D-6B8279A61616": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapStickySlime1",
+          "position": [ 11650, -3400, 125 ],
+          "rotation": [ 4.8759240184138964e-23, 3.567339043341237e-23, -54.999999165173826 ],
+          "scale": [ 14, 4.5, 1 ],
+          "idx": "00000000-44CA-4F34-A61D-6B8279A61616",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapStickySlime",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4058-678B-5FF6-E296BC8EB6F9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapStickySlime2",
+          "position": [ 11600, -4050, 125 ],
+          "rotation": [ 1.0556536273211544e-23, 1.2001443408362702e-22, 54.999999165173826 ],
+          "scale": [ 14, 4.5, 1 ],
+          "idx": "00000000-4058-678B-5FF6-E296BC8EB6F9",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapStickySlime",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4480-F9C1-3BD2-AE9D870C1558": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap6Button",
+          "position": [ 15371.109923034568, -2619.3618160404335, 390.30209350585938 ],
+          "rotation": [ 30.000000834826061, 90.000002504478175, -7.345176467850686e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-4480-F9C1-3BD2-AE9D870C1558",
+          "serverData": {
+            "default__buttonText": "Activate\nTrap",
+            "default__cooldownLength": 10
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-47F7-9B28-18CE-53BD2504B7E5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop1",
+          "position": [ 13825, -3900, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-47F7-9B28-18CE-53BD2504B7E5",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-455C-3338-D7B6-97B891AC5D4E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop2",
+          "position": [ 13600, -2900, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-455C-3338-D7B6-97B891AC5D4E",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4754-6B84-1F03-5FAE67972B42": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop3",
+          "position": [ 13825, -3400, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4754-6B84-1F03-5FAE67972B42",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4871-5354-41CA-399228FCB42F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop4",
+          "position": [ 14425, -2900, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4871-5354-41CA-399228FCB42F",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4383-62C2-50CC-BF9065321CB3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop5",
+          "position": [ 13600, -4400, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4383-62C2-50CC-BF9065321CB3",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4966-27EE-32B9-419CE7CCEE77": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop6",
+          "position": [ 15150, -4025.0000000000036, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4966-27EE-32B9-419CE7CCEE77",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-49C2-18C2-DC3C-F7821F1FA50B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop7",
+          "position": [ 14425, -3600, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-49C2-18C2-DC3C-F7821F1FA50B",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4E3F-8FA1-87CA-8290B52B0434": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop8",
+          "position": [ 15150, -3150, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4E3F-8FA1-87CA-8290B52B0434",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-426F-E68F-F1F6-7FA1336B52B8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop9",
+          "position": [ 15900, -4350, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-426F-E68F-F1F6-7FA1336B52B8",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-40DD-C0A5-CEEC-4088580B3B24": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop10",
+          "position": [ 14425, -4350, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-40DD-C0A5-CEEC-4088580B3B24",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4CAB-88F9-FE2E-65AC8A5A17B4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop11",
+          "position": [ 15900, -3600, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4CAB-88F9-FE2E-65AC8A5A17B4",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4D13-3B6B-74BE-17BCCDED4911": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapBunnyHop12",
+          "position": [ 15900, -2850, 300 ],
+          "rotation": 0,
+          "scale": [ 3, 3, 1 ],
+          "idx": "00000000-4D13-3B6B-74BE-17BCCDED4911",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBunnyHop",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4BC2-339D-1FC2-BFB92D7A9126": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "KillerForcefield",
+          "position": [ -2775, -2200, 1090 ],
+          "rotation": 0,
+          "scale": [ 1, 9.25, 15.25 ],
+          "idx": "00000000-4BC2-339D-1FC2-BFB92D7A9126",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4C63-B08A-FA88-FAB25C5568EE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DeathrunResetTeleporter",
+          "position": [ 5575, -3700, 2100 ],
+          "rotation": 0,
+          "scale": [ 663.00000928299778, 142.24999551707651, 167.49462890625 ],
+          "idx": "00000000-4C63-B08A-FA88-FAB25C5568EE",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DeathrunResetTeleporter",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4669-C964-78F0-53947A1EEB08": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PlayerOverlapAtEnd",
+          "position": [ -2840.3656577740312, -3769.6643654252453, 3857.7639291503351 ],
+          "rotation": [ 0, 89.999999999999986, -0 ],
+          "scale": [ 32.750000141552675, 1, 18.999999590770123 ],
+          "idx": "00000000-4669-C964-78F0-53947A1EEB08",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "Trigger"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "4203FBC1-4F2C-946E-E762-898BB7620EC7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChangeCheckpoint",
+          "position": [ 16514.107369913854, -4858.4731055201664, 3647.5359091390301 ],
+          "rotation": [ -0, -90.000000000000014, 0 ],
+          "scale": [ 1, 1.6620636108964391, 2.0625342420225934 ],
+          "idx": "00000000-4F2C-946E-E762-898BB7620EC7",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "436F2974-467E-C8B7-C54C-55982CF4D108": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChangeCheckpoint_2",
+          "position": [ -5587.6146692640104, -4858.4731055411248, 3636.3438732422414 ],
+          "rotation": [ -0, -90.000000000000014, 0 ],
+          "scale": [ 1, 1.8342969515770164, 2.0524083622779994 ],
+          "idx": "00000000-467E-C8B7-C54C-55982CF4D108",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "EF13D426-48BE-045C-5897-B5A70CB1B29F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapSpinner_2",
+          "position": [ 1988, -3764, 700 ],
+          "rotation": [ 3.0734434103409153e-28, 1.3762134809790742e-14, 180 ],
+          "scale": 0.75,
+          "idx": "00000000-48BE-045C-5897-B5A70CB1B29F",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapSpinner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "E7A093F5-490D-7B91-721E-5EA8A5D23420": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock",
+          "position": [ 6278, -4123, 1328 ],
+          "rotation": 0,
+          "scale": [ 5.9999999403953552, 1, 1 ],
+          "idx": "00000000-490D-7B91-721E-5EA8A5D23420",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 2000,
+              "DelayBeforeDeactivating": 15
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "E7A093F5-44D1-C794-0D24-6DA82A8E9F75": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock_2",
+          "position": [ 6278, -3875, 1328 ],
+          "rotation": 0,
+          "scale": [ 5.9999999403953552, 1, 1 ],
+          "idx": "00000000-44D1-C794-0D24-6DA82A8E9F75",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 2000,
+              "DelayBeforeDeactivating": 15
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "E7A093F5-4E8A-33AE-07EE-C080BCCFF3F2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock_3",
+          "position": [ 6278, -3625, 1328 ],
+          "rotation": 0,
+          "scale": [ 5.9999999403953552, 1, 1 ],
+          "idx": "00000000-4E8A-33AE-07EE-C080BCCFF3F2",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 2000,
+              "DelayBeforeDeactivating": 15
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "E7A093F5-4996-A027-5766-3DA7AC2D88F4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock_4",
+          "position": [ 6278, -3374, 1328 ],
+          "rotation": 0,
+          "scale": [ 5.9999999403953552, 1, 1 ],
+          "idx": "00000000-4996-A027-5766-3DA7AC2D88F4",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 2000,
+              "DelayBeforeDeactivating": 15
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "51B2BA57-4C16-C097-6822-5B9AFA53800F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GameSoundActor",
+          "position": [ 3760.1788584770757, -3450.0000761744204, 2048.5065698458129 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C16-C097-6822-5B9AFA53800F",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "DE0991C6-44D7-8E84-CC23-1EB62E6EFCE3": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChangerBlocker",
+          "position": [ -3367.9501632363963, -3256.5054150794813, 596.94632242660805 ],
+          "rotation": 0,
+          "scale": [ 0.25, 26.995166133749176, 6.2385413348674774 ],
+          "idx": "00000000-44D7-8E84-CC23-1EB62E6EFCE3",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "BD02CFEB-464E-80A0-5BD9-34AD97A3593A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapRotatingPlatform",
+          "position": [ 12250, -3150, 3150 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": [ 1.5, 27, 1.5 ],
+          "idx": "00000000-464E-80A0-5BD9-34AD97A3593A",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapRotatingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "F06FA2CE-4573-273C-3400-48A2A5EB93F5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapRotatingPlatform_2",
+          "position": [ 12250, -3750, 3150 ],
+          "rotation": [ -0, -90.000002504478175, 0 ],
+          "scale": [ 1.5, 27, 1.5 ],
+          "idx": "00000000-4573-273C-3400-48A2A5EB93F5",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapRotatingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "F06FA2CE-48D3-6CBF-969D-0B8912005CB9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapRotatingPlatform_3",
+          "position": [ 12250, -4400, 3150 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": [ 1.5, 27, 1.5 ],
+          "idx": "00000000-48D3-6CBF-969D-0B8912005CB9",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapRotatingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "D337AC8A-4FE1-6886-5DA2-A1BD52F82358": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap9Button",
+          "position": [ 12067.684065246161, -2619.3618323885285, 3290.3020935031768 ],
+          "rotation": [ 30.000000834825954, 89.99988862222682, -2.1717821140611617e-08 ],
+          "scale": 1.5,
+          "idx": "00000000-4FE1-6886-5DA2-A1BD52F82358",
+          "serverData": {
+            "default__buttonText": "Activate\nRotisserie",
+            "default__cooldownLength": 7
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "FF25BADD-4F9E-92C9-4D6A-8B888758E849": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_0",
+          "position": [ 10050, -4625, 3150 ],
+          "rotation": 0,
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4F9E-92C9-4D6A-8B888758E849",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1700
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "FF25BADD-4282-2268-7CC6-55BB6A49CA96": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_1",
+          "position": [ 9650, -2925, 3150 ],
+          "rotation": [ 0, 179.99999499104368, 0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4282-2268-7CC6-55BB6A49CA96",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1700
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-4D94-770D-E70A-04817E546D55": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_2",
+          "position": [ 9250, -3075, 3150 ],
+          "rotation": [ 0, 89.999992486565517, -0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4D94-770D-E70A-04817E546D55",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1000
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-4FCD-2C9C-4FFB-759A15194009": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_3",
+          "position": [ 8150, -3475, 3150 ],
+          "rotation": [ -0, -90.000012522390804, 0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4FCD-2C9C-4FFB-759A15194009",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1000
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-40F7-EEBC-D8EB-799EA98D38C1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_4",
+          "position": [ 9250, -3875, 3150 ],
+          "rotation": [ 0, 89.999992486565517, -0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-40F7-EEBC-D8EB-799EA98D38C1",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1000
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-4C93-BDEE-9FAC-0B9781166D6F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_5",
+          "position": [ 8150, -4275, 3150 ],
+          "rotation": [ -0, -90.000012522390804, 0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4C93-BDEE-9FAC-0B9781166D6F",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1000
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-421C-6D7E-9597-6294C9964783": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_6",
+          "position": [ 7750, -2925, 3150 ],
+          "rotation": [ 0, 179.99999499104368, 0 ],
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-421C-6D7E-9597-6294C9964783",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1700
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "981B00D2-4DC5-AB14-CA52-A0BAD21D5AA1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SlidingPlatform_7",
+          "position": [ 7350, -4625, 3150 ],
+          "rotation": 0,
+          "scale": [ 2.0000000149011612, 2.0000000298023224, 0.49999619984299315 ],
+          "idx": "00000000-4DC5-AB14-CA52-A0BAD21D5AA1",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "PlatformSlideDistance": 1700
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SlidingPlatform",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "6DAA8667-4551-14E7-2892-3E899992E067": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap10Button",
+          "position": [ 8571.4981698440661, -2619.3619713310095, 3265.302093477525 ],
+          "rotation": [ 30.000000834825961, 89.999898640222966, -2.1550457622203412e-08 ],
+          "scale": 1.5,
+          "idx": "00000000-4551-14E7-2892-3E899992E067",
+          "serverData": {
+            "default__buttonText": "Turn Off\nThe Lights",
+            "default__cooldownLength": 6
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "44FC122B-4F07-C688-B4B5-23A6ADFC7BF7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "DeathBallSpawner",
+          "position": [ 4200, -3750, 4700 ],
+          "rotation": [ 14.999999999999996, -4.8228773803746349e-23, -5.9787618618942136e-24 ],
+          "scale": 1,
+          "idx": "00000000-4F07-C688-B4B5-23A6ADFC7BF7",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "AAFFB7A2-429F-BBE6-8B94-DB8D91E21DB1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap11Button",
+          "position": [ -1025.0155718017206, -2644.3618348579062, 3265.3020935024124 ],
+          "rotation": [ 25.484855569115009, 89.999932359886259, -1.414134347982378e-08 ],
+          "scale": 1.5,
+          "idx": "00000000-429F-BBE6-8B94-DB8D91E21DB1",
+          "serverData": {
+            "default__buttonText": "Activate\nBall",
+            "default__cooldownLength": 15
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "8DB28656-4FB5-85F5-98D0-A7B4090C4BD4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GameSoundActor_2",
+          "position": [ 10596.933030718432, -3624.9999353571175, 2030.6329510709693 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4FB5-85F5-98D0-A7B4090C4BD4",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "3F56FFC5-4862-5998-CC8B-28B69011F2CC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SpleefBlocker",
+          "position": [ -5912.7786386721391, -4895.2549296371481, 3184.2981966742527 ],
+          "rotation": [ -2.5044781640848616e-06, 89.999992486565517, -89.999999999999943 ],
+          "scale": [ 31.000000499528486, 1, 30.250001419532786 ],
+          "idx": "00000000-4862-5998-CC8B-28B69011F2CC",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "TimeToBlock": 0
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBlocker",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "B50681AE-9729-4A07-AC5E-7AEA76A17FEF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SpleefBlocker3",
+          "position": [ -5912.7786386721391, -4895.2549296371481, 2109.2981966742527 ],
+          "rotation": [ -2.5044781640848616e-06, 89.999992486565517, -89.999999999999943 ],
+          "scale": [ 31.250000843880219, 1, 30.250001419532786 ],
+          "idx": "00000000-9729-4A07-AC5E-7AEA76A17FEF",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+              "TimeToBlock": 0
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapBlocker",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "6BA8C850-4663-FDCC-17F3-00A043A9BFDA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapSpinner_2",
+          "position": [ 3088.0000000000009, -3764.0000000000036, 470.2255772653707 ],
+          "rotation": [ 1.2845800382248681e-12, -90.000007513434369, -179.99998998208721 ],
+          "scale": 0.75,
+          "idx": "00000000-4663-FDCC-17F3-00A043A9BFDA",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapSpinner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "704C0F9C-421F-622B-A0B6-9F8A09CCE618": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapSpinner_3",
+          "position": [ 3088.0000000000009, -3764.0000000000036, 695.2255772653707 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": 0.75,
+          "idx": "00000000-421F-622B-A0B6-9F8A09CCE618",
+          "serverData": {
+            "default__isEnabled": true,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapSpinner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "00000000-4C15-9F9B-8385-B8B8952727AB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap2Button_2",
+          "position": [ 2819.5126953125, -2609.36181640625, 395.30209350585938 ],
+          "rotation": [ 36.122085571289062, 90, -3.9374864419037658e-15 ],
+          "scale": 1.5,
+          "idx": "00000000-4C15-9F9B-8385-B8B8952727AB",
+          "serverData": {
+            "default__buttonText": "Reverse\nSpinners",
+            "default__cooldownLength": 12
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "0B4D1DF0-4D51-59ED-A32A-4C9EB4E4F73D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard12_2",
+          "position": [ -3409.9455534982148, -4601.6288401584461, 738.80103033565069 ],
+          "rotation": [ -2.8440483639912987e-06, 90.000002504478161, -1.2466137985786576e-07 ],
+          "scale": 0.5,
+          "idx": "00000000-4D51-59ED-A32A-4C9EB4E4F73D",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "0B4D1DF0-4298-9379-6495-389465DE19E9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard4_2",
+          "position": [ 17090.892578125, -3734.18017578125, 4215.2742919921875 ],
+          "rotation": [ 6.3611093629270335e-15, 90.000002504478132, 15.000000417413094 ],
+          "scale": 1,
+          "idx": "00000000-4298-9379-6495-389465DE19E9",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "0B4D1DF0-4B4C-88E0-D3C9-36AA47794559": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_2",
+          "position": [ -1834.107177734375, -2759.18017578125, 4290.2742919921875 ],
+          "rotation": [ -3.2236130209640314e-07, 179.99994131284262, 15.000032810259073 ],
+          "scale": 1,
+          "idx": "00000000-4B4C-88E0-D3C9-36AA47794559",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "0B4D1DF0-4F6C-6878-888C-00A55669E4A7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_3",
+          "position": [ 8640.892822265625, -2759.18017578125, 4290.2742919921875 ],
+          "rotation": [ -3.2236130209640314e-07, 179.99994131284262, 15.000032810259073 ],
+          "scale": 1,
+          "idx": "00000000-4F6C-6878-888C-00A55669E4A7",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "6C4B7490-4F4E-4DDD-A58C-C19202C303FF": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Trap9Button_2",
+          "position": [ 12179.916081694442, -2619.362051901704, 3290.3020934663355 ],
+          "rotation": [ 30.000000834825954, 89.99988862222682, -2.1717821140611617e-08 ],
+          "scale": 1.5,
+          "idx": "00000000-4F4E-4DDD-A58C-C19202C303FF",
+          "serverData": {
+            "default__buttonText": "Reverse",
+            "default__cooldownLength": 7
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "23D54611-4D65-A74B-90E6-95B070A24022": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapTrapDoor_2",
+          "position": [ 14200, -4100, 3175 ],
+          "rotation": [ -2.2599668450845812e-30, -1.1848489498583561e-23, -1.1411019000589457e-14 ],
+          "scale": [ 5, 6.9999999064538097, 1 ],
+          "idx": "00000000-4D65-A74B-90E6-95B070A24022",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapTrapDoor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "23D54611-4BC9-0B03-12D6-2AB03275756E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapTrapDoor_3",
+          "position": [ 14200, -4100, 3225 ],
+          "rotation": [ 0, -0, -179.99999499104368 ],
+          "scale": [ 5, 6.9999999064538097, 1 ],
+          "idx": "00000000-4BC9-0B03-12D6-2AB03275756E",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapTrapDoor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "9A456195-44AA-EDB3-27D4-988071939476": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock_5",
+          "position": [ 14211.581044425748, -3550.0000002706756, 3603 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": [ 8.4999996771415098, 0.1202562004327774, 3.5 ],
+          "idx": "00000000-44AA-EDB3-27D4-988071939476",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 110,
+              "DelayBeforeDeactivating": 5
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "9A456195-460A-CD0B-1D88-55AF02E15471": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapFallingBlock_6",
+          "position": [ 16206.592973581137, -3549.9999993247502, 3603 ],
+          "rotation": [ -0, -90.000002504478161, 0 ],
+          "scale": [ 8.4999996771415098, 0.13405035436153412, 3.5 ],
+          "idx": "00000000-460A-CD0B-1D88-55AF02E15471",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "FallingDistance": 110,
+              "DelayBeforeDeactivating": 5
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TrapFallingBlock",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "4203FBC1-4CFD-8F0C-FBBF-8FA6A96EDDA5": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow",
+          "position": [ 16529.272408443325, -4958.2058649311666, 3613.4167889808482 ],
+          "rotation": 0,
+          "scale": [ 5.0826514934174725, 0.59682530164718628, 4.1084785461425781 ],
+          "idx": "00000000-4CFD-8F0C-FBBF-8FA6A96EDDA5",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F26D2D96-4F51-8798-A9D6-78887BE15890": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PlayerOverlapCheckpoint",
+          "position": [ 16809.634342225967, -3769.6643654252453, 3857.7639291503351 ],
+          "rotation": [ 0, 89.999999999999986, -0 ],
+          "scale": [ 32.750000141552675, 1, 18.999999590770123 ],
+          "idx": "00000000-4F51-8798-A9D6-78887BE15890",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "Trigger"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FA822A1C-4DA2-2E0A-82D8-6797CF2BA674": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SpleefBlocker2",
+          "position": [ -2892.9501632363963, -3381.5054150794813, 3846.9463224266083 ],
+          "rotation": 0,
+          "scale": [ 0.25, 28.750000792748914, 12.500000284883413 ],
+          "idx": "00000000-4DA2-2E0A-82D8-6797CF2BA674",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": "NoCollision"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceField",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "2F4FCC82-4401-45F6-6C20-24A0D4F5881E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_2",
+          "position": [ 2840.892822265625, -5934.18017578125, 1365.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-4401-45F6-6C20-24A0D4F5881E",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-44DA-6FD6-5140-E7A4632B5F85": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_3",
+          "position": [ 7865.892822265625, -5934.18017578125, 1365.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-44DA-6FD6-5140-E7A4632B5F85",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-4C97-30E5-61D1-9AA613D82074": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_4",
+          "position": [ 11765.892822265625, -5934.18017578125, 1365.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-4C97-30E5-61D1-9AA613D82074",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-408C-9F55-92DD-CA93BD709F68": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_5",
+          "position": [ 14765.892822265625, -5934.18017578125, 1365.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-408C-9F55-92DD-CA93BD709F68",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-41B9-EA69-2B9E-7DAF8B981891": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_6",
+          "position": [ 15190.892822265625, -5934.18017578126, 3840.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-41B9-EA69-2B9E-7DAF8B981891",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-4929-DD42-0083-4BAF769F4EF4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_7",
+          "position": [ 12390.892822265625, -5934.18017578126, 3840.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-4929-DD42-0083-4BAF769F4EF4",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-473E-2EBF-8CE0-89A03491C55B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_8",
+          "position": [ 7190.892822265625, -5934.18017578126, 3840.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-473E-2EBF-8CE0-89A03491C55B",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-4A99-C21A-682F-E884FE987725": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_9",
+          "position": [ -1409.107177734375, -5934.18017578126, 3840.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-4A99-C21A-682F-E884FE987725",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "2F4FCC82-4363-989C-FA81-29A1D6AD1AA4": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard1_10",
+          "position": [ -4434.107177734375, -5934.18017578126, 3840.2742919921875 ],
+          "rotation": [ -3.1137663373179389e-07, 8.3433306485866531e-08, 3.5184435067119729e-21 ],
+          "scale": 1,
+          "idx": "00000000-4363-989C-FA81-29A1D6AD1AA4",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Scoreboards"
+          }
+        }
+      },
+      "436F2974-41FE-FECC-4D7F-A9B8B3506F02": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow_2",
+          "position": [ -5570.277996023653, -4958.2058649311684, 3613.4167889808482 ],
+          "rotation": 0,
+          "scale": [ 5.0826514934174725, 0.59682530164718628, 4.1084785461425781 ],
+          "idx": "00000000-41FE-FECC-4D7F-A9B8B3506F02",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "70EC2851-4F6D-2898-E3EE-A5A92EBDDA79": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GameSoundActor_3",
+          "position": [ 17652.569777745321, -3625.0000212097257, 2486.2129890605393 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4F6D-2898-E3EE-A5A92EBDDA79",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-427E-7249-0094-48A9D8F10B00": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TrapPlinkoButton",
+          "position": [ 6046.4981698440661, -2619.3619713310095, 3265.302093477525 ],
+          "rotation": [ 30.000000834825961, 89.999898640222966, -2.1550457622203412e-08 ],
+          "scale": 1.5,
+          "idx": "00000000-427E-7249-0094-48A9D8F10B00",
+          "serverData": {
+            "default__buttonText": "Activate\nPlinko",
+            "default__cooldownLength": 15
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BasicButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": "Traps"
+          }
+        }
+      },
+      "831D39D1-4103-0E4D-89F6-BC9CB8D1D697": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner",
+          "position": [ 6400, -3000, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-4103-0E4D-89F6-BC9CB8D1D697",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-4B04-6CA5-D8CC-688753FAC984": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner_2",
+          "position": [ 6400, -3175, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-4B04-6CA5-D8CC-688753FAC984",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-48D7-4C2C-DA9B-CC80DB08D4AB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner_3",
+          "position": [ 6400, -3700, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-48D7-4C2C-DA9B-CC80DB08D4AB",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-49B2-3C05-8BFA-DD927A212A87": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner_4",
+          "position": [ 6400, -3900, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-49B2-3C05-8BFA-DD927A212A87",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-41CE-246B-3022-C3B9D4CF1310": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner_5",
+          "position": [ 6400, -4400, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-41CE-246B-3022-C3B9D4CF1310",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "831D39D1-4554-89F1-B4EC-619D07C04B66": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SmallDeathBallSpawner_6",
+          "position": [ 6400, -4575, 4450 ],
+          "rotation": [ -90, -165.96375653207352, 60.963753610182309 ],
+          "scale": 1,
+          "idx": "00000000-4554-89F1-B4EC-619D07C04B66",
+          "serverData": {
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "SmallDeathBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "51B60CF5-48FE-CA8D-F9E5-A984A36C3BA7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_LightSwitch",
+          "position": [ 16250, -4800, 3350 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": 0.25,
+          "idx": "00000000-48FE-CA8D-F9E5-A984A36C3BA7",
+          "serverData": {
+            "Blueprint": {
+            },
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_LE_BP_LightSwitch",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C78D5CD4-4899-5BA8-53A6-1FB849F4B542": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_1",
+          "position": [ 7350, -4800, 725 ],
+          "rotation": [ 0, 90.000002504478161, -0 ],
+          "scale": 0.25,
+          "idx": "00000000-4899-5BA8-53A6-1FB849F4B542",
+          "serverData": {
+            "Blueprint": {
+            },
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_LE_BP_LightSwitch",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C78D5CD4-44D4-CCA0-5DE0-ECBF34B1C37D": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TeamChangeCheckpoint_2",
+          "position": [ 7319.8758634176702, -4858.473105267457, 1032.5359091390301 ],
+          "rotation": [ -0, -90.000000000000014, 0 ],
+          "scale": [ 1, 1.7904146113117296, 2.0031415034864608 ],
+          "idx": "00000000-44D4-CCA0-5DE0-ECBF34B1C37D",
+          "serverData": {
+            "teamIndex": 0,
+            "bUseTeamSwitcherEntranceDelay": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C78D5CD4-4296-13C8-2FF7-1BA8EC959987": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCubeForceFieldYellow_2",
+          "position": [ 7319.2724084433257, -4958.2058649311666, 988.4167889808482 ],
+          "rotation": 0,
+          "scale": [ 5.0826514934174725, 0.59682530164718628, 4.1084785461425781 ],
+          "idx": "00000000-4296-13C8-2FF7-1BA8EC959987",
+          "serverData": {
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubeForceFieldYellow",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "039C472F-49C6-1E65-D5B2-AB816834E903": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "SoloStartSwitch",
+          "position": [ -1890, -2960, 1155 ],
+          "rotation": [ 0, 179.99999499104368, 90.000002504478161 ],
+          "scale": 0.75,
+          "idx": "00000000-49C6-1E65-D5B2-AB816834E903",
+          "serverData": {
+            "Blueprint": {
+            },
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_LE_BP_LightSwitch",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "name": "",
+      "loadMethod": "f;1C3301FC21AE4C8D8F3679300FB64253-000000",
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAEAAAABAAAA"
+      }
+    },
+    "project": {
+      "projectID": "1C3301FC21AE4C8D8F3679300FB64253",
+      "Description": "",
+      "DisplayName": "",
+      "IconName": "",
+      "SavedVersion": 0,
+      "UploadedVersion": 0,
+      "MetaProjectVersion": 7,
+      "UploadedVersionHash": ""
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 100,
+            "1": 4
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "DefaultConfig": {
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 100,
+            "1": 4
+          },
+          "TeamColors": {
+            "0": 4,
+            "1": 0
+          }
+        }
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+        "0": 0,
+        "1": 0
+      },
+      "TeamDisplayStrings": {
+        "0": "empty",
+        "1": "empty"
+      },
+      "IsGameRunning": false
+    },
+    "running": true
+  },
+  "key": "deathrun_old"
+}
