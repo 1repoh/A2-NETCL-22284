@@ -43,3 +43,17 @@ Earlier project overrides that are now DROPPED, because shipping covers them:
 - The plugin-move regen replaced DefaultEngine.ini with genproject's pre-parity 49-line file. vr.InstancedStereo was lost, and Maya's editor61 crashed at frame 0.
 - The file was restored as shipping VERBATIM (lines 1-1505, byte-checked) + the D1-D4 block. (A D5 that kept the editor's AndroidFileServer token was dropped by Boss order: the shipping token is used.) The clobbered copy is kept at C:/RE/A2/config_clobbered_full21.ini.
 - regen.py now NEVER writes Config/.
+
+## Public-release redaction (D-PUB-1)
+`Config/DefaultEngine.ini` no longer matches shipping byte-for-byte. Four credential values were replaced with `<REDACTED>` before this repository was made public, and purged from the git history:
+
+| line | setting | shipping | here |
+|---|---|---|---|
+| 447 | `SecurityToken` | the shipping token | `<REDACTED>` |
+| 865 | `+Artifacts` ArtifactName="Client" `ClientSecret` | the shipping secret | `<REDACTED>` |
+| 866 | `+Artifacts` ArtifactName="Server" `ClientSecret` | the shipping secret | `<REDACTED>` |
+| 1412 | `BugSplatClientSecret` | the shipping secret | `<REDACTED>` |
+
+These are the publisher's live credentials, not ours to publish. Non-secret identifiers on those lines (`ClientId`, `ProductId`, `SandboxId`, `DeploymentId`, the dummy `EncryptionKey`) are untouched, so the config keeps its shipping shape and the parity diff stays readable.
+
+Removal plan: none. This deviation is permanent for as long as the repository is public. Parity checks against `C:/RE/A2/Extracted/A2/Config/DefaultEngine.ini` will report these four lines; that is expected, and they are the only lines that should differ.

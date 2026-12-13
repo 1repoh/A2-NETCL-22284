@@ -6,6 +6,16 @@ The goal is 1:1 parity with the shipping binary: code, class layouts and project
 This is a private working repository. It holds **source and config only** — no engine,
 no cooked content, no build output.
 
+## Getting started
+
+- **[docs/START-HERE.md](docs/START-HERE.md)** — plain-language setup, no prior experience assumed
+- **[docs/SETUP.md](docs/SETUP.md)** — the same build, for people who already know Unreal
+- **[CLAUDE.md](CLAUDE.md)** — context for AI agents working in this repo
+
+Two things are **not** in this repository and must be obtained separately: the
+custom engine fork (privately, licensees only) and the ~7 GB of cooked content
+from the shipping build.
+
 ## What is in here
 
 | Path | Contents |
@@ -16,6 +26,7 @@ no cooked content, no build output.
 | `A2.uproject` | Module and plugin manifest |
 | `CODE_DEVIATIONS.md` | Every deliberate difference between this code and the shipping binary, with a removal plan |
 | `CONFIG_DIFFS.md` | Every deliberate difference in project config, with the shipping value alongside |
+| `docs/` | Setup guides |
 
 ## What is deliberately not in here
 
