@@ -42,8 +42,13 @@ Needs the custom engine build this project is associated with (`EngineAssociatio
 deviations in `CODE_DEVIATIONS.md` exist specifically because symbols the shipping
 monolithic build inlines are not `ENGINE_API`-exported in a modular editor build.
 
-With the engine and `Content/` in place, generate project files from the engine root and
-build the `A2Editor` target.
+With the engine and `Content/` in place, run `BuildAll.bat <engine root>`. It builds
+`ShaderCompileWorker` (the editor will not start without it) and then `A2Editor`. Launch
+the editor with an **absolute** path to `A2.uproject`. Toolchain notes and troubleshooting
+are in [docs/SETUP.md](docs/SETUP.md).
+
+No audio and no online services are expected. VR needs the engine fork. See
+**[KNOWN_GAPS.md](KNOWN_GAPS.md)** before trying to fix them.
 
 ## Line endings
 

@@ -14,6 +14,25 @@ mostly waiting on the engine compile.
 | The custom engine fork | See below — a stock Epic Launcher engine will **not** work |
 | The cooked content | See below — not distributed with this repo |
 
+## Toolchain
+
+The fork commit is not public, so it cannot be pinned here. These combinations
+are known to build `A2Editor`:
+
+| | Maintainer machine | External report (A2-NETCL-22284) |
+|---|---|---|
+| OS | Windows 11 | Windows Server 2022 |
+| MSVC | 14.51 (VS 2022 toolchain 14.51.36260) | 14.38 |
+| Windows SDK | 10.0.18362.0 | — |
+
+**MSVC C4756 under warnings-as-errors.** Newer MSVC flags intentional
+`INFINITY` constants as "overflow in constant arithmetic" (C4756). The project
+already handles its own case (`Plugins/UnrealImGui/.../ImGuiImplementation.cpp`).
+The engine fork may hit the same warning in its own `.cpp` files. If it does,
+add `#pragma warning(disable : 4756)` to the reported files in your engine tree.
+Those are engine changes, so they stay in your engine tree and are not committed
+here.
+
 ## 1. The engine
 
 This project is pinned to a specific engine by GUID:
@@ -44,6 +63,14 @@ GenerateProjectFiles.bat
 Build `UE5` / `Development Editor` / `Win64` in Visual Studio. This is the long
 part.
 
+Then build **ShaderCompileWorker**. It is not part of the `UE5` editor target,
+and without it the editor exits during init with `Couldn't launch
+ShaderCompileWorker.exe` (`RequestExitWithStatus(1)`):
+
+```bat
+Engine\Build\BatchFiles\Build.bat ShaderCompileWorker Win64 Development
+```
+
 Then register the engine so the GUID resolves — easiest is to right-click
 `A2.uproject`, choose **Switch Unreal Engine version**, and point it at your
 engine root. That rewrites the GUID in `A2.uproject` to match your local
@@ -72,6 +99,11 @@ that make that work, all logged as deviations in `CODE_DEVIATIONS.md`:
 Without `Content/`, the project still compiles and the editor still opens — you
 just get an empty world.
 
+**`Content/LevelDefinitions/ProjectMapping.json` is required.**
+`USandboxProjectManager::Initialize()` raises a `Fatal` if the file is missing or
+does not parse. This is shipping behaviour (0x1446e0ed0), not a bug. Make sure
+your `Content/` includes it.
+
 ## 3. Generate and build the project
 
 ```bat
@@ -85,6 +117,12 @@ Right-click `A2.uproject` → **Generate Visual Studio project files**, then ope
 - Platform: **Win64**
 - Target: **A2Editor**
 
+Or from a command prompt, which also builds ShaderCompileWorker:
+
+```bat
+BuildAll.bat <engine root>
+```
+
 Live Coding is deliberately disabled
 (`Config/DefaultEditorPerProjectUserSettings.ini`, `bEnabled=False`,
 `Startup=Manual`) because it locks module DLLs and breaks command-line builds.
@@ -95,11 +133,36 @@ Leave it off.
 Open `A2.uproject`. With content in place the editor startup map is
 `Station_Prime_P`.
 
+If you launch from the command line, **give the absolute path to
+`A2.uproject`**:
+
+```bat
+<engine root>\Engine\Binaries\Win64\UnrealEditor.exe C:\path\to\A2Project\A2.uproject
+```
+
+Unreal derives `FPaths::ProjectDir()` from that argument. A relative path is
+resolved against `Engine/Binaries/Win64`, not your shell's directory, so it
+gives a literal `../../../../<dir>/`. `Content/`, `Config/` and `Intermediate/`
+then resolve to the wrong place. This is engine behaviour, not project code.
+
 This is a **VR title** — `XRBase`, `OculusUtils` and `vr.InstancedStereo` are
 all active. It will run flat for inspection, but anything VR-specific wants a
 headset.
 
 ## Troubleshooting
+
+**Editor exits during init: `Couldn't launch ShaderCompileWorker.exe`**
+Build it: `Engine\Build\BatchFiles\Build.bat ShaderCompileWorker Win64 Development`,
+or use `BuildAll.bat`.
+
+**Fatal: `Project Mapping failed file not located`**
+`Content/LevelDefinitions/ProjectMapping.json` is missing. See §2.
+
+**Content or config not found, paths contain `../../../../`**
+You launched with a relative `.uproject` path. See §4.
+
+**No sound, no online, `libcef` error 126, or OculusXR/`OVRPlugin.dll` missing**
+Expected. See `KNOWN_GAPS.md`.
 
 **`LNK2001` on engine symbols, e.g. `GetPoolBucketIndex`**
 You are building against a stock engine. See `CODE_DEVIATIONS.md` D-CODE-1 —
