@@ -28,4 +28,7 @@ public:
 	bool bCulledByTextRenderer = false; // shipping +0x569, non-reflected; written by UA2TextRendererSubsystem::Tick 0x1453f9190 (bin3 #3, Theo-approved)
 
 	UAxTextRenderComponent(); // shipping 0x1453d7f50
+
+	virtual void BeginPlay() override;                                       // slot 118, 0x1453de8c0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1453e8470
 };

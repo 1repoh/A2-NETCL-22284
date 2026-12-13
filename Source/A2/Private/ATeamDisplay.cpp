@@ -5,15 +5,17 @@
 // NOTE: ctor FIX: the subobject names are the ANSI literals "objectPrefabComponent" / "displayText" / "teamName" (FName_Ansi; they match the
 // NOTE:   cooked BP_TeamDisplay CDO subobjects in cdo_subobjects.json). The old "teamDisplay" / "teamNameText" were wrong ("teamDisplay" is
 // NOTE:   the LuauClassName literal stored at +0x2C0).
-// NOTE: left: UpdateColors (0x1453caf60) reads the ULuauBehavior property bag: "Team0Name"/"Team1Name", " (Home)"/" (Away)",
-// NOTE: "NoPreference", "Home Team"/"Away Team" (the bag API is not declared in the stubs). BindLuauClasses registers "teamDisplay"/"getTeamDisplay" (TODO(luau)).
 // NOTE: Lambda Execute bodies: ModuleState +0x760 -> 0x14538dfd0 (instance vtable 0x1485572B0); +0x6B8 and +0x6E8 share the ICF'd
 // NOTE:   instance vtable 0x148557318 whose Execute 0x14539f120 is `UpdateColors impl 0x1453caf60`; +0x700 -> 0x14539f340 (TicketManager = null).
 #include "ATeamDisplay.h"
+#include "A2LuauClasses.h"
 #include "AModuleSlot.h"
 #include "UModuleState.h"
 #include "UPrefabComponent.h"
 #include "UAxTextRenderComponent.h"
+#include "ATicketManager.h"
+#include "NetVarStore.h"
+#include "NetworkedVariable.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(ATeamDisplay, LuauClassName) == 0x2C0, "ATeamDisplay::LuauClassName +0x2C0");
@@ -122,11 +124,52 @@ void ATeamDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 // native thunk 0x14534d900
 void ATeamDisplay::BindLuauClasses(ULuauVM* luauVM)
 {
-	// TODO(luau): registers "teamDisplay" / "getTeamDisplay"
+	// _G.teamDisplay with "getTeamDisplay" returning the instance (shipping closures over the class table)
+	A2LuauClasses::ClassWithInstanceGetter(luauVM, "teamDisplay", "getTeamDisplay", ATeamDisplay::StaticClass());
 }
 
 // native thunk 0x1453563c0, impl 0x1453caf60
 void ATeamDisplay::UpdateColors()
 {
-	// TODO(ida 0x1453caf60): property-bag driven; see NOTE.
+	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // 0x1455645b0
+	if (Slot == nullptr || Slot->TicketManager == nullptr || Slot->ModuleState == nullptr || Slot->ModuleState->ConfigRef.Holder == nullptr)
+	{
+		return;
+	}
+	TicketManager = Slot->TicketManager; // +0x2F8 = slot +0x438
+	if (TeamIndex < 0 || TeamIndex >= TicketManager->TeamColors.Num()) // +0x378
+	{
+		return;
+	}
+	if (DisplayText != nullptr && TeamNameText != nullptr)
+	{
+		const FTeamColor Color = TicketManager->TeamColors[TeamIndex]; // 28-byte element
+		DisplayText->SetTextRenderColor(Color.Primary);
+		TeamNameText->SetTextRenderColor(Color.Primary);
+		const TCHAR* Suffix = TeamIndex != 0 ? TEXT(" (Away)") : TEXT(" (Home)");
+		// the gamemode config's "Team0Name" / "Team1Name" (module state +0xE8)
+		FString ConfigName;
+		if (TOptional<FNetVarRef> NameRef = Slot->ModuleState->ConfigRef.FindLeaf(FName(TeamIndex == 1 ? TEXT("Team1Name") : TEXT("Team0Name")), false))
+		{
+			const FNetVarRef& Ref = NameRef.GetValue();
+			const FNetworkedVariable* Node = (Ref.Id.Local.PoolSelect == 0 ? Ref.Id.StoreData->Records0 : Ref.Id.StoreData->Records1).GetData()[Ref.Id.Local.Index]->Node;
+			if (Node != nullptr && Node->Type == GNetVarTypeId_String)
+			{
+				ConfigName = static_cast<const FNetworkedString*>(Node)->Value;
+			}
+		}
+		if (!ConfigName.IsEmpty())
+		{
+			TeamNameText->SetText(FText::FromString(ConfigName + Suffix)); // 0x14588e450
+		}
+		else if (Color.TeamName == FName("NoPreference"))
+		{
+			TeamNameText->SetText(FText::FromString(TeamIndex != 0 ? TEXT("Away Team") : TEXT("Home Team")));
+		}
+		else
+		{
+			TeamNameText->SetText(FText::FromString(Color.TeamName.ToString() + Suffix));
+		}
+	}
+	TicketManager->TeamDisplays.AddUnique(this); // manager +0x3B0
 }

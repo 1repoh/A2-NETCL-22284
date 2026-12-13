@@ -1,4 +1,4 @@
-// NOTE: NOT marked: TODO(ida) items remain (mc helper #41 removed the premature marker that mc #35 flagged). Original source
+// NOTE: (mc helper #41) the @reconstructed marker was removed earlier; what is left is described by the NOTEs below. Original source
 // NOTE:   A2\Source\SandboxEngine\Private\TicketManager\TicketManager.cpp (logrec 0x148050100).
 // NOTE: done: AddTo*/RemoveFrom* ticket holder functions, AlertAllTicketHolders, CheckTicketSuccess, CheckWhitelist, Emit/SetQuest*,
 // NOTE:   GetMax/TeamPlayerCount, GiveAndCheckTicket, GiveTicket, HandleClearTeam, OnRep_TeamColors, OnRep_VerifiedTicketHolders,
@@ -287,18 +287,19 @@ void ATicketManager::CheckLocalPawnWhitelist()
 	}
 }
 
+// slot 62, 0x144723090 (registration order as shipping). Slot 84 0x1446abf40 is the UHT-generated ValidateGeneratedRepEnums.
 void ATicketManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ATicketManager, TicketHolders);
+	DOREPLIFETIME(ATicketManager, VerifiedTicketHolders);
+	DOREPLIFETIME(ATicketManager, CurrentTicket);
+	DOREPLIFETIME(ATicketManager, RequiredTicket);
+	DOREPLIFETIME(ATicketManager, TeamDisplayStrings);
 	DOREPLIFETIME(ATicketManager, bUseWhitelist);
 	DOREPLIFETIME(ATicketManager, WhitelistStrings);
 	DOREPLIFETIME(ATicketManager, TeamColors);
 	DOREPLIFETIME(ATicketManager, ModuleSlot);
-	DOREPLIFETIME(ATicketManager, CurrentTicket);
-	DOREPLIFETIME(ATicketManager, RequiredTicket);
-	DOREPLIFETIME(ATicketManager, TicketHolders);
-	DOREPLIFETIME(ATicketManager, VerifiedTicketHolders);
-	DOREPLIFETIME(ATicketManager, TeamDisplayStrings);
 }
 
 // native thunk 0x1446ac310
@@ -517,7 +518,7 @@ void ATicketManager::GenerateTeamDisplayStrings()
 	// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140FD65E0), MakeNode 0x1446D8F40,
 	// store replace 0x14467D010 (bRemoveMissing true, empty exclude set).
 	TNetVarMapView<FString> View;
-	View.Ref = MoveTemp(ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")).GetValue());
+	{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
 	View.SetValues(DisplayValues);
 }
 
@@ -999,7 +1000,7 @@ void ATicketManager::UpdateTeamSizes()
 	// (mc helper #56) ModuleState +0x28 root ref FindChild("TeamSizes") 0x1446401D0, moved into a number map view (no IsSet test, as
 	// shipping), then the inlined set: record node, Values = TeamSizeValues (0x142FB3590), MakeNode 0x1446D8C20, store replace 0x14467D010.
 	TNetVarMapView<float> View; // lives to the end of the function (freed after GenerateTeamDisplayStrings, as shipping)
-	View.Ref = MoveTemp(ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamSizes")).GetValue());
+	{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamSizes")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
 	View.SetValues(TeamSizeValues);
 
 	ApplyTeamSizes(Counts, TArray<int32>(MaxTeamSizes)); // 0x144728CB0

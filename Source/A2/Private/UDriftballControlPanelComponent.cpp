@@ -41,3 +41,10 @@ void UDriftballControlPanelComponent::RestartButtonOverlappedOnServer()
 {
 	RestartButtonHit.Broadcast();
 }
+
+// ctor 0x14538b2a0 (shipping; ULuauBehavior() 0x1446c0250 first)
+UDriftballControlPanelComponent::UDriftballControlPanelComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2
+	ComponentName = FString("driftballControlPanel"); // +0x360
+}

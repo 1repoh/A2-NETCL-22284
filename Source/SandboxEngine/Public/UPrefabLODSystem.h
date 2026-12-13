@@ -14,10 +14,15 @@ class USandboxEngine;
 // shipping (dtor 0x1446a4460 frees the array with no per-element dtor), so the unknown bytes are safe as pads.
 struct FPrefabLODEntry
 {
-	// TODO(ida): fields +0x00..+0x18 and +0x1A..+0x37 unknown (the code that fills entries was not located).
-	uint8 Pad_00[0x19] = {};
-	bool bInImportanceVolume = false; // +0x19 (EnterImportanceVolume 0x1446d2a27 =1, Exit 0x1446d3be0 =0)
-	uint8 Pad_1A[0x1E] = {};
+	// Filled by RegisterPrefab 0x1446f3690.
+	FVector3f Location = FVector3f::ZeroVector; // +0x00 the prefab's position (16 bytes from the prefab +0x230 getter)
+	float Radius = 0.f;                         // +0x0C
+	uint8 Pad_10[0x8] = {};                     // +0x10
+	bool bVisible = false;                      // +0x18 the last result of the visibility test (UpdateViewLocation 0x1446fe2f0)
+	bool bInImportanceVolume = false;           // +0x19 (EnterImportanceVolume 0x1446d2a27 =1, Exit 0x1446d3be0 =0)
+	bool bHidden = false;                       // +0x1A forced hidden by SetPrefabHidden 0x1446f8f00
+	uint8 Pad_1B = 0;                           // +0x1B
+	FPrefabLODSettings Settings;                // +0x1C the definition's LOD settings (UObjectPrefabDefinitionSettings +0xF8)
 };
 
 // shipping size 0x78
@@ -37,4 +42,16 @@ public:
 	int32 Int60 = 50;                         // shipping +0x60 (ctor `= 50`)
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UPrefabComponent>> RegisteredPrefabs; // 0x0068
+
+	// 0x1446f3690: adds Prefab and its LOD entry (settings of its definition); Prefab->LODIndex = the entry index.
+	void RegisterPrefab(UPrefabComponent* Prefab);
+	// 0x1446fe2f0 (the sandbox engine's 60 Hz timer): Vector48 = the view location; Int60 entries per call (round robin from Int40) are
+	// re-tested and their actors hidden / shown (ticking with visibility when the prefab asks for it).
+	void UpdateViewLocation(const FVector& ViewLocation);
+	// 0x1446ccf00: the visibility test of an entry.
+	bool IsEntryVisible(int32 Index, const FVector& ViewLocation) const;
+	// 0x1446f8f00 (callers: AA2ProgressionButtonActor / AA2TimedQuestActor OnLocalQuestUpdated): stores the forced-hidden flag of
+	// Prefab's entry, re-tests the entry against the last view location and applies the result to the prefab's actor like
+	// UpdateViewLocation does. Name INFERRED.
+	void SetPrefabHidden(UPrefabComponent* Prefab, bool bHidden);
 };

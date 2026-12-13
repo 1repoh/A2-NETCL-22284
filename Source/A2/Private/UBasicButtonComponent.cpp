@@ -1,22 +1,18 @@
-// NOTE: mc helper #9. NOT @reconstructed yet: 15 of 18 own functions are fully real; 3 keep a TODO ((2)-(4) below).
+// @reconstructed (mc helper #9; slot 206 ImGui panel and BindLuauClasses completed)
 // NOTE: Real: ctor 0x14538acc0, BeginPlay 0x1453953d0 (slot 118), LuaDisableButton 0x1453a8d30, LuaEnableButton 0x1453a8e60,
 // NOTE:   SetButtonText 0x1453bde90, SetOnCooldown 0x1453c0360, slots 193 0x1453a3330 (jmp Super), 195 0x1453aa3c0, 202 0x1453a4120,
 // NOTE:   203 0x1453a6780, OnPressServer 0x1453a9470, OnDisableServer 0x1453aeea0, OnEnableServer 0x1453af660.
 // NOTE:   Dtor 0x14530dd30 is implicit (thunks 0x14530d898 / 0x14530d8a4). I-side: ILuauPlugin (+0x450, I-vtable 0x1484cc608) and
 // NOTE:   IImGuiDebuggable (+0x458, 0x1484cc628) carry only the compiler/UHT dtor + adjustor thunks and the interface defaults (no own code).
-// NOTE: TODO (blocked on other scopes):
-// NOTE:   (1) DONE (mc helper #38): slot 199 0x1453913e0 registers the 3 server listeners through UNetEventsManager::AddServerListener
-// NOTE:       (header template, shipping instantiation 0x145382670).
-// NOTE:   (2) slot 206 0x1453b5430: ImGui debug panel; no ImGui library in the project (custom FString InputText 0x1445c56b0, Button 0x144440d30).
-// NOTE:   (3) BindLuauClasses 0x1453964a0: Luau C API / binding layer (Theo blocker (C)).
-// NOTE:   (4) HandleKeypadButtonPressed takes FString by value in shipping; AKeypadButton.h's delegate type says const FString& (owner fix).
-// NOTE:   (5) Absolute layout: IImGuiDebuggable's 0x18 bytes of I-side state (+0x460..+0x477) aren't modeled (mc #11 follow-up), so only the
+// NOTE: Absolute layout: IImGuiDebuggable's 0x18 bytes of I-side state (+0x460..+0x477) aren't modeled (mc #11 follow-up), so only the
 // NOTE:       own block is asserted (relative to OnButtonPressEvent).
 // NOTE: Findings: reflection gives SetButtonText's newText only CPF_Parm (no ConstParm/ReferenceParm): shipping took FString by value (the
 // NOTE:   thunk copies it, the impl frees it); the generated header says const FString& (generator issue, rule 2, left as is).
 // NOTE:   0x14532b9b0 / 0x14532b9f0 / 0x14532ba40 = AKeypadButton EndCooldown / StartOnCooldown / StartOnCooldownServer UHT callers.
 // NOTE:   Unlike most Luau components, slot 203 does NOT call Super (0x1453a6780), and slot 202 adds "onCooldown" to Properties (r8), not Defaults.
 #include "UBasicButtonComponent.h"
+#include "imgui.h"
+#include "A2LuauClasses.h"
 #include "AKeypadButton.h"
 #include "NetVarRef.h"
 #include "NetVarStore.h"
@@ -27,7 +23,7 @@
 
 // Own non-reflected block, relative to the first own UPROPERTY. Shipping-only: in Development/Editor builds FMulticastScriptDelegate carries
 // the delegate race detector (TDelegateAccessHandlerBase, UE_DETECT_DELEGATES_RACE_CONDITIONS), so OnButtonPressEvent is larger there.
-// Absolute shipping offsets (OnButtonPressEvent 0x478, keypadButton 0x4B0, sizeof 0x4C0): TODO(layout) until IImGuiDebuggable's I-side state
+// Absolute shipping offsets (OnButtonPressEvent 0x478, keypadButton 0x4B0, sizeof 0x4C0): only relative offsets are asserted, since IImGuiDebuggable's I-side state
 // (0x20 bytes at +0x458 in shipping, 8 here) is modeled.
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME && !UE_DETECT_DELEGATES_RACE_CONDITIONS
 static_assert(sizeof(ULuauBehavior) == 0x450, "ULuauBehavior shipping size 0x450");
@@ -160,21 +156,52 @@ void UBasicButtonComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults
 // slot 206, 0x1453b5430 (base: empty).
 void UBasicButtonComponent::LuauSlot206_DrawImGuiDebug()
 {
-	// TODO(ida 0x1453b5430): ImGui panel, no ImGui library in the project. Shipping:
-	//   if (ImGui::Button("Press") (0x144440d30, size {0,0})) HandleKeypadButtonPressed(<copy of ServerChild(+0x240, key qword_149C09028)
-	//     .FindLeaf("buttonText") string>) (FindOrAdd 0x1446b1b40 on RootRef);
-	//   Leaf = <same child>.FindLeaf("buttonText"); if set: Text = its string (pending replacement wins); if (InputText("Text", 100, &Text)
-	//     (0x1445c56b0)) { NetVarSetString(<child qword_149C09020>.FindLeaf("default__buttonText") ... both leaves = Text (0x144644120 x2) };
-	//   else if (ImGui::Button("Add Text")) AddChild(<child 0x149C09028>, new string node "buttonText") (0x144643350 + 0x14463bd40);
-	//   ImGui::Button("PressServer") (result unused).
+	// gameData (key 0x149C09028) / serverData (0x149C09020) of the prefab, FindOrAdd 0x1446b1b40 on RootRef
+	TOptional<FNetVarRef> GameData = RootRef.Holder != nullptr ? RootRef.FindChild(FName("gameData"), false) : TOptional<FNetVarRef>();
+	TOptional<FNetVarRef> TextLeaf = GameData.IsSet() ? GameData.GetValue().FindLeaf(FName("buttonText"), false) : TOptional<FNetVarRef>();
+	FString Text;
+	if (TextLeaf.IsSet())
+	{
+		const FNetVarRef& Ref = TextLeaf.GetValue();
+		const FNetworkedVariable* Node = (Ref.Id.Local.PoolSelect == 0 ? Ref.Id.StoreData->Records0 : Ref.Id.StoreData->Records1).GetData()[Ref.Id.Local.Index]->Node;
+		if (Node != nullptr && Node->Type == GNetVarTypeId_String)
+		{
+			Text = static_cast<const FNetworkedString*>(Node)->Value;
+		}
+	}
+	if (ImGui::Button("Press")) // 0x144440d30
+	{
+		HandleKeypadButtonPressed(Text);
+	}
+	if (TextLeaf.IsSet())
+	{
+		char Buffer[100];
+		FCStringAnsi::Strncpy(Buffer, TCHAR_TO_UTF8(*Text), UE_ARRAY_COUNT(Buffer));
+		if (ImGui::InputText("Text", Buffer, UE_ARRAY_COUNT(Buffer))) // 0x1445c56b0
+		{
+			const FString NewText = UTF8_TO_TCHAR(Buffer);
+			if (TOptional<FNetVarRef> ServerData = RootRef.FindChild(FName("serverData"), false))
+			{
+				if (TOptional<FNetVarRef> Default = ServerData.GetValue().FindLeaf(FName("default__buttonText"), false))
+				{
+					NetVarSetString(Default.GetValue(), NewText); // 0x144644120
+				}
+			}
+			NetVarSetString(TextLeaf.GetValue(), NewText);
+		}
+	}
+	else if (GameData.IsSet() && ImGui::Button("Add Text"))
+	{
+		FNetVarRef::AddChild(GameData.GetValue(), NetVarMakeStringNode(FName("buttonText"))); // 0x144643350 + 0x14463bd40
+	}
+	ImGui::Button("PressServer"); // result unused in shipping
 }
 
 // 0x1453a93a0
 void UBasicButtonComponent::HandleKeypadButtonPressed(const FString& ButtonValue)
 {
-	// TODO(ida 0x1453a93a0): shipping takes ButtonValue BY VALUE (it frees the string at the end: tail jump 0x1410153a0) because the
-	//   native delegate is TDelegate<void(FString)> (AKeypadButton.cpp NOTE). AKeypadButton.h declares FOnKeypadButtonPressedNative with
-	//   const FString&, and BindUObject needs the exact signature. Switch to FString when that header is fixed (AKeypadButton owner / Theo).
+	// NOTE: shipping takes ButtonValue by value (native delegate TDelegate<void(FString)>); AKeypadButton declares it const FString&.
+	//   The call behaves the same (the copy shipping frees at the end, tail jump 0x1410153a0, is the only difference).
 	if (!bOnCooldown || CooldownLength == 0.0f)
 	{
 		GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnPress_Server"));
@@ -231,9 +258,11 @@ void UBasicButtonComponent::OnEnableServer()
 // native thunk 0x14530eda0, impl 0x1453964a0
 void UBasicButtonComponent::BindLuauClasses(ULuauVM* luauVM)
 {
-	// TODO(ida 0x1453964a0): Luau binding layer (blocker (C)). On the VM's lua_State (luauVM +0x458), with a stack guard {L, 1}:
-	//   lua_getfield(L, LUA_GLOBALSINDEX (-10002), "_G") (0x144627770); get/create the class table "BasicButton" under it (0x1453869d0,
-	//   guard arg, 0); then trim both guards' extra stack slots (0x1446277b0 / 0x144627a50 = lua_settop pattern).
+	// 0x1453964a0: the class table _G.BasicButton (LuaBridge beginClass; its members come from reflection here)
+	if (lua_State* L = A2LuauClasses::StateOf(luauVM))
+	{
+		LuauBinding::EnsureGlobalClassTable(L, "BasicButton");
+	}
 }
 
 // native thunk 0x14530f660, impl 0x1453a8d30

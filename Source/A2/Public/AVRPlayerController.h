@@ -35,6 +35,10 @@ public:
 	virtual ~IVRControllerStateListener() = default;
 	virtual bool OnControllerStateUpdated(AVRPlayerController* PlayerController, const FVRControllerState& State, float DeltaTime) = 0;
 };
+/** shipping qword_149C5CED8: the station-dashboard client key, written by the dashboard login response 0x1454b6150
+ *  (UA2StationDashboardSubsystem side, not reconstructed there yet) and read by AVRPlayerController::LoginToStationDashboardFromClient. */
+extern A2_API FString GA2StationDashboardClientKey;
+
 class UA2OnlineCommunicationsComponent;
 class UCameraComponent;
 class UGrabConfig;
@@ -230,6 +234,11 @@ protected:
 	/** 0x145513730: samples the motion-controller tracking for one hand into History[UnpredictedHistoryIndex]. */
 	void UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryPoint>& History, bool bLeftHand);
 
+public:
+	/** shipping 0x14550e790 (called by AVRPawn::OnProperLocalBegin 0x1454F46D0): sends the station-dashboard client key
+	 *  (GA2StationDashboardClientKey) to the server through Server_LoginToStationDashboard. */
+	void LoginToStationDashboardFromClient();
+protected:
 	/** 0x1455119A0: response of the station-dashboard LoginWithKey request made by Server_LoginToStationDashboard (VRPlayerController.cpp:1896). */
 	void LoginWithKeyResponseHandler(FLoginServerResponse Response);
 

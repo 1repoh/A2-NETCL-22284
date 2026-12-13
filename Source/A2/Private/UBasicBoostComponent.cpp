@@ -1,11 +1,71 @@
 // @reconstructed
-// NOTE: Done: all 24 UFUNCTIONs. No ctor/virtuals dump for this class (initial values of the non-reflected members and the
-// NOTE: +0xD0..+0x100 tuning pointers are unknown: TODO(ida) find where they are assigned).
+// NOTE: Done: all 24 UFUNCTIONs and the ctor 0x145498710 (tuning pointers into the A2 config block).
 // NOTE: Findings: 0x1454acbc0 = GetCurrentEnergy body (11 callers); 0x143866db0 = FRuntimeFloatCurve::GetRichCurveConst;
 // NOTE: 0x143863710 = FRichCurve::Eval.
 #include "UBasicBoostComponent.h"
 #include "Components/SceneComponent.h"
 #include "Misc/ScopeLock.h"
+#include "A2ConfigSchema.h"
+#include "UA2Config.h"
+#include "UA2OutOfBoundsComponent.h"
+#include "GameFramework/Actor.h"
+
+// ctor 0x145498710. The tuning pointers point straight into the A2 config block (0x1452dda20 + key offset + 1), like the pawn's Cfg* pointers.
+UBasicBoostComponent::UBasicBoostComponent()
+{
+	PrimaryComponentTick.bCanEverTick = true;          // +0x42 |= 6
+	PrimaryComponentTick.bStartWithTickEnabled = true;
+	Energy = 0.f;               // +0xA8
+	ImpulseCancelTimer = -1.f;  // +0xAC
+	ImpulseCharge = 0.f;        // +0xB0
+	ImpulseCooldown = -1.f;     // +0xB4
+	RechargeDelayTimer = -1.f;  // +0xB8
+	bChargingImpulse = false;   // +0xBC
+	ImpulseChargeFull = 1.0f;   // +0xC0
+	ImpulseChargeMax = 1.5f;    // +0xC4
+	bBoostEconomyEnabled = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBoostEconomy); // +0xC8
+	ThrusterCostRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostForceCostRate);     // +0xD0
+	ImpulseCooldownPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCooldown);    // +0xD8
+	ImpulseCostPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCost);            // +0xE0
+	ForceScalarPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostPowerFactor);            // +0xE8
+	RechargeRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeRate);          // +0xF0
+	RechargeDelayPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeDelay);        // +0xF8
+	SlidingGainRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingRechargeBoostRate); // +0x100
+	ImpulseCancelDelay = 1.0f;          // +0x108
+	ImpulseChargeMaxBonus = 0.5f;       // +0x10C
+	ImpulseChargeMin = 0.5f;            // +0x110
+	ImpulseChargeMinPowerFactor = 0.5f; // +0x114
+	ImpulseChargeRate = 1.0f;           // +0x118
+	// 0x145498929..0x14549937f: default per-zone economies (Station, Space, Arena); BP defaults override them.
+	FBoostEconomyConfig StationConfig;
+	StationConfig.bEnabled = true;
+	StationConfig.RechargeRate = 0.1f;
+	StationConfig.RechargeLimit = 0.05f;
+	StationConfig.bAllowThrustWhenEmpty = true;
+	ZoneBoostEconomyConfigs.Add(EA2PlayerZoneType::Station, StationConfig);
+	FBoostEconomyConfig SpaceConfig;
+	SpaceConfig.bEnabled = true;
+	SpaceConfig.RechargeRate = 1.0f;
+	SpaceConfig.RechargeLimit = 1.0f;
+	SpaceConfig.RechargeDelay = 0.f;
+	SpaceConfig.bAllowThrustWhenEmpty = true;
+	ZoneBoostEconomyConfigs.Add(EA2PlayerZoneType::Space, SpaceConfig);
+	FBoostEconomyConfig ArenaConfig;
+	ArenaConfig.bEnabled = false;
+	ArenaConfig.RechargeRate = 0.f;
+	ArenaConfig.RechargeLimit = 1.0f;
+	ArenaConfig.RechargeDelay = 0.f;
+	ZoneBoostEconomyConfigs.Add(EA2PlayerZoneType::Arena, ArenaConfig);
+}
+
+// 0x14530cfe0: defaults are member initializers; the energy curve gets keys (0, 0.5), (0.9, 1), (1, 1).
+FBoostEconomyConfig::FBoostEconomyConfig()
+{
+	FRichCurve* Curve = EnergyForceCurve.GetRichCurve();
+	Curve->AddKey(0.f, 0.5f);
+	Curve->AddKey(0.9f, 1.0f);
+	Curve->AddKey(1.0f, 1.0f);
+}
 
 bool UBasicBoostComponent::IsZoneEconomyActive() const
 {
@@ -290,4 +350,49 @@ void UBasicBoostComponent::SetUseZoneBasedEconomy(bool bEnabled)
 void UBasicBoostComponent::StartChargingImpulse()
 {
 	bChargingImpulse = true;
+}
+
+// slot 121, 0x1454cde70: energy recharge (after the recharge delay, up to the zone limit), impulse cancel and cooldown timers
+void UBasicBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (bBoostEconomyEnabled || bForceZoneBoostEconomy)
+	{
+		if (RechargeDelayTimer > 0.f)
+		{
+			RechargeDelayTimer -= DeltaTime;
+		}
+		else
+		{
+			const float Limit = GetRechargeLimit();
+			if (Energy < Limit)
+			{
+				Energy = FMath::Min(Energy + DeltaTime * GetRechargeRate(), Limit);
+			}
+		}
+	}
+	if (ImpulseCancelTimer > 0.f)
+	{
+		ImpulseCancelTimer -= DeltaTime;
+		if (ImpulseCancelTimer <= 0.f)
+		{
+			ImpulseCharge = 0.f;
+			bChargingImpulse = false;
+		}
+	}
+	if (ImpulseCooldown > 0.f)
+	{
+		ImpulseCooldown -= DeltaTime;
+	}
+}
+
+// slot 118, 0x1454a21e0: the owner's UA2OutOfBoundsComponent zone changes (+0x100) are bound to HandleBoostZoneChanged, then the base
+// BeginPlay (0x143709dd0) runs last.
+void UBasicBoostComponent::BeginPlay()
+{
+	if (UA2OutOfBoundsComponent* OutOfBounds = GetOwner()->FindComponentByClass<UA2OutOfBoundsComponent>()) // vtable +0x6F0, no owner check
+	{
+		OutOfBounds->OnActiveZoneTypeChanged.AddDynamic(this, &UBasicBoostComponent::HandleBoostZoneChanged);
+	}
+	Super::BeginPlay();
 }

@@ -15,6 +15,7 @@ class SANDBOXENGINE_API UA2Object : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UA2Object(); // ctor 0x1446c0080
 
 	UFUNCTION()
 	FVector GetGamePosition(); // thunk 0x14469e850

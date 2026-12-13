@@ -11,7 +11,7 @@ void UA2PartySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		if (World->GetNetMode() == NM_ListenServer)
 		{
-			UnknownInt30 = 0;
+			NextPartyId = 0;
 		}
 	}
 }

@@ -71,4 +71,24 @@ public:
 protected:
 	TArray<TScriptInterface<ITicketHolder>> LastVerifiedTicketHolders; // shipping +0x350 (non-reflected), last list passed to UpdateVerifiedTicketHolders
 	void OnHandScannerOverlap(AActor* OtherActor); // shared body 0x1453a27a0 (both overlap thunks call it: identical-code folding)
+
+	// 0x14538f4e0 (body of the prefab OnBindGameData lambda): module slot from the prefab's gamemode, and the module state's verified
+	// ticket holder list routed to UpdateVerifiedTicketHolders.
+	void BindModuleState();
+	// Non-reflected members (shipping offsets; ctor 0x1453890a0 defaults).
+	FDelegateHandle VerifiedTicketHoldersHandle; // +0x2D8
+	float Unknown2A8 = 0.1f;                    // +0x2A8 (ctor only; use unknown)
+	float LoadingPercent = 1.0f;                // +0x2AC (LoadingBar material "Percent"; 0 = unlocked)
+	bool bPanelUnlocked = true;                 // +0x2B0 (set when the scan completes, cleared when the panel relocks)
+	FDelegateHandle BindGameDataHandle;         // +0x340
+	FDelegateHandle UnbindNetVarsHandle;        // +0x348
+
+public:
+	virtual void BeginPlay() override;                                       // slot 114, 0x145393780
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14539e750
+	virtual void Tick(float DeltaSeconds) override;                          // slot 158, 0x1453c5090
+
+protected:
+
+	AArenaModerationPanel(); // 0x1453890a0
 };

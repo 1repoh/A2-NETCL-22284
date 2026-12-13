@@ -1,15 +1,18 @@
 // @reconstructed
 // NOTE: Done: the 3 UFUNCTIONs (OnLocalButtonBeginOverlap 0x1454702a0, OnLocalQuestUpdated 0x145470390,
 // NOTE:   OnQuestProgressionUpdated 0x1454709a0).
-// NOTE: Left (TODO ida): the "TargetQuest" read from UProgressionButtonComponent's Luau property bag (+0x2D0, 0x14463FE20);
-// NOTE:   the USandboxEngine (+0xD8) prefab-visibility call 0x1446F8F00; BeginPlay 0x14545ab90 (no decomp\virtuals file).
+// NOTE: Done: the "TargetQuest" read (Luau property bag +0x2D0, 0x14463FE20) via A2PropertyBag. Done: the prefab visibility call
+// NOTE:   0x1446F8F00 (UPrefabLODSystem::SetPrefabHidden). BeginPlay 0x14545ab90 is not reconstructed.
 // NOTE: ctor 0x1454534f0 done 1:1 (mc #47): "Root" Movable root, "ButtonBox" OverlapOnlyPawn + no overlap events, "ProgressionButtonSound".
 // NOTE: Findings: sub_14351A6B0 = AActor::SetActorEnableCollision; sub_1446B2F20 = World->GetSubsystem<USandboxEngine>();
 // NOTE:   sub_1410EB9A0 = FGuid::Parse.
 #include "AA2ProgressionButtonActor.h"
+#include "USandboxEngine.h"
+#include "UPrefabLODSystem.h"
 #include "AVRPawn.h"
 #include "UA2SoundComponent.h"
 #include "UProgressionButtonComponent.h"
+#include "A2PropertyBag.h"
 #include "UPrefabComponent.h"
 #include "UClientProgression.h"
 #include "Engine/World.h"
@@ -64,8 +67,8 @@ void AA2ProgressionButtonActor::OnLocalQuestUpdated(const FAARuntimeQuestState& 
 	const bool bQuestActive = Quest.State != EA2QuestState(0);
 	if (UPrefabComponent* PrefabComponent = FindComponentByClass<UPrefabComponent>())
 	{
-		// TODO(ida 0x1446F8F00): GetWorld()->GetSubsystem<USandboxEngine>()-><member +0xD8>-><SetPrefabHidden>(PrefabComponent, !bQuestActive);
-		(void)PrefabComponent;
+		// 0x1446b2f20 = World->GetSubsystem<USandboxEngine>(); LODSystem (+0xD8)->SetPrefabHidden (0x1446f8f00); no null checks in shipping
+		GetWorld()->GetSubsystem<USandboxEngine>()->LODSystem->SetPrefabHidden(PrefabComponent, !bQuestActive);
 	}
 	else
 	{
@@ -84,8 +87,8 @@ void AA2ProgressionButtonActor::OnQuestProgressionUpdated(const FAAPlayerQuestIn
 		return;
 	}
 
-	// TODO(ida 0x14463FE20): read the string property FName("TargetQuest") from ButtonComponent's Luau property bag (+0x2D0).
-	FString TargetQuestString;
+	// 0x14463fe20: the "TargetQuest" string of ButtonComponent's Luau property bag (+0x2D0)
+	const FString TargetQuestString = A2PropertyBag::GetString(ButtonComponent, FName(TEXT("TargetQuest")));
 	FGuid TargetQuest;
 	if (FGuid::Parse(TargetQuestString, TargetQuest))
 	{

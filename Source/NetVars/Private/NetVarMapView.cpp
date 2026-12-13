@@ -153,14 +153,14 @@ static void NetVarWatcherOnChildAdded(const typename TNetVarMapWatcher<T>::FOnEn
 	FNetworkedVariable* Node = NetVarRefNode(Child);
 	FName Name = Node->Name;                           // node +0x30
 	OnAdded(Name, static_cast<TNode*>(Node)->Value);   // node +0x38
-	// TODO(ida 0x1446b3020): shipping then subscribes to Child's value: Watcher->View.Ref.Holder->SubscriptionManager (+0x38 -> +0x30)
-	// 0x1446b3020(Manager, &Handle, Child, Listener = Watcher, functor {copy of OnChanged, Name}): heap TDelegate bound to that functor
-	// (delegate instance vtable 0x14804F5D0, Execute 0x1446d2a40 = OnChanged(Name, value)), wrapped in a 0x20 value subscription (ctor
-	// 0x1446486a0, vtable 0x1480239C0, type byte = GNetVarTypeId_Number for both instances) and registered (0x144652bb0); then
-	// Watcher->ValueSubscriptions.Emplace(Name, Handle) (0x1446b0010). That value-subscription class (vtable 0x1480239C0) is not
-	// reconstructed (FNetVarSubscription in NetVarRef.h is the other 0x20 subclass, vtable 0x148020FD8), so no handle is made or stored.
-	(void)OnChanged;
-	(void)Watcher;
+	// 0x1446b3020: then a value subscription on Child (Watcher->View.Ref.Holder->SubscriptionManager, Listener = Watcher) whose callback is
+	// OnChanged(Name, value) (delegate instance vtable 0x14804F5D0, Execute 0x1446d2a40), registered (0x144652bb0) and stored by name
+	// (Emplace 0x1446b0010). Shipping gives both instances the type byte GNetVarTypeId_Number, so the FString watcher's value callback never
+	// passes the type check (kept as in shipping).
+	const typename TNetVarMapWatcher<T>::FOnEntry OnChangedCopy = OnChanged;
+	FNetVarSubscriptionHandle Handle = Watcher->View.Ref.Holder->SubscriptionManager->template SubscribeValue<TNode, T>(Child,
+		reinterpret_cast<UObject*>(Watcher), GNetVarTypeId_Number, [OnChangedCopy, Name](const T& Value) { OnChangedCopy(Name, Value); });
+	Watcher->ValueSubscriptions.Emplace(Name, MoveTemp(Handle));
 }
 
 // (mc helper #59) 0x1446fbd10 / 0x1446fc000: identical bodies apart from the child-added invoker and the SubscribeChildren instance.
@@ -202,35 +202,13 @@ template<typename T>
 static void NetVarWatcherSubscribeChildren(TNetVarMapWatcher<T>* Listener, FNetVarRef& Ref, typename TNetVarMapWatcher<T>::FOnChild& OnChildAdded,
 	typename TNetVarMapWatcher<T>::FOnChild& OnChildRemoved, bool bSkipExisting, uint8 TypeId)
 {
-	// TODO(ida 0x1446b5a20 / 0x1446b6fa0): shipping registers two subscriptions here, each through Ref.Holder->SubscriptionManager (+0x38 ->
-	// +0x30): 0x1446b5a20(Manager, &Handle, Ref, copy of OnChildAdded, Listener) and 0x1446b6fa0(.., copy of OnChildRemoved, ..). Each wraps
-	// its functor in a heap TDelegate<void(const FNetVarRef&)> (BindLambda 0x1446ae2d0, instance vtable 0x147F1CD58) owned by a 0x28-byte
-	// typed child subscription (base ctor 0x14464a960 vtable 0x148020FF8 / 0x14464ae10 vtable 0x148021018; derived vtable 0x14804C2F0 /
-	// 0x14804C310: +0x18 delegate, +0x20 type byte = GNetVarTypeId_Number; AddToList 0x144653950 -> list +0x40 / 0x1446539a0 -> list +0x50;
-	// Invoke 0x1446e2a00 runs the delegate when the child's node type equals the type byte), then Registry->Register (0x144652bb0); the
-	// returned handles are discarded. Not reconstructed: those subscription classes need a base split of FNetVarSubscription (NetVarRef.h)
-	// and the dispatchers of FNetVarSubscriberList +0x40 / +0x50 are unknown (NetVarSubscriptionRegistry.h).
-	(void)Listener;
-	(void)OnChildRemoved;
-	if (!bSkipExisting)
+	// Shipping registers a child-added (0x1446b5a20) and a child-removed (0x1446b6fa0) subscription through Ref.Holder->SubscriptionManager with
+	// the watcher as listener (the registry only hashes the pointer), filtered on TypeId, then visits the existing children of that type.
+	if (Ref.Holder == nullptr || Ref.Holder->SubscriptionManager == nullptr)
 	{
-		// TODO(ida 0x1446670d0): shipping lists the children through 0x1446670d0(&Ref, &Ids, false) (0xA00 bytes, 8 callers: the ref-level
-		// child list over FNetVarId::GetChildIds 0x144667ad0 plus the pending state), which is not reconstructed; until it is, no existing
-		// child is visited. The loop below is the shipping loop body.
-		TArray<FNetVarId> ChildIds;
-		for (const FNetVarId& ChildId : ChildIds)
-		{
-			FNetVarRecord* Record = (ChildId.Local.PoolSelect == 0 ? ChildId.StoreData->Records0 : ChildId.StoreData->Records1)
-				.GetData()[ChildId.Local.Index];
-			if (Record->Node->Type == TypeId) // node +0x18
-			{
-				// {1, ParentId = GetParentId(false) 0x1446666e0, Id = child, Holder = Ref.Holder, 0, 0, 0}, registered (0x144651ef0)
-				FNetVarRef Child(ChildId.GetParentId(false), ChildId, Ref.Holder, false);
-				OnChildAdded(Child);
-			}
-		}
+		return;
 	}
-	// Ref, then the two functors are destroyed by the callee (shipping order: ref release 0x144675a60, OnChildAdded, OnChildRemoved).
+	Ref.Holder->SubscriptionManager->SubscribeChildren(Ref, reinterpret_cast<UObject*>(Listener), OnChildAdded, OnChildRemoved, TypeId, bSkipExisting);
 }
 
 // 0x1446b8780
@@ -246,7 +224,7 @@ template<>
 void TNetVarMapWatcher<FString>::SubscribeChildren(TNetVarMapWatcher* Listener, FNetVarRef Ref, FOnChild OnChildAdded, FOnChild OnChildRemoved,
 	bool bSkipExisting)
 {
-	// child subscriptions through 0x1446b5bf0 / 0x1446b7170 (the FString counterparts of 0x1446b5a20 / 0x1446b6fa0; see the TODO above)
+	// child subscriptions through 0x1446b5bf0 / 0x1446b7170 (the FString counterparts of 0x1446b5a20 / 0x1446b6fa0)
 	NetVarWatcherSubscribeChildren<FString>(Listener, Ref, OnChildAdded, OnChildRemoved, bSkipExisting, GNetVarTypeId_String); // byte_14957CD62
 }
 

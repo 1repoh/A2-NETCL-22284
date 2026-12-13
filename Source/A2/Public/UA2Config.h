@@ -49,6 +49,16 @@ public:
 	// shipping 0x1452dda20 (192 callers): &World->GetSubsystem<UA2Config>()->ConfigBlock, or the static default block.
 	static uint8* GetConfigValues(const UObject* Context);
 
+	/** Copies Content/NetVars/config.json values into ConfigBlock (stand-in for the NetVars subscription path of 0x145437C10 / 0x145428FE0). */
+	void ApplyConfigJsonValues();
+	/** shipping 0x145437BC0 (queued on UNetVarsManager::OnNetVarSystemCreated): binds BindLiveConfig to the system's ready event (+0x48). */
+	void OnNetVarSystemCreated();
+	/** shipping 0x145437C10: finds the live "config" node and runs BindLiveConfigNode (0x145428FE0) per top-level schema group. */
+	void BindLiveConfig();
+	/** shipping 0x145428FE0: copies the live values into ConfigBlock and subscribes each leaf so later changes update the block and fire
+	 *  the Blueprint subscribers (ConfigBlock.Subscribers). */
+	void BindLiveConfigNode(const class FA2ConfigSchemaNode* Node, const struct FNetVarRef& Parent);
+
 	// shipping 0x1453703d0 (mc helper #46; name INFERRED): address of Key's value (the block's Values + Key.Offset) for Context's world,
 	// or in the static default block.
 	static uint8* GetConfigValuePtr(const UObject* Context, const FA2ConfigKey& Key);

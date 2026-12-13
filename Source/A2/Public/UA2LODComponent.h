@@ -44,6 +44,12 @@ public:
 	/** shipping 0x1454bd7a0 (mc helper #46; name INFERRED): restores a child parked by DetachLODChild. */
 	void ReattachLODChild(USceneComponent* Child);
 
+public:
+	/** +0xAC: distance last passed to OnLODUpdated (read directly by UPropMovementComponent::TickComponent 0x1453fd770). */
+	float GetLODDistance() const { return UnknownAC; }
+	/** +0xB0: in-view flag last passed to OnLODUpdated (read by UA2PhysicsSync::OnRep_Data 0x145436e20). */
+	bool IsInView() const { return bUnknownB0; }
+
 protected:
 	// non-reflected (shipping offsets; defaults from ctor 0x145497d60)
 	float UnknownAC = -1.f;      // +0xAC

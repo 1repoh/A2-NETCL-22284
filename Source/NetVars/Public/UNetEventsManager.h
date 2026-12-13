@@ -1,4 +1,4 @@
-// @reconstructed
+﻿// @reconstructed
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -29,6 +29,18 @@ struct FNetEventArgs
 	static void SerializeArg(UObject* Context, FArchive& Ar, T& Value)
 	{
 		Ar << Value;
+	}
+
+	// Object pointers (A2 0x145381850, e.g. the goal event's disc). In a standalone world (GetNetMode() == NM_Standalone) shipping writes the
+	// raw pointer bits. Networked worlds use the object's net GUID (and record the object in PendingSendContext until it replicates);
+	// that path belongs to the replication layer and is approximated here by the raw pointer as well (valid for local dispatch only).
+	template<typename T>
+	static void SerializeArg(UObject* Context, FArchive& Ar, T*& Value)
+	{
+		static_assert(TIsDerivedFrom<T, UObject>::Value, "net event pointers must be UObjects");
+		UPTRINT Bits = reinterpret_cast<UPTRINT>(Value);
+		Ar << Bits;
+		Value = reinterpret_cast<T*>(Bits);
 	}
 
 	// Last value: by value, then SerializeArg on the copy (0x1453811d0 int32, 0x1446b54a0 bool, 0x1446b52c0 float, 0x1446b5470 FString).
@@ -149,6 +161,68 @@ public:
 	TArray<FListener*> TypedListeners;       // +0x38: AddListener<T> (0x145381ec0) adds here
 };
 
+// Handler of an event with two payload values (A2: <FGoalInfo, ADiscEntity*> created by 0x1453e0510 for UGoalComponent's
+// "_GoalComponent_PostGoalWithDisc"). Same slot layout as TNetEvent<T>; the values are read in order.
+template<typename T1, typename T2>
+class TNetEvent2 : public FNetEventWithPayload
+{
+public:
+	using FListener = TDelegate<void(T1, T2)>;
+
+	virtual void RemoveListener(FNetEventDelegateBase* Delegate) override
+	{
+		FListener* Listener = static_cast<FListener*>(Delegate);
+		Listener->Unbind();
+		TypedServerListeners.Remove(Listener);
+		TypedListeners.Remove(Listener);
+		delete Listener;
+	}
+
+	virtual ~TNetEvent2() override
+	{
+		for (FListener* Listener : TypedServerListeners)
+		{
+			delete Listener;
+		}
+		for (FListener* Listener : TypedListeners)
+		{
+			delete Listener;
+		}
+	}
+
+	virtual void HandleServerEvent(UWorld* World, FArchive& Ar) override
+	{
+		T1 First = T1();
+		T2 Second = T2();
+		FNetEventArgs::SerializeArg(World, Ar, First);
+		FNetEventArgs::SerializeArg(World, Ar, Second);
+		for (FListener* Listener : TypedServerListeners)
+		{
+			Listener->ExecuteIfBound(First, Second);
+		}
+	}
+
+	virtual void HandleEvent(UWorld* World, FArchive& Ar) override
+	{
+		T1 First = T1();
+		T2 Second = T2();
+		FNetEventArgs::SerializeArg(World, Ar, First);
+		FNetEventArgs::SerializeArg(World, Ar, Second);
+		for (FListener* Listener : TypedListeners)
+		{
+			Listener->ExecuteIfBound(First, Second);
+		}
+	}
+
+	virtual TArray<uint8> HandlePromise(UWorld* World, FArchive& Ar) override
+	{
+		return TArray<uint8>();
+	}
+
+	TArray<FListener*> TypedServerListeners; // +0x28
+	TArray<FListener*> TypedListeners;       // +0x38: AddListener<T1, T2> (0x145382360) adds here
+};
+
 // 16-byte element of UNetEventsManager::PendingSendContext (shipping +0xA8). Trivially copied (memcpy). Meaning and writer not identified
 // (the senders 0x1453c9ee0 / 0x145383720 / 0x1446bccc0.. only copy and empty it).
 struct FNetEventSendContextEntry
@@ -172,6 +246,12 @@ UCLASS(Blueprintable, BlueprintType)
 class NETVARS_API UNetEventsManager : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
+
+public:
+	virtual TStatId GetStatId() const override
+	{
+		RETURN_QUICK_DECLARE_CYCLE_STAT(UNetEventsManager, STATGROUP_Tickables);
+	}
 
 public:
 	// slot 91 (0x144670540)
@@ -252,6 +332,38 @@ public:
 	{
 		TDelegate<void(T)>* Listener = new TDelegate<void(T)>(TDelegate<void(T)>::CreateUObject(Object, Method)); // vtable 0x147AAEB88
 		TNetEvent<T>* Event = FindOrAddTypedEvent<T>(EventID);                                              // 0x1453803d0
+		ObjectListeners.FindOrAdd(Object).Add(TPair<FNetEvent*, FNetEventDelegateBase*>(Event, Listener));
+		Event->TypedListeners.Add(Listener);
+		return Listener;
+	}
+
+	// Typed server-only listener (A2 0x1453828c0, UPhysicalComponent slot 199, <int32>): same bookkeeping, TypedServerListeners (+0x28).
+	template<typename T, typename UserClass>
+	TDelegate<void(T)>* AddServerListener(UserClass* Object, void (UserClass::*Method)(T), FString EventID)
+	{
+		TDelegate<void(T)>* Listener = new TDelegate<void(T)>(TDelegate<void(T)>::CreateUObject(Object, Method));
+		TNetEvent<T>* Event = FindOrAddTypedEvent<T>(EventID);
+		ObjectListeners.FindOrAdd(Object).Add(TPair<FNetEvent*, FNetEventDelegateBase*>(Event, Listener));
+		Event->TypedServerListeners.Add(Listener);
+		return Listener;
+	}
+
+	// Two-value variant (A2 0x145382360, UGoalComponent slot 199): same bookkeeping as AddListener<T>, typed listeners (run everywhere).
+	template<typename T1, typename T2, typename UserClass>
+	TDelegate<void(T1, T2)>* AddListener(UserClass* Object, void (UserClass::*Method)(T1, T2), FString EventID)
+	{
+		using FEvent = TNetEvent2<T1, T2>;
+		TDelegate<void(T1, T2)>* Listener = new TDelegate<void(T1, T2)>(TDelegate<void(T1, T2)>::CreateUObject(Object, Method));
+		FEvent* Event = nullptr;
+		if (!Events.Contains(EventID))
+		{
+			Event = new FEvent(); // 0x1453e0510
+			Events.Add(EventID, Event);
+		}
+		else
+		{
+			Event = static_cast<FEvent*>(Events[EventID]);
+		}
 		ObjectListeners.FindOrAdd(Object).Add(TPair<FNetEvent*, FNetEventDelegateBase*>(Event, Listener));
 		Event->TypedListeners.Add(Listener);
 		return Listener;

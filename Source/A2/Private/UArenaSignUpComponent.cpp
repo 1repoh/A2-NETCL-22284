@@ -25,3 +25,9 @@ void UArenaSignUpComponent::GetTicketManager()
 		TicketManager->GenerateTeamDisplayStrings();
 	}
 }
+
+// ctor 0x14538a930 (shipping; ULuauBehavior() 0x1446c0250 first)
+UArenaSignUpComponent::UArenaSignUpComponent()
+{
+	// NOTE: shipping sets no ComponentName here (only the interface subobject pointers and two cleared qwords +0x470 / +0x478).
+}

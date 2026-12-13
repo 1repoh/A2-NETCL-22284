@@ -8,6 +8,7 @@
 
 class AActor;
 class UBoxComponent;
+class AVRPawn;
 
 // shipping size 0x2D8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
@@ -49,4 +50,13 @@ public:
 	void OnOverlapBegin(AActor* overlappedActor, AActor* otherActor); // thunk 0x145326ed0
 	UFUNCTION()
 	void OnOverlapEnd(AActor* overlappedActor, AActor* otherActor); // thunk 0x145326fa0
+
+	// shipping +0x2C8 (non-reflected; same layout as AGravitySphereActor, whose overlap bodies the linker folded with these).
+	TArray<AVRPawn*> OverlappingPawns;
+
+	AGravityBoxActor(); // 0x145495fb0
+
+	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x1454cc860
+	// shipping 0x14549e710: the box counterpart of AGravitySphereActor::UpdateOverlappingPawns.
+	void UpdateOverlappingPawns();
 };

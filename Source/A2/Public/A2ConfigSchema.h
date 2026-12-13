@@ -92,9 +92,10 @@ struct A2_API FA2ConfigValueBlock
 
 	uint8 Flag000;                 // +0x000 (ctor writes 0; use unknown)
 	uint8 Values[0x55F];           // +0x001 current values (schema layout size is 0x36B; the buffer is fixed at 0x55F)
-	uint8 SecondCopy[0x55F];       // +0x560 zeroed by the ctor; use unknown (TODO(ida 0x1454379c0): likely previous values for change detection)
+	uint8 OverrideFlags[0x55F];    // +0x560 per value (same offset as in Values, no +1): non-zero when the value overrides class defaults
+	                               // (read e.g. by UPropMovementComponent::BeginPlay 0x1453df6a0 as block + Offset + 0x560); zeroed by the ctor
 	uint8 Pad_ABF;                 // +0xABF
-	TMap<int32, TArray<TDelegate<void(const uint8*)>>> Subscribers; // +0xAC0, keyed by value offset (TODO: exact delegate signature)
+	TMap<int32, TArray<TDelegate<void(const uint8*)>>> Subscribers; // +0xAC0, keyed by value offset; void(const uint8* Value) per the three Blueprint subscriber lambdas (0x14533d810/860/8b0)
 };
 
 // unk_149C55080: used by UA2Config::GetConfigValues when there is no world / UA2Config.
@@ -116,7 +117,7 @@ static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Name) == 0x1C, "shipping layout
 static_assert(sizeof(FA2ConfigSchemaFloat) == 48 && sizeof(FA2ConfigSchemaBool) == 48 && sizeof(FA2ConfigSchemaString) == 56, "shipping layout");
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaGroup, Children) == 0x30 && sizeof(FA2ConfigSchemaGroup) == 0x90, "shipping layout");
 #endif
-static_assert(STRUCT_OFFSET(FA2ConfigValueBlock, SecondCopy) == 0x560 && STRUCT_OFFSET(FA2ConfigValueBlock, Subscribers) == 0xAC0, "shipping layout");
+static_assert(STRUCT_OFFSET(FA2ConfigValueBlock, OverrideFlags) == 0x560 && STRUCT_OFFSET(FA2ConfigValueBlock, Subscribers) == 0xAC0, "shipping layout");
 static_assert(sizeof(FA2ConfigValueBlock) == 0xB10, "shipping layout (UA2Config +0x30..+0xB40)");
 
 // Key globals (shipping address of each Offset in the comment). Value type in brackets.

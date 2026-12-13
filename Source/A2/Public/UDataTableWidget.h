@@ -19,12 +19,12 @@ struct FDataTableGridNode
 	TSubclassOf<UDataTableEntry> TableClass;     // +0x008
 	UWidgetTree* WidgetTree = nullptr;           // +0x010
 	UDataTableGrid* GridBody = nullptr;          // +0x018
-	uint8 Unknown_0x20[0x10] = {};               // +0x020 TODO(ida 0x1453bf130)
+	uint8 Unknown_0x20[0x10] = {};               // +0x020 (builder bookkeeping; unused by the flat builder)
 	FLayoutSettings Layout;                      // +0x030 (init sets +0x48 = DefaultColumnFill = 1.0f)
-	TArray<uint8> UnknownArrays[6];              // +0x0A8..+0x107 TODO(ida 0x1453bf130): element types unknown
+	TArray<uint8> UnknownArrays[6];              // +0x0A8..+0x107 row/column index maps and gap counts of the recursive builder (unused by the flat builder)
 	TArray<FDataTableGridNode> Children;         // +0x108
 	TArray<TArray<UDataTableEntry*>> Cells;      // +0x118
-	TArray<uint8> UnknownArrays2[2];             // +0x128, +0x138 TODO(ida 0x1453bf130)
+	TArray<uint8> UnknownArrays2[2];             // +0x128, +0x138 column / row size boxes of the recursive builder
 
 	FDataTableGridNode() { Layout.DefaultColumnFill = 1.0f; }
 
@@ -35,7 +35,7 @@ struct FDataTableGridNode
 // Element of UDataTableWidget's cell rows at +0x558 (16 bytes).
 struct FDataTableCellRow
 {
-	uint8 Unknown_0x0[8] = {};                   // +0x0 TODO: not read by the reconstructed code
+	uint8 Unknown_0x0[8] = {};                   // +0x0 not read
 	UDataTableEntry* Entry = nullptr;            // +0x8
 };
 
@@ -76,7 +76,7 @@ public:
 
 private:
 	FDataTableGridNode GridNode;                // +0x3B0
-	TArray<uint8> UnknownArrays_0x4F8[6];       // +0x4F8..+0x557 TODO(ida 0x145315a00): element types unknown
+	TArray<uint8> UnknownArrays_0x4F8[6];       // +0x4F8..+0x557 (ctor 0x145315a00; not read)
 	TArray<TArray<FDataTableCellRow>> CellRows; // +0x558
 	TArray<uint8> UnknownArrays_0x568[2];       // +0x568, +0x578
 };

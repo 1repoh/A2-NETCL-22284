@@ -41,10 +41,12 @@ private:
 	bool HandlePlayersPresenceRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454384c0
 	bool HandleReplaysListRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x145431730
 	bool HandleReplaysDownloadRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454217e0
+	bool ServeFile(const FString& Root, const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x14543e4b0
+	static FString ReplayFrameToJson(const FReplayFrame& Frame); // 0x14548b420
 
 	bool bInitialized = false; // shipping +0x38
-	// shipping +0x40: 0x50-byte member (ctor 0x145454e10, dtor 0x1452f4500), not identified (TODO).
-	// shipping +0x90: TArray of 0x50-byte entries holding nested arrays (dtor 0x145308190), not identified (TODO).
+	FReplayFrame CurrentFrame;          // shipping +0x40 (FReplayFrame: ctor 0x145454e10, dtor 0x1452f4500)
+	TArray<FReplayFrame> AllFrames;      // shipping +0x90 (FReplayFrame elements, 0x50 bytes each; dtor 0x145308190)
 	TArray<FHttpRouteHandle> RouteHandles; // shipping +0xA0
 	TSharedPtr<IHttpRouter> HttpRouter; // shipping +0xB0
 };

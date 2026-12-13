@@ -89,8 +89,25 @@ public:
 
 protected:
 	float CurrentLaunchRadius = 0.f; // shipping +0x348 (non-reflected; (difficultyLevel - 1) * scalingBallLaunchRadius)
-	bool bBlockHeld = false;         // shipping +0x371 (non-reflected; cleared by ReleaseBlock)
+	float SpawnerOrbitRadius = 300.f;  // shipping +0x340 (non-reflected; the ball spawner circles the spawner base at this radius)
+	float SpawnerOrbitSpeed = 60.f;    // shipping +0x344 (degrees per second)
+	float SpawnerOrbitAngle = 0.f;     // shipping +0x34C (degrees, wrapped to 360)
+	FVector SpawnerBase = FVector::ZeroVector; // shipping +0x350 (actor location at BeginPlay)
+	FVector GoalBase = FVector::ZeroVector;    // shipping +0x368 (actor location at BeginPlay)
 	bool bBallInFlight = false;      // shipping +0x380 (non-reflected; set by OnBallThrown)
+	bool bBlockHeld = false;         // shipping +0x381 (non-reflected; set by ServerGrabBlock, cleared by ReleaseBlock 0x1454bf8f0)
+	bool bGoalieActive = false;      // shipping +0x382 (the goalie defends from difficulty 5)
+	float BlockMinAngle = 0.f;       // shipping +0x384 (degrees; the held block's launch arc)
+	float BlockMaxAngle = 360.f;     // shipping +0x388
+	FVector HeldBlockLocation = FVector::ZeroVector; // shipping +0x390
+	int32 NetModeAtBeginPlay = 0;    // shipping +0x3A8
+
+	virtual void BeginPlay() override;              // slot 114, 0x1454a15a0
+	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x1454cd430
+	void PlaceGoalAndGoalie();  // 0x1454c9680
+	void RespawnBall();         // 0x1454ca270
 
 	void UpdateDifficulty(); // shipping 0x1454c4820
+
+	ATrainingModeMiniGame(); // 0x145496c60
 };

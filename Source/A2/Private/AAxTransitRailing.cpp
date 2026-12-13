@@ -16,7 +16,7 @@
 
 namespace
 {
-	const FName TransitRootComponentName(TEXT("TransitHandleGrabbableComponent")); // global 0x149c5cef0
+	const FName TransitRootComponentName(TEXT("TransitRailingRootComponent")); // global 0x149c5cf00 NAME_TransitRailingRootComponent (static init 0x140f0b700)
 }
 
 // ctor 0x145495cc0
@@ -31,6 +31,7 @@ AAxTransitRailing::AAxTransitRailing(const FObjectInitializer& ObjectInitializer
 	bReplicates = true;
 }
 
+// vtable slot 62, shipping 0x1454aef20
 void AAxTransitRailing::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

@@ -18,6 +18,6 @@ class A2_API UA2PartySubsystem : public UWorldSubsystem
 public:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x1454380e0
 
-	// Non-reflected (shipping +0x30; set to 0 on listen servers; use unknown)
-	int32 UnknownInt30 = 0;
+	// Non-reflected (shipping +0x30): next party id, post-incremented by AVRPawn::Server_ApplyParty (0x145501f70); reset to 0 on listen servers
+	int32 NextPartyId = 0;
 };

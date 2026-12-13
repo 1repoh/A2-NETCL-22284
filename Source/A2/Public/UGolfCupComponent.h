@@ -19,6 +19,7 @@ class A2_API UGolfCupComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UGolfCupComponent(); // ctor 0x1453d80e0
 	DECLARE_DYNAMIC_MULTICAST_SPARSE_DELEGATE_OneParam(FSetEnableArrowIndicator, UGolfCupComponent, OnSetEnableArrowIndicator, bool, Show);
 	DECLARE_DYNAMIC_MULTICAST_SPARSE_DELEGATE_OneParam(FSetEnableHUDIndicator, UGolfCupComponent, OnSetEnableHUDIndicator, bool, Show);
 	DECLARE_DYNAMIC_MULTICAST_SPARSE_DELEGATE_OneParam(FSetOutlineVisibility, UGolfCupComponent, OnSetOutlineVisibility, bool, Show);
@@ -51,4 +52,8 @@ public:
 	void SetEnableHUDIndicator(bool Enable); // thunk 0x145327da0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetOutlineVisibility(bool Show); // thunk 0x145327ec0
+
+	virtual void LuauSlot197_BindServerData() override;  // slot 197, 0x1453f6180: Super, then the BallInCup multicast listener
+	virtual void LuauSlot200_UnbindNetVars() override;  // slot 200, 0x145398290 (shared body): drop the listeners, then Super
+	void HandleBallInCupMulticast(int32 Score, ADiscEntity* Entity); // 0x1453dc430
 };

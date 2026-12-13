@@ -4,8 +4,8 @@
 // NOTE: Left: Wwise sound-engine calls through qword_149C4F1F0 (vtable +528 register game object with name, +560 set position
 // NOTE:   with 3 = ?), UA2AudioSubsystem register/unregister (0x1453F2E90 / 0x145404120), EndPlay vtable +1560 call,
 // NOTE:   slot 102 override (thunk 0x1436A56E0 -> 0x1437E6B70), ctor defaults for +0x250..+0x2BF and the initial position entry.
-// NOTE: bin3 #5: UpdateMultiplePositions (0x14537d510) reconstructed (Wwise SetMultiplePositions call is a TODO; the stub
-// NOTE:   project has no sound engine, so it returns false like shipping without Wwise). Layout fixed from the ctor: +0x241 is
+// NOTE: bin3 #5: UpdateMultiplePositions (0x14537d510) reconstructed with the Wwise SetMultiplePositions call; it returns false
+// NOTE:   when the sound engine is unavailable (for example -nosound). Layout fixed from the ctor: +0x241 is
 // NOTE:   MultiPositionType (not the registered flag, which is the parent's +0x239), +0x260 LastSyncedTransform,
 // NOTE:   +0x2D0 is TArray<FString> (not TSet), +0x2E0 LastSyncedPositionCount.
 // NOTE: Findings: sub_145358500 = World->GetSubsystem<UA2AudioSubsystem>(); sub_1410307B0 = TSet<FString>::Contains.
@@ -13,9 +13,11 @@
 #include "AVRPawn.h"
 #include "UA2AudioSubsystem.h"
 #include "Engine/World.h"
+#include "Wwise/API/WwiseSoundEngineAPI.h"
 
 // ctor 0x1453609e0
-UA2SoundComponent::UA2SoundComponent()
+UA2SoundComponent::UA2SoundComponent(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
 {
 	isStationary = true;
 	MultiPositionType = 1; // one 16-bit store 0x0101 covers +0x240/+0x241
@@ -33,11 +35,29 @@ UA2SoundComponent::UA2SoundComponent()
 
 namespace
 {
-	// TODO(ida 0x1451f7410 / qword_149C4F1F0): IWwiseSoundEngineAPI::Get() (module force-load, then the global API
-	// instance). The Wwise API is not part of this project (AkAudio is an A2Stubs stand-in), so there is no sound engine.
-	bool A2HasWwiseSoundEngine()
+	// shipping 0x1451f7410: forces the WwiseSoundEngine module to load and returns the global API instance (qword_149C4F1F0);
+	// null when Wwise is not initialized (for example with -nosound).
+	IWwiseSoundEngineAPI* A2GetWwiseSoundEngine()
 	{
-		return false;
+		return IWwiseSoundEngineAPI::Get();
+	}
+}
+
+static_assert(sizeof(UA2SoundComponent::FA2StationarySoundPosition) == sizeof(AkSoundPosition), "FA2StationarySoundPosition must match AkSoundPosition");
+
+void UA2SoundComponent::RegisterWwiseGameObject(const UAkGameObject* Component, const char* Name)
+{
+	if (IWwiseSoundEngineAPI* SoundEngine = A2GetWwiseSoundEngine())
+	{
+		SoundEngine->RegisterGameObj(Component->GetAkGameObjectID(), Name); // vtable +0x210; 0x140f9d3f0 = GetAkGameObjectID (identity)
+	}
+}
+
+void UA2SoundComponent::UnregisterWwiseGameObject(const UAkGameObject* Component)
+{
+	if (IWwiseSoundEngineAPI* SoundEngine = A2GetWwiseSoundEngine())
+	{
+		SoundEngine->UnregisterGameObj(Component->GetAkGameObjectID()); // vtable +0x220
 	}
 }
 
@@ -54,7 +74,8 @@ bool UA2SoundComponent::UpdateMultiplePositions()
 	const FVector Forward = GetForwardVector(); // 0x143791400
 	const FVector Location = CurrentTransform.GetTranslation();
 
-	if (!A2HasWwiseSoundEngine())
+	IWwiseSoundEngineAPI* SoundEngine = A2GetWwiseSoundEngine(); // 0x1451f7410
+	if (SoundEngine == nullptr)
 	{
 		return false;
 	}
@@ -64,9 +85,8 @@ bool UA2SoundComponent::UpdateMultiplePositions()
 	Primary.OrientationFront = FVector3f(Forward);
 	Primary.OrientationTop = FVector3f(Up);
 	Primary.Position = FVector(FVector3f(Location)); // shipping rounds the location through float
-	// TODO(ida 0x14537d510): SoundEngine->SetMultiplePositions((AkGameObjectID)this, StationarySoundPositions.GetData(),
-	//   (AkUInt16)StationarySoundPositions.Num(), (AK::SoundEngine::MultiPositionType)MultiPositionType, 3 /*SetPositionFlags_Default*/)
-	//   (IWwiseSoundEngineAPI vtable +0x240; 0x140f9d3f0 = GetAkGameObjectID, identity).
+	SoundEngine->SetMultiplePositions(GetAkGameObjectID(), reinterpret_cast<const AkSoundPosition*>(StationarySoundPositions.GetData()),
+		(AkUInt16)StationarySoundPositions.Num(), (AK::SoundEngine::MultiPositionType)MultiPositionType, AkSetPositionFlags_Default); // vtable +0x240
 	LastSyncedPositionCount = StationarySoundPositions.Num();
 	return true;
 }
@@ -75,7 +95,7 @@ bool UA2SoundComponent::UpdateMultiplePositions()
 void UA2SoundComponent::BeginPlay()
 {
 	Super::BeginPlay();
-	// TODO(ida 0x145363F60): Wwise sound engine (qword_149C4F1F0, vtable +528): register this game object under GetFName().ToString().
+	RegisterWwiseGameObject(this, TCHAR_TO_ANSI(*GetFName().ToString())); // vtable +0x210, name = the object name
 	bRegisteredWithAudioSubsystem = true;
 	if (UWorld* World = GetWorld())
 	{
@@ -85,15 +105,24 @@ void UA2SoundComponent::BeginPlay()
 		}
 	}
 	OcclusionZone = TEXT("Default_Zone");
-	// TODO(ida 0x145363F60): if the sound engine exists, set this game object's position from the component transform
-	// (forward/up vectors + location; vtable +560, last arg 3).
+	if (IWwiseSoundEngineAPI* SoundEngine = A2GetWwiseSoundEngine())
+	{
+		// Raw component axes and location, no Wwise axis conversion (as shipping).
+		AkSoundPosition Position;
+		const FVector Forward = GetForwardVector();
+		const FVector Up = GetUpVector();
+		const FVector Location = GetComponentLocation();
+		Position.SetOrientation(AkVector{ (float)Forward.X, (float)Forward.Y, (float)Forward.Z }, AkVector{ (float)Up.X, (float)Up.Y, (float)Up.Z });
+		Position.SetPosition((float)Location.X, (float)Location.Y, (float)Location.Z);
+		SoundEngine->SetPosition(GetAkGameObjectID(), Position, AkSetPositionFlags_Default); // vtable +0x230 (flags 3)
+	}
 }
 
 // slot 119, 0x14536eeb0
 void UA2SoundComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
-	// TODO(ida 0x14536EEB0): virtual call at vtable +1560 (slot 195) on this.
+	Stop(); // UAkGameObject slot 195 (vtable +1560)
 	if (UWorld* World = GetWorld())
 	{
 		if (UA2AudioSubsystem* AudioSubsystem = World->GetSubsystem<UA2AudioSubsystem>())

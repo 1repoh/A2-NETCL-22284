@@ -16,6 +16,7 @@ class A2_API UHandholdComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UHandholdComponent(); // ctor 0x145455a70
 
 	UFUNCTION(BlueprintPure, Category="A2")
 	UGrabbableComponent* GetGrabbableComponent() const; // thunk 0x14532c190

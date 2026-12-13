@@ -26,6 +26,9 @@ public:
 	// 0x144675a60: RefTracker->Unregister(ParentId, Ref) (tail jump to 0x144675870).
 	void ReleaseRef(const FNetVarId& ParentId, FNetVarRef& Ref);
 
+	// slot 22, 0x144656270: deletes RefTracker (dtor 0x14464e0c0 + Free), then UObject::BeginDestroy.
+	virtual void BeginDestroy() override;
+
 	// Non-reflected. The live refs of this system register here (FNetVarRef::Holder == this). UNetVarSystem's ctor 0x14464c430 sets it to
 	// (+0x78)->+0x08 (the 0x60-byte object built with 0x144649060, whose +0x58 is the store).
 	FNetVarRefTracker* RefTracker;                    // +0x28

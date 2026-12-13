@@ -24,3 +24,11 @@ void UHandholdComponent::SetHandHoldColor(const FLinearColor& Color)
 		Hold->CosmeticLoadout->SetMaterialVector4ParameterWithLinearColor(EA2CosmeticMaterialVec4Param::BaseColor, Color);
 	}
 }
+
+// ctor 0x145455a70 (shipping; ULuauBehavior() 0x1446c0250 first)
+UHandholdComponent::UHandholdComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= 0xF9
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+	ComponentName = FString("handhold"); // +0x360
+}

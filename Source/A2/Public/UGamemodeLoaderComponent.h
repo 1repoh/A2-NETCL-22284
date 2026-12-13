@@ -14,4 +14,5 @@ class A2_API UGamemodeLoaderComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UGamemodeLoaderComponent(); // ctor 0x14538b940
 };

@@ -3,14 +3,15 @@
 // NOTE: the five console variables this TU owns (static initializers 0x140f080e0 / 0x140f082d0 / 0x140f083d0 / 0x140f085e0 / 0x140f08ae0),
 // NOTE: TickComponent (0x1453fa2b0) phases 1-5 (visibility, LOD selection, triangle budget, per-renderer LOD push) and
 // NOTE: UpdateBucketInstanceCounts (0x1453e1450).
-// NOTE: Left: TickComponent phases 6-7 (per-instance writes into UA2InstancedSkinningMeshComponent's native instance buffer + flush) and
-// NOTE: the renderer calls 0x1451ec180 / 0x145379110: A2InstancedRendering and the UA2AnimationSubsystem manager are not reconstructed.
+// NOTE: Done (IDA-verified): TickComponent phases 6-7 (per-instance writes + flush), SetInstanceCounts 0x1451ec180 in
+// NOTE: UpdateBucketInstanceCounts, CreateRenderBucket 0x1453e70f0 and EnsureActorForRendering 0x1453ed3f0. The bone palettes the
+// NOTE: instances point at are filled by the UA2AnimationSubsystem manager tick 0x145378380 (UA2AnimationSubsystem.cpp).
 // NOTE: Findings: 0x1453ea4e0(World) = Cast<UA2GameInstance>(World->GetGameInstance()) (view origin GI+0x410, frustum GI+0x210);
 // NOTE: 0x1453d2680 = out-of-line IsA<APlayerRenderer>; 0x1433196a0 = TSoftObjectPtr<AActor>::Get; 0x1453d2340 = the visible-list
 // NOTE: IntroSort (LOD descending, then distance descending); 0x145441230 = APlayerRenderer::SetCharacterSceneLODs.
 // NOTE: In shipping the GetMinDesiredSkeletalMeshLODLevel result is discarded (LOD stays 0 for entries without distance thresholds).
 // NOTE: (mc helper #46) Done: RegisterCharacterNoManager 0x1453f3260, UnregisterCharacterNoManager 0x145404200, RegisterCharacter 0x1453f2ee0
-// NOTE:   (bucket match 0x1453da880), bucket +0x08 Mesh. Left: CreateRenderBucket 0x1453e70f0 (TODO, returns nullptr: no bucket is created).
+// NOTE:   (bucket match 0x1453da880), bucket +0x08 Mesh.
 #include "UA2CharacterSceneManagerComponent.h"
 #include "UA2AnimationSubsystem.h"
 #include "UA2GameInstance.h"
@@ -25,6 +26,9 @@
 #include "UA2Entity.h"
 #include "UA2EntityRenderer.h"
 #include "Engine/SkeletalMesh.h"
+#include "UA2InstancedSkinningMeshComponent.h"
+#include "UA2CosmeticLoadout.h"
+#include "Kismet/GameplayStatics.h"
 
 // FName is 8 bytes in shipping; editor builds use case-preserving 12-byte FNames, which grows TSoftObjectPtr.
 #if !WITH_CASE_PRESERVING_NAME
@@ -327,29 +331,76 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		FLinearColor(FColor::Cyan), FLinearColor(FColor::Magenta), FLinearColor(FColor::Orange), FLinearColor(FColor::Purple),
 		FLinearColor(FColor::Turquoise), FLinearColor(FColor::Emerald) };
 
-	// TODO(ida 0x1453faa20..0x1453fb5d5): per visible entry (VisibleEntries order) with Entry.bVisibleThisFrame and a
-	// Cast<APlayerRenderer> Renderer, using Bucket = Entry.Bucket and LOD = Visible.LOD:
-	//   Record = Bucket->Component->GetInstanceRecord(LOD, Bucket->InstanceCountPerLOD[LOD])  (0x1451ef570: Component+0x5B0 instance
-	//            data, null -> nullptr; else *(data+0x70)[LOD] (16-byte slots) + 56 * Index). If Record:
-	//   - Transform = FTransform(FRotator(0, -90, 0)) * Renderer->GetActorTransform() (FRotator constant 0x14855e590, scale 1;
-	//     negative-scale matrix path 0x1410cca50/0x14109be20/0x141079040 = FTransform::Multiply), written as a transposed 3x4 float
-	//     matrix (rows = matrix columns, translation in the 4th float of each row) to *(float**)Record.
-	//   - Record+0x10 = first 8 bytes of AnimSys manager slot Renderer+0x944 (0x145370bc0: *(AnimationManager+0x148) + 16 * Id).
-	//   - Loadout = Renderer->GetCosmeticLoadout() (IA2CosmeticInterface vtable +0x10); then into the 80-byte block at *(Record+0x18):
-	//       +0x00 0x1451f1460: { Loadout->GetMaterialVector4Parameter(0).xyz, w = Loadout->GetMaterialScalarParameter(3) }
-	//       +0x10 0x1451f14d0: { Vector4Parameter(1).xyz, w = ScalarParameter(0) }
-	//       +0x20 0x1451f14f0: { Vector4Parameter(2).xyz, w = ScalarParameter(1) }
-	//       +0x30 0x1451f1510: { Vector4Parameter(3).xyz, w = ScalarParameter(2) }
-	//       +0x40 0x1451f14b0: (float)Loadout->GetMaterialVector2Parameter(0)
-	//       +0x48 0x1451f1530: (float)Loadout->GetMaterialVector2Parameter(1)
-	//   - ++Bucket->InstanceCountPerLOD[LOD].
-	// Blocked: UA2InstancedSkinningMeshComponent's native instance buffer (A2InstancedRendering) is not reconstructed (Theo, parked).
+	// Phase 6 (0x1453faa20..0x1453fb5d5): one instance record per visible character.
+	//   - GetInstance 0x1451ef570 (null when the component has no instance data yet).
+	//   - Transform = FTransform(FRotator(0, -90, 0)) * Renderer->GetActorTransform(): Pitch/Yaw from the 16-byte constant 0x14855e590, Roll
+	//     zeroed (xorps at 0x1453faaf3), unit scale; written as a transposed 3x4 (rows = matrix columns, translation in the 4th float).
+	//   - AnimationData = data pointer of the animation manager's InstanceAnimationData[Renderer->AnimationInstanceId] (0x145370bc0).
+	//   - Material block from the cosmetic loadout (IA2CosmeticInterface vtable +0x10), setters 0x1451f1460 / 14d0 / 14f0 / 1510 / 14b0 / 1530.
+	for (const FCharacterSceneVisibleEntry& Visible : VisibleEntries)
+	{
+		FCharacterSceneEntry& Entry = CharacterEntries[Visible.EntryIndex];
+		APlayerRenderer* Renderer = Cast<APlayerRenderer>(Entry.Actor.Get());
+		if (!Entry.bVisibleThisFrame || Renderer == nullptr)
+		{
+			continue;
+		}
+		FCharacterSceneRenderBucket* Bucket = Entry.Bucket;
+		const int32 LOD = Visible.LOD;
+		FA2InstancedSkinningMeshInstance* Instance = Bucket->Component->GetInstance(LOD, Bucket->InstanceCountPerLOD[LOD]);
+		if (Instance == nullptr)
+		{
+			continue;
+		}
 
-	// Phase 7
-	// TODO(ida 0x1453fb5f0): for each RenderBuckets bucket: Bucket->Component flush (0x1451edfb0: if instance data (+0x5B0): update
-	// (0x1451f1ed0), SetWorldLocation-like call 0x1437f29c0(Component, Component+0xF8 vector, 0, 0, 0), MID (+0x558) vector parameter
-	// "MaterialInstanceDataInfo" = (+0x5B8, info[cur].+0xC, info[cur].+0x10, 1) and texture parameter "MaterialInstanceDataTexture" =
-	// DynamicDataMaterialInfo[cur].MaterialTexture, then advance the buffer index +0x5A8). Blocked like phase 6.
+		const FMatrix44f Matrix((FTransform(FRotator(0.0, -90.0, 0.0)) * Renderer->GetActorTransform()).ToMatrixWithScale());
+		float* Transform = Instance->Transform;
+		Transform[0] = Matrix.M[0][0];
+		Transform[1] = Matrix.M[1][0];
+		Transform[2] = Matrix.M[2][0];
+		Transform[3] = Matrix.M[3][0];
+		Transform[4] = Matrix.M[0][1];
+		Transform[5] = Matrix.M[1][1];
+		Transform[6] = Matrix.M[2][1];
+		Transform[7] = Matrix.M[3][1];
+		Transform[8] = Matrix.M[0][2];
+		Transform[9] = Matrix.M[1][2];
+		Transform[10] = Matrix.M[2][2];
+		Transform[11] = Matrix.M[3][2];
+
+		// Shipping indexes the manager with AnimationInstanceId unchecked; guarded here because the editor build range-checks TArray.
+		if (AnimSys != nullptr && Renderer->AnimationInstanceId != INDEX_NONE)
+		{
+			Instance->AnimationData = (uint64)AnimSys->GetInstanceAnimationData(Renderer->AnimationInstanceId)->GetData(); // 0x145370bc0
+		}
+
+		if (UA2CosmeticLoadout* Loadout = Renderer->GetCosmeticLoadout())
+		{
+			FVector4f Vector0 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::BaseColor);
+			Vector0.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::EyesTextureIndex);
+			Instance->SetMaterialVector0(Vector0);
+			FVector4f Vector1 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor1);
+			Vector1.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue);
+			Instance->SetMaterialVector1(Vector1);
+			FVector4f Vector2 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor2);
+			Vector2.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::CommsValue);
+			Instance->SetMaterialVector2(Vector2);
+			FVector4f Vector3 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor3);
+			Vector3.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BadgeTextureIndex);
+			Instance->SetMaterialVector3(Vector3);
+			const FVector2D MaskAtlasUVOffsets = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::MaskAtlasUVOffsets);
+			const FVector2D NumberAtlasUVOffsets = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::NumberAtlasUVOffsets);
+			Instance->SetMaterialVector2D0(FVector2f((float)MaskAtlasUVOffsets.X, (float)MaskAtlasUVOffsets.Y));
+			Instance->SetMaterialVector2D1(FVector2f((float)NumberAtlasUVOffsets.X, (float)NumberAtlasUVOffsets.Y));
+		}
+		++Bucket->InstanceCountPerLOD[LOD];
+	}
+
+	// Phase 7 (0x1453fb5f0): flush every bucket (0x1451edfb0).
+	for (FCharacterSceneRenderBucket* Bucket : RenderBuckets)
+	{
+		Bucket->Component->FlushInstanceData();
+	}
 }
 
 // 0x1453e1450
@@ -369,8 +420,7 @@ void UA2CharacterSceneManagerComponent::UpdateBucketInstanceCounts()
 		}
 		Bucket->InstanceCountPerLOD.SetNumZeroed(0, EAllowShrinking::No);
 		Bucket->InstanceCountPerLOD.AddZeroed(NumLODs);
-		// TODO(ida 0x1451ec180): Bucket->Component-><set per-LOD instance counts>(InstanceCounts) (A2InstancedRendering native API,
-		// not reconstructed).
+		Bucket->Component->SetInstanceCounts(InstanceCounts); // 0x1451ec180
 	}
 }
 
@@ -524,16 +574,76 @@ void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const T
 	}
 }
 
-// 0x1453e70f0
+// 0x1453ed3f0 (IDA-verified: same body as UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x1453ed770 except the root name)
+void UA2CharacterSceneManagerComponent::EnsureActorForRendering()
+{
+	if (ActorForRendering != nullptr)
+	{
+		return;
+	}
+
+	const FName Tag(TEXT("CharacterLightingLocation"));
+	TArray<AActor*> TaggedActors;
+	UGameplayStatics::GetAllActorsOfClassWithTag(GetWorld(), AActor::StaticClass(), Tag, TaggedActors); // 0x14391cfd0
+	if (TaggedActors.Num() != 0)
+	{
+		ActorForRendering = TaggedActors[0];
+		return;
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("A2 WARNING: No actor with tag 'CharacterLightingLocation'. Defaulting to the character lighting location set in the A2 Game State blueprint."));
+	FActorSpawnParameters SpawnParams; // 0x1440299f0
+	SpawnParams.Owner = GetOwner();
+	const FTransform SpawnTransform(FRotator::ZeroRotator, ActorForRenderingLocation);
+	ActorForRendering = GetWorld()->SpawnActor(AActor::StaticClass(), &SpawnTransform, SpawnParams); // 0x143abb120
+
+	USceneComponent* Root = NewObject<USceneComponent>(ActorForRendering, FName(TEXT("A2 Character Scene Component - Root"))); // 0x1437bfa20
+	Root->RegisterComponent();                     // 0x143723c40
+	Root->SetWorldTransform(FTransform::Identity); // 0x1437f3540
+	// Shipping also clears USceneComponent::bWantsOnUpdateTransform (+0x192 &= ~0x08, inline); protected in UE 5.4 (as in the twin).
+	Root->bNavigationRelevant = false;             // +0x92 &= ~0x20
+	Root->SetCanEverAffectNavigation(false);       // 0x1437279b0
+	ActorForRendering->SetRootComponent(Root);     // 0x14351e670
+	ActorForRendering->SetActorTransform(SpawnTransform); // 0x14351b8b0
+}
+
+// 0x1453e70f0 (IDA-verified). Mirrors UA2GameObjectSceneManagerComponent::CreateRenderer 0x1453e7470: the component is created on
+// ActorForRendering (+0xC8, the NewObject outer and the attach parent), not on GetOwner(). 0x1437279b0 = SetCanEverAffectNavigation,
+// vtable +0x730 = SetCollisionEnabled, +0x4B8 = AttachToComponent. Mesh vtable +0x3D8 = GetLODNum, +0x3A0 = GetResourceForRendering,
+// +0x3E8 = GetBounds. Per LOD the stats take section 0's NumTriangles (+0x08) and NumVertices (+0x48) of LODRenderData[i] (TIndirectArray).
 FCharacterSceneRenderBucket* UA2CharacterSceneManagerComponent::CreateRenderBucket(AActor* Renderer)
 {
-	// TODO(ida 0x1453e70f0): not reconstructed, so no bucket is created and RegisterCharacter adds nothing for a mesh without a bucket.
-	// Shipping: 0x1453ed3f0(); NewObject<UA2InstancedSkinningMeshComponent>(GetOwner(), MakeUniqueObjectName(..., FName(EName 0xCF)) ->
-	// L"Instanced Skinning Mesh Component - %s"); RegisterComponent; 0x1437f3540(&FTransform 0x1496ad0d0); clears bit 8 of +0x192 and bit 0x20
-	// of +0x92; 0x1437279b0(false); SetGenerateOverlapEvents(false); vtable +0x730(false); AttachToComponent(Owner->RootComponent (+0x1A8),
-	// KeepRelativeTransform); SetMesh(Cast<USkeletalMesh>(Renderer +0x968)); then Malloc(0x70): {Component, Mesh, bounds (+0x10, from Mesh vtable
-	// +0x3E8), BoundsRadius (float of the sphere radius, default 1.0f), LODStats.AddZeroed(Mesh vtable +0x3D8 = LOD count) with per-LOD
-	// counts from the render data (Mesh vtable +0x3A0)}. The unnamed engine calls and render-data fields are not identified yet.
-	(void)Renderer;
-	return nullptr;
+	EnsureActorForRendering(); // 0x1453ed3f0
+
+	const FName ComponentName(*FString::Printf(TEXT("Instanced Skinning Mesh Component - %s"),
+		*MakeUniqueObjectName(this, UA2InstancedSkinningMeshComponent::StaticClass(), FName(NAME_Package)).ToString())); // EName 0xCF
+	UA2InstancedSkinningMeshComponent* Component = NewObject<UA2InstancedSkinningMeshComponent>(ActorForRendering, ComponentName);
+	Component->RegisterComponent();                     // 0x143723c40
+	Component->SetWorldTransform(FTransform::Identity); // 0x1437f3540
+	// Shipping also clears USceneComponent::bWantsOnUpdateTransform (+0x192 &= ~0x08, inline); protected in UE 5.4 (as in the twin).
+	Component->bNavigationRelevant = false;             // +0x92 &= ~0x20
+	Component->SetCanEverAffectNavigation(false);       // 0x1437279b0
+	Component->SetGenerateOverlapEvents(false);
+	Component->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
+	Component->AttachToComponent(ActorForRendering->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // vtable +0x4B8
+
+	// Renderer +0x968 is read directly (the only caller passes an APlayerRenderer); Cast<USkeletalMesh> twice in shipping.
+	USkeletalMesh* Mesh = Cast<USkeletalMesh>(static_cast<APlayerRenderer*>(Renderer)->CurrentSkinnedMesh);
+	Component->SetMesh(Mesh); // 0x1451eff70
+
+	FCharacterSceneRenderBucket* Bucket = new FCharacterSceneRenderBucket(); // Malloc(0x70); BoundsRadius = 1.0f, arrays zeroed
+	Bucket->Component = Component;
+	Bucket->Mesh = Mesh;
+	const int32 NumLODs = Mesh->GetLODNum();
+	Bucket->LODStats.AddZeroed(NumLODs);
+	const FSkeletalMeshRenderData* RenderData = Mesh->GetResourceForRendering();
+	for (int32 LODIndex = 0; LODIndex < NumLODs; ++LODIndex)
+	{
+		const FSkelMeshRenderSection& Section = RenderData->LODRenderData[LODIndex].RenderSections[0];
+		Bucket->LODStats[LODIndex].NumTriangles = Section.NumTriangles;
+		Bucket->LODStats[LODIndex].NumVertices = Section.NumVertices;
+	}
+	Bucket->Bounds = Mesh->GetBounds();
+	Bucket->BoundsRadius = (float)Bucket->Bounds.SphereRadius;
+	return Bucket;
 }

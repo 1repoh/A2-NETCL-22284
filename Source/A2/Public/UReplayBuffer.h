@@ -76,9 +76,9 @@ public:
 	FDateTime StartTimestamp;    // +0x1E0 (GetStartTime 0x145468de0)
 	FDateTime EndTimestamp;      // +0x1E8 (GetEndTime 0x145465ae0)
 	FString FileName;            // +0x1F0 (StartRecordingToFile 0x145484e50 sets it; InitInMemory 0x14547ec30 empties it)
-	// TODO(ida 0x1453382e0): +0x200 is an FArchive-sized (0x90) archive object (FArchive ctor 0x141121be0, vtable 0x147350268,
-	// class not identified). Kept as padding until a user of it is decoded.
-	uint8 Pad_0200[0x90]; // +0x200 non-reflected, not reconstructed yet
+	// +0x200: a plain FArchive (ctor 0x1453382e0 inlines FArchive(): FArchiveState ctor 0x141121be0, then the FArchive vtable
+	// 0x147350268, which differs from the FArchiveState one only in the dtor). No reader found.
+	FArchive Pad_0200; // name kept for Generated/A2LayoutAsserts.cpp
 	FReplayFrame CachedFrame;          // +0x290 (ctor 0x145454e10; GetFrameAtTimestamp 0x145465ba0 cache)
 	FDateTime CachedFrameTimestamp;    // +0x2E0 (GetFrameAtTimestamp cache key)
 	bool bCachedFrameInterpolated = false; // +0x2E8 (GetFrameAtTimestamp cache key)
@@ -123,12 +123,16 @@ public:
 	void InitInMemory();
 	/** 0x145490290: appends Frame (memory ring buffer or file writer) and records its position/timestamp. Name inferred. */
 	void RecordFrame(FReplayFrame& Frame);
+	/** 0x14546d5e0: loads a replay file (inflating a compressed one first) into memory or as a file reader, then indexes its frames. */
+	bool LoadFromFile(const FString& Path, bool bLoadIntoMemory, float MinFrameInterval);
 	/** Inlined into UInstantReplaySubsystem 0x145482840 (ReplayBuffer.cpp:408/415): writes Buffer to Path; in-memory buffers only. Name inferred. */
 	void SaveToFile(const FString& Path);
 
 private:
 	/** 0x145477ad0 (ReplayBuffer.cpp:10-50): deserializes the frame at Position (in/out: advanced to the next frame). */
 	bool DecodeFrameAtPosition(uint32& Position, FReplayFrame& OutFrame);
+	/** 0x145473160: builds FramePositionList / FrameTimestampList and the start / end timestamps. Name inferred. */
+	bool BuildFrameIndex(float MinFrameInterval);
 	/** 0x14546c0f0: interpolates A towards B by Alpha IN PLACE (A is modified) and returns a copy of A. */
 	static FReplayFrame InterpolateFrames(FReplayFrame& A, const FReplayFrame& B, float Alpha);
 };
@@ -146,6 +150,8 @@ static_assert(STRUCT_OFFSET(UReplayBuffer, FileName) == 0x1F0, "UReplayBuffer la
 static_assert(STRUCT_OFFSET(UReplayBuffer, PlaybackTimestamp) == 0x1D8, "UReplayBuffer layout");
 static_assert(STRUCT_OFFSET(UReplayBuffer, StartTimestamp) == 0x1E0, "UReplayBuffer layout");
 static_assert(STRUCT_OFFSET(UReplayBuffer, EndTimestamp) == 0x1E8, "UReplayBuffer layout");
+static_assert(STRUCT_OFFSET(UReplayBuffer, Pad_0200) == 0x200, "UReplayBuffer layout");
+static_assert(sizeof(FArchive) == 0x90, "UReplayBuffer +0x200 FArchive size");
 static_assert(STRUCT_OFFSET(UReplayBuffer, CachedFrame) == 0x290, "UReplayBuffer layout");
 static_assert(STRUCT_OFFSET(UReplayBuffer, CachedFrameTimestamp) == 0x2E0, "UReplayBuffer layout");
 static_assert(STRUCT_OFFSET(UReplayBuffer, bCachedFrameInterpolated) == 0x2E8, "UReplayBuffer layout");

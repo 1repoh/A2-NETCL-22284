@@ -8,6 +8,6 @@ public class A2ImGui : ModuleRules
 		bLegacyPublicIncludePaths = true;
 		ShadowVariableWarningLevel = WarningLevel.Warning;
 		bValidateCircularDependencies = false;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ImGuiLibrary", "NetCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "ImGui", "NetCore" });
 	}
 }

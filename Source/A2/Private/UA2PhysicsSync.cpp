@@ -1,12 +1,14 @@
 // @reconstructed
 // NOTE: done: ctor, GetLifetimeReplicatedProps, BeginPlay, EndPlay, TickComponent, SetComponentTickEnabled, all 4 UFUNCTIONs, SetOwnershipData (0x1454410f0).
-// NOTE: left (IDA was offline): BuildLatestData 0x145425040, ApplyServerData 0x145415b30, the +0x178 container (sub_140FBE2D0/sub_140FDA4B0), UA2LODComponent +0xAC/+0xB0
-// NOTE:   (non-reflected distance / in-range flag) used by the bForceLODSimOff check, the global bool qword_149C5CA08 (likely a CVar),
-// NOTE:   BeginPlay's helper-collision setup (sub_145406830/sub_14379C3D0/sub_143CAC7E0/sub_143839BC0).
+// NOTE: also done since: BuildLatestData 0x145425040, ApplyServerData 0x145415b30, OnGoToSleepNative (+0x178), the LOD checks,
+// NOTE:   BeginPlay's helper-collision setup, and qword_149C5CA08 = the a2.SpectatorForceCodeLODsOff cvar (static init 0x140f09630).
 // NOTE: finding: the component registers itself into FA2PhysicsSyncFragment of its owner's UA2Entity Mass entity and turns off its own
 // NOTE:   component tick; SetComponentTickEnabled toggles FA2PhysicsSyncTickDisabledTag instead (ticked by UA2PhysicsSyncProcessor).
 // NOTE: finding: PhysicsSyncRepData is marked dirty via push model (sub_141e33770, rep index 2).
 #include "UA2PhysicsSync.h"
+#include "UGrabComponent.h"
+#include "ADiscEntity.h"
+#include "UA2PlayerEntity.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
@@ -22,6 +24,16 @@
 #include "MassEntityView.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
+// *qword_149C5CA08 (bool) = value pointer of a per-TU TAutoConsoleVariable<bool> "a2.SpectatorForceCodeLODsOff" (static init
+// 0x140f09630, same name/help as the one in UA2LODSubsystem.cpp); vetoes the LOD sim-off in OnRep_Data. Looked up by name so the
+// variable is registered once.
+static bool IsSpectatorForceCodeLODsOff()
+{
+	static IConsoleVariable* const CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("a2.SpectatorForceCodeLODsOff"));
+	return CVar != nullptr && CVar->GetBool();
+}
+
 
 // shipping AA2PhysicsSyncHelper 0x1454416a0 (inlined here as a file helper; disassembled)
 static void SetHelperSimulationEnabled(AA2PhysicsSyncHelper* Helper, bool bEnabled)
@@ -53,12 +65,13 @@ UA2PhysicsSync::UA2PhysicsSync()
 void UA2PhysicsSync::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	// TODO(ida 0x1454256c0): the params struct has byte +8 set; probably bIsPushBased (property is marked dirty via push model).
+	// 0x1454256c0: the params byte +8 = FDoRepLifetimeParams::bIsPushBased (UE 5.4 layout).
 	FDoRepLifetimeParams Params;
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PhysicsSync, PhysicsSyncRepData, Params);
 }
 
+// vtable slot 118, shipping 0x1454188d0
 void UA2PhysicsSync::BeginPlay()
 {
 	Super::BeginPlay();
@@ -112,12 +125,27 @@ void UA2PhysicsSync::BeginPlay()
 			physicsSyncHelper = World->SpawnActor<AA2PhysicsSyncHelper>(physicsSyncHelperClass.Get(), SpawnLocation, FRotator::ZeroRotator, SpawnParams);
 			if (physicsSyncHelper)
 			{
-				// TODO(ida 0x145406830 / 0x14379c3d0 / 0x143cac7e0 / 0x143839bc0): fetches the owner's and the helper's primitive
-				// components, runs an unidentified setup on both, disables physics + an unidentified body-instance flag on the helper's,
-				// and when both are USphereComponents copies the sphere radius onto the helper's sphere (SetSphereRadius(..., true)).
-				if (physicsSyncHelper->SphereComp)
+				// 0x145406830 = FindComponentByClass<UPrimitiveComponent> on each actor. The owner's and the helper's primitives ignore each
+				// other when moving (0x14379C3D0); the helper's generates no overlaps and no rigid-body hit notifies (0x143CAC7E0); between
+				// two spheres the helper copies the owner's unscaled radius (+0x540, SetSphereRadius 0x143839BC0, bUpdateOverlaps = true).
+				UPrimitiveComponent* OwnerPrimitive = Cast<UPrimitiveComponent>(Owner->FindComponentByClass(UPrimitiveComponent::StaticClass()));
+				if (OwnerPrimitive != nullptr)
 				{
-					physicsSyncHelper->SphereComp->SetSimulatePhysics(false);
+					OwnerPrimitive->IgnoreActorWhenMoving(physicsSyncHelper, true);
+				}
+				UPrimitiveComponent* HelperPrimitive = Cast<UPrimitiveComponent>(physicsSyncHelper->FindComponentByClass(UPrimitiveComponent::StaticClass()));
+				if (HelperPrimitive != nullptr)
+				{
+					HelperPrimitive->IgnoreActorWhenMoving(Owner, true);
+					HelperPrimitive->SetGenerateOverlapEvents(false);
+					HelperPrimitive->BodyInstance.SetInstanceNotifyRBCollision(false);
+				}
+				if (USphereComponent* OwnerSphere = Cast<USphereComponent>(OwnerPrimitive))
+				{
+					if (USphereComponent* HelperSphere = Cast<USphereComponent>(HelperPrimitive))
+					{
+						HelperSphere->SetSphereRadius(OwnerSphere->GetUnscaledSphereRadius(), true);
+					}
 				}
 				SetHelperSimulationEnabled(physicsSyncHelper, false);
 				AddTickPrerequisiteActor(physicsSyncHelper);
@@ -140,6 +168,7 @@ void UA2PhysicsSync::BeginPlay()
 	}
 }
 
+// vtable slot 119, shipping 0x145421fe0
 void UA2PhysicsSync::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -149,6 +178,7 @@ void UA2PhysicsSync::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
+// vtable slot 121, shipping 0x145445890
 void UA2PhysicsSync::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -215,7 +245,7 @@ void UA2PhysicsSync::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 				if (++SleepFrameCounter > SleepFramesThreshold)
 				{
 					Movement->bSimulationEnabled = false;
-					// TODO(ida 0x140fda4b0): resets the +0x178 container
+					OnGoToSleepNative.Broadcast(); // +0x178 (0x140FDA4B0)
 				}
 			}
 			else
@@ -251,7 +281,11 @@ void UA2PhysicsSync::TickComponent(float DeltaTime, ELevelTick TickType, FActorC
 		return;
 	}
 
-	// TODO(ida 0x1454abeb0): grabbableComp non-reflected flag at +0x262 and object at +0x268: Fn(obj, true, true)
+	// 0x145445dbf..0x145445de7: a still-held grabbable is force-released (UGrabComponent::ForceRelease_Implementation 0x1454abeb0)
+	if (grabbableComp != nullptr && grabbableComp->bIsGrabbed && grabbableComp->Grabber != nullptr) // +0x1D8, +0x262, +0x268
+	{
+		grabbableComp->Grabber->ForceRelease(true, true);
+	}
 
 	switch (SyncMode)
 	{
@@ -319,7 +353,8 @@ void UA2PhysicsSync::SetComponentTickEnabled(bool bEnabled)
 	}
 
 	FMassEntityManager& EntityManager = EntitySubsystem->GetMutableEntityManager();
-	// TODO(ida 0x14475d370 / 0x144745380): names inferred from usage (enabled -> remove the "tick disabled" tag).
+	// 0x14543fed0: bEnabled ? 0x14475d370 : 0x144745380. 0x144745380 = FMassEntityManager::AddTagToEntity (also used by
+	// UA2PlayerEntity::SetPawn 0x1454418b0 to add FA2MassLocalPlayerTag), so 0x14475d370 = RemoveTagFromEntity; tag = 0x1452e9780 StaticStruct.
 	if (bEnabled)
 	{
 		EntityManager.RemoveTagFromEntity(Handle, FA2PhysicsSyncTickDisabledTag::StaticStruct());
@@ -368,15 +403,135 @@ bool UA2PhysicsSync::HasLocalAuthority() const
 	return bResult;
 }
 
+// 0x145425040: the current physics state. Timestamp: the local pawn's server world time on a client, else the world time (minus 0.05
+// with bAllowAuthorityOverride). Transform / velocities / flags / counters come from the prop movement component (owner transform
+// without one); isHolding / isLeftHandHeld from the grabbable (+0x262 held flag, grabber +0xEC). owningActor stays null.
 FReplicatedPhysicsObjectData UA2PhysicsSync::BuildLatestData() const
 {
-	// TODO(ida 0x145425040): builds the current physics state (timestamp/owner/transform/velocities/counters)
-	return PhysicsSyncRepData;
+	FReplicatedPhysicsObjectData Data;
+	Data.position = FVector::ZeroVector;
+	Data.rotation = FRotator::ZeroRotator; // 0x14B51C3F8
+	Data.velocity = FVector::ZeroVector;
+	Data.angVelocity = FVector::ZeroVector;
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client)
+	{
+		Data.timestamp = AVRPawn::GetLocalInstanceWithWorld(World)->GetServerWorldTime();
+	}
+	else
+	{
+		Data.timestamp = World->TimeSeconds; // World +0x6C0
+		if (bAllowAuthorityOverride) // +0xBC
+		{
+			Data.timestamp -= 0.05;
+		}
+	}
+	if (propMovement != nullptr) // +0xA8
+	{
+		Data.position = propMovement->UpdatedComponent->GetComponentLocation();
+		Data.rotation = propMovement->UpdatedComponent->GetComponentRotation(); // cached rotator (0x14412FA20)
+		Data.velocity = propMovement->Velocity;
+		Data.angVelocity = propMovement->AngularVelocity;          // +0x4E0
+		Data.simulationEnabled = propMovement->bSimulationEnabled; // +0x252 bit 2
+		Data.bShouldUpdate = propMovement->bShouldUpdate;          // +0x122
+		Data.bounces = propMovement->bounces;                      // +0x134
+		Data.hitsCount = propMovement->hits;                       // +0x138
+	}
+	else
+	{
+		const USceneComponent* Root = GetOwner()->GetRootComponent();
+		Data.position = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
+		Data.rotation = Root != nullptr ? Root->GetComponentRotation() : FRotator::ZeroRotator;
+	}
+	if (grabbableComp != nullptr && grabbableComp->bIsGrabbed) // +0x1D8, +0x262
+	{
+		Data.isHolding = true;
+		Data.isLeftHandHeld = grabbableComp->Grabber->isLeftHand; // +0x268 -> +0xEC
+	}
+	else
+	{
+		Data.isHolding = false;
+		Data.isLeftHandHeld = false;
+	}
+	Data.owningActor = nullptr;
+	return Data;
 }
 
-void UA2PhysicsSync::ApplyServerData(const FReplicatedPhysicsObjectData& Data)
+// 0x1454137F0 (also called by AVRPawn on a strong hit of a prop it owns): the replicated timestamp becomes LastOwnershipTimestamp and an
+// authoritative owner forces a net update.
+void UA2PhysicsSync::RecordOwnershipTimestamp()
 {
-	// TODO(ida 0x145415b30): server/standalone path that stores Data into PhysicsSyncRepData
+	LastOwnershipTimestamp = PhysicsSyncRepData.timestamp; // +0x160 <- +0xC0
+	if (GetOwner()->GetLocalRole() == ROLE_Authority)       // actor +0x158 == 3
+	{
+		GetOwner()->ForceNetUpdate();                       // vtable +0x6C8
+	}
+}
+
+// 0x145415b30 (server / standalone): stores Data (keeping the current owningActor, which is written back into Data) as the replicated
+// state. A release thrown faster than PossessionChangeAboveSpeed relative to the thrower's replicated base velocity records the
+// ownership time; hits newer than the last are reported to the disc (PlayerHitOnServerLuau, at most every 0.5 s unless the disc's
+// rollback hit counters differ) with an unreliable hit multicast of |dv| / dt; any change of holding, hits, simulation, motion or
+// update flag forces a net update.
+void UA2PhysicsSync::ApplyServerData(const FReplicatedPhysicsObjectData& InData)
+{
+	FReplicatedPhysicsObjectData& Data = const_cast<FReplicatedPhysicsObjectData&>(InData); // shipping writes owningActor into it
+	const bool bWasHolding = PhysicsSyncRepData.isHolding;
+	const bool bWasSimulating = PhysicsSyncRepData.simulationEnabled;
+	const bool bWasUpdating = PhysicsSyncRepData.bShouldUpdate;
+	const bool bWasLeftHand = PhysicsSyncRepData.isLeftHandHeld;
+	const int32 OldHits = PhysicsSyncRepData.hitsCount;
+	const FVector OldVelocity = PhysicsSyncRepData.velocity;
+	const double OldTimestamp = PhysicsSyncRepData.timestamp;
+	Data.owningActor = PhysicsSyncRepData.owningActor;
+	PhysicsSyncRepData = Data;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PhysicsSync, PhysicsSyncRepData, this); // rep index 2
+
+	if (bWasHolding && !PhysicsSyncRepData.isHolding)
+	{
+		if (AVRPawn* Thrower = Cast<AVRPawn>(PhysicsSyncRepData.owningActor))
+		{
+			const FVector ThrowerVelocity = Thrower->entity->GetLatestData().baseVelocity; // entity 0x1454067E0, frequent data +0xB8
+			if ((FVector(PhysicsSyncRepData.velocity) - ThrowerVelocity).Size() > PossessionChangeAboveSpeed) // +0x170
+			{
+				RecordOwnershipTimestamp(); // 0x1454137F0
+			}
+		}
+	}
+	AActor* Owner = GetOwner();
+	if (bWasHolding != Data.isHolding || bWasLeftHand != Data.isLeftHandHeld)
+	{
+		Owner->ForceNetUpdate();
+	}
+	if (OldHits < Data.hitsCount)
+	{
+		const double WorldTime = GetWorld()->TimeSeconds;
+		ADiscEntity* Disc = Cast<ADiscEntity>(Owner);
+		if (Disc != nullptr && ((float)WorldTime > LastPlayerHitTime || Disc->RollbackPreviousPlayerHit != Disc->RollbackRecentPlayerHit)) // +0x190, +0x31C / +0x318
+		{
+			Disc->PlayerHitOnServerLuau(Disc, Data, bWasLeftHand);
+			const float DeltaTime = (float)(Data.timestamp - (float)OldTimestamp);
+			if (DeltaTime > 0.f)
+			{
+				const double Acceleration = (FVector(Data.velocity) - OldVelocity).Size() * (1.0 / DeltaTime);
+				Disc->Multicast_UnreliablePlayerHit((float)Acceleration); // 0x145316460
+			}
+			LastPlayerHitTime = (float)(WorldTime + 0.5);
+		}
+		Owner->ForceNetUpdate();
+	}
+	if (bWasSimulating != Data.simulationEnabled)
+	{
+		Owner->ForceNetUpdate();
+	}
+	if (OldVelocity.IsNearlyZero(1e-4) != FVector(Data.velocity).IsNearlyZero(1e-4))
+	{
+		Owner->ForceNetUpdate();
+	}
+	if (bWasUpdating != PhysicsSyncRepData.bShouldUpdate)
+	{
+		Owner->ForceNetUpdate();
+	}
 }
 
 // native thunk 0x1452ef410, impl 0x145430b60
@@ -442,12 +597,11 @@ void UA2PhysicsSync::OnRep_Data()
 	bool bLODSimOff = bForceLODSimOff;
 	if (!bLODSimOff && LODComponent)
 	{
-		// TODO(UA2LODComponent non-reflected +0xAC float distance / +0xB0 bool): shipping sets bLODSimOff when
-		// ForceLODSimOffAboveDistance < LODComponent[+0xAC] || !LODComponent[+0xB0].
+		bLODSimOff = ForceLODSimOffAboveDistance < LODComponent->GetLODDistance() || !LODComponent->IsInView(); // +0x14C, +0xAC, +0xB0
 	}
 	bool bSimOff = false;
-	// TODO(ida qword_149C5CA08): global bool (likely a CVar) that disables LOD sim-off when set
-	bSimOff = bLODSimOff;
+	// *qword_149C5CA08 (a2.SpectatorForceCodeLODsOff) vetoes the LOD sim-off
+	bSimOff = IsSpectatorForceCodeLODsOff() ? false : bLODSimOff;
 
 	if (OwningPawn && PhysicsSyncRepData.isHolding && OwningPawn->GetRenderer())
 	{
@@ -574,7 +728,14 @@ void UA2PhysicsSync::OnRep_Data()
 
 	if (LastHitsCount < PhysicsSyncRepData.hitsCount)
 	{
-		// TODO(ADiscEntity non-reflected float at +0x314): raised to the current world time when the owner is an ADiscEntity.
+		if (ADiscEntity* Disc = Cast<ADiscEntity>(GetOwner()))
+		{
+			const double WorldTime = GetWorld()->TimeSeconds;
+			if ((double)Disc->LastHitWorldTime < WorldTime) // +0x314
+			{
+				Disc->LastHitWorldTime = (float)WorldTime;
+			}
+		}
 		bNeedsCorrection = true;
 		LastHitsCount = PhysicsSyncRepData.hitsCount;
 	}
@@ -641,4 +802,49 @@ void UA2PhysicsSync::SendLatestData()
 void UA2PhysicsSync::ServerReclaimOwnership()
 {
 	SetOwnershipData(nullptr, false, false, PhysicsSyncRepData.timestamp);
+}
+
+// shipping 0x1454415e0. Owner role read at AActor +0x158 (ROLE_Authority == 3); slot 123 = SetComponentTickEnabled (0x14543fed0).
+void UA2PhysicsSync::SetInBallSim(bool bInSim)
+{
+	bAllowAuthorityOverride = bInSim;
+	const bool bAuthority = GetOwner()->GetLocalRole() == ROLE_Authority;
+	if (bInSim)
+	{
+		SetComponentTickEnabled(bAuthority);
+		if (!bAuthority && primitiveComp != nullptr)
+		{
+			primitiveComp->SetGenerateOverlapEvents(bSavedSimulatePhysics); // +0x1D0
+			if (primitiveComp->BodyInstance.bNotifyRigidBodyCollision != bSavedNotifyRigidBodyCollision) // byte +0x3A3 bit 3
+			{
+				primitiveComp->SetNotifyRigidBodyCollision(bSavedNotifyRigidBodyCollision); // slot 229
+			}
+		}
+	}
+	else
+	{
+		SetComponentTickEnabled(true);
+		if (!bAuthority)
+		{
+			OnRep_Data(); // 0x145436e20
+		}
+	}
+}
+
+// shipping 0x145448600 (also mirrored by UGrabComponent::ClaimLocalPhysicsOwnership)
+void UA2PhysicsSync::ClaimLocalOwnership()
+{
+	if (HasLocalAuthority()) // 0x145430a70
+	{
+		return;
+	}
+	if (GetOwner()->GetLocalRole() != ROLE_Authority && primitiveComp != nullptr)
+	{
+		primitiveComp->SetGenerateOverlapEvents(bSavedSimulatePhysics); // 0x1437a72b0 with +0x1D0
+		if (primitiveComp->BodyInstance.bNotifyRigidBodyCollision != bSavedNotifyRigidBodyCollision) // +0x3A3 bit 3 vs +0x1D1
+		{
+			primitiveComp->SetNotifyRigidBodyCollision(bSavedNotifyRigidBodyCollision); // slot 229
+		}
+	}
+	LocalOwnerPingOverride = GetWorld()->TimeSeconds; // +0x1E4
 }

@@ -18,6 +18,7 @@ class A2_API UHUDCanvas : public UUserWidget
 	GENERATED_BODY()
 
 public:
+	UHUDCanvas(const FObjectInitializer& ObjectInitializer); // ctor 0x14532a830
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FText speedometerText; // 0x02E0
 	UPROPERTY()

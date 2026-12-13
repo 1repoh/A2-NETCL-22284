@@ -18,6 +18,8 @@
 // NOTE: Layout: IA2LODChild subobject +0xD0 (vptr, LODDistance +0xD8, bLODInView +0xDC; now declared in UA2LODChild.h), LODHideDistance +0xE0 (600),
 // NOTE:   bPawnHiddenByLOD +0xE4. UA2Entity::BeginPlay/EndPlay are inlined into the shipping overrides (written as Super:: calls).
 // NOTE: entity #1: the AVRPawn call site of SetLocalFrequentData (0x145440350) is still open on AVRPawn's side.
+// NOTE: SetPawn 0x1454418b0 real (AVRPawn::BeginPlay call site), with GetPlayerStateFragment 0x145427870, HandlePlayerStateUpdated
+// NOTE:   0x145436d80 (the OnPlayerStateUpdated listener whose handle EndPlay removes) and file-local FillPlayerStateFragment 0x145441a00.
 // NOTE: Cosmetics timestamp: seconds = (int)World->TimeSeconds, fractional = (TimeSeconds - seconds) * 10000.
 #include "UA2PlayerEntity.h"
 #include "Net/UnrealNetwork.h"
@@ -269,6 +271,109 @@ void UA2PlayerEntity::SetLocalFrequentData(const FReplicatedFrequentData& Data)
 	if (GetOwner()->GetNetConnection() && (GFrameNumber & 1) == 0)
 	{
 		Server_SetFrequentData(Data);
+	}
+}
+
+// shipping 0x1454401e0. GetCosmeticsFragment 0x145424af0; +0xD0 = CurrentTeamColor (16 + 8 + 4 byte copy), +0x08 = TeamIndex; then the
+// UHT caller 0x1452ee960 of Server_SetCurrentColor, inside the handle check.
+void UA2PlayerEntity::SetCurrentColor(const FTeamColor& TeamColor, int8 NewTeamIndex)
+{
+	if (MassHandle.IsSet())
+	{
+		FA2PlayerCosmeticsFragment& Fragment = GetCosmeticsFragment();
+		Fragment.CurrentTeamColor = TeamColor;
+		Fragment.TeamIndex = NewTeamIndex;
+		Server_SetCurrentColor(TeamColor, NewTeamIndex);
+	}
+}
+
+// shipping 0x145440270. Entity view inlined + checked FA2PlayerCosmeticsFragment (0x1452ea4c0); +0x88 = EquippedItems (TArray assign
+// 0x141217da0); the UHT caller 0x1452eea20 of Server_SetEquippedItems runs whether or not the handle is set.
+void UA2PlayerEntity::SetEquippedItems(const TArray<FName>& NewEquippedItems)
+{
+	if (MassHandle.IsSet())
+	{
+		GetCosmeticsFragment().EquippedItems = NewEquippedItems;
+	}
+	Server_SetEquippedItems(NewEquippedItems);
+}
+
+// shipping 0x145440040. Same view; +0x10 mesh name, +0x18 material metadata (fields from +0x20, the row base's vptr is not copied),
+// +0x98 PreferredTeam, +0xB4 CustomTeam; the UHT caller 0x1452ee7b0 of Server_SetCosmeticData runs whether or not the handle is set.
+void UA2PlayerEntity::SetCosmeticData(const FName& MeshName, const FA2CosmeticMaterialMetadata& Metadata, const FTeamColor& PreferredTeamColor, const FTeamColor& CustomTeamColor)
+{
+	if (MassHandle.IsSet())
+	{
+		FA2PlayerCosmeticsFragment& Fragment = GetCosmeticsFragment();
+		Fragment.CosmeticMeshMetadataName = MeshName;
+		Fragment.CosmeticMaterialMetadata = Metadata;
+		Fragment.PreferredTeam = PreferredTeamColor;
+		Fragment.CustomTeam = CustomTeamColor;
+	}
+	Server_SetCosmeticData(MeshName, Metadata, PreferredTeamColor, CustomTeamColor);
+}
+
+// shipping 0x145441a00 (file-local, name inferred; callers 0x1454418b0 / 0x145436d80). PlayerId is the direct APlayerState +0x29C read,
+// the name is move-assigned from APlayerState::GetPlayerName, and the flag is AActor vtable +0x2D0 = HasLocalNetOwner (slot 90).
+static void FillPlayerStateFragment(FA2PlayerStateFragment& Fragment, const APlayerState* PlayerState)
+{
+	Fragment.PlayerId = PlayerState->GetPlayerId();
+	Fragment.PlayerName = PlayerState->GetPlayerName();
+	Fragment.bIsLocalPlayer = PlayerState->HasLocalNetOwner();
+}
+
+// shipping 0x145427870. Entity view inlined (0x144e5d860 / 0x144e5d990 / 0x144740130), then FMassEntityView::GetFragmentPtrChecked
+// 0x144754ea0 with FA2PlayerStateFragment::StaticStruct 0x1452ea540.
+FA2PlayerStateFragment& UA2PlayerEntity::GetPlayerStateFragment() const
+{
+	FMassEntityView View;
+	UMassEntitySubsystem* MassSubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>();
+	if (MassSubsystem && MassHandle.IsSet())
+	{
+		View = FMassEntityView(MassSubsystem->GetEntityManager(), MassHandle);
+	}
+	return View.GetFragmentData<FA2PlayerStateFragment>();
+}
+
+// shipping 0x145436d80 (bound with AddUObject in SetPawn, removed in EndPlay)
+void UA2PlayerEntity::HandlePlayerStateUpdated(AAxPlayerState* PlayerState)
+{
+	if (PlayerState && MassHandle.IsSet())
+	{
+		FillPlayerStateFragment(GetPlayerStateFragment(), PlayerState); // 0x145427870 / 0x145441a00
+	}
+}
+
+// shipping 0x1454418b0 (only caller AVRPawn::BeginPlay 0x1454de082; rcx = pawn->entity +0x928 unchecked, rdx = pawn).
+// - The mass subsystem is fetched inline (0x144e5d860); UA2Entity::GetEntityView 0x145425a80 is then really called but its view is unused.
+// - pawn vtable +0x7D8 = APawn::IsLocallyControlled. The tag add is FMassEntityManager::AddTagToEntity 0x144745380 with
+//   FA2MassLocalPlayerTag::StaticStruct 0x1452ea020, on the raw MassHandle (+0xC8).
+// - GetCosmeticsFragment 0x145424af0, then FA2PlayerCosmeticsFragment copy-assign 0x14540e860 from CosmeticsFragmentReplicationOnly (+0x200).
+// - The player-state branch is outside the MassHandle check: pawn->PlayerState (+0x2B8), inlined IsA AAxPlayerState, then
+//   AddUObject (0x141f91c90) on AAxPlayerState::OnPlayerStateUpdated (+0x368); the handle goes to +0x330.
+void UA2PlayerEntity::SetPawn(AVRPawn* InPawn)
+{
+	pawn = InPawn;
+	if (pawn == nullptr)
+	{
+		return;
+	}
+	if (MassHandle.IsSet())
+	{
+		if (UMassEntitySubsystem* MassSubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>())
+		{
+			GetEntityView(); // shipping makes the call and discards the view
+			if (pawn && pawn->IsLocallyControlled())
+			{
+				MassSubsystem->GetMutableEntityManager().AddTagToEntity(MassHandle, FA2MassLocalPlayerTag::StaticStruct());
+			}
+			GetCosmeticsFragment() = CosmeticsFragmentReplicationOnly;
+		}
+	}
+	if (AAxPlayerState* PlayerState = Cast<AAxPlayerState>(pawn->GetPlayerState()))
+	{
+		FillPlayerStateFragment(GetPlayerStateFragment(), PlayerState);
+		PlayerStateUpdatedHandle = PlayerState->OnPlayerStateUpdated.AddUObject(this, &UA2PlayerEntity::HandlePlayerStateUpdated);
 	}
 }
 
@@ -683,6 +788,75 @@ void UA2PlayerEntity::UpdateClimbDrivenRemoteTransforms(FA2PlayerTransformsFragm
 	Transforms.lastGrabNewPlayerTimer += DeltaTime;
 }
 
+// shipping 0x145441790 (0x118 bytes): six 16-byte copies Current -> Prev (+0x0 -> +0x60), then the stores, then a tail jump to
+// UpdateWorldTransforms 0x145438df0.
+void UA2PlayerEntity::SetLocalTransforms(FA2PlayerTransformsFragment& Transforms, const FTransform& PawnTransform, const FTransform& LeftHandTransform,
+	const FTransform& RightHandTransform, const FRotator& HMDRotation)
+{
+	Transforms.PrevPawnTrans = Transforms.CurrentPawnTrans;
+	Transforms.CurrentPawnTrans = PawnTransform;          // +0x0
+	Transforms.CurrentLeftHandTrans = LeftHandTransform;  // +0xC0
+	Transforms.CurrentRightHandTrans = RightHandTransform; // +0x120
+	Transforms.CurrentHMDRotation = HMDRotation;          // +0x180
+	UpdateWorldTransforms(Transforms);
+}
+
+// shipping 0x14541c040 (0x12e bytes). Rotations go through FQuat::Rotator 0x1430fd8d0; positions are the transforms' translations.
+void UA2PlayerEntity::WriteTransformsToFrequentData(const FA2PlayerTransformsFragment& Transforms, FReplicatedFrequentData& Data)
+{
+	Data.root.position = Transforms.CurrentPawnTrans.GetTranslation();           // +0x10 <- +0x20
+	Data.root.rotation = Transforms.CurrentPawnTrans.GetRotation().Rotator();    // +0x28 <- +0x0
+	Data.hmdRotation = Transforms.CurrentHMDRotation;                             // +0x40 <- +0x180
+	Data.leftHand.position = Transforms.CurrentLeftHandTrans.GetTranslation();    // +0x58 <- +0xE0
+	Data.leftHand.rotation = Transforms.CurrentLeftHandTrans.GetRotation().Rotator(); // +0x70 <- +0xC0
+	Data.rightHand.position = Transforms.CurrentRightHandTrans.GetTranslation();  // +0x88 <- +0x140
+	Data.rightHand.rotation = Transforms.CurrentRightHandTrans.GetRotation().Rotator(); // +0xA0 <- +0x120
+}
+
+// shipping 0x145440700 (left) / 0x1454412a0 (right), IDA-verified store set: the full world transform (+0x200..+0x25F / +0x260..+0x2BF),
+// then only rotation (+0xC0 / +0x120) and translation (+0xE0 / +0x140) of the relative transform; its scale is not written. Rotation =
+// Inverse(PawnRot) * WorldRot; translation = PawnRot^-1 (World.T - Pawn.T) * safe reciprocal of the pawn scale (GetRelativeTransform's math).
+void UA2PlayerEntity::SetHandWorldTransform(FA2PlayerTransformsFragment& Transforms, bool bLeftHand, const FTransform& WorldTransform)
+{
+	FTransform& World = bLeftHand ? Transforms.CurrentLeftHandTransWorld : Transforms.CurrentRightHandTransWorld;
+	FTransform& Relative = bLeftHand ? Transforms.CurrentLeftHandTrans : Transforms.CurrentRightHandTrans;
+	World = WorldTransform;
+	const FTransform& Pawn = Transforms.CurrentPawnTrans;
+	Relative.SetRotation(Pawn.GetRotation().Inverse() * WorldTransform.GetRotation());
+	Relative.SetTranslation(Pawn.InverseTransformPosition(WorldTransform.GetTranslation()));
+}
+
+// shipping 0x145413730: entity view inlined, FA2PlayerTransformsFragment (0x1452ea060): +0x2E0 impulse, +0x2C1 = 1, +0x2F8 = 127.
+void UA2PlayerEntity::SetLocalVelocityOverride(const FVector& Impulse)
+{
+	FA2PlayerTransformsFragment& Transforms = GetEntityView().GetFragmentData<FA2PlayerTransformsFragment>();
+	Transforms.localVelocityOverrideImpulse = Impulse;
+	Transforms.localVelocityOverrideActive = true;
+	Transforms.clearVelocityOverrideOnGeneration = 127;
+}
+
+// shipping 0x1454135f0: +0x2D8 amount, +0x2C0 = 1, +0x2D0 duration (widened), +0x2C8 = World->TimeSeconds (+0x6C0). LogTemp Display
+// (record 0x14855ee68, A2PlayerEntity.cpp:125).
+void UA2PlayerEntity::SetLocalVelocityClamp(float Amount, float Duration)
+{
+	FA2PlayerTransformsFragment& Transforms = GetEntityView().GetFragmentData<FA2PlayerTransformsFragment>();
+	const double TimeSeconds = GetWorld()->TimeSeconds;
+	UE_LOG(LogTemp, Display, TEXT("Adding local vel clamp of %f, time is %f"), Amount, TimeSeconds);
+	Transforms.localVelocityClampAmount = Amount;
+	Transforms.localVelocityClampActive = true;
+	Transforms.localVelocityClampDuration = Duration;
+	Transforms.localVelocityClampStartTime = TimeSeconds;
+}
+
+// shipping 0x145427d90: two inlined entity views (FA2PlayerTransformsFragment 0x1452ea060, FA2PlayerReplicatedDataFragment 0x1452ea500),
+// then GetReplicatedVelocity 0x145427c40.
+FVector UA2PlayerEntity::GetCurrentReplicatedVelocity() const
+{
+	const FA2PlayerTransformsFragment& Transforms = GetEntityView().GetFragmentData<FA2PlayerTransformsFragment>();
+	const FA2PlayerReplicatedDataFragment& RepData = GetEntityView().GetFragmentData<FA2PlayerReplicatedDataFragment>();
+	return GetReplicatedVelocity(Transforms, RepData);
+}
+
 // shipping 0x14541b460 (mc helper #34): IsClimbDriven 0x145430a20 inlined.
 void UA2PlayerEntity::UpdateRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
 {
@@ -694,4 +868,28 @@ void UA2PlayerEntity::UpdateRemoteTransforms(FA2PlayerTransformsFragment& Transf
 	{
 		UpdateUnclimbedRemoteTransforms(Transforms, DeltaTime, TimeSeconds, RepData);
 	}
+}
+
+// shipping 0x14543fde0
+void UA2PlayerEntity::SetRoleColor(FColor Color)
+{
+	if (!HasValidMassHandle()) // +0xC8 / +0xCC
+	{
+		return;
+	}
+	FA2PlayerCosmeticsFragment& Fragment = GetCosmeticsFragment(); // 0x145424af0
+	Fragment.RoleColor = Color;                                    // +0xEC
+	ApplyCosmeticsFragment(Fragment);                              // 0x14543f960
+}
+
+// 0x14543fda0 (caller AVRPawn::Server_ApplyParty 0x145501f70)
+void UA2PlayerEntity::SetPartyId(int32 InPartyId)
+{
+	if (!HasValidMassHandle()) // +0xC8 / +0xCC
+	{
+		return;
+	}
+	FA2PlayerCosmeticsFragment& Fragment = GetCosmeticsFragment(); // 0x145424af0
+	Fragment.PartyId = InPartyId;                                  // +0xC
+	ApplyCosmeticsFragment(Fragment);                              // 0x14543f960
 }

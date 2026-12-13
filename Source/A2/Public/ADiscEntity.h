@@ -9,6 +9,7 @@
 #include "UA2LODChild.h"
 #include "UImGuiDebuggable.h"
 #include "UObject/NoExportTypes.h"
+#include "NetVarRef.h"
 #include "ADiscEntity.generated.h"
 
 class AActor;
@@ -35,6 +36,7 @@ UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API ADiscEntity : public AActor, public IImGuiDebuggable, public IA2LODChild, public IA2CosmeticInterface
 {
 	GENERATED_BODY()
+	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FPlayerHitDelegate, ADiscEntity*, Disc, const FReplicatedPhysicsObjectData&, Data);
@@ -234,10 +236,17 @@ public:
 	FDelegateHandle PhysicsSyncDelegateHandle; // shipping +0x308 (bound on physicsSync's native multicast at +0x178)
 	int32 BallLocationIndex = 0; // shipping +0x378 (slot in MPC_GlobalBallData)
 	FName BallLocationParamName; // shipping +0x37C ("BallLocation<N>")
-	float SleepTimeBeforeReset = 100.f; // shipping +0x384 (personal/heart ball is reset after physicsSync->SleepTimer exceeds this)
-	// shipping +0x388..+0x3A8: NetVars registration handle {int64, int32, FString} (TODO(ida 0x145358c30))
+	float SleepTimeBeforeReset = 90.f; // shipping +0x384 (ctor 0x14535dcf0: 90.0f) (personal/heart ball is reset after physicsSync->SleepTimer exceeds this)
+	// shipping +0x388..+0x3A8: config.ballSettings subscription handle (BeginPlay, subscribe helper 0x145358c30; EndPlay releases it)
+	FNetVarSubscriptionHandle BallSettingsSubscription;
+	// shipping 0x145375a80: copies the config.ballSettings values into the grab overrides and MovementComponent (MaxSpeed, GlobalGravityScale).
+	void OnBallSettingsChanged();
 	int32 LastFrozenTime = 0; // shipping +0x444 ((int)World->TimeSeconds when frozen)
 	// shipping +0x4F8..+0x508: pawn tuning overrides applied to the holder on grab (values passed to AVRPawn setters)
+	float LastHitWorldTime = 0.f;  // shipping +0x314 (UA2PhysicsSync::OnRep_Data 0x145436e20 raises it to the world time on new hits)
+	float LastHandHitSoundTime = 0.f; // shipping +0x3F0 (PlayHandHitSound 0x1453759c0: at most one RTPC update per 0.5 s)
+	/** shipping 0x1453759c0: hand-hit sound from the ball sim contact solver (RTPC_Ball_Hand_Hit_Volume, then playerHandHitAkAudioEvent). */
+	void PlayHandHitSound(float Volume);
 	float GrabOverride4F8 = -1.f;  // shipping +0x4F8 -> AVRPawn +0xBF8 setter (0x1455041e0)
 	float GrabOverride4FC = 100.f; // shipping +0x4FC -> AVRPawn +0x9EC setter (0x145503760)
 	float GrabOverride500 = 100.f; // shipping +0x500 -> AVRPawn +0xD78 setter (0x145504150)

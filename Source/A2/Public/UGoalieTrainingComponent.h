@@ -22,6 +22,8 @@ class A2_API UGoalieTrainingComponent : public ULuauBehavior, public ILuauPlugin
 
 public:
 	UGoalieTrainingComponent(); // 0x1454993e0
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1454b6430
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1454b4160 (Super first)
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBlueprintDiscAction, ADiscEntity*, Disc);
 	UPROPERTY(BlueprintReadOnly, Category="A2")

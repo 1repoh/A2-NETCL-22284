@@ -2,10 +2,14 @@
 // NOTE: Done: ctor (0x1453d42f0), BeginPlay (0x1453dc880), OnPlayerCanInteractBeginOverlap (0x1453f0d70),
 // NOTE: OnPlayerCanInteractEndOverlap (0x1453f0e10), game virtuals slot 227 OnPlayerStoppedInteracting (0x1453ed360) and
 // NOTE: slot 228 OnPlayerStartedInteracting (0x1453f7cb0). The virtual names are guesses.
-// NOTE: Left: AVRPawn helper 0x145504380(bool), which toggles pawn widget interaction (reads bEnableTouchUI / WidgetInteractionComponent).
+// NOTE: The pawn widget-interaction switch 0x145504380 is AVRPawn::SetWidgetInteractionEnabled.
 // NOTE: Findings: 0x1437f2740 = USceneComponent::SetVisibility(bool, EVisibilityPropagation) (sets bVisible, push-model dirty,
 // NOTE: vfunc +0x518 OnVisibilityChanged); 0x1437ee370 = USceneComponent::SetHiddenInGame (+0x520 OnHiddenInGameChanged).
 #include "AA2KioskActor.h"
+#include "Components/WidgetInteractionComponent.h"
+#include "Components/SphereComponent.h"
+#include "APlayerRenderer.h"
+#include "UA2AnimationSubsystem.h"
 #include "AVRPawn.h"
 #include "Components/BoxComponent.h"
 #include "Components/WidgetComponent.h"
@@ -61,6 +65,7 @@ void AA2KioskActor::OnPlayerStartedInteracting()
 	WidgetComponent->SetManuallyRedraw(false);
 }
 
+
 // native thunk 0x1452e8eb0
 // impl 0x1453f0d70
 void AA2KioskActor::OnPlayerCanInteractBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
@@ -72,7 +77,7 @@ void AA2KioskActor::OnPlayerCanInteractBeginOverlap(UPrimitiveComponent* Overlap
 	}
 	if (bAffectsPawnWidgetInteraction)
 	{
-		// TODO(ida 0x145504380): Pawn widget-interaction toggle (true).
+		Pawn->SetWidgetInteractionEnabled(true); // 0x145504380
 	}
 	OnPlayerStartedInteracting();
 }
@@ -88,7 +93,7 @@ void AA2KioskActor::OnPlayerCanInteractEndOverlap(UPrimitiveComponent* Overlappe
 	}
 	if (bAffectsPawnWidgetInteraction)
 	{
-		// TODO(ida 0x145504380): Pawn widget-interaction toggle (false).
+		Pawn->SetWidgetInteractionEnabled(false); // 0x145504380
 	}
 	OnPlayerStoppedInteracting();
 }

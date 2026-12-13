@@ -26,5 +26,5 @@ protected:
 	// Non-reflected (shipping offsets; names are guesses)
 	FMassEntityQuery EntityQuery; // +0x360
 	int32 EntitiesPerFrame = 3; // +0x600 (added to the subsystem's round-robin cursor each Execute)
-	float UnknownFloat604 = 12480.0f; // +0x604 (ctor default; use is inside the per-chunk lambda 0x1453e2860)
+	float UnknownFloat604 = 12500.0f; // +0x604 (ctor 0x1453d7900 default 0x46435000; use is inside the per-chunk lambda 0x1453e2860)
 };

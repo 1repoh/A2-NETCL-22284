@@ -62,10 +62,15 @@ public:
 	UFUNCTION()
 	void OnWorldReady(); // thunk 0x1452e4380
 
+	virtual void BeginPlay() override;                                       // slot 114, 0x145362660
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14536ecc0
+
 	// shipping 0x145375e90 (no UFUNCTION): fills LevelAssets from Levels / WorldAssets.
 	void InitializeLevelsArray();
 
 private:
 	// True when another overlapping volume in Volumes (not this one) also lists Level.
 	bool IsLevelInOtherVolume(const TArray<AA2ExclusionVolume*>& Volumes, ULevel* Level);
+
+	AA2ExclusionVolume(); // 0x14535d4a0
 };

@@ -2,14 +2,13 @@
 // NOTE: Done: ctor (0x145497e40), GLRP (push-based, 0x1454aefa0), Activate/Deactivate/EndPlay/TickComponent, OnRep_SpawnedTool,
 // NOTE:   ClientResetTool_Implementation (slot 322, 0x1454a41c0), ServerResetTool_Implementation/_Validate (slots 324/323),
 // NOTE:   IsPointInside (slot 325), ResetTool (slot 326, 0x1454c0ea0), SpawnTool (0x1454ca690), tick helper (0x1454a3730).
-// NOTE: Left: AA2ToolBase virtual slot 229 (0x1454a02e0, the tool's own reset: logs + hides) isn't declared on AA2ToolBase
-// NOTE:   (bin2 header), so its call sites are TODOs. The tick helper's per-hand checks read AVRPlayerController +0xBC8 / +0xBD8
-// NOTE:   bit 0 (non-reflected) and hand transforms from 0x1454ea890 / 0x1454ec050: TODO.
 // NOTE: Uncertain: exact FActorSpawnParameters fields in SpawnTool (Owner = GetOwner(), one flag byte = 1 -> AlwaysSpawn assumed),
 // NOTE:   and that the post-spawn timer (0x143fcc4a0, lambda 0x1454a2910) is SetTimerForNextTick.
 #include "UA2ToolSpawnerComponent.h"
 #include "AA2ToolBase.h"
 #include "AVRPawn.h"
+#include "AVRPlayerController.h"
+#include "UGrabComponent.h"
 #include "UGrabComponent.h"
 #include "UGrabbableComponent.h"
 #include "Net/UnrealNetwork.h"
@@ -111,11 +110,21 @@ void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
 	{
 		return;
 	}
-	// The tool has left the spawner volume while not held. Shipping then checks each free hand:
-	//   if Cast<AVRPlayerController>(Pawn->Controller) && LeftGrabber->currentGrabbable == nullptr && (PC +0xBC8 & 1)
-	//   && IsPointInside(<left hand transform from 0x1454ea890>.Location) -> ResetTool(); same for the right hand
-	//   (RightGrabber, PC +0xBD8, 0x1454ec050).
-	// TODO(ida 0x1454a3730): the controller bits and hand-transform getters are not declared yet.
+	// The tool has left the spawner volume while not held: a free hand gripping inside the spawner resets it (controller state +0xBC8 /
+	// +0xBD8 bit 0 = grip; hand locations from the entity fragment 0x1454ea890 / 0x1454ec050).
+	if (const AVRPlayerController* Controller = Cast<AVRPlayerController>(Pawn->GetController()))
+	{
+		if (Pawn->LeftGrabber->currentGrabbable == nullptr && Controller->ControllerState.bLeftGrip
+			&& IsPointInside(Pawn->GetFragmentLeftHandTransWorld().GetLocation()))
+		{
+			ResetTool();
+		}
+		if (Pawn->RightGrabber->currentGrabbable == nullptr && Controller->ControllerState.bRightGrip
+			&& IsPointInside(Pawn->GetFragmentRightHandTransWorld().GetLocation()))
+		{
+			ResetTool();
+		}
+	}
 }
 
 // native thunk 0x145303620, slot 322 impl 0x1454a41c0
@@ -124,7 +133,7 @@ void UA2ToolSpawnerComponent::ClientResetTool_Implementation()
 	bPendingReset = false;
 	if (IsValid(SpawnedTool))
 	{
-		// TODO(ida 0x1454a02e0): SpawnedTool->(AA2ToolBase virtual slot 229)() - not declared on AA2ToolBase yet.
+		SpawnedTool->AttachToPawn(); // slot 229 (0x1454a02e0)
 	}
 }
 
@@ -133,7 +142,7 @@ void UA2ToolSpawnerComponent::OnRep_SpawnedTool()
 {
 	if (IsValid(SpawnedTool))
 	{
-		// TODO(ida 0x1454a02e0): SpawnedTool->(AA2ToolBase virtual slot 229)() - not declared on AA2ToolBase yet.
+		SpawnedTool->AttachToPawn(); // slot 229 (0x1454a02e0)
 	}
 }
 
@@ -163,7 +172,7 @@ void UA2ToolSpawnerComponent::ResetTool()
 	{
 		if (IsValid(SpawnedTool))
 		{
-			// TODO(ida 0x1454a02e0): SpawnedTool->(AA2ToolBase virtual slot 229)().
+			SpawnedTool->AttachToPawn(); // slot 229
 		}
 		ClientResetTool();
 	}
@@ -197,7 +206,7 @@ void UA2ToolSpawnerComponent::SpawnTool()
 		{
 			if (IsValid(NewTool))
 			{
-				// TODO(ida 0x1454a2910): NewTool->(AA2ToolBase virtual slot 229)() (vtable +0x728).
+				NewTool->AttachToPawn(); // lambda 0x1454a2910, vtable +0x728
 			}
 		});
 	}

@@ -3,12 +3,14 @@
 // NOTE:   (push-based ActivePlayers), game virtuals 227-232 (see header), IA2OwningConnectionInterface +0x10 0x145472e00.
 // NOTE: Six UFUNCTIONs are virtual in shipping (exec thunks call them through vtable +0x718..+0x738), so they are declared virtual.
 // NOTE: Slot 227 0x145470390 is COMDAT-folded with AA2ProgressionButtonActor::OnLocalQuestUpdated; the 0x1446F8F00 prefab call is the
-// NOTE:   same TODO as there.
+// NOTE:   same UPrefabLODSystem::SetPrefabHidden call as there.
 // NOTE: 0x14548f760 / 0x145477600 are non-reflected UA2TimedQuestUserWidget members in shipping (only this class calls them); they are
 // NOTE:   file-static helpers here (UpdateWidgetPlayerEntry / RemoveInvalidWidgetEntries) and only use the widget's public UPROPERTYs.
 // NOTE: 0x145484a40 = "net mode is Standalone or ListenServer": the server calls OnRep_ActivePlayers itself with the old array.
 // NOTE: Slot 84 0x1453034a0 is the UHT push-model rep-index FName init (generated, not reconstructed).
 #include "AA2TimedQuestActor.h"
+#include "USandboxEngine.h"
+#include "UPrefabLODSystem.h"
 #include "AAxPlayerState.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
@@ -318,8 +320,8 @@ void AA2TimedQuestActor::OnLocalQuestUpdated(const FAARuntimeQuestState& Quest)
 	const bool bQuestActive = Quest.State != EA2QuestState(0);
 	if (UPrefabComponent* PrefabComponent = FindComponentByClass<UPrefabComponent>())
 	{
-		// TODO(ida 0x1446F8F00): GetWorld()->GetSubsystem<USandboxEngine>()-><member +0xD8>-><SetPrefabHidden>(PrefabComponent, !bQuestActive);
-		(void)PrefabComponent;
+		// 0x1446b2f20 = World->GetSubsystem<USandboxEngine>(); LODSystem (+0xD8)->SetPrefabHidden (0x1446f8f00); no null checks in shipping
+		GetWorld()->GetSubsystem<USandboxEngine>()->LODSystem->SetPrefabHidden(PrefabComponent, !bQuestActive);
 	}
 	else
 	{

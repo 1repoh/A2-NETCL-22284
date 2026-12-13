@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #27) done: ctor 0x145456470, slot 196 (LuauSlot196_OnServerDataChanged) 0x145471ca0; layout asserted. No TODO.
+// NOTE: (mc helper #27) done: ctor 0x145456470, slot 196 (LuauSlot196_OnServerDataChanged) 0x145471ca0; layout asserted.
 // NOTE: Slots verified against the ULuauBehavior vtable 0x148036720: only 0 (implicit dtor 0x145349ef0, frees Text) and 196 differ.
 // NOTE:   No UFUNCTIONs.
 // NOTE: The ctor exposes "Text" and "bBillboard" as Luau net vars through 0x14472a150, an out-of-line helper of the (undeclared)

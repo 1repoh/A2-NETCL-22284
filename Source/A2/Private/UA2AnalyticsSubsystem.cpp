@@ -18,7 +18,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogA2AnalyticsSubsystem, Log, All);
 // impl 0x14543dbf0
 void UA2AnalyticsSubsystem::SendEvent(const FString& EventName, const TMap<FString, FString>& Parms)
 {
-	// TODO(ida 0x14543dbf0): Mothership analytics send (see NOTE). Failure logs, in shipping order:
+	// TODO(mothership 0x14543dbf0): Mothership analytics send (request shape in the NOTE above: Events vfunc 0 (UserId, EventName,
+	// FJsonObject{<Parms key>: FJsonValueString(<Parms value>)...})). Failure logs, in shipping order:
 	//   UE_LOG(LogA2AnalyticsSubsystem, Error, TEXT("Could not get Mothership subsystem--is there something off with initialization?"));
 	//   UE_LOG(LogA2AnalyticsSubsystem, Error, TEXT("Could not get Mothership events subsystem--is there something off with initialization?"));
 	//   UE_LOG(LogA2AnalyticsSubsystem, Error, TEXT("Could not cast to Mothership events subsystem--is there something off with initialization?"));

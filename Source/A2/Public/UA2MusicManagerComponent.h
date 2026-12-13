@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "A2Types.h"
 #include "Components/SceneComponent.h"
+#include "Engine/TimerHandle.h"
 #include "UA2MusicManagerComponent.generated.h"
 
 class UA2SoundComponent;
@@ -55,4 +56,19 @@ public:
 private:
 	// 0x1453779D0: server-side per-district music scheduling, called from BeginPlay for districts 1..3
 	void StartDistrictMusicSchedule(EDistrictAudioZone District);
+	// 0x1453746d0: the district timer callback: picks a track (0x1453753e0), multicasts it, reschedules.
+	void PlayNextDistrictTrack(EDistrictAudioZone District);
+	// 0x1453753e0: two tracks alternate; three or more are drawn at random, never repeating the last two picks.
+	UAkAudioEvent* PickNextTrack(const TArray<TObjectPtr<UAkAudioEvent>>* Tracks);
+
+	// Non-reflected state (ctor 0x14535fe50). Names INFERRED.
+	struct FTrackHistory
+	{
+		int32 LastIndex = -1;     // +0x00
+		int32 PreviousIndex = -1; // +0x04
+	};
+	TMap<const TArray<TObjectPtr<UAkAudioEvent>>*, FTrackHistory> TrackHistory; // +0x258, one entry per district track list
+	TMap<EDistrictAudioZone, FTimerHandle> DistrictTimers;                     // +0x2A8, one per district
+	// +0x2F8: a fourth map, default-initialised only (no reader found).
+	TMap<EDistrictAudioZone, bool> DistrictSpeakerPlaced;                       // +0x348, one per district
 };

@@ -14,13 +14,14 @@
 // NOTE:   EnableSpectatorMode (USandboxEngine::bLocalSpectatorMode), ctor engine calls (SetViewTarget, SetGenerateOverlapEvents, SetVisibility, SetVisibleFlag).
 // NOTE: Left: the fork-only motion-controller query inside UpdateUnpredictedHistory (modular feature named by FName global 0x1498968E0; not stock UE 5.4),
 // NOTE:   mothershipToken copy from the Mothership net-id type (plugin absent), OculusXR device type/name (0x144f050d0/0x144eeefe0; plugin absent),
-// NOTE:   listener callees 0x1454a6a70 (UA2GameViewportClient), 0x145514b30/0x14550f820 (anim-node accessors), and cross-owner members:
+// NOTE:   listener callee 0x1454a6a70 (UA2GameViewportClient; since inlined), and cross-owner members (0x145514b30/0x14550f820 done 2026-12-07):
 // NOTE:   UA2PlayerEntity::SetRoleColor 0x14543fde0, UA2ProgressionBinderSystem 0x14545e8b0, AVRPawn 0x1454e2000, UA2AuthSubsystem 0x14541aa30.
 // NOTE: Finding: push model is active for AVRPawn::VivoxParticipantID (0x141e33770 = MarkPropertyDirty(obj, NetPushId, RepIndex 0x17)).
 // NOTE: Finding: input handlers use FEnhancedInputActionHandlerValueSignature (BindAction template 0x14535C510/0x14550DDF0, non-inlined copy 0x14550DD40);
 // NOTE:   void() handlers use 0x14535C580/0x145491050. Trigger/grip "pressed" threshold is 0.5f. vtable slot 455 = APlayerController::SetupInputComponent.
 #include "AVRPlayerController.h"
 #include "AVRPawn.h"
+#include "UA2PlayerEntity.h"
 #include "AVRGorillaPawn.h"
 #include "USpectatorManager.h"
 #include "UNetVarsManager.h"
@@ -46,12 +47,23 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/SceneComponent.h"
 #include "MotionControllerComponent.h"
+#include "IMotionController.h"
+#include "Features/IModularFeatures.h"
+#include "GameFramework/WorldSettings.h"
 #include "Engine/CollisionProfile.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "TimerManager.h"
+#include "APlayerRenderer.h"
+#include "UA2GameInstance.h"
+#include "UA2AnimationSubsystem.h"
+#include "UA2AnimationSubsystemDataAsset.h"
+#include "Animation/Skeleton.h"
+#include "Engine/SkinnedAsset.h"
+#include "Engine/SkeletalMeshSocket.h"
+#include "Engine/DataTable.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "IXRTrackingSystem.h"
@@ -60,6 +72,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Widgets/SWindow.h"
 #include "Net/UnrealNetwork.h"
+#include "OculusXRFunctionLibrary.h"
 #if PLATFORM_WINDOWS
 #include "Windows/WindowsHWrapper.h"
 #endif
@@ -92,7 +105,14 @@ AVRPlayerController::AVRPlayerController()
 	vrCamera->bLockToHmd = true; // +0x251 |= 8
 	vrCamera->SetActive(true, false); // vtable +0x2D0 (UActorComponent::SetActive)
 	vrCamera->bUseAttachParentBound = true;
-	vrCamera->bAutoActivate = false; // +0x42 &= ~4
+	// +0x42 &= ~4 is PrimaryComponentTick.bStartWithTickEnabled (FTickFunction bitfield; bit 0x02 there is bCanEverTick), not bAutoActivate
+	// (+0x92 bit 0x04). The controller ticks vrCamera and the motion controllers itself (Tick). A deactivated UMotionControllerComponent never
+	// polls tracking (its TickComponent is gated on IsActive()), which froze both hands.
+	vrCamera->PrimaryComponentTick.bStartWithTickEnabled = false;
+	// 0x14550e239: byte +0x360 = 0 (esi zeroed at 0x14550e052) = bAutoManageActiveCameraTarget. Without it APlayerController::OnPossess
+	// (0x143d2b180) makes the pawn the view target, CalcCamera's vrCamera is never asked for a view, the HMD pose never reaches vrCamera,
+	// and HeadDelta / the controller state stay frozen.
+	bAutoManageActiveCameraTarget = false;
 	SetViewTarget(this); // 0x143d381f0 APlayerController::SetViewTarget(this, FViewTargetTransitionParams{0.f, VTBlend_Cubic, 2.f, false}); no-op here (PlayerCameraManager +0x350 is null in the ctor)
 
 	rightMotionController = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightMotionController"));
@@ -101,7 +121,7 @@ AVRPlayerController::AVRPlayerController()
 	rightMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143cac7e0 (bNotifyRigidBodyCollision, +0x5B bit 3)
 	rightMotionController->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // vtable +0x738; profile global qword_149A00640 (assumed NoCollision)
 	rightMotionController->bUseAttachParentBound = true;
-	rightMotionController->bAutoActivate = false;
+	rightMotionController->PrimaryComponentTick.bStartWithTickEnabled = false; // +0x42 &= ~4
 	rightMotionController->SetVisibility(false); // 0x1437f2740 (bool, EVisibilityPropagation::DirtyOnly)
 
 	leftMotionController = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("LeftMotionController"));
@@ -110,7 +130,7 @@ AVRPlayerController::AVRPlayerController()
 	leftMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143cac7e0
 	leftMotionController->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true);
 	leftMotionController->bUseAttachParentBound = true;
-	leftMotionController->bAutoActivate = false;
+	leftMotionController->PrimaryComponentTick.bStartWithTickEnabled = false; // +0x42 &= ~4
 	leftMotionController->SetVisibility(false); // 0x1437f2740
 
 	vrRoot->SetupAttachment(RootComponent); // 0x1437f3690 (child, parent, NAME_None)
@@ -125,6 +145,7 @@ AVRPlayerController::AVRPlayerController()
 	                                                // bSkipUpdateOverlaps, bAbsoluteLocation, bAbsoluteRotation, ...) + push-model dirty (rep index 9)
 }
 
+// vtable slot 62, shipping 0x1455102c0
 void AVRPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -160,6 +181,142 @@ struct FVRButtonCombo
 	}
 };
 
+// ---- Manual hand adjustment (VRPlayerControllerDevInput.inl). Shared lookup of 0x145514b30 / 0x14550f820: the pawn's player skeleton
+// (renderer CurrentSkinnedMesh +0x968, vtable +0x410 = USkinnedAsset::GetSkeleton) and its animation data asset: the cosmetic mesh row
+// (UA2GameInstance +0x1E0 CosmeticMeshMetadataTable, FindRow 0x145406e40 by CosmeticData.MeshNameMetadata (+0x1E08), context "", no
+// warning) -> AnimAssetName (+0x98) -> UA2AnimationSubsystem manager DataAssetRecords (0x145370010 / 0x145370050) -> DataAsset.
+// Shipping dereferences every step unchecked; the guards below only return early where shipping would crash.
+static bool FindManualHandAdjustmentTargets(AVRPlayerController* PlayerController, USkeleton*& OutSkeleton, UA2AnimationSubsystemDataAsset*& OutDataAsset)
+{
+	AVRPawn* VRPawn = Cast<AVRPawn>(PlayerController->GetPawn()); // +0x2D8
+	UWorld* World = VRPawn != nullptr ? VRPawn->GetWorld() : nullptr;
+	APlayerRenderer* Renderer = VRPawn != nullptr ? VRPawn->GetRenderer() : nullptr;
+	if (World == nullptr || Renderer == nullptr || Renderer->CurrentSkinnedMesh == nullptr)
+	{
+		return false;
+	}
+	OutSkeleton = Renderer->CurrentSkinnedMesh->GetSkeleton();
+	UA2AnimationSubsystem* AnimationSubsystem = World->GetSubsystem<UA2AnimationSubsystem>(); // 0x1453cfff0
+	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(World->GetGameInstance());          // 0x1453ea390
+	UDataTable* Table = GameInstance != nullptr ? GameInstance->CosmeticMeshMetadataTable.Get() : nullptr;
+	const FA2CosmeticMeshMetadata* Row = Table != nullptr ? Table->FindRow<FA2CosmeticMeshMetadata>(VRPawn->CosmeticData.MeshNameMetadata, TEXT(""), false) : nullptr;
+	if (OutSkeleton == nullptr || AnimationSubsystem == nullptr || AnimationSubsystem->AnimationManager == nullptr || Row == nullptr)
+	{
+		return false;
+	}
+	FA2AnimationSubsystemImpl* Manager = AnimationSubsystem->AnimationManager;
+	const int32 Index = Manager->FindDataAssetIndex(nullptr, Row->AnimAssetName);
+	OutDataAsset = Index >= 0 ? Manager->DataAssetRecords[Index].DataAsset : nullptr;
+	return OutDataAsset != nullptr;
+}
+
+// 0x145514b30 FVRDevComboListener::UpdateManualHandAdjustment (this = listener +9; bMirror = listener +0xA). While a hand's grip is
+// held its turn axes rotate that hand socket of the player skeleton, otherwise they move it.
+static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* PlayerController, const FVRControllerState& State, float DeltaTime)
+{
+	USkeleton* Skeleton = nullptr;
+	UA2AnimationSubsystemDataAsset* DataAsset = nullptr;
+	if (!FindManualHandAdjustmentTargets(PlayerController, Skeleton, DataAsset))
+	{
+		return;
+	}
+	// Function-local static latches 0x149C5D358 / 0x149C5D370 (thread-safe statics): left trigger only / right trigger only (low 4 bits of
+	// the hand button bytes +0xC0 / +0xD0) toggle the mirror flag once per press. A left toggle skips the right check that frame.
+	static uint8 LeftLatchButtons = 0;
+	static bool bLeftLatched = false;
+	static uint8 RightLatchButtons = 0;
+	static bool bRightLatched = false;
+	LeftLatchButtons = (LeftLatchButtons & 0x7D) | 0x02;
+	RightLatchButtons = (RightLatchButtons & 0x7D) | 0x02;
+	const uint8 LeftButtons = reinterpret_cast<const uint8*>(&State)[0xC0];
+	const uint8 RightButtons = reinterpret_cast<const uint8*>(&State)[0xD0];
+	bool bToggledLeft = false;
+	if (((LeftLatchButtons ^ LeftButtons) & 0xF) != 0)
+	{
+		bLeftLatched = false;
+	}
+	else if (!bLeftLatched)
+	{
+		bLeftLatched = true;
+		bMirror = !bMirror;
+		bToggledLeft = true;
+	}
+	if (!bToggledLeft)
+	{
+		if (((RightLatchButtons ^ RightButtons) & 0xF) != 0)
+		{
+			bRightLatched = false;
+		}
+		else if (!bRightLatched)
+		{
+			bRightLatched = true;
+			bMirror = !bMirror;
+		}
+	}
+
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		const bool bGrip = ((Hand != 0 ? RightButtons : LeftButtons) & 1) != 0;
+		USkeletalMeshSocket* Socket = Skeleton->FindSocket(Hand != 0 ? DataAsset->RightHandSocket : DataAsset->LeftHandSocket); // +0x108 / +0x100, 0x1436268d0
+		if (Socket == nullptr)
+		{
+			continue; // shipping writes through the result unchecked
+		}
+		// (shipping also looks the socket's BoneName up in the reference skeleton's name map; the index is unused)
+		float AxisX = Hand != 0 ? State.TurnAxis.X : State.TurnLeftHandAxis.X; // +0xE4 / +0xEC
+		const float AxisY = Hand != 0 ? State.TurnAxis.Y : State.TurnLeftHandAxis.Y;
+		if (bGrip)
+		{
+			const double Scale = (double)(DeltaTime * 10.0f);
+			const FRotator Delta(bMirror ? 0.0 : AxisX * Scale, AxisY * Scale, bMirror ? AxisX * Scale : 0.0); // (Pitch, Yaw, Roll)
+			// FRotator::Quaternion 0x1430f9650 on both, inline quaternion product (socket * delta), FQuat::Rotator 0x1430d95c0
+			Socket->RelativeRotation = (Socket->RelativeRotation.Quaternion() * Delta.Quaternion()).Rotator(); // +0x50
+		}
+		else
+		{
+			double Up = 0.0;
+			if (bMirror)
+			{
+				if (Hand == 0)
+				{
+					AxisX = -AxisX;
+				}
+			}
+			else
+			{
+				Up = AxisX;
+				AxisX = 0.0f;
+			}
+			const FVector Move(-(double)AxisY * DeltaTime, (double)AxisX * DeltaTime, Up * DeltaTime);
+			Socket->RelativeRotation.RotateVector(Move); // 0x1430... (result unused in shipping: the unrotated delta is added)
+			Socket->RelativeLocation += Move; // +0x38
+		}
+	}
+}
+
+// 0x14550f820 FVRDevComboListener::ExitManualHandAdjustment: clears the debug flag (done by the caller) and logs both hand sockets.
+static void LogManualHandAdjustment(AVRPlayerController* PlayerController)
+{
+	USkeleton* Skeleton = nullptr;
+	UA2AnimationSubsystemDataAsset* DataAsset = nullptr;
+	if (!FindManualHandAdjustmentTargets(PlayerController, Skeleton, DataAsset))
+	{
+		return;
+	}
+	UE_LOG(LogTemp, Log, TEXT("-----------------------------Manual Hand Adjustment-----------------------------"));
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		const USkeletalMeshSocket* Socket = Skeleton->FindSocket(Hand != 0 ? DataAsset->RightHandSocket : DataAsset->LeftHandSocket);
+		UE_LOG(LogTemp, Log, TEXT("%s"), Hand != 0 ? TEXT("Right Hand:") : TEXT("Left Hand:"));
+		if (Socket != nullptr)
+		{
+			UE_LOG(LogTemp, Log, TEXT("    Position: %f %f %f"), Socket->RelativeLocation.X, Socket->RelativeLocation.Y, Socket->RelativeLocation.Z);
+			UE_LOG(LogTemp, Log, TEXT("    Rotation: %f %f %f"), Socket->RelativeRotation.Roll, Socket->RelativeRotation.Pitch, Socket->RelativeRotation.Yaw); // +0x60, +0x50, +0x58
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("-----------------------------End Manual Hand Adjustment-----------------------------"));
+}
+
 // Native controller-state listener added by BeginPlay (96 bytes, vtable 0x1485783A0, dtor 0x14550e740,
 // OnControllerStateUpdated 0x145510d80). Only active while dev inputs are enabled (Client_SetDevInputsEnabled).
 // Combo A (left trigger+brake, right grip+big booster) pokes a game-instance subsystem. Pressing combo B (left
@@ -184,9 +341,8 @@ public:
 			// 0x143506b50 GetGameInstance, 0x14391e220 UGameInstance::GetGameViewportClient (WorldContext->GameViewport); no GI null check in shipping.
 			if (UA2GameViewportClient* ViewportClient = Cast<UA2GameViewportClient>(PlayerController->GetGameInstance()->GetGameViewportClient()))
 			{
-				// TODO(ida 0x1454a6a70): UA2GameViewportClient member (owner: UA2GameViewportClient): toggles its non-reflected bool at +0x430
-				//   (`b = (b - 1) & 1`, i.e. b = !b; perf-HUD state per that header). Undeclared there, so not called here.
-				(void)ViewportClient;
+				// 0x1454a6a70 (UA2GameViewportClient member, inlined here): b = (b - 1) & 1 on +0x430, i.e. toggle the perf HUD.
+				ViewportClient->bPerfHUDEnabled = !ViewportClient->bPerfHUDEnabled;
 			}
 			return true;
 		}
@@ -205,12 +361,7 @@ public:
 			}
 			if (bDebugModeActive)
 			{
-				// TODO(ida 0x145514b30): FVRDevComboListener::UpdateManualHandAdjustment(this+9, PlayerController, State, DeltaTime)
-				//   ("Manual Hand Adjustment", VRPlayerControllerDevInput.inl). Per hand: finds the renderer anim instance's hand node
-				//   (VRPawn->GetRenderer()->+0x968 vcall +0x410, UA2AnimationSubsystem 0x145370010, UA2GameInstance lookup 0x1453ea390/0x145406e40,
-				//   node search 0x1436268d0 by +0x100/+0x108) and nudges its rotation (trigger held: FRotator(DeltaTime*10 * axes)) or its
-				//   location (RotateVector of DeltaTime * axes) from the turn axes; the A/X combos (static latches 0x149C5D358/0x149C5D370) flip
-				//   the mirror flag at this+0xA. Those animation-subsystem/anim-node accessors are undeclared in the project.
+				UpdateManualHandAdjustment(bMirrorHandAdjustment, PlayerController, State, DeltaTime); // 0x145514b30(this+9, ...)
 				return true;
 			}
 			return false;
@@ -230,9 +381,7 @@ public:
 			}
 			// 0x14550f820 FVRDevComboListener::ExitManualHandAdjustment(this+9, PlayerController): its first statement clears the flag;
 			bDebugModeActive = false;
-			// TODO(ida 0x14550f820): the rest of it only logs (LogTemp, Log, VRPlayerControllerDevInput.inl:90-99) the left/right hand node
-			//   "    Position: %f %f %f" (+0x38..+0x48) / "    Rotation: %f %f %f" (+0x60, +0x50, +0x58) between the "Manual Hand Adjustment"
-			//   banners, found through the same undeclared anim-node accessors as UpdateManualHandAdjustment.
+			LogManualHandAdjustment(PlayerController); // the rest of 0x14550f820: LogTemp Log dump of both hand sockets
 			VRPawn->bSkipSmoothQuatTurn = false;
 			VRPawn->OnDebugMovementToggled(false);
 			PressCount = 0;
@@ -244,6 +393,7 @@ public:
 private:
 	bool bUnknown8 = false;        // +0x08 (cleared each call)
 	bool bDebugModeActive = false; // +0x09
+	bool bMirrorHandAdjustment = false; // +0x0A (toggled by the trigger-only latches of 0x145514b30)
 	FVRButtonCombo ComboA;         // +0x0C
 	FVRButtonCombo ComboB;         // +0x30
 	int32 PressCount = 0;          // +0x54
@@ -261,6 +411,13 @@ void AVRPlayerController::BeginPlay()
 	leftMotionController->SetComponentTickEnabled(false);
 	rightMotionController->SetComponentTickEnabled(false);
 	bVRBegunPlay = true;
+	// Deviation (not in shipping 0x145...BeginPlay): shipping ran on the OculusXR plugin (DefaultEngine.ini XrApi = OVRPluginOpenXR), whose
+	// default tracking origin is eye level, and never sets one. UE's OpenXR plugin defaults to floor level; since Tick feeds the first
+	// frame's HeadDelta (head height minus a zero PreviousHeadLocation) to the pawn as movement, a floor origin launches the pawn ~1.7 m up.
+	if (IsLocalController() && GEngine && GEngine->XRSystem.IsValid())
+	{
+		GEngine->XRSystem->SetTrackingOrigin(EHMDTrackingOrigin::Local);
+	}
 	SetIgnoreLookInput(true);
 
 	UE_LOG(LogTemp, Display, TEXT("Enabling cursor always because this is VR and windows"));
@@ -323,7 +480,7 @@ void AVRPlayerController::BeginPlay()
 	{
 		if (UNetVarsManager* NetVarsManager = GI->GetSubsystem<UNetVarsManager>())
 		{
-			if (NetVarsManager->IsNetVarSystemReady())
+			if (false && NetVarsManager->IsNetVarSystemReady()) // TEMP: spectator disabled locally
 			{
 				EnableSpectatorMode();
 			}
@@ -416,10 +573,11 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 		return;
 	}
 	mothershipId = UserId->ToString(); // vt +0x30
-	// TODO(ida 0x145511070): shipping then copy-assigns the FString at +0x38 of the Mothership net-id object (data +0x38, num +0x40; the
+	// TODO(mothership 0x145511070, HandleMothershipLoginFlowComplete): shipping then copy-assigns the FString at +0x38 of the Mothership net-id object (data +0x38, num +0x40; the
 	//   OnlineSubsystemMothership FUniqueNetId subclass) to mothershipToken (+0xA20). That plugin/type is not in the project (no
 	//   Plugins/OnlineSubsystemMothership; plugin parity pending), so the copy is not reconstructed; mothershipToken keeps its previous value.
-	//   Not stubbed or faked on purpose (auth path).
+	//   Receives: the login flow completion (identity GetUniquePlayerId(0) = the Mothership FUniqueNetId; its ToString() = mothershipId, its
+	//   +0x38 FString = the access token). Not stubbed or faked on purpose (auth path); implement with the Mothership plugin.
 	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipId, this);    // push model, rep index 15 (0x141e33770)
 	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipToken, this); // rep index 16
 
@@ -431,10 +589,7 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 	}
 	if (UA2ProgressionBinderSystem* Binder = World->GetSubsystem<UA2ProgressionBinderSystem>())
 	{
-		// TODO(ida 0x14545e8b0): UA2ProgressionBinderSystem member (owner: that class), undeclared: one-shot persistence load request.
-		//   if (!bool +0x40) { Persistence = 0x145450BC0(*(GetWorld() + 0x1D8), presumably OwningGameInstance); if (Persistence) { +0x40 = true;
-		//   +0x30 = bind(Persistence+0x30, this, 0x14545E580 success); +0x38 = bind(Persistence+0x48, this, 0x14545E7C0 failure);
-		//   0x145431940(Persistence, 0, key qword_149C5CCF0); } else UE_LOG(LogA2Progression, Warning, off_148569C00); }
+		Binder->ClientReadPersistentData(); // 0x14545e8b0
 	}
 	else
 	{
@@ -556,9 +711,7 @@ void AVRPlayerController::Server_LoginToStationDashboard_Implementation(const FS
 	A2StationDashboardClient::LoginWithKey(ClientAPIKey, FOnLoginWithKeyResponse::CreateUObject(this, &AVRPlayerController::LoginWithKeyResponseHandler)); // 0x1454b5660
 	if (OwnedVRPawnOnServer && OwnedVRPawnOnServer->entity)
 	{
-		// TODO(ida 0x14543fde0): UA2PlayerEntity::SetRoleColor(FColor::White) (owner: UA2PlayerEntity; renamed in IDA, undeclared). Body:
-		//   if (+0xC8 != 0 && +0xCC != 0) { FA2PlayerCosmeticsFragment& F = GetCosmeticsFragment(); F.RoleColor (+0xEC) = Color;
-		//   ApplyCosmeticsFragment(F); }. Both callees are already declared on UA2PlayerEntity; only the setter itself is missing.
+		OwnedVRPawnOnServer->entity->SetRoleColor(FColor::White); // 0x14543fde0
 	}
 }
 
@@ -589,8 +742,7 @@ void AVRPlayerController::GetUserRolesResponseHandler(TArray<FRoleResponse> Role
 	}
 
 	const FColor RoleColor = Dashboard->GetPlayerRoleColor(Roles); // 0x1454aff10 (array copied)
-	// TODO(ida 0x14543fde0): OwnedVRPawnOnServer->entity->SetRoleColor(RoleColor); see Server_LoginToStationDashboard.
-	(void)RoleColor;
+	OwnedVRPawnOnServer->entity->SetRoleColor(RoleColor); // 0x14543fde0
 
 	// case-insensitive compare (0x140ff44f0, Stricmp) of FRoleResponse +0x20 with the wide literal L"Admin" at 0x1485793D0 (rule-3a audit: verified)
 	const bool bIsAdmin = Roles.ContainsByPredicate([](const FRoleResponse& RoleEntry) { return RoleEntry.role_name.Equals(TEXT("Admin"), ESearchCase::IgnoreCase); });
@@ -629,14 +781,45 @@ void AVRPlayerController::Server_ValidateMothershipToken_Implementation(const FS
 	UE_LOG(LogTemp, Display, TEXT("Mothership token validated: %s"), *NewMothershipId);
 	if (UA2AuthSubsystem* AuthSubsystem = GetGameInstance()->GetSubsystem<UA2AuthSubsystem>())
 	{
-		// TODO(ida 0x14541aa30): AuthSubsystem->(non-reflected)(NewMothershipId). Decoded body: Friends = 0x145425ed0 =
+		// TODO(mothership 0x14541aa30, from Server_ValidateMothershipToken slot 497 0x1455121d0): AuthSubsystem->(non-reflected)(NewMothershipId). Decoded body: Friends = 0x145425ed0 =
 		// IOnlineSubsystem::Get(World, "MOTHERSHIP")->GetFriendsInterface() (IOnlineSubsystem slot 5; logs off_1485610F0 if null).
 		// If null: log off_148561210 (LogA2Auth?, byte_149C5CA50). Else: if NewMothershipId.Len() <= 0 log off_148561230; then
 		// Friends->vtable+0x320 (slot 100)(TArray<FString>{ NewMothershipId }, -1, 0). Slot 100 of the Mothership (Meta fork)
-		// friends interface is not identified; count the IOnlineFriends virtuals (delegate macros included) or find the fork class vtable.
+		// friends interface is not identified (Sends: one-element user-id list {NewMothershipId}, local user -1, flag 0; no callback bound).
+		// Implement with the Mothership plugin.
 		return;
 	}
 	UE_LOG(LogTemp, Error, TEXT("Server_ValidateMothershipToken: AuthSubsystem is invalid."));
+}
+
+namespace
+{
+	// Deviation (not shipping code): shipping always ran on the Meta XR plugin (OVRPlugin), whose "Left"/"Right" controller pose uses
+	// its Default alignment (DefaultEngine.ini ControllerPoseAlignment = Default). On any other XR system (stock OpenXR, e.g. SteamVR)
+	// "Left"/"Right" is the OpenXR grip pose, which OculusXRInput defines as Default * FPose(-60 deg about Y, (-4, 0, -3) cm)
+	// (OculusXRInput.cpp, grip branch). Carving, hand collision and grabbing are tuned for the Default pose, so the grip pose is converted back.
+	bool A2UsesOpenXRGripPose()
+	{
+		return GEngine != nullptr && GEngine->XRSystem.IsValid() && GEngine->XRSystem->GetSystemName() != FName(TEXT("OculusXRHMD"));
+	}
+
+	void A2GripPoseToOculusDefaultPose(FQuat& InOutRotation, FVector& InOutLocation, double WorldToMeters)
+	{
+		const FQuat GripOffsetRotation(FVector(0.0, 1.0, 0.0), -FMath::DegreesToRadians(60.0));
+		const FVector GripOffsetLocation = FVector(-0.04, 0.0, -0.03) * WorldToMeters;
+		// Grip = Default * Offset  =>  Default.Rotation = Grip.Rotation * Offset.Rotation^-1, Default.Location = Grip.Location - Default.Rotation(Offset.Location)
+		const FQuat DefaultRotation = InOutRotation * GripOffsetRotation.Inverse();
+		InOutLocation = InOutLocation - DefaultRotation.RotateVector(GripOffsetLocation);
+		InOutRotation = DefaultRotation;
+	}
+
+	void A2ConvertMotionControllerToOculusDefaultPose(UMotionControllerComponent* MotionController, double WorldToMeters)
+	{
+		FQuat Rotation = MotionController->GetRelativeRotation().Quaternion();
+		FVector Location = MotionController->GetRelativeLocation();
+		A2GripPoseToOculusDefaultPose(Rotation, Location, WorldToMeters);
+		MotionController->SetRelativeLocationAndRotation(Location, Rotation);
+	}
 }
 
 // 0x145514370 (binary vtable slot 158)
@@ -652,9 +835,13 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 		GEngine->XRSystem->GetHMDDevice()->EnableHMD(true);
 	}
 
-	if (CachedDeviceType == 200)
+	// Shipping retries every tick until the Oculus runtime reports a type. Under OpenXR the call only logs "Not Implemented" and never
+	// resolves, so there it is asked once.
+	static bool bDeviceTypeAskedOnOpenXR = false;
+	if (CachedDeviceType == 200 && !(A2UsesOpenXRGripPose() && bDeviceTypeAskedOnOpenXR))
 	{
-		// TODO(ida 0x144f050d0): CachedDeviceType = (uint8)UOculusXRFunctionLibrary::GetDeviceType(); (OculusXRHMD is not a dependency of the A2 module)
+		bDeviceTypeAskedOnOpenXR = A2UsesOpenXRGripPose();
+		CachedDeviceType = (uint8)UOculusXRFunctionLibrary::GetDeviceType(); // 0x144f050d0
 		if (CachedDeviceType != 200)
 		{
 			SelectGrabConfigForDevice();
@@ -665,6 +852,12 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 	vrCamera->TickComponent(DeltaSeconds, LEVELTICK_All, nullptr);
 	leftMotionController->TickComponent(DeltaSeconds, LEVELTICK_All, nullptr);
 	rightMotionController->TickComponent(DeltaSeconds, LEVELTICK_All, nullptr);
+	if (A2UsesOpenXRGripPose()) // deviation, see A2GripPoseToOculusDefaultPose
+	{
+		const double WorldToMeters = GetWorld()->GetWorldSettings()->WorldToMeters;
+		A2ConvertMotionControllerToOculusDefaultPose(leftMotionController, WorldToMeters);
+		A2ConvertMotionControllerToOculusDefaultPose(rightMotionController, WorldToMeters);
+	}
 
 	UpdateUnpredictedHistory(LeftHandUnpredictedHistory, true);
 	UpdateUnpredictedHistory(RightHandUnpredictedHistory, false);
@@ -713,8 +906,7 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 // 0x1455115F0
 void AVRPlayerController::SelectGrabConfigForDevice()
 {
-	// TODO(ida 0x144eeefe0): the %s is StaticEnum<EOculusXRDeviceType>()->GetNameStringByValue(CachedDeviceType) (OculusXRHMD is not an A2 dependency).
-	const FString DeviceTypeName;
+	const FString DeviceTypeName = StaticEnum<EOculusXRDeviceType>()->GetNameStringByValue(CachedDeviceType); // 0x144eeefe0
 	UE_LOG(LogTemp, Display, TEXT("Found oculus headset type! %s isPC: %s"), *DeviceTypeName, TEXT("TRUE"));
 
 	// EOculusXRDeviceType: 100..101 = Rift, 102..104 = Quest over Link, everything else = native Quest.
@@ -750,14 +942,50 @@ void AVRPlayerController::UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryP
 	double SampleTime = 0.0; // NOTE: left uninitialised in shipping when no device answers
 	ETrackingStatus TrackingStatus = ETrackingStatus::NotTracked;
 
-	// TODO(ida 0x14551381c..0x145513d8b): device query that is not a stock UE 5.4 API (Meta fork / OculusXR modular feature):
-	//   TArray<Feature*> Devices = IModularFeatures::Get().GetModularFeatureImplementations<Feature>(<FName global 0x1498968E0>);
-	//   for the first non-null Device:
-	//     Device->vt[+0x28](bLeftHand, Position, Orientation, LinearVelocity, AngularVelocity, SampleTime);   // unpredicted pose + velocities + time
-	//     Position -= PreviousHeadLocation;
-	//     TrackingStatus = Device->vt[+0x30](0, FName(bLeftHand ? TEXT("Left") : TEXT("Right")));          // = GetControllerTrackingStatus (fork layout has one extra slot)
-	//     break;
-
+	// 0x14551381c..0x145513d8b: shipping asks the first modular-feature device (OculusXR fork, vtable +0x28 / +0x30) for the UNPREDICTED
+	// controller pose, linear / angular velocity and sample time, then subtracts PreviousHeadLocation from the position. The stock UE 5.4
+	// equivalent is IMotionController::GetControllerOrientationAndPositionForTime at the current time (OpenXR implements it). Units are
+	// converted to what the callers expect: linear velocity in metres/s in tracking space (GetThrowVelocity callers scale by 100 and rotate
+	// by the actor), angular velocity in radians/s in controller space (rotated to world below), SampleTime in seconds.
+	{
+		const FName MotionSource(bLeftHand ? TEXT("Left") : TEXT("Right"));
+		const float WorldToMeters = GetWorld() && GetWorld()->GetWorldSettings() ? GetWorld()->GetWorldSettings()->WorldToMeters : 100.f;
+		const double Now = FPlatformTime::Seconds();
+		TArray<IMotionController*> Devices = IModularFeatures::Get().GetModularFeatureImplementations<IMotionController>(IMotionController::GetModularFeatureName());
+		for (IMotionController* Device : Devices)
+		{
+			if (Device == nullptr)
+			{
+				continue;
+			}
+			bool bTimeWasUsed = false;
+			bool bProvidedLinearVelocity = false;
+			bool bProvidedAngularVelocity = false;
+			bool bProvidedLinearAcceleration = false;
+			FVector TrackingAngularVelocity = FVector::ZeroVector;
+			FVector LinearAcceleration = FVector::ZeroVector;
+			// The query time must be in the OpenXR runtime clock (ToXrTime only scales ticks); FPlatformTime::Seconds is not, so a zero
+			// timespan is passed, which makes OpenXR return the latest pose and velocities for the current display time.
+			if (!Device->GetControllerOrientationAndPositionForTime(0, MotionSource, FTimespan::Zero(), bTimeWasUsed, Orientation, Position,
+				bProvidedLinearVelocity, LinearVelocity, bProvidedAngularVelocity, TrackingAngularVelocity, bProvidedLinearAcceleration, LinearAcceleration,
+				WorldToMeters))
+			{
+				continue;
+			}
+			LinearVelocity = bProvidedLinearVelocity ? LinearVelocity / WorldToMeters : FVector::ZeroVector;
+			AngularVelocity = bProvidedAngularVelocity ? Orientation.Quaternion().UnrotateVector(TrackingAngularVelocity) : FVector::ZeroVector;
+			if (A2UsesOpenXRGripPose()) // deviation: same Default-pose conversion as the motion controllers (Tick)
+			{
+				FQuat PoseRotation = Orientation.Quaternion();
+				A2GripPoseToOculusDefaultPose(PoseRotation, Position, WorldToMeters);
+				Orientation = PoseRotation.Rotator();
+			}
+			SampleTime = Now;
+			Position -= PreviousHeadLocation;
+			TrackingStatus = Device->GetControllerTrackingStatus(0, MotionSource);
+			break;
+		}
+	}
 	// Angular velocity from controller space into world space (attach-parent rotation * controller orientation).
 	const FQuat WorldOrientation = AttachParentActor->GetActorTransform().GetRotation() * Orientation.Quaternion();
 	AngularVelocity = WorldOrientation.RotateVector(AngularVelocity);
@@ -922,6 +1150,7 @@ void AVRPlayerController::GetHandAcceleration(bool bLeftHand, FVector& OutLinear
 // project's Dear ImGui 1.90.6 docking + A2 LayoutAlign patch; Colors[ImGuiCol_Text] is not touched). Name is a placeholder.
 static void ApplySpectatorImGuiStyle()
 {
+	if (ImGui::GetCurrentContext() == nullptr) { return; }
 	ImGuiStyle& Style = ImGui::GetStyle();
 	Style.Colors[ImGuiCol_ModalWindowDimBg].x = 0.0f;
 	Style.Colors[ImGuiCol_ModalWindowDimBg].y = 0.0f;
@@ -1223,7 +1452,10 @@ void AVRPlayerController::SetupInputComponent()
 		InputSubsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
 	}
 	InputSubsystem->ClearAllMappings();
-	InputSubsystem->AddMappingContext(InputMappingWindowsNoVR, 0);
+	// Shipping adds +0x8D0 only (the BP fills it per platform; on Quest the OVR plugin supplies controller input). Deviation for PC VR over
+	// stock OpenXR: the BP value is the mouse/keyboard-only A2_InputMapping_WINDOWSNOVR, so in VR the full context (OculusTouch bindings,
+	// +0x8C0 A2_InputMappingContext_ALL) is used instead. OpenXR also needs it listed in DefaultInput.ini DefaultMappingContexts.
+	InputSubsystem->AddMappingContext(bIsVRPreview && InputMappingAllInputs ? InputMappingAllInputs.Get() : InputMappingWindowsNoVR.Get(), 0);
 
 	UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent);
 
@@ -1444,4 +1676,25 @@ void AVRPlayerController::OnTurnLeftHandTriggered(const FInputActionValue& Value
 void AVRPlayerController::OnTurnLeftHandCompleted(const FInputActionValue& Value)
 {
 	ControllerState.TurnLeftHandAxis = FVector2f::ZeroVector;
+}
+
+FString GA2StationDashboardClientKey; // shipping qword_149C5CED8 (dtor 0x1472c83b0)
+
+// shipping 0x14550e790
+void AVRPlayerController::LoginToStationDashboardFromClient()
+{
+	UGameInstance* GI = GetGameInstance(); // 0x143506b50
+	UA2StationDashboardSubsystem* Dashboard = GI ? GI->GetSubsystem<UA2StationDashboardSubsystem>() : nullptr; // 0x145408170
+	if (Dashboard == nullptr)
+	{
+		// log record 0x148578B18 (verbosity Warning)
+		UE_LOG(LogTemp, Warning, TEXT("Could not get station dashboard subsystem. Will not be authenticated on the game server."));
+		return;
+	}
+	if (GA2StationDashboardClientKey == TEXT("")) // Stricmp with the empty literal
+	{
+		// log record 0x148578BF8 (verbosity Warning)
+		UE_LOG(LogTemp, Warning, TEXT("No dashboard api key. Will not be authenticated on the game server."));
+	}
+	Server_LoginToStationDashboard(GA2StationDashboardClientKey); // UHT caller 0x145378a30
 }

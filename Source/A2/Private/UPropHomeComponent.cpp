@@ -2,7 +2,7 @@
 // NOTE: Done (mc helper #30): ctor 0x1453d83c0 (default ctor: FObjectInitializer::Get, ictor 0x145333b70), GetLifetimeReplicatedProps
 // NOTE:   (slot 62, 0x1453eab00), BeginPlay (slot 118, 0x1453df510), TickComponent (slot 121, 0x1453fd440), ReceivePropGrabbed (inlined in
 // NOTE:   thunk 0x145335370), ReceivePropReleased 0x1453f2c10, ResetToHome 0x1453f4440. Slot 84 ValidateGeneratedRepEnums is UHT-generated;
-// NOTE:   dtor 0x145334000 compiler-generated. Every own function is real; no TODOs. Layout: all members reflected, asserted below.
+// NOTE:   dtor 0x145334000 compiler-generated. Every own function is real; nothing left. Layout: all members reflected, asserted below.
 // NOTE: Findings: the distance thresholds scale by the .data float 0x1495DF4EC (100.0f). pedis refs shows only plain loads (no store, no lea),
 // NOTE:   so it is never written or address-taken: mirrored here as a file-local static (AVRPawn.cpp keeps its own copy, MomentumTransferRange).
 // NOTE:   ResetToHome: AActor vtable +0x6F0 = FindComponentByClass; UPrimitiveComponent +0x708 SetPhysicsLinearVelocity, +0x718

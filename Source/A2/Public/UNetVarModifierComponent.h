@@ -17,6 +17,7 @@ class A2_API UNetVarModifierComponent : public ULuauBehavior, public ILuauPlugin
 	GENERATED_BODY()
 
 public:
+	UNetVarModifierComponent(); // ctor 0x14538bd50
 
 	UFUNCTION()
 	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x1453304e0

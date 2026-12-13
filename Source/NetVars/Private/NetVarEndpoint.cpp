@@ -316,6 +316,38 @@ FNetVarClientEndpoint::~FNetVarClientEndpoint()
 	}
 }
 
+// 0x144678ca0 (decomp of this pass): the client's link to the server. Shipping re-binds each delegate in place (Unbind, then a 0x20-byte
+// lambda instance {vtable, handle, this}).
+void FNetVarClientEndpoint::SetConnection(FNetVarConnection* InConnection)
+{
+	Connection = InConnection; // +0x70
+	Connection->OnMessage4.BindLambda([this](FNetVarMessage* Msg) // 0x148024460, Execute 0x144663850 -> slot 7 (+0x38)
+	{
+		HandleMessage7(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+	Connection->OnMessage5.BindLambda([this](FNetVarMessage* Msg) // 0x1480244C8, Execute 0x1446638b0 -> slot 8 (+0x40)
+	{
+		HandleMessage8(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+	Connection->OnMessage6.BindLambda([this](FNetVarMessage* Msg) // 0x148024530, Execute 0x144663910 -> slot 9 (+0x48)
+	{
+		HandleMessage9(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+	Connection->OnMessage2.BindLambda([this](FNetVarMessage* Msg) // 0x148024598, Execute 0x144663a30 -> slot 12 (+0x60)
+	{
+		HandleMessage12(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+	Connection->OnMessage1.BindLambda([this](FNetVarMessage* Msg) // 0x148024600, Execute 0x1446639d0 -> slot 10 (+0x50)
+	{
+		HandleMessage10(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+	Connection->OnMessage3.BindLambda([this](FNetVarMessage* Msg) // 0x148024668, Execute 0x144663970 -> slot 11 (+0x58)
+	{
+		HandleMessage11(Connection, TUniquePtr<FNetVarMessage>(Msg));
+	});
+}
+
+
 // slot 11, 0x144672c90 (mc helper #52; decomp scratchpad\mc52\a1.c:618): an instance snapshot (message code 3) arrived: applied to the
 // instance with its Id (InstancesById +0xF0, unchecked lookup), then the system becomes ready (SetReady 0x144654500, once per snapshot).
 void FNetVarClientEndpoint::HandleMessage11(FNetVarConnection* InConnection, TUniquePtr<FNetVarMessage> Msg)

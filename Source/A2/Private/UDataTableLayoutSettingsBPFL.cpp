@@ -5,8 +5,7 @@
 // NOTE:   SetColumnWidthOverride (0x145319120) / SetRowHeightOverride (0x145319e80) are inlined in their thunks.
 // NOTE: Findings: 0x145315e50 = FLayoutSettings size validation (pads Column/RowFill with the defaults, SetNumZeroed on the
 // NOTE:   override arrays), mirrored here as the file-static ValidateLayoutSettings (FLayoutSettings is a shared generated struct).
-// NOTE:   Shipping's FLayoutSettings default ctor sets DefaultColumnFill = 1.0f and DefaultRowFill = 0 (0x145315ffc); A2Types.h
-// NOTE:   initialises both to 0, so GenerateRandomLayout sets DefaultColumnFill explicitly. TODO(theo): struct default in A2Types.h.
+// NOTE:   Shipping's FLayoutSettings default ctor sets DefaultColumnFill = 1.0f and DefaultRowFill = 0 (0x145315ffc), mirrored in A2Types.h.
 #include "UDataTableLayoutSettingsBPFL.h"
 
 namespace

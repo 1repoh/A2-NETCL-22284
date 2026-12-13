@@ -1,4 +1,4 @@
-// NOTE: NOT marked: TODO(ida) items remain here and in UModuleState.cpp (mc helper #45 removed the premature @reconstructed marker).
+// NOTE: (mc helper #45) the @reconstructed marker was removed earlier; see the NOTEs in UModuleState.cpp for what is reconstructed.
 // NOTE: (mc helper #56) +0x28 RootRef and the +0x240..+0x258 watchers declared (typed).
 // NOTE: (mc helper #59) InitNetVars 0x1446E89B0 + its handlers; +0x130/+0x178/+0x1C0 refs and +0x6D8/+0x6E0 listeners declared.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
@@ -55,7 +55,7 @@ public:
 	TObjectPtr<UModuleStateLuaAPI> LuaAPI; // 0x0090
 	UPROPERTY()
 	TObjectPtr<UModuleStateExternalLuaAPI> ReadonlyExternalState; // 0x0098
-	FNetVarRef VariablesRef;    // shipping +0xA0 (Lua-set gamemode variables; see UModuleStateLuaAPI Set*Variable). Assigned by: TODO(ida UModuleState ctor)
+	FNetVarRef VariablesRef;    // shipping +0xA0 (Lua-set gamemode variables; see UModuleStateLuaAPI Set*Variable). Assigned by InitNetVars 0x1446E89B0 (RootRef child "SubVariables").
 	FNetVarRef ConfigRef;       // shipping +0xE8 (gamemode config variables; see ModuleStateLuaAPI GetConfigVariable<T>)
 	// (mc helper #59) non-reflected, written by InitNetVars 0x1446E89B0 (RootRef children "DefaultConfig" / "BasicConfigOverrides" /
 	// "DashboardConfigOverrides"; each also gets a lambda subscription 0x1446B9720 there). Names INFERRED from the child names.
@@ -97,9 +97,13 @@ public:
 	TMap<FName, TArray<FGeneralEventBool>> MulticastBoolEventSubscribers;                    // shipping +0x590
 	FSetupVariables SetupDefaultVariablesCallback;                                           // shipping +0x5E0
 	FSetupVariables OnVariablesReadyCallback;                                                // shipping +0x5F0
-	uint8 Pad_0600[0x8] = {};
+	bool bGameStarted = false;  // shipping +0x600 (set by the IsGameRunning handler 0x1446C4470 on a true value; gates the stop broadcasts)
+	uint8 Pad_0601[0x7] = {};
 	FNetVarRef GameRunningRef;  // shipping +0x608 (bool node; StartGame/StopGame 0x1446FAF80/0x1446FBCC0, GetIsGameRunning 0x1446DC6E0)
-	uint8 Pad_0650[0x30] = {};
+	// shipping +0x650 / +0x668 (non-reflected): native multicasts broadcast by the IsGameRunning handler 0x1446C4470 right after the
+	// dynamic OnGameStarted / OnGameStopped (0x140FDA4B0). Names INFERRED.
+	FSimpleMulticastDelegate OnGameStartedNative;  // +0x650
+	FSimpleMulticastDelegate OnGameStoppedNative;  // +0x668
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnGamemodeStarted OnGameStarted; // 0x0680
 	UPROPERTY(BlueprintAssignable, Category="A2")
@@ -166,11 +170,29 @@ public:
 	void HandleLastPlayerLeftEvent(FString Payload);
 	// (mc helper #59) 0x1446CF310: ConfigRef subscription callback (RefreshTeamSizes, then both config-changed broadcasts). Name INFERRED.
 	void HandleConfigChanged();
+	// 0x1446FF700: Config = DefaultConfig, then BasicConfigOverrides and DashboardConfigOverrides laid over it (store replaces 0x14467D010 of
+	// clones, the first one removing missing children), then a commit of ConfigRef (0x1446720F0). Run by the config-override subscriptions on
+	// the server. Name INFERRED.
+	void RebuildConfig();
+	// 0x1446C4470: the IsGameRunning value handler (subscribed in InitNetVars).
+	void HandleGameRunningChanged(bool bRunning);
+	// The gamemode event handlers (InitNetVars listeners): the event's subscribers (Server*/Multicast*EventSubscribers) run with the value.
+	void HandleServerVoidEvent(FName EventName);                          // 0x1446ED490
+	void HandleServerNumberEvent(FName EventName, float Value);           // 0x1446ED210
+	void HandleServerStringEvent(FName EventName, FString Value);         // 0x1446ED300
+	void HandleServerBoolEvent(FName EventName, bool Value);              // 0x1446ED110
+	void HandleMulticastVoidEvent(FName EventName);                       // 0x1446ED030
+	void HandleMulticastNumberEvent(FName EventName, float Value);        // 0x1446ECDC0
+	void HandleMulticastStringEvent(FName EventName, FString Value);      // 0x1446ECEB0
+	void HandleMulticastBoolEvent(FName EventName, bool Value);           // 0x1446ECCD0
 	// (mc helper #59) 0x1446F0050 (callers: the "Scores" watcher handlers 0x1446CD180 / 0x1446CD1F0): TeamScoreChangedSubscribers[Team],
 	// then ScoreChangedSubscribers. Name INFERRED.
 	void NotifyScoreChanged(int32 Team, int32 Score);
 	// (mc helper #59) 0x1446EFD70 (callers: the "Rounds" watcher handlers 0x1446CD250 / 0x1446CD2C0). Name INFERRED.
 	void NotifyRoundsWonChanged(int32 Team, int32 Rounds);
+	// (team-value snapshot inlined in GetRoundsWon 0x1446de280 / GetScore 0x1446de4e0 / UModuleStateLuaAPI::SetTeam*): the current
+	// (name -> number) entries of a number-map watcher, queued changes included. See UModuleState.cpp.
+	static TMap<FName, float> ReadTeamValues(TNetVarMapWatcher<float>* Watcher);
 
 	// non-reflected, shipping +0x748; name reconstructed. Broadcast by ATicketManager::OnRep_Whitelist (impl 0x14472C610) with (bUseWhitelist, WhitelistStrings).
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnWhitelistChanged, bool /*bUseWhitelist*/, const TArray<FString>& /*WhitelistStrings*/);
@@ -199,8 +221,11 @@ public:
 	// Broadcast (0x140FDA410 = TMulticastDelegate::Broadcast) with TeamDisplayStringValues (+0x270) by the "TeamDisplayStrings" handler
 	// 0x1446C4210 (Values[wtoi(Key)] = Value, then Broadcast, then RefreshTeamSizes), also 0x1446C43C0 (changed) and 0x1446C42D0 (removed:
 	// Values[i] = ""). (mc helper #59) They are bound to TeamDisplayStringsWatcher in InitNetVars 0x1446E89B0; they only run once the watcher's
-	// child/value subscriptions are registered (TODO(ida 0x1446b5bf0 / 0x1446b3020 / 0x1446670d0) in NetVarMapView.cpp).
+	// child/value subscriptions are registered (SubscribeChildren 0x1446b8780 / 0x1446b8a10 in NetVarMapView.cpp).
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnTeamDisplayStringsChanged, const TArray<FString>& /*TeamDisplayStrings*/);
 	FOnTeamDisplayStringsChanged OnTeamDisplayStringsChanged;                                // shipping +0x760
-	uint8 Pad_0778[0x18] = {};
+	// non-reflected, shipping +0x778: native multicast (Team, Rounds), broadcast last by NotifyRoundsWonChanged 0x1446EFD70 (inlined Broadcast:
+	// lock count +0x78C, ExecuteIfSafe vslot +0x60 with both ints, compaction 0x140FC1DA0). Name INFERRED.
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnRoundsWonChangedNative, int32 /*Team*/, int32 /*Rounds*/);
+	FOnRoundsWonChangedNative OnRoundsWonChangedNative;                                      // shipping +0x778
 };

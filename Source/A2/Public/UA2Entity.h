@@ -46,6 +46,8 @@ public:
 	bool HasValidMassHandle() const;
 
 protected:
-	// shipping 0x145441ed0: spawns rendererClass and stores its UA2EntityRenderer. TODO(ida 0x145441ed0)
+	/** shipping 0x145441ed0: spawns rendererClass (deferred, at the owner's transform) and links its UA2EntityRenderer back to this entity. */
 	void SpawnRenderer();
+	/** shipping 0x145421260 (name inferred): destroys the renderer's owning actor and clears renderer. */
+	void DestroyRenderer();
 };

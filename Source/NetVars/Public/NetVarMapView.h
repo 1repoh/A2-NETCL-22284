@@ -82,7 +82,7 @@ public:
 
 	// Inlined in the deleters 0x14469c9f0 (float) / 0x14469cac0 (FString): while View.Ref has a holder, the holder's subscription registry
 	// (Holder +0x30 manager -> its system +0x80) drops every subscription this watcher holds (UnregisterAll 0x14467be90, listener = this);
-	// then the +0xA0 storage (TODO below) and the view are destroyed, and the 0xF0 block is freed.
+	// then the +0xA0 storage and the view are destroyed, and the 0xF0 block is freed.
 	~TNetVarMapWatcher();
 
 	// (mc helper #59) Handler signature: shipping TFunction invokers get (storage, &Key, &Value) (e.g. 0x1446cd020 -> 0x1446c40e0 reads

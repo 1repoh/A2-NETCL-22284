@@ -4,6 +4,9 @@
 
 #include "CoreMinimal.h"
 
+// shipping 0x149c07ca8 "LogLuau" (defined in ULuauVM.cpp): the VM, the script message globals and the script log.
+LUAU_API DECLARE_LOG_CATEGORY_EXTERN(LogLuau, Log, All);
+
 // Luau's own type (lua.h: `typedef struct lua_State lua_State;`). Only used through pointers here.
 struct lua_State;
 

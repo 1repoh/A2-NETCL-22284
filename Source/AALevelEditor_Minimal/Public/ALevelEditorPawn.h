@@ -25,6 +25,7 @@ class AALEVELEDITOR_MINIMAL_API ALevelEditorPawn : public APawn
 	GENERATED_BODY()
 
 public:
+	ALevelEditorPawn(); // ctor 0x1452d6f60
 	UPROPERTY(EditDefaultsOnly, Instanced, Category="A2")
 	TObjectPtr<USphereComponent> RootCollision; // 0x03A8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
@@ -48,7 +49,19 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<UA2PlayerQuestComponent> PlayerQuestComponent; // 0x0430
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override; // slot 62, 0x1452d7600
+	virtual void Tick(float DeltaSeconds) override;  // slot 158, 0x1452d81b0
+	virtual void Restart() override;                 // slot 249, 0x1452d7ba0
+	virtual void PawnClientRestart() override;       // slot 250, 0x1452d7ad0
+
+	// 0x1452d76c0 (called by PawnClientRestart on the locally controlled pawn). Name INFERRED.
+	void EnterLevelEditor();
+	// 0x1452d7b70: 1 s looping timer callback set by EnterLevelEditor. Name INFERRED.
+	void RequestWorldTimeTick();
+
+	// shipping +0x3E0 (non-reflected): set once by EnterLevelEditor 0x1452d76c0; EndPlay 0x1452d7500 broadcasts
+	// ULevelEditorMinimalSubsystem::OnLevelEditorPawnEnded only when set. Name INFERRED.
+	bool bEnteredLevelEditor = false;
 
 	UFUNCTION(Server, Reliable)
 	void Server_ExitLevelEditor(APlayerController* avrPlayerController); // thunk 0x1452d68f0
@@ -72,4 +85,10 @@ public:
 	void Client_LockedObject(const FString& idx); // thunk 0x1452d6490
 	UFUNCTION(Server, Unreliable)
 	void Server_ApplyData(const FReplicatedLevelEditorTransformData& NewData); // thunk 0x1452d6770
+
+	// Non-reflected static multicast delegate (shipping global 0x1495c7eb0, invocation list +0x00, count +0x08; atexit dtor
+	// 0x1472c6cf0). Broadcast(clientTimestamp, serverTimestamp) by Client_UpdateWorldTime 0x1452d7350. No C++ binder exists in
+	// shipping (the only other reference is its destructor). Name inferred.
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnWorldTimeUpdated, double /*clientTimestamp*/, double /*serverTimestamp*/);
+	static FOnWorldTimeUpdated OnWorldTimeUpdated;
 };

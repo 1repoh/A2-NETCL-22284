@@ -23,4 +23,8 @@ public:
 	TObjectPtr<UTextRenderComponent> text; // 0x02A0
 
 	AA2DiscInteractionDebug();
+
+	// vtable 0x148478788 (ICF-shared with AForcefield): slot 114 0x143033410 / slot 158 0x14303e6e0 are jmp thunks to AActor::BeginPlay / Tick.
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaTime) override;
 };

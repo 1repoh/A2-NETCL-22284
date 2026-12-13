@@ -5,11 +5,11 @@
 // NOTE: OnZoneEndOverlap is empty in shipping (exec thunk 0x1453276d0 calls the COMDAT-folded empty function).
 // NOTE: Layout: no non-reflected members (SMC ends 0x5E0, HighlightTimer ends 0x638, size 0x640); asserted below.
 // NOTE: Findings: the DropOnSocket debug print is GEngine->AddOnScreenDebugMessage (0x140f9a450, empty in shipping, no GEngine null check).
-// NOTE: LEFT: BeginPlay's last call is not expressible yet: 0x1453623c0 is an undeclared UA2AnimationSubsystem member
-// NOTE:   (attaches this component to an animation instance bone; not mine to declare). See TODO(ida 0x1453623c0) below.
-// NOTE:   Until it is declared and called, this file is NOT marked as fully reconstructed.
+// NOTE: BeginPlay's last call is UA2AnimationSubsystem::AttachToSocket 0x1453623c0 (guarded against a missing renderer / instance id, see there).
 #include "UGrabbableSocketComponent.h"
 #include "AVRPawn.h"
+#include "APlayerRenderer.h"
+#include "UA2AnimationSubsystem.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -54,10 +54,14 @@ void UGrabbableSocketComponent::BeginPlay()
 	OnComponentBeginOverlap.AddDynamic(this, &UGrabbableSocketComponent::OnZoneBeginOverlap); // 0x145361c20
 	if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
 	{
-		// TODO(ida 0x1453623c0): undeclared UA2AnimationSubsystem member (attach component to an animation-instance bone; it fills an
-		// attachment record {InstanceId, bone index of SocketName, FMatrix, this} and adds this to Impl->AttachedComponents). Shipping call:
-		//   GetWorld()->GetSubsystem<UA2AnimationSubsystem>() /*0x1453cfff0*/ ->???(Pawn->GetRenderer() /*0x1454ebf90*/ ->AnimationInstanceId /*+0x944*/,
-		//                                                                      SocketName, FMatrix::Identity /*0x1494bc450*/, this);
+		// 0x1453cfff0 world subsystem, renderer 0x1454ebf90 (+0x944 instance id). Deviation: shipping passes these unchecked; a missing renderer or an
+		// instance id of -1 (before the chassis is applied) would crash the editor build's range checks, so the attach is skipped then.
+		UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>();
+		const APlayerRenderer* Renderer = Pawn->GetRenderer();
+		if (AnimationSubsystem != nullptr && Renderer != nullptr && Renderer->AnimationInstanceId != -1)
+		{
+			AnimationSubsystem->AttachToSocket(Renderer->AnimationInstanceId, SocketName, FMatrix::Identity, this); // 0x1453623c0
+		}
 	}
 }
 

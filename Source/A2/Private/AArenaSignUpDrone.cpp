@@ -3,7 +3,7 @@
 // NOTE:   EndPlay (slot 115, 0x144d25600 = COMDAT "Super only" body shared with AA2EOSGameSession), Tick (slot 158, 0x1453c53c0),
 // NOTE:   CheckIfPawnGrabbingDrone 0x145397f40, ForcePawnToGrabDrone 0x14539fda0, KillDrone 0x1453a3ab0, OnTargetPawnEndPlay 0x1453b15d0,
 // NOTE:   ResetPawnAfterDroneInteraction 0x1453ba9c0, SetupPawnUponGrabbingDrone 0x1453c14c0, StartDroneFlyAway 0x1453c3f50 (thunk tail-jump).
-// NOTE:   Every own function is real; no TODOs. Dtor 0x145308a10 is compiler-generated (IImGuiDebuggable teardown + AActor dtor).
+// NOTE:   Every own function is real; nothing left. Dtor 0x145308a10 is compiler-generated (IImGuiDebuggable teardown + AActor dtor).
 // NOTE: Layout: AActor ends 0x298; IImGuiDebuggable vptr +0x298 (ImGui vtable 0x1484C3E00: only dtor thunk + UHT _getUObject), then the
 // NOTE:   interface's 0x18-byte tail +0x2A0..+0x2B7 (helper vtable 0x14802BD58, +0x2A8 = (IImGuiDebuggable*)this, +0x2B0 = owned 0x98-byte
 // NOTE:   object freed in the dtor). It is the IImGuiDebuggable I-side state (modelled in UImGuiDebuggable.h by mc helper #36, which

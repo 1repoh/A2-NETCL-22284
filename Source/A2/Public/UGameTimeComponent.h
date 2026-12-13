@@ -18,6 +18,7 @@ class A2_API UGameTimeComponent : public ULuauBehavior, public ILuauPlugin, publ
 	GENERATED_BODY()
 
 public:
+	UGameTimeComponent(); // ctor 0x14538b6d0
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEnterGameState, int32, State);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCountdownEnd);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnTimerStopped);
@@ -107,11 +108,29 @@ public:
 	void StartTimerWithCountdown(double ms); // thunk 0x145323e50
 
 
+	// ULuauBehavior / UActorComponent overrides (plain virtuals)
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453c8af0
+	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453aaae0 (no Super call)
+	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392610
+	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x145398340
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4580
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453a7380
+	virtual void LuauSlot206_DrawImGuiDebug() override;                                     // slot 206, 0x1453b8260
+
+	friend class ATimerDisplay; // Tick 0x1453c8040 reads GetGameClockMs / GetCountdownClockMs (inlined)
+	friend class AScoreboard; // UpdateScore 0x1453a07c0 records GetGameClockMs into the replay
+
 protected:
 	double GetServerTimeMs() const;
 	double GetElapsedGameMs() const;                      // shipping 0x1453a0960
 	double GetCountdownElapsedMs(float NowMs = 0.f) const; // shipping 0x1453a10f0
 	double GetGameClockMs(float NowMs = 0.f) const;        // shipping 0x1453a11d0
+	double GetCountdownClockMs(float NowMs = 0.f) const;   // shipping 0x1453a1160
+
+	// Previous-tick clock values (plain members in the unreflected gap +0x4C0..+0x4CF): written at the end of TickComponent and used to
+	// detect second / end-of-timer crossings.
+	double LastElapsedGameMs = 0.0;       // +0x4C0
+	double LastCountdownElapsedMs = 0.0;  // +0x4C8
 	// Luau property-bag writes (lookup 0x14463fe20 on the ULuauBehavior bag, then a typed setter). Their API is not reconstructed yet.
 	void SetLuauNumber(FName Field, float Value); // setter 0x144643f30
 	void SetLuauBool(FName Field, bool Value);    // setter 0x1446443b0

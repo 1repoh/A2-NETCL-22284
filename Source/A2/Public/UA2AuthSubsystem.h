@@ -69,4 +69,11 @@ public:
 	bool bEOSLoggedIn = false; // shipping +0x173 (A2IsEOSLoggedIn)
 	bool bMothershipLoggedIn = false; // shipping +0x174 (A2IsMothershipLoggedIn)
 	bool bPlatformLoginDone = false; // shipping +0x175 (Login() runs the platform step 0x145432750 while false)
+	FDelegateHandle DashboardStateMachineCompleteHandle; // shipping +0x150 (StartDashboardLogin 0x145432750)
+	bool bOnlineSubsystemCallbacksBound = false; // shipping +0x171 (BindOnlineSubsystemCallbacks 0x14542cef0). Name INFERRED.
+	void BindOnlineSubsystemCallbacks(); // 0x14542cef0
+	void StartDashboardLogin();          // 0x145432750
+	void HandleEOSStateMachineComplete(bool bSuccess, const FString& Error);        // 0x145428e90
+	void HandleMothershipStateMachineComplete(bool bSuccess, const FString& Error); // 0x14542b3f0
+	void HandleDashboardStateMachineComplete(bool bSuccess, const FString& Error);  // 0x145428a30
 };

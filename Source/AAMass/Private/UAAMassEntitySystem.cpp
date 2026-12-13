@@ -1,19 +1,22 @@
 // @reconstructed
 // NOTE: The real vtable 0x1482aae38 (vtdiff) overrides the dtor, Initialize and Deinitialize. Initialize depends on UMassEntitySubsystem and creates a thread-safe shared native state object (+0x30).
-// NOTE: TODO: identify the state type (0x40 bytes with a critical section) and the rest of Initialize after the allocation (0x144e5db00 onward only assigns the shared ptr).
+// NOTE: The state object is an FMassCommandBuffer (identified from its deleter); Initialize after the allocation only assigns the shared ptr.
 // NOTE: Done: ExecutePrePhysicsProcessors 0x144e5dcf0, ExecutePostPhysicsProcessors 0x144e5dc60 (FMassProcessingContext + RunProcessorsView).
 // NOTE: CAVEAT: vtables.json/decomp/virtuals show the parent ctor/vtable for this class.
 #include "UAAMassEntitySystem.h"
 #include "MassEntitySubsystem.h"
 #include "MassExecutor.h"
+#include "MassCommandBuffer.h"
 #include "MassProcessingTypes.h"
 
 // 0x144e5da10
 void UAAMassEntitySystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Collection.InitializeDependency(UMassEntitySubsystem::StaticClass());
-	// TODO(ida 0x144e5da5d): State = MakeShareable(new FAAMassEntitySystemState) (0x40 bytes: FCriticalSection, nullptr +0x28/+0x30, false +0x38).
-	//   Not constructed here until the type is identified. Shipping does not call Super::Initialize (it is empty).
+	// 0x144e5da5d: Malloc(0x40) + inline FMassCommandBuffer() (InitializeCriticalSection/spin 4000, CommandInstances empty,
+	// bIsFlushing false), then a thread-safe default-deleter reference controller (vtable 0x14805b600). Shipping does not call
+	// Super::Initialize (it is empty).
+	State = MakeShareable(new FMassCommandBuffer());
 }
 
 // 0x144e5d8e0

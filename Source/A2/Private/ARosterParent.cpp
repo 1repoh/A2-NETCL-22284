@@ -1,9 +1,8 @@
 // @reconstructed
 // NOTE: done: ctor, BeginPlay, EndPlay (Super only), OnOverlapBegin, OnOverlapEnd, RosterSetup, SetRoster.
-// NOTE: left: ctor calls sub_1437ee970(Bounds) and sub_1437a66a0(RosterUIComponent) (unidentified component setters);
-// NOTE:   SetRoster's local-pawn getter is 0x1454ead60 (first PC -> pawn cast, logs when no PC), a sibling of
-// NOTE:   AVRPawn::GetLocalInstanceWithWorld, and it reads a non-reflected FVector at AVRPawn+0xDB8 (stand-in used below);
-// NOTE:   SetRoster calls sub_1432f5140(RosterUIParent, 5) before each widget access (unidentified, probably a debug/validity helper).
+// NOTE: ctor sets the bounds line thickness (10) and the roster widget cull distance (3000). SetRoster uses the local-pawn
+// NOTE:   getter 0x1454ead60 (AVRPawn::GetLocalPlayer) and the pawn head location (+0xDB8), and invalidates the roster
+// NOTE:   widget (layout and volatility, 0x1432f5140) before each text update.
 #include "ARosterParent.h"
 #include "Components/SphereComponent.h"
 #include "AA2PresenceZone.h"
@@ -32,12 +31,12 @@ ARosterParent::ARosterParent()
 	Bounds->SetupAttachment(RootComponent);
 	Bounds->SetCollisionEnabled((ECollisionEnabled::Type)1);
 	Bounds->ShapeColor = FColor::Red;
-	// TODO(ida 0x1437ee970): unidentified call on Bounds
+	Bounds->SetLineThickness(10.f); // UShapeComponent::SetLineThickness 0x1437ee970 (+0x534, then MarkRenderStateDirty)
 	Bounds->SetCollisionProfileName(TEXT("OverlapOnlyPawn"), true);
 
 	RosterUIComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("RosterUIComponent"));
 	RosterUIComponent->SetupAttachment(RootComponent);
-	// TODO(ida 0x1437a66a0): unidentified call on RosterUIComponent
+	RosterUIComponent->SetCullDistance(3000.f); // UPrimitiveComponent::SetCullDistance 0x1437a66a0
 }
 
 // shipping 0x145493420: World->GetSubsystem<UA2OnlineRosterSubsystem>() (World + 0x838 subsystem collection)
@@ -46,6 +45,7 @@ static UA2OnlineRosterSubsystem* GetRosterSubsystem(UWorld* World)
 	return World->GetSubsystem<UA2OnlineRosterSubsystem>();
 }
 
+// vtable slot 114, shipping 0x1454a0b30
 void ARosterParent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -156,13 +156,12 @@ void ARosterParent::RosterSetup()
 // native thunk 0x14533a7e0, impl 0x1454c7fb0
 void ARosterParent::SetRoster()
 {
-	// TODO(ida 0x1454ead60): shipping uses its own local-pawn getter and reads AVRPawn+0xDB8 (non-reflected FVector).
-	AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld());
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1454ead60
 	if (!LocalPawn)
 	{
 		return;
 	}
-	const FVector LocalViewLocation = LocalPawn->GetActorLocation();
+	const FVector LocalViewLocation = LocalPawn->HeadLocation; // AVRPawn +0xDB8
 	if (FVector::DistSquared(LocalViewLocation, GetActorLocation()) > 9000000.0)
 	{
 		return;
@@ -196,8 +195,11 @@ void ARosterParent::SetRoster()
 		}
 	}
 
+	RosterUIParent->InvalidateLayoutAndVolatility(); // 0x1432f5140(widget, 5)
 	RosterUIParent->NameList->SetText(FText::FromString(FString(PlayerNames)));
+	RosterUIParent->InvalidateLayoutAndVolatility(); // 0x1432f5140(widget, 5)
 	RosterUIParent->LocationList->SetText(FText::FromString(FString(ZoneNames)));
+	RosterUIParent->InvalidateLayoutAndVolatility(); // 0x1432f5140(widget, 5)
 	RosterUIParent->PlayerCount->SetText(FText::FromString(FString("Drifters: ") + FString::FromInt(PlayerCount)));
 	RosterUIComponent->RequestRenderUpdate();
 }

@@ -5,7 +5,7 @@
 // L"NetVars.SubscriptionManager::Internal_PropertyUpdate<%hs> (Calling User Code)" (0x148050840).
 // Ref tracker (FNetVarRefTracker, 0x144651880 / 0x144675870) is reconstructed (bin0 helper #7). The store model (records, pools, pending maps,
 // insert 0x144672d60 / link 0x14466d450, store set 0x144651640) lives in NetVarStore.h (bin0 helper #8). The subscription registry
-// 0x144652bb0 is still TODO(ida).
+// 0x144652bb0 is FNetVarSubscriptionRegistry::Register (NetVarSubscriptionRegistry.cpp).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -76,6 +76,27 @@ FORCEINLINE uint32 GetTypeHash(const FNetVarId& Id)
 
 // FNetVarRecord / FNetVarObjectRecord / FNetVarChildCacheEntry / FNetVarStoreData / FNetVarStore / FNetVarStoreSet: see NetVarStore.h.
 
+// (value-subscription helpers) Default leaf factories (0x1446a34e0 per type): the type's default value (NetworkedVariable.h globals), tracked.
+template<typename TNode> FNetVarNodePtr NetVarMakeDefaultLeaf(const FName& Key);
+template<> inline FNetVarNodePtr NetVarMakeDefaultLeaf<FNetworkedBool>(const FName& Key)
+{
+	FNetworkedBool* Node = new FNetworkedBool(Key, GNetVarDefaultBool);
+	NetVarTrackBoolAllocation(Node); // 0x144647ed0
+	return FNetVarNodePtr(Node);
+}
+template<> inline FNetVarNodePtr NetVarMakeDefaultLeaf<FNetworkedNumber>(const FName& Key)
+{
+	FNetworkedNumber* Node = new FNetworkedNumber(Key, GNetVarDefaultNumber);
+	NetVarTrackNumberAllocation(Node); // 0x144647db0
+	return FNetVarNodePtr(Node);
+}
+template<> inline FNetVarNodePtr NetVarMakeDefaultLeaf<FNetworkedString>(const FName& Key)
+{
+	FNetworkedString* Node = new FNetworkedString(Key, GNetVarDefaultString);
+	NetVarTrackStringAllocation(Node); // 0x144647e40
+	return FNetVarNodePtr(Node);
+}
+
 // Live reference to a node. Shipping sizeof 0x48; TOptional<FNetVarRef> is 0x50 (bIsSet +0x48: 0x144649450, 0x1446401d0).
 // Every live ref is registered with its holder's ref tracker (Holder +0x28) and unregistered when it dies or is moved from.
 struct NETVARS_API FNetVarRef
@@ -110,6 +131,20 @@ struct NETVARS_API FNetVarRef
 
 	// 0x14463ba30. rcx = return slot, rdx = Parent, r8 = &Node (by-value unique pointer: the callee releases it at the end).
 	static FNetVarRef AddChild(const FNetVarRef& Parent, FNetVarNodePtr Node);
+
+	// (value-subscription helpers, 2026-12-06) Inlined leaf builder of the A2 config bindings (0x14542fda0 / 0x1446a0a80): FindLeaf(Key) hit ->
+	// that ref; miss -> a fresh value node Key with the type's default value (0x1446a34e0) linked under Parent. Shipping links the new node
+	// through the store's pending-insert path (0x1446d2d60 / 0x1446cd450 / 0x1446b1640 / 0x1446b1880); AddChild 0x14463ba30 is used here.
+	template<typename TNode>
+	static FNetVarRef FindOrAddLeaf(const FNetVarRef& Parent, const FName& Key)
+	{
+		TOptional<FNetVarRef> Leaf = Parent.FindLeaf(Key, false);
+		if (Leaf.IsSet())
+		{
+			return FNetVarRef(MoveTemp(Leaf.GetValue()));
+		}
+		return AddChild(Parent, NetVarMakeDefaultLeaf<TNode>(Key));
+	}
 
 	// Header template; shipping instantiation for two keys: 0x145358380 (A2 module: UA2FeatureFlagSubsystem::BindToWorld 0x145379f90, AVRPawn).
 	// 0x145358380: FindChild(Key) hit -> the next level inlined (FindChild(NextKey) hit -> move 0x1446be270, miss -> AddChild 0x14463ba30 with a
@@ -184,6 +219,10 @@ public:
 	// (bin0 helper #12) 0x144656970 (this, &NewParentId, &Id), called by SwitchActiveChild 0x14466e740 and 0x144669890.
 	// (bin0 helper #13) Real: re-parents Id's entry (refs without bSkipCache follow), then ReleaseEntryIfUnused(old parent).
 	void Unknown144656970(const FNetVarId& NewParentId, const FNetVarId& Id);
+	// 0x14465bef0 (this, &ParentId (not read), &Id), called by FNetVarStoreSet::DetachChild 0x14466f659: when Id is tracked, every ref on it is
+	// cut loose (Id reset to the empty id, Holder cleared, so its dtor releases nothing), the ref set is emptied, then ReleaseEntryIfUnused(Id).
+	// Name INFERRED.
+	void InvalidateRefs(const FNetVarId& ParentId, const FNetVarId& Id);
 
 	TMap<FNetVarId, FNetVarRefTrackerEntry> Entries;   // +0x00
 	uint8 bUnknown50;                                   // +0x50 Unregister (and the inlined release in 0x14464c430) does nothing while set; Register ignores it

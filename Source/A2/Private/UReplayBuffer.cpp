@@ -6,8 +6,8 @@
 // NOTE: Done: InitInMemory 0x14547ec30, RecordFrame 0x145490290 (ring buffer), SaveToFile (inlined in 0x145482840), FReplayBall/Player/Spectator default ctors (own members only).
 // NOTE: Done (bin1 #9): FReplayTransform / FReplayTeamColor / FReplayCosmeticMaterialMetadata default ctors, FReplayTransform(FReplicatedTransformData) 0x145455300,
 // NOTE: FReplayTeamColor(FTeamColor) 0x145455230, FReplayPlayer recording fills 0x145483950 / 0x145482f80 / 0x145483830.
-// NOTE: Left: file loader 0x14546d5e0 (LoadFromFile).
-// NOTE: Left: +0x1F0..+0x28F (an FArchive-sized object at +0x200, class unknown) is padding. Legacy v4-7 player colour lookup 0x1454617b0 is TODO(ida) (colour stays default for those old files).
+// NOTE: Done: LoadFromFile 0x14546d5e0 (+ decompression 0x145461550 / 0x14546a880, frame index 0x145473160), legacy v4-7 player colour 0x1454617b0,
+// NOTE:   +0x200 = a plain FArchive (FArchiveState ctor 0x141121be0 + FArchive vtable 0x147350268 inlined in the ctor 0x1453382e0).
 // NOTE: Finding: the shipping FTimespan::FromSeconds(float expr) math is done in float precision (/fp:fast), e.g. 0x1454837b0.
 // NOTE: Finding: 0x145338540 is FReplayFrame move-assignment (the IDA name "UReplayBuffer::GetCurrentFrameCopy" is wrong); 0x145465770 is the real GetCurrentFrameCopy impl.
 // NOTE: Shipping quirks kept: the memory decode path returns true even when the frame failed to parse; v1/v2 player data reads Root twice (Head never read);
@@ -16,6 +16,50 @@
 #include "A2ReplaySystemLog.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
+#include "Misc/Compression.h"
+#include "HAL/PlatformFileManager.h"
+#include "UA2ReplaySystem.h"
+#include "UA2GameInstance.h"
+#include "Engine/DataTable.h"
+#include "Engine/World.h"
+#include "Kismet/KismetMathLibrary.h"
+
+namespace
+{
+	// 0x1454617b0 (A2ReplaySystem.cpp:779): the FTeamColor of a legacy (v4-7) team colour index: row <Index> (0 -> 7) of the game
+	// instance's cosmetic material metadata table (first row when that row is missing), else the "NoPreference" default with the index
+	// as its logo index.
+	FTeamColor GetLegacyReplayTeamColor(int32 LegacyIndex)
+	{
+		const int32 Index = LegacyIndex != 0 ? LegacyIndex : 7;
+		UWorld* World = UA2ReplaySystem::Instance ? UA2ReplaySystem::Instance->GetWorld() : nullptr; // global 0x149c5cc80, 0x143f835a0
+		UA2GameInstance* GameInstance = World ? Cast<UA2GameInstance>(World->GetGameInstance()) : nullptr; // 0x1453ea330 (world +0x1D8)
+		UDataTable* Table = GameInstance ? GameInstance->CosmeticMaterialMetadataTable.Get() : nullptr; // +0x1E8
+		if (Table == nullptr || Index < 0 || Index >= Table->GetRowNames().Num()) // 0x143866dd0
+		{
+			FTeamColor Result(FColor(0xFF61697F), FColor(0xFF050506), 0, FName("NoPreference"), NAME_None); // 0x14469a890
+			Result.TeamLogoIndex = Index;
+			return Result;
+		}
+		const FName RowName = Table->GetRowNames()[Index];
+		const FA2CosmeticMaterialMetadata* Row = Table->FindRow<FA2CosmeticMaterialMetadata>(RowName, TEXT(""), false); // 0x145406bc0
+		if (Row == nullptr && Table->GetRowNames().Num() > 0)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Failed to load material metadata for %i. Using a default material."), Index); // :779, record 0x14856b170
+			Row = Table->FindRow<FA2CosmeticMaterialMetadata>(Table->GetRowNames()[0], TEXT(""), false);
+		}
+		FTeamColor Result(FColor(0xFF61697F), FColor(0xFF050506), 0, FName("NoPreference"), NAME_None);
+		// NOTE: shipping dereferences Row unchecked here (empty table); the check avoids that crash.
+		if (Row != nullptr)
+		{
+			Result.Primary = UKismetMathLibrary::Conv_LinearColorToColor(Row->MaskColor1);   // row +0x18
+			Result.Secondary = UKismetMathLibrary::Conv_LinearColorToColor(Row->MaskColor2); // row +0x28
+			Result.TeamLogoIndex = Row->TeamLogoIndex;                                      // row +0x68
+		}
+		Result.TeamRowId = RowName;
+		return Result;
+	}
+}
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Default ctors (declared in A2Types.h, Theo-approved). Seen inlined in the TArray::SetNum instantiations 0x145483550 (balls),
@@ -322,10 +366,7 @@ void SerializeReplayPlayer(FArchive& Ar, FReplayPlayer& Player, uint8 ReplayVers
 		Ar << LegacyTeamColorIndex;
 		if (Ar.IsLoading())
 		{
-			// TODO(ida 0x1454617b0): shipping does Player.PlayerColor = FReplayTeamColor(0x1454617b0(LegacyTeamColorIndex)) (0x145455230
-			// converts an FTeamColor). 0x1454617b0 lives in A2ReplaySystem.cpp (:779 "Failed to load material metadata for %i"): index 0 -> 7,
-			// looks the index up in the game instance's team-colour table (0x1453ea330 / 0x143866dd0 / 0x145406bc0) and falls back to the
-			// "NoPreference" FTeamColor 0x14469a890. Not reconstructed, so v4-7 files keep the default PlayerColor.
+			Player.PlayerColor = FReplayTeamColor(GetLegacyReplayTeamColor(LegacyTeamColorIndex)); // 0x1454617b0 / 0x145455230
 		}
 		Ar << Player.bLeftClimbing;
 		Ar << Player.bRightClimbing;
@@ -1007,4 +1048,178 @@ FReplayFrame UReplayBuffer::InterpolateFrames(FReplayFrame& A, const FReplayFram
 	}
 
 	return A; // copy ctor 0x1453d73a0
+}
+
+namespace
+{
+	// 0x14546a880: true when Path exists and starts with the zlib magic 0xD6 0x4C (a compressed replay).
+	bool IsCompressedReplayFile(const FString& Path)
+	{
+		IPlatformFile& PlatformFile = FPlatformFileManager::Get().GetPlatformFile(); // 0x140fd5720
+		if (!PlatformFile.FileExists(*Path)) // vtable +0x78
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("File does not exist: %s"), *Path); // :709, record 0x14856ba30
+			return false;
+		}
+		IFileHandle* Handle = PlatformFile.OpenRead(*Path, false); // vtable +0xE8
+		if (Handle == nullptr)
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to open file: %s"), *Path); // :715, record 0x14856ba80
+			return false;
+		}
+		uint8 Magic[2];
+		Handle->Read(Magic, 2); // vtable +0x20 (result ignored)
+		const bool bCompressed = Magic[0] == 0xD6 && Magic[1] == 0x4C;
+		delete Handle;
+		return bCompressed;
+	}
+
+	// 0x145461550: a compressed replay <name>X is inflated to <name> (Path without its last character): header = 2-byte magic,
+	// uint32 uncompressed size, then the zlib stream. OutPath receives the uncompressed file's path on success.
+	bool DecompressReplayFileIfNeeded(const FString& Path, FString& OutPath)
+	{
+		if (!IsCompressedReplayFile(Path))
+		{
+			return false;
+		}
+		TArray<uint8> Compressed;
+		if (!FFileHelper::LoadFileToArray(Compressed, *Path, 0)) // 0x1410e7c10
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to load file: %s"), *Path); // :674, record 0x14856b940
+			return false;
+		}
+		const FString UncompressedPath = Path.LeftChop(1);
+		const int32 UncompressedSize = (int32)*(const uint32*)(Compressed.GetData() + 2);
+		TArray<uint8> Uncompressed;
+		Uncompressed.SetNumUninitialized(UncompressedSize);
+		if (!FCompression::UncompressMemory(NAME_Zlib, Uncompressed.GetData(), UncompressedSize, Compressed.GetData() + 6, Compressed.Num() - 6)) // 0x1410cb560
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to decompress file: %s"), *Path); // :689, record 0x14856b960
+			return false;
+		}
+		if (!FFileHelper::SaveArrayToFile(Uncompressed, *UncompressedPath, &IFileManager::Get(), 0)) // 0x1410f19e0
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to save uncompressed file: %s"), *UncompressedPath); // :695, record 0x14856b9c0
+			return false;
+		}
+		OutPath = UncompressedPath;
+		return true;
+	}
+}
+
+// 0x14546d5e0
+bool UReplayBuffer::LoadFromFile(const FString& Path, bool bLoadIntoMemory, float MinFrameInterval)
+{
+	UE_LOG(LogA2ReplaySystem, Log, TEXT("Loading replay from %s"), *Path); // :422, record 0x14856b6d8
+	Buffer.Empty(); // 0x140fcce40
+	FString ResolvedPath = Path;
+	DecompressReplayFileIfNeeded(Path, ResolvedPath); // 0x145461550 (keeps Path when not compressed)
+	FileName = ResolvedPath; // +0x1F0
+	if (bLoadIntoMemory)
+	{
+		bIsInMemory = true;
+		FFileHelper::LoadFileToArray(Buffer, *ResolvedPath, 0); // 0x1410e7c10
+		MaxBufferSize = (uint32)Buffer.Num(); // +0x78 = Buffer.Num
+	}
+	else
+	{
+		bIsInMemory = false;
+		FileReader.Reset(IFileManager::Get().CreateFileReader(*ResolvedPath, 0)); // vtable +0x18
+		FileReader->Precache(0, FileReader->TotalSize()); // vtable +0x1D8 / +0x30 (no null check in shipping)
+	}
+	BuildFrameIndex(MinFrameInterval); // 0x145473160 (result ignored)
+	return true;
+}
+
+// 0x145473160 (ReplayBuffer.cpp:454-524). Scans the frame headers (uint16 size, uint8 version, int64 ticks): every frame at least
+// MinFrameInterval seconds after the previous indexed one gets its position and timestamp indexed; then the start / end times.
+bool UReplayBuffer::BuildFrameIndex(float MinFrameInterval)
+{
+	if (bIsInMemory && Buffer.Num() == 0)
+	{
+		return false;
+	}
+	FReplayFrame Frame;
+	uint32 FirstPosition = 0;
+	if (!DecodeFrameAtPosition(FirstPosition, Frame)) // 0x145477ad0
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to read last frame in replay")); // :454, record 0x14856b728
+		return false;
+	}
+	StartTimestamp = Frame.Time; // +0x1E0
+	// NOTE: shipping `continue`s on a skipped frame WITHOUT advancing the offset (the same frame is read again forever); every
+	// caller passes 0 or the system's +0x7C interval. Kept as shipping.
+	const int64 MinTicks = (MinFrameInterval != 0.0f) ? (int64)FMath::FloorToDouble(10000000.0 / MinFrameInterval + 0.5) : 0;
+	uint32 Offset = 0;
+	if (bIsInMemory)
+	{
+		if (Buffer.Num() != 0)
+		{
+			do
+			{
+				uint16 FrameSize = 0;
+				int64 Ticks = 0;
+				MemoryReader.Seek(Offset);     // +0x110
+				MemoryReader << FrameSize;
+				MemoryReader.Seek(Offset + 3); // skip the version byte
+				MemoryReader << Ticks;
+				if (FrameSize == 0)
+				{
+					break;
+				}
+				if (MinFrameInterval != 0.0f && FrameTimestampList.Num() > 0 && Ticks - FrameTimestampList.Last().GetTicks() < MinTicks)
+				{
+					continue;
+				}
+				FramePositionList.Add(Offset);
+				FrameTimestampList.Add(FDateTime(Ticks));
+				Offset += FrameSize;
+			}
+			while (Offset < (uint32)Buffer.Num());
+		}
+	}
+	else if (FileReader)
+	{
+		while (!FileReader->AtEnd()) // vtable +0x38
+		{
+			if ((int64)Offset >= FileReader->TotalSize())
+			{
+				break;
+			}
+			uint16 FrameSize = 0;
+			int64 Ticks = 0;
+			FileReader->Seek(Offset); // vtable +0x1A0
+			*FileReader << FrameSize;
+			if ((int64)Offset + 3 >= FileReader->TotalSize())
+			{
+				break;
+			}
+			FileReader->Seek(Offset + 3);
+			*FileReader << Ticks;
+			if (FrameSize == 0)
+			{
+				break;
+			}
+			if (MinFrameInterval != 0.0f && FrameTimestampList.Num() > 0 && Ticks - FrameTimestampList.Last().GetTicks() < MinTicks)
+			{
+				continue;
+			}
+			FramePositionList.Add(Offset);
+			FrameTimestampList.Add(FDateTime(Ticks));
+			Offset += FrameSize;
+		}
+	}
+	else
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Tried to read from file, but no file reader available")); // :520, record 0x14856b798
+	}
+	// Shipping decodes the last frame through the list element itself, so that element is advanced to the next frame's offset.
+	if (FramePositionList.Num() == 0 || !DecodeFrameAtPosition(FramePositionList.Last(), Frame))
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to read last frame in replay")); // :524, record 0x14856b7b8
+		return false;
+	}
+	EndTimestamp = Frame.Time;           // +0x1E8
+	PlaybackTimestamp = StartTimestamp;  // +0x1D8
+	return true;
 }

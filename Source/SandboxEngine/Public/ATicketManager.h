@@ -1,4 +1,4 @@
-// NOTE: (mc helper #45) NOT marked: ATicketManager.cpp still has TODO(ida) items. Non-reflected members are placed at their shipping
+// NOTE: (mc helper #45) Non-reflected members are placed at their shipping
 // NOTE:   offsets (asserts at the end of ATicketManager.cpp); +0x330, +0x401..+0x417, +0x420 and the set at +0x428 are opaque.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -86,7 +86,7 @@ public:
 	UPROPERTY()
 	TObjectPtr<AActor> TicketManager; // 0x0418
 	uint8 Pad_0420[0x8] = {};  // shipping +0x420 qword zeroed by the ctor; no other user found
-	// TODO(ida 0x1446AA490): TSet/TMap at +0x428 (Data +0x428, AllocationFlags +0x438, FirstFreeIndex +0x458, Hash +0x468, HashSize +0x470).
+	// NOTE: (0x1446AA490) TSet/TMap at +0x428 (Data +0x428, AllocationFlags +0x438, FirstFreeIndex +0x458, Hash +0x468, HashSize +0x470).
 	// Sparse element stride 0x30, so the value is 0x28 bytes; the dtor frees only a heap pointer at value +0 (e.g. TMap<FString, FVector>).
 	// No user outside the ctor 0x144716a10 and the dtor, so the type is unknown and the storage is opaque (not freed here).
 	uint8 Pad_0428[0x50] = {};

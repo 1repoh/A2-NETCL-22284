@@ -1,6 +1,6 @@
 // @reconstructed
 // NetVars node store (bin0 helper #8). Plain native C++ (no reflection). Offsets are shipping offsets; type names are INFERRED (no RTTI),
-// except where a shipping string is cited. Only what the reconstructed functions read is modelled; the rest is padding with TODOs.
+// except where a shipping string is cited. Only what the reconstructed functions read is modelled; the rest is padding (each block says what is known about it).
 // Moved here from NetVarRef.h (bin0 helpers #6/#7 modelled ChildCache/ParentIndices/ParentOverrides/the record pools; #8 added the pending maps,
 // the record classes, FNetVarIndex and FNetVarStoreSet).
 #pragma once
@@ -38,7 +38,8 @@ class NETVARS_API FNetVarRecord
 public:
 	// slot 0, 0x1446504e0 (scalar deleting dtor, sized delete 0x10)
 	virtual ~FNetVarRecord() {}
-	// slot 1, 0x140f9a560 (`xor eax,eax; ret`). TODO(ida 0x140f9a560): name/role unknown (FNetVarObjectRecord returns 1).
+	// slot 1, 0x140f9a560 (`xor eax,eax; ret`): the record kind (0 value, 1 object, 2 State); NetVarDeleteRecord 0x14463d3e0 selects the
+	// allocation-stats untrack with it. Name kept for the existing callers.
 	virtual int32 UnknownSlot1() const { return 0; }
 	// slot 2, 0x140f9a580 (`xor al,al; ret`). Called before every child access (0x144664a00, 0x14466d450, 0x14466da80), mostly with the result unused.
 	virtual bool IsObject() const { return false; }
@@ -57,7 +58,8 @@ public:
 	virtual int32 UnknownSlot1() const override { return 1; }
 	// slot 2, 0x140b9c1f0 (`mov al,1; ret`)
 	virtual bool IsObject() const override { return true; }
-	// slot 3 (new), 0x140f9a580 (`xor al,al; ret`). Called (result unused) in 0x14466d450 / 0x14466da80. TODO(ida 0x140f9a580): name unknown.
+	// slot 3 (new), 0x140f9a580 (`xor al,al; ret`): "is a State record" (true only in FNetVarStateRecord; CollectChanges 0x144657620 /
+	// UnlinkNode 0x14466de50 branch on it). Called with the result unused in 0x14466d450 / 0x14466da80. Name kept for the existing callers.
 	virtual bool UnknownSlot3() const { return false; }
 
 	TArray<uint16> ChildIds;             // +0x10 child record indices in insertion order
@@ -112,8 +114,9 @@ struct FNetVarPendingReplacement
 	uint16 PendingIndex = 0; // +0x02
 };
 
-// (mc helper #39) Value of FNetVarStoreData::Unknown4F8 (pair stride 40 with a uint16 key: 24 value bytes at +0x08). TODO(ida 0x14464aa00):
-// value type unknown (only Contains on the key is reconstructed, in UNetVarSystem::CollectChanges 0x144657620).
+// (mc helper #39) Value of FNetVarStoreData::Unknown4F8 (pair stride 40 with a uint16 key: 24 value bytes at +0x08). NOTE: the
+// value type is not identified: the only reader found is the inlined Contains on the key in UNetVarSystem::CollectChanges 0x144657620,
+// and no reconstructed function writes +0x4F8 (its writer was not identified); the 24 value bytes are kept opaque.
 struct FNetVarUnknown4F8Value
 {
 	uint64 Unknown[3] = {};
@@ -175,8 +178,9 @@ struct FNetVarObservedChildKey
 // (mc helper #52) The observer at FNetVarStoreData +0x3B0: while one is attached, the store reports value replacements and child adds/removes
 // to it, keeping each changed value's original (serialized with NetVarWriteValue). Layout from its users: QueueReplacement 0x144651410,
 // the value setters (0x144651f00), UnqueueReplacement (0x144674e60), QueuePendingAdd 0x14467cca0 (+0x58 AddUnique), UnqueuePendingAdd
-// (0x144675d10). Never allocated by reconstructed code: TODO(ida 0x14464aeb0 / writer of FNetVarStoreData+0x3B0): owner, size beyond 0xC8 and
-// who reads the recorded changes. Names INFERRED.
+// (0x144675d10). NOTE: the store ctors (0x14464aa00 / 0x14464aeb0) leave
+// FNetVarStoreData +0x3B0 null and no reconstructed function writes it (the writer was not identified), so the observer is never attached
+// here; its owner, its size beyond 0xC8 and the reader of the recorded changes are unknown for the same reason. Names INFERRED.
 class NETVARS_API FNetVarStoreObserver
 {
 public:
@@ -306,6 +310,14 @@ public:
 	// (mc helper #56) 0x14466d9c0 (this, ParentPendingIndex, ChildPendingIndex): when the pending parent is itself a queued add, the child and its
 	// pending subtree are marked as pending adds (0x144648570); then the pending link 0x1446525f0. Caller: ReplacePendingNode. Name INFERRED.
 	void AddPendingChildToPending(uint16 ParentPendingIndex, uint16 ChildPendingIndex);
+	// 0x14466de50 (this, ParentIndex, Index): unlinks linked child Index from ParentIndex (FNetVarStoreSet::DetachChild 0x14466f70b): the parent
+	// State record forgets it as a queued removal, PendingRemoveIndices / ParentIndices drop it, the parent record and node drop the child (the
+	// node through 0x144675a70), its records move to the pending pool (0x144657d20) and are freed (0x14466e1a0), the parent State record is
+	// released when idle, and the child node is destroyed. Name INFERRED.
+	void UnlinkNode(uint16 ParentIndex, uint16 Index);
+	// 0x144657d20 (this, ret, Index): moves linked record Index and its subtree to the pending pool (Records1 slot nulled, NextFreeIndex1 lowered,
+	// AddPendingRecord 0x1446520a0); children are renumbered in ChildIds / ChildIndices and recorded in PendingParents. Name INFERRED.
+	FNetVarIndex UnlinkToPending(uint16 Index);
 
 	TMap<FNetworkedVariable*, FNetVarRecord*> NodeRecords;  // +0x000 [+0x008] node -> record (Add 0x143fa7f20, PointerHash; pair stride 24)
 	TMap<uint16, FNetVarNodePtr> PendingNodes;              // +0x050 [+0x058] pending index -> owned node (Emplace 0x14463ea40, Remove 0x144674c50; stride 24)
@@ -317,10 +329,11 @@ public:
 	uint16 NextFreeIndex0 = 0;                              // +0x1A8 [+0x1B0] (0x1446520a0; lowered by the link when a slot is freed)
 	TArray<FNetVarRecord*> Records0;                        // +0x1B0 [+0x1B8] pending records (PoolSelect == 0)
 	// (bin0 helper #10) +0x1C0..+0x548, from 0x14464aeb0. The ten unknown TSets/TMaps (ctor: MaxBits 128, FirstFree -1) are zeroed bytes:
-	// TODO(ida 0x14464aeb0): key/value types unknown (NOT the exact empty-set state; nothing reconstructed reads them).
+	// NOTE: the remaining unknown sets (+0x3B8..+0x4F8, +0x618) are opaque bytes: no reconstructed function reads or writes them beyond
+	// the ctor init and the dtor, so their element types are not recoverable from the known code (zeroed bytes, NOT the exact empty-set state).
 	FNetworkedObject* RootNode = nullptr;                   // +0x1C0 [+0x1C8] FName "root" (ANSI 0x148023790), Malloc 0xA0
 	FNetVarStateRecord* RootRecord = nullptr;               // +0x1C8 [+0x1D0] 0x144642ec0
-	TSet<uint16> Unknown1D0;                                // +0x1D0 [+0x1D8] holds the root record index (Emplace 0x14463d670, element stride 12). TODO(ida 0x14464aeb0): role
+	TSet<uint16> Unknown1D0;                                // +0x1D0 [+0x1D8] holds the root record index (Emplace 0x14463d670, element stride 12): the linked indices that have a State record (IsStateRecord 0x14466a3b0, MakeStateRecord / DemoteStateRecord)
 	// (mc helper #29) pending indices whose subtree was queued as an add (0x1446483e0: Contains 0x14466a440, then Add 0x14463d670). Name INFERRED.
 	TSet<uint16> PendingAddIndices;                         // +0x220 [+0x228]
 	// (mc helper #56) linked child indices queued for removal (QueuePendingRemove 0x14467ce40: Add 0x14463d670; IsPendingRemove 0x14466a4c0;
@@ -330,7 +343,7 @@ public:
 	TSet<uint16> PendingReplacementIndices;                 // +0x2C0 [+0x2C8] pending record indices (Add 0x14463d670, as Unknown1D0)
 	TMap<uint16, uint16> PendingReplacements;               // +0x310 [+0x318] linked index -> pending index (Add 0x141e2a900; probe 0x144668320)
 	TMap<uint16, uint16> PendingReplacementTargets;         // +0x360 [+0x368] pending index -> linked index (Add 0x141e2a900)
-	// (mc helper #52) +0x3B0 the change observer (null-tested before every report). TODO(ida 0x14464aeb0): its writer is not identified.
+	// (mc helper #52) +0x3B0 the change observer (null-tested before every report). NOTE: writer not identified (see FNetVarStoreObserver), so it stays null.
 	FNetVarStoreObserver* Observer = nullptr;               // +0x3B0 [+0x3B8]
 	uint8 Unknown3B8[0x4F8 - 0x3B8] = {};                   // +0x3B8 four TSets (+0x3B8/+0x408/+0x458/+0x4A8)
 	// (mc helper #39) +0x4F8 [+0x500] a uint16-keyed map built by the store ctor 0x14464aa00: CollectChanges 0x144657620 skips a pending add
@@ -342,10 +355,10 @@ public:
 	TArray<uint8> Unknown5B0;                               // +0x5B0 [+0x5B8] INFERRED container: dtor 0x1446507c0 frees only its allocation (trivially destructible elements; element type unknown)
 	uint8 Unknown5C0 = 0;                                   // +0x5C0 [+0x5C8] set to 1 by ALocalNetworkedVaraibleConfig::BeginPlay 0x144656371 (meaning unknown)
 	uint8 Unknown5C1 = 0;                                   // +0x5C1 [+0x5C9] (0x14464aa00 zeroes +0x5C0 as one uint16)
-	uint8 bUnknown5C2 = 1;                                  // +0x5C2 [+0x5CA] 1 from 0x14464aa00; UNetVarSystem's ctor sets it to 1 again. TODO(ida 0x14464aa00): reader unknown
+	uint8 bUnknown5C2 = 1;                                  // +0x5C2 [+0x5CA] 1 from 0x14464aa00; UNetVarSystem's ctor sets it to 1 again. NOTE: no reader identified (no reconstructed function reads it)
 	uint8 Pad5C3[0x05] = {};                                // +0x5C3
 	TMap<uint16, TMap<FName, FNetVarChildCacheEntry>> ChildCache; // +0x5C8 [+0x5D0] node index -> cached children (0x1446401d0; pair stride 96)
-	uint8 Unknown618[0x50] = {};                            // +0x618 [+0x620] a TSet (0x14464aa00). TODO(ida 0x14464aa00): types unknown
+	uint8 Unknown618[0x50] = {};                            // +0x618 [+0x620] a TSet (0x14464aa00). NOTE: only built by the ctor and freed by the dtor; element type not recoverable
 };
 
 class NETVARS_API FNetVarStore
@@ -354,7 +367,7 @@ public:
 	// 0x14464aa00 (bin0 helper #10): Unknown00 = 0, then the data ctor 0x14464aeb0 and the remaining member inits. Shipping sizeof 0x670 (Malloc 0x670).
 	FNetVarStore();
 
-	int32 Unknown00;                                      // +0x00 0 from the ctor; UNetVarSystem's ctor sets -1 on the tracker's store. TODO(ida 0x14464aa00): reader unknown
+	int32 Unknown00;                                      // +0x00 0 from the ctor; UNetVarSystem's ctor sets -1 on the tracker's store. Read as the store priority by AddCandidate 0x144652150 and the ApplyMessages sort 0x14464f860
 	uint8 Unknown04[0x04] = {};                           // +0x04
 	FNetVarStoreData Data;                                // +0x08
 };
@@ -499,7 +512,7 @@ struct FNetVarReadContext
 	bool bUseNameTable = true;          // +0x08 0x14471ee60: false = names are written inline (operator<<(FString) 0x140fbec70)
 	TArray<FString> Names;              // +0x10 the name table (0x14471ee60 appends; 0x1446628d0 sends it ahead of the node bytes)
 	TMap<FString, uint16> NameIndices;  // +0x20 name -> index in Names (pair stride 32: Find 0x140fbcf20 + 0x1410023d0, Add 0x14470af20)
-	int32 Unknown70 = 0;                // +0x70 zeroed (as one qword with +0x74). TODO(ida 0x14467c580): reader unknown
+	int32 Unknown70 = 0;                // +0x70 zeroed (as one qword with +0x74). NOTE: neither the name encoder 0x14471ee60 nor the readers touch it; no reader identified
 	int32 NameHits = 0;                 // +0x74 incremented by 0x14471ee60 when a name was already in the table. Name INFERRED.
 };
 using FNetVarReadFn = void (*)(FNetVarReadContext* Context, FNetworkedVariable* Node);

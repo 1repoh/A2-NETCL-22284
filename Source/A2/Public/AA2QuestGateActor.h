@@ -27,4 +27,8 @@ public:
 
 	UFUNCTION()
 	void OnGateBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1452f6000
+
+	AA2QuestGateActor(); // 0x145453860
+
+	virtual void BeginPlay() override; // slot 114, 0x14545ae30
 };

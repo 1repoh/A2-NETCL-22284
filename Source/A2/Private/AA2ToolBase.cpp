@@ -98,7 +98,7 @@ bool AA2ToolBase::IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewT
 		return Super::IsNetRelevantFor(RealViewer, ViewTarget, SrcLocation);
 	}
 	const bool bRelevant = Super::IsNetRelevantFor(RealViewer, ViewTarget, SrcLocation);
-	return HasActiveGrabComponent() ? bRelevant : false;
+	return HasActiveGrabComponent(bRelevant) ? bRelevant : false; // vtable +0x730 with the Super result
 }
 
 // native thunk 0x145303600, impl 0x1454a3920
@@ -301,7 +301,7 @@ void AA2ToolBase::AttachToPawn()
 }
 
 // slot 230, 0x1454b3d00
-bool AA2ToolBase::HasActiveGrabComponent() const
+bool AA2ToolBase::HasActiveGrabComponent(bool bSuperRelevant) const
 {
 	return IsValid(ActiveGrabComponent);
 }

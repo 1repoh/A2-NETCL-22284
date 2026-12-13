@@ -57,15 +57,15 @@ struct AAPROGRESSION_API FA2GlyphColors
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor ActiveColor; // 0x0000
+	FLinearColor ActiveColor = FLinearColor(ForceInit); // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor ArchivedColor; // 0x0010
+	FLinearColor ArchivedColor = FLinearColor(ForceInit); // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor CompletedColor; // 0x0020
+	FLinearColor CompletedColor = FLinearColor(ForceInit); // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor InactiveColor; // 0x0030
+	FLinearColor InactiveColor = FLinearColor(ForceInit); // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor LockedColor; // 0x0040
+	FLinearColor LockedColor = FLinearColor(ForceInit); // 0x0040
 };
 
 // size 0x20
@@ -111,7 +111,7 @@ struct AAPROGRESSION_API FA2QuestRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FDateTime EndDate; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestRepetition Repetition; // 0x0038
+	EA2QuestRepetition Repetition = static_cast<EA2QuestRepetition>(0); // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TSet<FName> PrerequisiteQuests; // 0x0040
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -139,7 +139,7 @@ struct AAPROGRESSION_API FAARuntimeQuestState
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	uint8 Progress = 0; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestState State; // 0x0011
+	EA2QuestState State = static_cast<EA2QuestState>(0); // 0x0011
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	int32 CompletedVersion = 0; // 0x0014
 };
@@ -152,6 +152,14 @@ struct AAPROGRESSION_API FAAPlayerQuestInstance
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	TMap<FGuid, FA2QuestStorage> QuestProgression; // 0x0000
+
+	// shipping +0x50 (non-reflected): bound by UServerProgression::InitializePlayerQuests 0x14468be60 to the lambda 0x144682f70
+	// (Component->ProgressionTags.AppendTags(QuestEntries[QuestID].Rewards)); no executor found in AAProgression. Name INFERRED.
+	TDelegate<void(const FGuid&)> OnGrantQuestRewards;
+	// shipping +0x60 (non-reflected): executed at the end of ISharedProgression::UpdateQuestInstance 0x14468dd20; the server binds it to
+	// 0x1446877a0 (rebuilds the component's replicated QuestProgression from this instance). Name INFERRED.
+	TDelegate<void()> OnQuestProgressionChanged;
+
 	UPROPERTY()
 	TMap<FGuid, FAARuntimeQuestState> CalculatedState; // 0x0070
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -195,7 +203,7 @@ struct AAPROGRESSION_API FAAQuestEntry
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FDateTime EndDate; // 0x0040
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestRepetition Repetition; // 0x0048
+	EA2QuestRepetition Repetition = static_cast<EA2QuestRepetition>(0); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	int32 ValidLengthSeconds = 0; // 0x004C
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -206,6 +214,12 @@ struct AAPROGRESSION_API FAAQuestEntry
 	FGameplayTagContainer Rewards; // 0x0080
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FAAQuestRelationship> ChildQuests; // 0x00A0
+
+	// shipping +0xB0/+0xC0/+0xD0 (non-reflected): back links rebuilt by ISharedProgression::AddQuestBundle 0x144691880. Names INFERRED.
+	TArray<FGuid> ParentQuests;    // +0xB0: quests that list this one in ChildQuests (empty = root quest)
+	TArray<FGuid> ParentFolders;   // +0xC0: folders that list this one in SubQuests (never reset in shipping)
+	TArray<FGuid> DependentQuests; // +0xD0: quests that list this one in PrerequisiteQuests
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TObjectPtr<UTexture2D> Runtime_Glyph; // 0x00E0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")

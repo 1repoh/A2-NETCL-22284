@@ -1,15 +1,14 @@
-// NOTE: [mc helper #1] PHASE 2 (needs X_FindLeaf, X_NetVarTypedAccessors, X_UModuleStateRefs applied first). 21/21 bodies written.
-// NOTE:   Fully real (12 UFUNCTIONs): EmitStatEventForAllPlayers(+OnTeam), SetQuestCompletedForAllPlayers(+OnTeam), ShuffleTeams, LUA_GenerateDeclaration,
-// NOTE:   GetIsGameRunning, Get{Bool,Number,String}ConfigVariable (call the file-local GetConfigVariable<T>), StartGame, StopGame.
-// NOTE: partial (TODO(ida)): Set{Bool,Number,String}Variable and GetConfigVariable<T> (lookup/type check/set/get/log real; the create-missing-
-// NOTE:   leaf path needs the typed AddChild 0x14463BF00/0x14463BBC0/0x14463BD40 = FNetVarStateRecord::UnknownB0 + link 0x14467CCA0, and the
-// NOTE:   per-type default globals), SetTeamRoundsWon/SetTeamScore (team-table snapshot 0x1446B3480.. / write-back 0x1446FA370).
+// NOTE: [mc helper #1] 21/21 bodies written. Real: EmitStatEventForAllPlayers(+OnTeam), SetQuestCompletedForAllPlayers(+OnTeam), ShuffleTeams,
+// NOTE:   LUA_GenerateDeclaration, GetIsGameRunning, Get{Bool,Number,String}ConfigVariable (shared template ModuleStateConfigVariable.h),
+// NOTE:   StartGame, StopGame, Set{Bool,Number,String}Variable (a missing variable is added under VariablesRef through FNetVarRef::AddChild;
+// NOTE:   shipping uses the store's typed pending-insert adds 0x14463BF00 / 0x14463BBC0 / inline string add), SetTeamRoundsWon/SetTeamScore
+// NOTE:   (UModuleState::ReadTeamValues snapshot, write-back TNetVarMapView<float>::SetValues 0x1446FA370).
 // NOTE: (mc helper #38) BroadcastEvent{,Bool,Number,String} are real: UNetEventsManager::SendEvent<...> header template (shipping
 // NOTE:   instantiations 0x1446BCCC0 / 0x1446BD660 / 0x1446BCFF0 / 0x1446BD330 -> BroadcastEvent(EventID, Data) 0x14465D5D0 / bridge 0x14467A230).
-// NOTE: finding: shipping source is SandboxEngine\Private\Module\State\ModuleStateLuaAPI.cpp. The config getters go through ONE template in
-// NOTE:   this file (0x1446BA400 bool / 0x1446B9F40 float / 0x1446BA150 FString, all log line 181), not through UModuleState members.
+// NOTE: finding: shipping source is SandboxEngine\Private\Module\State\ModuleStateLuaAPI.cpp. The config getters go through ONE template (instanced in
+// NOTE:   this file: 0x1446BA400 bool / 0x1446B9F40 float / 0x1446BA150 FString, all log line 181), not through UModuleState members.
 // NOTE: finding: shipping impls take their FString params BY VALUE (the thunks copy them); the reflected decls are const FString& (kept).
-// NOTE: finding: SetStringVariable's type-mismatch log says "as a Number" in shipping (copy-paste in the original, kept in the TODO).
+// NOTE: finding: SetStringVariable's type-mismatch log says "as a Number" in shipping (copy-paste in the original, kept).
 // NOTE: ctor: InternalConstructor 0x1417710D0 inlines the implicit default ctor (vtable 0x1474611F8, zeroes OnConfigChanged +0x30/+0x38);
 // NOTE:   the only override (slot 0, 0x1417715E0) is the implicit destructor. Neither is declared.
 #include "UModuleStateLuaAPI.h"
@@ -21,6 +20,7 @@
 #include "NetVarRef.h"
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
+#include "ModuleStateConfigVariable.h"
 
 // Layout (shipping size 0x40, no non-reflected members). UObject is 0x30 with case-preserving FNames (editor), so shipping layout only.
 #if !WITH_CASE_PRESERVING_NAME
@@ -29,8 +29,8 @@ static_assert(STRUCT_OFFSET(UModuleStateLuaAPI, OnConfigChanged) == 0x30, "UModu
 static_assert(sizeof(UModuleStateLuaAPI) == 0x40, "UModuleStateLuaAPI shipping size 0x40");
 #endif
 
-// 0x1446BA400 (T = bool), 0x1446B9F40 (T = float), 0x1446BA150 (T = FString). One template in shipping (all three log
-// ModuleStateLuaAPI.cpp:181). VariableName by value (the callers copy it; the callee frees it).
+// (The config template 0x1446BA400 / 0x1446B9F40 / 0x1446BA150 lives in ModuleStateConfigVariable.h.)
+
 // Inlined everywhere in this file: the node of a ref = (PoolSelect ? StoreData+0x198 Records1 : StoreData+0x1B0 Records0)[Index]->Node.
 static FNetworkedVariable* NetVarNodeOf(const FNetVarRef& Ref)
 {
@@ -38,49 +38,6 @@ static FNetworkedVariable* NetVarNodeOf(const FNetVarRef& Ref)
 	return Records.GetData()[Ref.Id.Local.Index]->Node;
 }
 
-template<typename T>
-static T GetConfigVariable(UModuleState* ModuleState, FString VariableName)
-{
-	TOptional<FNetVarRef> Ref = ModuleState->ConfigRef.FindLeaf(FName(VariableName)); // 0x14463FE20
-	if (!Ref.IsSet())
-	{
-		// TODO(ida 0x1446BA400/0x1446B9F40/0x1446BA150): create the missing leaf: new typed node FName(VariableName) (bool: Malloc 0x40,
-		// 0x14464C150 type 2, vt 0x148021308, +0x38 = default global 0x149C08550; float: Malloc 0x48 / 0x144647DB0; FString: Malloc 0x50 /
-		// 0x144647E40), track it, then the typed AddChild 0x14463BF00 (bool) / 0x14463BBC0 (float) / 0x14463BD40 (FString) on ConfigRef
-		// (reads FNetVarStateRecord::UnknownB0 + undeclared link 0x14467CCA0; not reconstructed). Result = the default global.
-		return T(); // TODO(ida 0x1446BA4F7): shipping returns the per-type default global (bool 0x149C08550), not T()
-	}
-	uint8 ExpectedType;
-	if constexpr (std::is_same_v<T, bool>)
-	{
-		ExpectedType = GNetVarTypeId_Bool; // 0x14957CD60
-	}
-	else if constexpr (std::is_same_v<T, float>)
-	{
-		ExpectedType = GNetVarTypeId_Number; // 0x14957CD61
-	}
-	else
-	{
-		ExpectedType = GNetVarTypeId_String; // 0x14957CD62
-	}
-	if (NetVarNodeOf(Ref.GetValue())->Type == ExpectedType)
-	{
-		if constexpr (std::is_same_v<T, bool>)
-		{
-			return NetVarGetBool(Ref.GetValue()); // 0x144640580
-		}
-		else if constexpr (std::is_same_v<T, float>)
-		{
-			return NetVarGetNumber(Ref.GetValue()); // 0x1446B2280
-		}
-		else
-		{
-			return NetVarGetString(Ref.GetValue()); // 0x1446B2360
-		}
-	}
-	UE_LOG(LogTemp, Error, TEXT("Tried to access the variable %s when its the wrong type"), *VariableName); // ModuleStateLuaAPI.cpp:181
-	return T(); // TODO(ida 0x1446BA574): shipping returns the per-type default global (bool 0x149C08550), not T()
-}
 
 // native thunk 0x1446a57a0
 // impl 0x1446cc150 (EventName by value in shipping)
@@ -147,7 +104,7 @@ void UModuleStateLuaAPI::EmitStatEventForAllPlayersOnTeam(int32 TeamIndex, const
 // impl 0x1446da020 (copies EventName, then ModuleState.Get(); no null checks)
 bool UModuleStateLuaAPI::GetBoolConfigVariable(const FString& EventName)
 {
-	return GetConfigVariable<bool>(TargetGamemode->ModuleState.Get(), EventName);
+	return ModuleStateConfig::GetConfigVariable<bool>(TargetGamemode->ModuleState.Get(), EventName);
 }
 
 // native thunk 0x1446a6180
@@ -166,14 +123,14 @@ void UModuleStateLuaAPI::GetIsGameRunning()
 // impl 0x1446ddb20
 float UModuleStateLuaAPI::GetNumberConfigVariable(const FString& EventName)
 {
-	return GetConfigVariable<float>(TargetGamemode->ModuleState.Get(), EventName);
+	return ModuleStateConfig::GetConfigVariable<float>(TargetGamemode->ModuleState.Get(), EventName);
 }
 
 // native thunk 0x1446a64e0
 // impl 0x1446de7b0
 FString UModuleStateLuaAPI::GetStringConfigVariable(const FString& EventName)
 {
-	return GetConfigVariable<FString>(TargetGamemode->ModuleState.Get(), EventName);
+	return ModuleStateConfig::GetConfigVariable<FString>(TargetGamemode->ModuleState.Get(), EventName);
 }
 
 // native thunk 0x1446a6750
@@ -190,9 +147,11 @@ void UModuleStateLuaAPI::SetBoolVariable(const FString& EventName, bool Value)
 	TOptional<FNetVarRef> Ref = TargetGamemode->ModuleState->VariablesRef.FindLeaf(FName(EventName)); // 0x14463FE20, no null checks
 	if (!Ref.IsSet())
 	{
-		// TODO(ida 0x1446F84D0): new FNetworkedBool(FName(EventName), Value) (Malloc 0x40), NetVarTrackBoolAllocation (0x144647ED0), then the
-		// typed AddChild 0x14463BF00(TargetGamemode->ModuleState.Get()->VariablesRef, Node) (not reconstructed: FNetVarStateRecord::UnknownB0
-		// + undeclared link 0x14467CCA0), then the node pointer is released (0x14465C730).
+		// 0x1446F84D0: a new bool node FName(EventName) = Value (Malloc 0x40, NetVarTrackBoolAllocation 0x144647ED0) linked under VariablesRef
+		// (shipping: typed add 0x14463BF00 through the store's pending-insert path; FNetVarRef::AddChild 0x14463ba30 here), then released.
+		FNetworkedBool* Node = new FNetworkedBool(FName(EventName), Value);
+		NetVarTrackBoolAllocation(Node);
+		FNetVarRef::AddChild(TargetGamemode->ModuleState.Get()->VariablesRef, FNetVarNodePtr(Node));
 		return;
 	}
 	if (NetVarNodeOf(Ref.GetValue())->Type == GNetVarTypeId_Bool)
@@ -210,8 +169,11 @@ void UModuleStateLuaAPI::SetNumberVariable(const FString& EventName, float Value
 	TOptional<FNetVarRef> Ref = TargetGamemode->ModuleState->VariablesRef.FindLeaf(FName(EventName)); // 0x14463FE20
 	if (!Ref.IsSet())
 	{
-		// TODO(ida 0x1446F9050): new FNetworkedNumber(FName(EventName), Value) (Malloc 0x48), NetVarTrackNumberAllocation (0x144647DB0), then
-		// the typed AddChild 0x14463BBC0 on VariablesRef (not reconstructed, as in SetBoolVariable), then the release (0x14465C730).
+		// 0x1446F9050: a new number node (Malloc 0x48, NetVarTrackNumberAllocation 0x144647DB0) linked under VariablesRef (shipping typed add
+		// 0x14463BBC0; FNetVarRef::AddChild here), then released.
+		FNetworkedNumber* Node = new FNetworkedNumber(FName(EventName), Value);
+		NetVarTrackNumberAllocation(Node);
+		FNetVarRef::AddChild(TargetGamemode->ModuleState.Get()->VariablesRef, FNetVarNodePtr(Node));
 		return;
 	}
 	if (NetVarNodeOf(Ref.GetValue())->Type == GNetVarTypeId_Number)
@@ -249,9 +211,12 @@ void UModuleStateLuaAPI::SetStringVariable(const FString& EventName, const FStri
 	TOptional<FNetVarRef> Ref = TargetGamemode->ModuleState->VariablesRef.FindLeaf(FName(EventName)); // 0x14463FE20
 	if (!Ref.IsSet())
 	{
-		// TODO(ida 0x1446F9CB0): new FNetworkedString(FName(EventName), String) (Malloc 0x50), NetVarTrackStringAllocation (0x144647E40), then
-		// an INLINED string AddChild on VariablesRef: 0x1446B1B40 child lookup; hit with the same type and GNetVarTypeHasChildren[type-1] ->
-		// 0x14467D010 replace; miss -> AddPendingNode 0x144672D60 + link 0x14467CCA0. Not reconstructed (same blockers as SetBoolVariable).
+		// 0x1446F9CB0: a new string node (Malloc 0x50, NetVarTrackStringAllocation 0x144647E40) linked under VariablesRef. Shipping inlines
+		// the add (child lookup 0x1446B1B40: same-typed existing child -> replace 0x14467D010; else AddPendingNode 0x144672D60 + link
+		// 0x14467CCA0); FNetVarRef::AddChild 0x14463ba30 performs the same add here.
+		FNetworkedString* Node = new FNetworkedString(FName(EventName), String);
+		NetVarTrackStringAllocation(Node);
+		FNetVarRef::AddChild(TargetGamemode->ModuleState.Get()->VariablesRef, FNetVarNodePtr(Node));
 		return;
 	}
 	if (NetVarNodeOf(Ref.GetValue())->Type == GNetVarTypeId_String)
@@ -270,11 +235,11 @@ void UModuleStateLuaAPI::SetTeamRoundsWon(int32 TeamNum, int32 Rounds)
 	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
 	{
 		TWeakObjectPtr<UModuleState> ModuleState = TargetGamemode->ModuleState;
-		// TODO(ida 0x1446B3480/0x1446DC560/0x1446DF8C0/0x1446DF7D0): snapshot TMap<FName, float> from ModuleState's native rounds-won
-		// table object (shipping ModuleState.Get()+0x248), as in UModuleState::GetRoundsWon.
-		TMap<FName, float> TeamValues;
+		// Snapshot of the "Rounds" map (+0x248) with queued changes (0x1446B3480 / 0x1446DC560 / 0x1446DF8C0, else GetValues 0x1446DF7D0),
+		// the team's entry set, then written back through the second ModuleState.Get(): TNetVarMapView<float>::SetValues (0x1446FA370).
+		TMap<FName, float> TeamValues = UModuleState::ReadTeamValues(ModuleState.Get()->RoundsWatcher.Get());
 		TeamValues.FindOrAdd(FName(FString::FromInt(TeamNum))) = (float)Rounds;
-		// TODO(ida 0x1446FA370): write TeamValues back to ModuleState.Get()+0x248 (second FWeakObjectPtr::Get in shipping).
+		ModuleState.Get()->RoundsWatcher->View.SetValues(TeamValues);
 	}
 }
 
@@ -285,11 +250,10 @@ void UModuleStateLuaAPI::SetTeamScore(int32 TeamNum, int32 Score)
 	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
 	{
 		TWeakObjectPtr<UModuleState> ModuleState = TargetGamemode->ModuleState;
-		// TODO(ida 0x1446B3480/0x1446DC560/0x1446DF8C0/0x1446DF7D0): snapshot TMap<FName, float> from ModuleState's native score
-		// table object (shipping ModuleState.Get()+0x240), as in UModuleState::GetScore.
-		TMap<FName, float> TeamValues;
+		// Same on the "Scores" map (+0x240).
+		TMap<FName, float> TeamValues = UModuleState::ReadTeamValues(ModuleState.Get()->ScoresWatcher.Get());
 		TeamValues.FindOrAdd(FName(FString::FromInt(TeamNum))) = (float)Score;
-		// TODO(ida 0x1446FA370): write TeamValues back to ModuleState.Get()+0x240 (second FWeakObjectPtr::Get in shipping).
+		ModuleState.Get()->ScoresWatcher->View.SetValues(TeamValues);
 	}
 }
 

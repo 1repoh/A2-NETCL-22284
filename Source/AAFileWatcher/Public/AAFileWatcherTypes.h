@@ -24,6 +24,6 @@ struct AAFILEWATCHER_API FFileChangedInfo
 	UPROPERTY()
 	FString Directory; // 0x0010
 	UPROPERTY()
-	EFileChangeAction Action; // 0x0020
+	EFileChangeAction Action = static_cast<EFileChangeAction>(0); // 0x0020
 };
 

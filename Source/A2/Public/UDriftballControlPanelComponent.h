@@ -17,6 +17,7 @@ class A2_API UDriftballControlPanelComponent : public ULuauBehavior, public ILua
 	GENERATED_BODY()
 
 public:
+	UDriftballControlPanelComponent(); // ctor 0x14538b2a0
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FControlPanelButtonHit);
 	UPROPERTY(BlueprintAssignable)
 	FControlPanelButtonHit RestartButtonHit; // 0x0478

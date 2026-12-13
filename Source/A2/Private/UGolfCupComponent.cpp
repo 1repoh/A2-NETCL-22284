@@ -1,8 +1,8 @@
 // @reconstructed
 // NOTE: Done: all 6 UFUNCTIONs (BallInCup 0x1453dc340, OnGoalBeginOverlap 0x1453f0410, SetCupVisibility 0x1453f4d50,
 // NOTE:   SetEnableArrowIndicator 0x1453f4d60, SetEnableHUDIndicator 0x1453f4d70, SetOutlineVisibility 0x1453f5670).
-// NOTE: Left: the UNetEventsManager send in BallInCup (0x1453d3d80: event name, int Score, ADiscEntity*) -> TODO(ida).
-// NOTE:   ULuauBehavior game-virtual overrides (not declared by ULuauBehavior yet): slot 197 0x1453f6180, slot 200 0x145398290.
+// NOTE: BallInCup sends SendEvent<int32, ADiscEntity*> (0x1453d3d80); slot 197 0x1453f6180 listens and fires OnBallInCup_Multicast,
+// NOTE:   slot 200 0x145398290 drops the listeners.
 // NOTE: Findings: 0x1453ce560/0x1453ce720/0x1453ce8e0/0x1453ceaa0 = the sparse-delegate Broadcast bodies;
 // NOTE:   0x145326240 = FGolfCupDelegate broadcast; 0x140fc2c10 = FString operator+.
 #include "UGolfCupComponent.h"
@@ -19,10 +19,10 @@ void UGolfCupComponent::BallInCup(int32 Score, ADiscEntity* Entity)
 	{
 		UNetEventsManager* NetEventsManager = UWorld::GetSubsystem<UNetEventsManager>(GetWorld());
 		const FString EventName = ObjectPrefabComponent->NetworkGUId + FString(TEXT("_GolfCupComponent_BallInCup"));
-		// TODO(ida 0x1453d3d80): NetEventsManager sends EventName with (Score, Entity) to the clients (multicast counterpart
-		//   OnBallInCup_Multicast). The send helper isn't declared on UNetEventsManager yet.
-		(void)NetEventsManager;
-		(void)EventName;
+		if (NetEventsManager != nullptr)
+		{
+			NetEventsManager->SendEvent(EventName, Score, Entity); // SendEvent<int32, ADiscEntity*> 0x1453d3d80
+		}
 		OnBallInCup_Server.Broadcast(this, Score, Entity);
 	}
 }
@@ -58,4 +58,38 @@ void UGolfCupComponent::SetEnableHUDIndicator(bool Enable)
 void UGolfCupComponent::SetOutlineVisibility(bool Show)
 {
 	OnSetOutlineVisibility.Broadcast(Show);
+}
+
+// slot 197, 0x1453f6180
+void UGolfCupComponent::LuauSlot197_BindServerData()
+{
+	Super::LuauSlot197_BindServerData(); // 0x1446fa440
+	if (UNetEventsManager* NetEventsManager = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr) // 0x146712e20
+	{
+		// AddListener<int32, ADiscEntity*> 0x1453d2cd0 on "<prefab NetworkGUId (+0x438 -> +0x248)>_GolfCupComponent_BallInCup"
+		NetEventsManager->AddListener<int32, ADiscEntity*>(this, &UGolfCupComponent::HandleBallInCupMulticast,
+			ObjectPrefabComponent->NetworkGUId + FString(TEXT("_GolfCupComponent_BallInCup")));
+	}
+}
+
+// slot 200, 0x145398290
+void UGolfCupComponent::LuauSlot200_UnbindNetVars()
+{
+	if (UNetEventsManager* NetEventsManager = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr)
+	{
+		NetEventsManager->RemoveObjectListeners(this); // 0x1446dc440
+	}
+	Super::LuauSlot200_UnbindNetVars();
+}
+
+// 0x1453dc430: every machine fires the multicast delegate (+0x460)
+void UGolfCupComponent::HandleBallInCupMulticast(int32 Score, ADiscEntity* Entity)
+{
+	OnBallInCup_Multicast.Broadcast(this, Score, Entity); // 0x145326240
+}
+
+// ctor 0x1453d80e0 (shipping; ULuauBehavior() 0x1446c0250 first)
+UGolfCupComponent::UGolfCupComponent()
+{
+	ComponentName = FString("golfCup"); // +0x360
 }

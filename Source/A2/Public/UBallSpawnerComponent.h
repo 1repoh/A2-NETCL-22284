@@ -143,6 +143,23 @@ public:
 	bool bHasQueuedGrounding = false; // shipping +0x480
 	TMap<int32, TArray<TWeakObjectPtr<AActor>>> PersonalBalls; // shipping +0x500 (player index -> that player's personal balls)
 	float WaitingForBallNetGUIDTime = 0.f; // shipping +0x5AC
-	// shipping +0x5E8/+0x5F0: UNetEventsManager registration handles; +0x5F8: TMap<FGuid, pending spawn promise> (NetEvents not reconstructed yet)
+	// shipping +0x5F8: the pending spawn requests (FGuid -> promise of the spawned ball). The events are dispatched synchronously off clients, so
+	// the result is ready when SpawnBallWithParameters reads it.
+	TMap<FGuid, TWeakObjectPtr<ADiscEntity>> SpawnRequests;
+	bool bSpawnRequestOpen = false;
+	// net event handlers (slot 199 listeners)
+	void HandleSpawnBallWithParametersServer(FGuid RequestId, FBallSpawnParameters Parameters); // 0x1453c29b0
+	void HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity);                         // 0x14539ab20
+	void HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity);                            // 0x1453b3b10
 	FString CachedSlotID; // shipping +0x670 (copy of ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID)
+
+public:
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453aa250
+	virtual void LuauSlot197_BindServerData() override;                          // slot 197, 0x1453c0dc0
+	virtual void LuauSlot199_BindGameData() override;                            // slot 199, 0x145391120
+	virtual void LuauSlot200_UnbindNetVars() override;                           // slot 200, 0x145398150
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a66a0 (no Super call); 193 = Super thunk
+
+private:
+	FString AttachedSlotID; // shipping +0x670 (the gamemode's attached slot ID, copied by slots 197 / 199)
 };

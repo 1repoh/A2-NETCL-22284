@@ -65,6 +65,7 @@ public:
 	virtual void LuauSlot195_OnGameDataChanged() override;                        // slot 195, 0x1453aa9e0
 	virtual void LuauSlot199_BindGameData() override;                             // slot 199, 0x145392520
 	virtual void LuauSlot200_UnbindNetVars() override;                            // slot 200, 0x1453982d0
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4460
 	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;  // slot 203, 0x1453a7290
 
 	uint64 Unknown4C8 = 0; // shipping +0x4C8 (non-reflected; zeroed by the ctor 0x14538b5a0; reader not identified)

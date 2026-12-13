@@ -30,7 +30,7 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	// ILuauPlugin I-vtable slot 2 (secondary vtable 0x148013980 at +0xA8), shipping 0x1446168e0
-	virtual void Unknown_LuauSlot2(FUnknownLuauScriptContext& Context) override;
+	virtual void PreScriptLoad(ScriptInfo& Context) override;
 
 	// Non-reflected. Set by InitializeComponent to GetWorld()->GetFirstPlayerController(); the ctor does not touch it.
 	APlayerController* PlayerController; // shipping +0xB0 (after the ILuauPlugin vptr at +0xA8)

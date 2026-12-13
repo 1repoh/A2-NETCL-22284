@@ -8,6 +8,7 @@
 #include "GameFramework/MovementComponent.h"
 #include "UA2LODChild.h"
 #include "UObject/NoExportTypes.h"
+#include "NetVarRef.h"
 #include "UPropMovementComponent.generated.h"
 
 class ABallSimManager;
@@ -21,7 +22,16 @@ UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UPropMovementComponent : public UMovementComponent, public IA2LODChild
 {
 	GENERATED_BODY()
+	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 
+public:
+	void SetInBallSim(bool bInSim) { bSuspendTickRegistration = bInSim; } // shipping 0x1453f5950 (+0x4D0)
+	bool IsInBallSim() const { return bSuspendTickRegistration; }
+	/** shipping 0x1453f57e0: adds a ball-sim contact velocity to PendingWorldVelocity, clamped to the largest single push seen (+0x26C). */
+	void AddQueuedVelocity(const FVector& DeltaVelocity);
+	/** shipping 0x145403fc0: safeMoveUtil move of the updated component (keeping its rotation), with the hit quantized to 0.01 so every
+	 *  machine running the ball sim gets the same result. */
+	void BallSimSafeMove(FHitResult& OutHit, const FVector& Delta, bool bSweep);
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FRollDelegate, const FHitResult&, ImpactResult, const FVector&, ImpactVelocity);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnBounceDelegate, const FHitResult&, ImpactResult, const FVector&, ImpactVelocity);
@@ -252,16 +262,28 @@ protected:
 	// Non-reflected members (shipping offsets)
 	int32 LODChildIndex = 0;              // shipping +0x118 (IA2LODChild data, purpose unverified)
 	bool bLODChildEnabled = true;         // shipping +0x11C (purpose unverified)
-	float UnknownFloat25C = 0.011f;       // shipping +0x25C (TODO: name from usage)
-	bool bUnknown259 = true;              // shipping +0x259 (TODO: name from usage)
+	float UnknownFloat25C = 0.011f;       // shipping +0x25C: BounceMode 3 (Daish) spin-about-normal loss per unit of impact speed (ComputeBounceResult)
+	bool bSimpleRolling = false;          // shipping +0x258: !bUseSurfacePhysicsMaterials && BounceMode != 2, set each tick; rolling friction once per tick
+	bool bSlerpRotationOnHit = true;      // shipping +0x259: a blocking hit slerps the rotation to Hit.Time; spin is integrated every sub-step
 	bool bInterpolationComplete = true;   // shipping +0x268 bit0
-	bool bSuspendTickRegistration = false;// shipping +0x4D0 (checked in UpdateTickRegistration)
+	bool bSuspendTickRegistration = false;// shipping +0x4D0 (checked in UpdateTickRegistration); also the "in ball sim" flag
+	float VelocitySetTime = 0.f;                           // shipping +0x26C (largest queued push, AddQueuedVelocity clamps PendingWorldVelocity to it; zeroed when PendingWorldVelocity is applied)
+	FNetVarSubscriptionHandle BallSettingsSubscriptions[19];        // shipping +0x270..+0x4CF (config.ballSettings bindings made in BeginPlay, stride 0x20)
+	FVector PreviousUpdatedLocation = FVector::ZeroVector; // shipping +0x530 (updated component location at tick start)
+	FVector PendingWorldVelocity = FVector::ZeroVector;    // shipping +0x548 (applied through SetVelocityInWorldSpace on the next tick)
 	FVector PendingForce = FVector::ZeroVector;            // shipping +0x620 (added in ComputeAcceleration)
+	FVector PendingForceThisTick = FVector::ZeroVector;    // shipping +0x6B0 (accumulated force, moved into PendingForce at tick start)
+	bool bCCDEnabled = false;                              // shipping +0x6E8 (CCD on beyond 500 units of LOD distance while simulating)
+	FVector DebugMoveDelta[2];                             // shipping +0x6F0 / +0x708 (first two sub-steps, GPropMovementDebugCapture)
+	FHitResult DebugHit[2];                                // shipping +0x720 / +0x818
 	FVector InterpLocationOffset = FVector::ZeroVector;    // shipping +0x638
 	FVector InterpInitialLocationOffset = FVector::ZeroVector; // shipping +0x650
 	TWeakObjectPtr<USceneComponent> InterpolatedComponentPtr; // shipping +0x668
 	FQuat InterpRotationOffset = FQuat::Identity;          // shipping +0x670
 	FQuat InterpInitialRotationOffset = FQuat::Identity;   // shipping +0x690
 
-	FVector GetGravityAcceleration() const; // shipping 0x1453ea680 (TODO: reconstruct)
+	FVector GetGravityAcceleration() const; // shipping 0x1453ea680
+	float GetGravityStrength() const;        // shipping 0x1453ea830
+	static float SurfaceRollingFriction(uint8 SurfaceType); // shipping 0x1453eb530
+	void UpdateSurfaceSpin(float TimeTick, float Kinetic, float Static); // BounceMode block inlined in 0x1453fd770
 };

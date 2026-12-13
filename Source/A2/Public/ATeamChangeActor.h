@@ -96,8 +96,16 @@ public:
 	virtual ITeamChangeComponentInterface* GetTeamChangeComponentInterface() override; // slot 3, 0x1453421e0
 
 
+	ATeamChangeActor(); // 0x145389c60
+	virtual void BeginPlay() override; // slot 114, 0x145394d20: game instance + the four overlap bindings
+	// 0x1453c7bc0: the entrance-delay state machine (loading bar "Percent", padlock mesh, switcher collision "OverlapAll" / "BlockAll").
+	virtual void Tick(float DeltaSeconds) override;
+
 protected:
+	bool bPadlockLocked = false;      // shipping +0x2B0 (non-reflected; Tick flips it and calls 0x1453a2210)
 	bool bGamemodeActive = false;     // shipping +0x2B1 (non-reflected)
+	float EntranceProgress = 0.f;     // shipping +0x2B8 (non-reflected; the loading bar "Percent", 1 = locked out, 0 = open)
+	bool bSwitcherEnabled = false;    // shipping +0x2BD (non-reflected; TeamSwitcherOverlapped only acts while set)
 	bool bBlockerActive = false;        // shipping +0x2BE (non-reflected; written by UTeamChangeComponent next to the blocker-collision toggle)
 	bool bInteriorCheckEnabled = false; // shipping +0x2BF (non-reflected; gates the interior collider handlers)
 	friend class UTeamChangeComponent;  // bin3 #3, Theo-approved

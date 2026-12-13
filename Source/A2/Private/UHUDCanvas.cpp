@@ -16,3 +16,12 @@ void UHUDCanvas::SetSpeedText(const FText& speed)
 {
 	speedTextBlock->SetText(speed);
 }
+
+// ctor 0x14532a830 (shipping; UUserWidget(const FObjectInitializer&) first)
+UHUDCanvas::UHUDCanvas(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	speedometerText = FText::FromString(TEXT("0.00 m/s")); // +0x2E0 (FString temp -> FText 0x1410501e0)
+	BlueBoostColor = FLinearColor(0.0f, 0.487426996f, 1.0f, 1.0f); // +0x2F0
+	RedBoostColor = FLinearColor(1.0f, 0.0f, 0.1f, 1.0f);           // +0x300
+}

@@ -28,20 +28,68 @@ struct FNetworkedObjectPrefabMetadata
 class FNetworkedObjectPrefabMetadataNode : public FNetworkedObjectBase
 {
 public:
-	uint64 UnknownA0;                         // +0xA0 TODO(ida 0x144716d10): use unknown
+	// 0x144716d10 (Malloc 0xE0, base ctor with the "ObjectMetaData" type id)
+	SANDBOXENGINE_API explicit FNetworkedObjectPrefabMetadataNode(const FName& InName);
+	// 0x14471c8c0: caches the three children (creating defaults when missing) and decodes them into Data.
+	SANDBOXENGINE_API void BindChildren();
+
+	uint64 UnknownA0 = 0;                     // +0xA0 not written by the metadata ctor 0x144716d10 (only zeroed by the allocation)
 	FNetworkedObjectPrefabMetadata Data;      // +0xA8
 	FNetworkedBool* IsInteractableChild;           // +0xC8 child "isInteractable"
 	FNetworkedNumber* OrderPriorityChild;          // +0xD0 child "orderPriority"
 	FNetworkedString* FolderNameChild;             // +0xD8 child "folderName"
 };
 
+// One "props" entry of a script component ({"key": ..., "_value": ...}). Value points at the "_value" node of the prefab's net var tree.
+struct FNetworkedObjectPrefabComponentProp
+{
+	FString Key;
+	FNetworkedVariable* Value = nullptr;
+};
+
+// One "components" entry: a Luau script component of the prefab (0x30-byte element: key + {props, script, serverOnly}).
+struct FNetworkedObjectPrefabComponent
+{
+	FName Key;                                          // the component child's name (e.g. "gamemode.luau")
+	TArray<FNetworkedObjectPrefabComponentProp> Props;  // "props"
+	FString Script;                                     // "script" (file under the project's Scripts folder)
+	bool bServerOnly = false;                           // "serverOnly"
+};
+
+// One "outgoingConnections" route (0x50-byte element, five FStrings in the shipping order of 0x1446c94f0):
+// outgoingConnections.<SourceComponent>.<TargetIdx>.<TargetComponent>.<TargetFunction> = "<SourceEvent>".
+struct FNetworkedObjectPrefabConnection
+{
+	FString TargetIdx;        // level-2 key (the target prefab's idx)
+	FString TargetFunction;   // level-4 key
+	FString SourceEvent;      // level-4 string value
+	FString TargetComponent;  // level-3 key
+	FString SourceComponent;  // level-1 key
+};
+
+// One "references" entry (0x1446bfd70: {node name, raw bytes, decoded flag, decoded objects}). The bytes are the serialized external definitions
+// of a script component (NetworkedRawData), decoded by the Luau behavior that owns the script.
+struct FNetworkedObjectPrefabReference
+{
+	FName Name;
+	TArray<uint8> Bytes;
+	bool bDecoded = false;
+};
+
+// Net var type ids of the two SandboxEngine node types (shipping 0x149C09DF0 / 0x149C09FDA, assigned by the registrars 0x14470e940 /
+// 0x14470e4f0 that USandboxEngine::Initialize runs once).
+extern SANDBOXENGINE_API uint8 GNetVarTypeId_ObjectPrefab;
+extern SANDBOXENGINE_API uint8 GNetVarTypeId_ObjectMetaData;
+// 0x14470e940 + 0x14470e4f0: registers "ObjectPrefab" and "ObjectMetaData" (type tables and JSON decoders). Runs once.
+SANDBOXENGINE_API void RegisterNetworkedObjectPrefabTypes();
+
 // The prefab node's decoded data (node +0xA8). Shipping sizeof 0x160: copy ctor 0x1446bebc0, default ctor 0x1446beda0, dtor 0x1446c1c40.
 // Read by 50 callers through GetData (UPrefabComponent transform, the net event name prefix Idx of the Luau components, ...).
 // Non-copyable here until the container types below are known (shipping copies them member-wise in 0x1446bebc0).
 struct FNetworkedObjectPrefabData
 {
-	FNetworkedObjectPrefabData(const FNetworkedObjectPrefabData&) = delete;
-	FNetworkedObjectPrefabData& operator=(const FNetworkedObjectPrefabData&) = delete;
+	// default ctor 0x1446beda0, copy ctor 0x1446bebc0 (member-wise), dtor 0x1446c1c40
+	FNetworkedObjectPrefabData() = default;
 
 	FName PrefabType;                          // +0x00 FName of the "prefabType" string child (FName(Len, Data, FNAME_Add) 0x141139f60)
 	uint64 Unknown08;                          // +0x08 copied by 0x1446bebc0, zeroed by 0x1446beda0, not written by the decoder; use unknown
@@ -53,17 +101,15 @@ struct FNetworkedObjectPrefabData
 	bool bServerOnly;                          // +0x78 "serverOnly" (ImGui "Server Only")
 	uint8 Pad79[7];                            // +0x79
 	FNetworkedObjectPrefabMetadata Metadata;   // +0x80 "__metadata"
-	// TODO(ida 0x1446beea0): "components" (ImGui "Components"): TArray of 0x30-byte elements {qword +0x00, FString +0x08, heap block +0x18,
-	// copy 0x1446beea0, dtor frees +0x18 then the FString}; filled from the components node (+0x250) data (+0xA0) by 0x144718ad0.
-	uint8 Components[0x10];                    // +0xA0
-	// TODO(ida 0x1446c94f0): "outgoingConnections" (ImGui "Outgoing Connections"): TArray of 0x50-byte elements (five FStrings; array dtor
-	// 0x142d72bd0, copy 0x1446ae830); rebuilt by the decoder from the 4-level outgoingConnections object (+0x260).
-	uint8 OutgoingConnections[0x10];           // +0xB0
-	// TODO(ida 0x14470ad90): "references": a TMap keyed by each child's FName (+0x30) of the references object (+0x268), value from 0x1446bfd70;
-	// Reset 0x14471d180, Emplace 0x14470ad90, copy 0x1446c3170, Empty 0x1446d1c00.
-	uint8 References[0x50];                    // +0xC0
-	// TODO(ida 0x142fb3590): a TSet/TMap (copy 0x142fb3590, dtor 0x14103b800); not written by the decoder.
-	uint8 Unknown110[0x50];                    // +0x110
+	// "components" (ImGui "Components"): one entry per script component child, decoded by 0x144721800 (0x30-byte elements: key + component data).
+	TArray<FNetworkedObjectPrefabComponent> Components; // +0xA0
+	// "outgoingConnections" (ImGui "Outgoing Connections"): rebuilt by the decoder from the 4-level object (+0x260), 0x50-byte elements
+	// (five FStrings, add 0x1446c94f0).
+	TArray<FNetworkedObjectPrefabConnection> OutgoingConnections; // +0xB0
+	// "references": every child of the references object (+0x268) by name, value built by 0x1446bfd70 (Reset 0x14471d180, Emplace 0x14470ad90).
+	TMap<FName, FNetworkedObjectPrefabReference> References; // +0xC0
+	// +0x110 a TSet/TMap (copy 0x142fb3590, dtor 0x14103b800) that neither the decoder nor any binder writes; kept as its empty state.
+	TMap<FName, int32> Unknown110;               // +0x110
 };
 
 // "NetworkedObjectPrefab". Shipping sizeof 0x278 (factory 0x144709620: Malloc 0x278, ctor 0x144716fe0(this, Name, InitialData) on the
@@ -72,12 +118,18 @@ struct FNetworkedObjectPrefabData
 class FNetworkedObjectPrefab : public FNetworkedObjectBase
 {
 public:
+	// 0x144716fe0 (Malloc 0x278; base ctor 0x14464bf20 with the type id registered by USandboxEngine::Initialize)
+	SANDBOXENGINE_API explicit FNetworkedObjectPrefab(const FName& InName);
+	// 0x14471c8d0 (deserialize) / 0x14471cc50 (JSON): makes sure every typed child exists (with its default when missing), caches them, then
+	// DecodeData (0x144721ca0 tail call).
+	SANDBOXENGINE_API void BindChildren();
+
 	// 0x1447236c0: decodes on first use (Flag19 is the "decoded" flag), then returns &Data. Out of line in shipping (50 callers).
 	SANDBOXENGINE_API FNetworkedObjectPrefabData* GetData();
 	// 0x144721ca0: refreshes Data from the cached children (also called directly by the binders and 13 call sites).
 	SANDBOXENGINE_API void DecodeData();
 
-	uint64 UnknownA0;                          // +0xA0 TODO(ida 0x144716fe0): not written by the ctor; use unknown
+	uint64 UnknownA0 = 0;                      // +0xA0 not written by the ctor 0x144716fe0 (only zeroed by the allocation)
 	FNetworkedObjectPrefabData Data;           // +0xA8
 	FNetworkedVector3* PositionChild;               // +0x208 child "position"
 	FNetworkedRotation* RotationChild;              // +0x210 child "rotation"
@@ -88,8 +140,8 @@ public:
 	FNetworkedString* NameChild;                    // +0x238 child "name" (the binder stores it twice)
 	FNetworkedBool* ServerOnlyChild;                // +0x240 child "serverOnly"
 	FNetworkedString* PrefabTypeChild;              // +0x248 child "prefabType" (string, Unknown48 0x64)
-	// +0x250 child "components": an object node of its own type (sizeof 0xB0, base ctor 0x14464bf20 type 1, stats 0x144713690; decoded data
-	// at +0xA0 behind its own +0x19 flag, decoder 0x144721800). TODO(ida 0x144721800): model the type.
+	// +0x250 child "components": an object node (type 1 Object; shipping gives it its own vtable 0x1480B0090 and caches its decoded entries at
+	// +0xA0, decoder 0x144721800). Decoded here straight from its children, which also survives the type-1 clone.
 	FNetworkedObjectBase* ComponentsChild;
 	uint64 Unknown258;                         // +0x258 not written by the ctor or the binders; use unknown
 	FNetworkedObject* OutgoingConnectionsChild;     // +0x260 child "outgoingConnections"

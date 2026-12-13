@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #31) done: ctor 0x14538a9a0, OnRegister 0x1453b0b20, BeginPlay 0x145395310; layout asserted. No TODO.
+// NOTE: (mc helper #31) done: ctor 0x14538a9a0, OnRegister 0x1453b0b20, BeginPlay 0x145395310; layout asserted. Nothing left.
 // NOTE: Slots verified against the USceneComponent vtable: only 0 (implicit dtor 0x14530da70), 102 (OnRegister) and 118 (BeginPlay)
 // NOTE:   differ (190 slots each). No UFUNCTIONs. Original source: A2\Source\A2\Private\GameModeComponents\BallComponent.cpp.
 // NOTE: Native readers: UPasserSpawnerComponent (FindComponentByClass<UBallComponent>).

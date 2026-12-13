@@ -22,7 +22,7 @@ UA2GlyphMeshComponent::UA2GlyphMeshComponent()
 	GlyphColors.ActiveColor = FLinearColor(0.0f, 0.5f, 1.0f, 1.0f);
 	GlyphColors.ArchivedColor = FLinearColor(1.0f, 0.2f, 0.0f, 1.0f);
 	GlyphColors.CompletedColor = FLinearColor(0.0f, 0.7f, 0.0f, 1.0f);
-	GlyphColors.InactiveColor = FLinearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	GlyphColors.InactiveColor = FLinearColor(0.0f, 0.0f, 0.0f, 0.0f); // +0x618 = xmmword 0x14735cb80 (all zero)
 	GlyphColors.LockedColor = FLinearColor(0.5f, 0.5f, 0.5f, 1.0f);
 	QuestProgressComponent = nullptr;
 

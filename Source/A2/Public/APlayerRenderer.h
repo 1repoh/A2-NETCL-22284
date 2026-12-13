@@ -396,6 +396,38 @@ public:
 	// ctor 0x14540c0ec (mc helper #42): -1; meaning unknown
 	int32 NonReflected_D44 = -1; // shipping +0xD44 (label; class not laid out to shipping)
 
+	// Local hand state pushed by the AVRPawn every tick (setters below); read by the local hand-roller update 0x14544a560. Names inferred.
+	FQuat RollerRotation[2] = { FQuat::Identity, FQuat::Identity }; // shipping +0x2F0 / +0x310 (label) roller rotation relative to the hand (0x14544a560)
+	FVector RollerAngularVelocity[2] = { FVector::ZeroVector, FVector::ZeroVector }; // shipping +0x330 / +0x348 (label) spin kept for coasting
+	float TimeSinceRollerContact[2] = { 0.f, 0.f }; // shipping +0x368 / +0x36C (label)
+	/** 0x14543b920: snaps the rollers and the heart ball proxy onto their socket attachments. */
+	void SnapRollersToSockets();
+	/** 0x14544a560: local-player hand rollers (spin + ball visibility). */
+	void UpdateLocalRollers(float DeltaTime);
+	/** 0x14544b3e0: other players' hand rollers. */
+	void UpdateRemoteRollers(float DeltaTime);
+	FVector LeftHandContactDelta = FVector::ZeroVector;   // shipping +0x550 (label) hand start location - hand collision location
+	FVector RightHandContactDelta = FVector::ZeroVector;  // shipping +0x568 (label)
+	FVector LeftHandContactNormal = FVector::ZeroVector;  // shipping +0x580 (label)
+	FVector RightHandContactNormal = FVector::ZeroVector; // shipping +0x598 (label)
+	bool bRightHandHolding = false;                       // shipping +0x5B0 (label)
+	bool bLeftHandHolding = false;                        // shipping +0x5B1 (label)
+	float RightGripValue = 0.f;                           // shipping +0x5B4 (label)
+	float LeftGripValue = 0.f;                            // shipping +0x5B8 (label)
+	bool bRightHandCarving = false;                       // shipping +0x5BC (label)
+	bool bLeftHandCarving = false;                        // shipping +0x5BD (label)
+	float RightCarvingTurnForce = 0.f;                    // shipping +0x5C0 (label)
+	float LeftCarvingTurnForce = 0.f;                     // shipping +0x5C4 (label)
+
+	/** shipping 0x145440b80 (name inferred): stores one hand's contact delta and normal. */
+	void SetHandContact(bool bLeftHand, const FVector& Delta, const FVector& Normal);
+	/** shipping 0x145440bf0 (name inferred): first-person hand pose inputs to the animation manager, plus the grip values. */
+	void SetHandPoseInputs(float InLeftGrip, float InLeftTrigger, float InRightGrip, float InRightTrigger);
+	/** shipping 0x145440d00 (name inferred) */
+	void SetHandsHolding(bool bLeftHolding, bool bRightHolding);
+	/** shipping 0x145440a40 (name inferred): carving flags / turn forces, and the hand sound RTPCs unless the sound components are disabled. */
+	void SetHandsCarving(bool bLeftCarving, bool bRightCarving, float InLeftTurnForce, float InRightTurnForce);
+
 	// Lua-exposed cvar caches written in BeginPlay (+0x378..+0x37B)
 	uint8 CachedSettingBytes[4] = {}; // shipping +0x378 (label; class not laid out to shipping)
 
@@ -437,6 +469,9 @@ public:
 	void UpdateThrusterSFX(bool bActive, bool& bStateFlag, UA2SoundComponent* SoundComponent);
 	/** 0x145444fe0: thruster mesh show/hide (batched or SetHiddenInGame) and trail (remote players only). bRightHand is unused in shipping. */
 	void UpdateThrusterVFX(bool bRightHand, bool bActive, bool& bStateFlag, UStaticMeshComponent* LocalMesh, UStaticMeshComponent* RemoteMesh);
+	/** 0x145446d30 (tail of TickStateEffects): turns the SFX / VFX off when CharacterSceneVisibleLOD reaches LODAtWhichSFX/VFXAreDisabled and
+	 *  replays the active effects when it drops below again. */
+	void UpdateLODEffects();
 
 	/** 0x145413b90 (bin1 #13; only caller ApplyCosmeticsFragment; name inferred): per slot, applies the equipped item's catalog
 	 *  metadata (colour preset, chassis, pattern, eyes, badge) and creates/attaches the wearable mesh components. */

@@ -25,6 +25,9 @@ public:
 	UPROPERTY()
 	TArray<TWeakObjectPtr<UPropMovementComponent>> Props; // 0x0048
 
-	/** shipping +0x30: non-reflected int32 initialised to -2 by the ctor (0x14532f380); no reader identified yet. */
-	int32 UnknownState30 = -2;
+	/** shipping +0x30 (ctor 0x14532f380): SimIndex of the local offline ball simulation (RefreshOfflineSimulation 0x14547ad70). */
+	int32 OfflineSimIndex = -2;
+
+	/** shipping 0x14547ad70: rebuilds the offline simulation from LocalPlayer and every prop that is not already in a networked sim. */
+	void RefreshOfflineSimulation();
 };

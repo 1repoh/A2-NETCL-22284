@@ -16,6 +16,7 @@ class SANDBOXENGINE_API USandboxProjectData : public UObject
 	GENERATED_BODY()
 
 public:
+	USandboxProjectData(); // ctor 0x1446aa300
 	UPROPERTY()
 	TObjectPtr<USandboxEngine> SandboxEngine; // 0x0028
 	UPROPERTY()
@@ -32,5 +33,7 @@ public:
 
 	// NEW game virtuals (vtable slots 87/88), names from behavior
 	virtual void SerializeProjectData(FArchive& Ar); // slot 87, 0x1446d2120
-	virtual bool RegisterWithProjectManager();       // slot 88, 0x1447023c0
+	// slot 88, 0x1447023c0: the base registers (DataSource -> Settings) with the project manager and ignores FolderPath (it returns
+	// false); the subclasses call it first, then write their files under FolderPath. Name INFERRED (was RegisterWithProjectManager).
+	virtual bool SaveToFolder(const FString& FolderPath);
 };

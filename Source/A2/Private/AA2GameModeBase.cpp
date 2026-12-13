@@ -65,11 +65,15 @@ namespace
 			Values[Component] = FCString::Atof(Field);
 			Cursor += Len + 1;
 		}
-		// TODO(ida 0x1453f1c90): verify the end-of-string handling between fields; shipping always advances past the separator.
+		// verified against 0x1453f1c90: every field advances Len + 1 (past the separator, or past the terminator on short input)
 		OutVector = FVector(Values[0], Values[1], Values[2]);
 		return true;
 	}
 }
+
+// 0x149c5c880: set by BeginPlay on listen/standalone hosts; read by the Iris sphere prioritizer (0x1454387b0 / 0x145438cb0 / 0x145427660)
+// as the world for its config lookups (0x1453d03d0).
+UWorld* GA2PrioritizationWorld = nullptr;
 
 // shipping 0x1453d4130
 AA2GameModeBase::AA2GameModeBase()
@@ -91,7 +95,7 @@ void AA2GameModeBase::BeginPlay()
 		const FVector Location(-541.0, 12167.0, -24688.0);
 		const FRotator Rotation(0.0, -90.0, 0.0);
 		GetWorld()->SpawnActor(ABallSimManager::StaticClass(), &Location, &Rotation, SpawnParams);
-		// TODO(ida 0x1453dc730): shipping then stores GetWorld() into the global qword_149C5C880 (owner/meaning not identified).
+		GA2PrioritizationWorld = GetWorld(); // global 0x149c5c880: the config world of UA2IrisSpherePrioritizer (0x1454387b0 / 0x145438cb0)
 	}
 }
 

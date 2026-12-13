@@ -64,5 +64,9 @@ public:
 
 	bool bReadyToSearch = false;                           // shipping +0x378
 	bool bSearchInProgress = false;                        // shipping +0x379
+
+	void OnPlatformLoginComplete(bool bWasSuccess, const FString& Error); // 0x145436d00
+	void OnEOSLoginComplete(bool bWasSuccess, const FString& Error);      // 0x145434750
+	void OnSessionSearchComplete(bool bWasSuccessful, const TArray<FA2SessionSearchResult>& SearchResults); // 0x14542bd70
 	uint8 Pad_037A[0x6] = {};
 };

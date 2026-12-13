@@ -1,7 +1,8 @@
 // NOTE: (mc #60) Done: ctor 0x1453d7d40, GetInstanceTransform 0x1453eacd0.
-// NOTE: Left: the animated-attachment branch of the batchable matrix 0x1453db840 (needs UA2AnimationSubsystem 0x145371690, undeclared).
+// NOTE: The animated-attachment branch of the batchable matrix 0x1453db840 uses UA2AnimationSubsystem::GetSocketMatrix (0x145371690).
 #include "UA2SceneGameObject.h"
 #include "UA2BatchableStaticMeshComponent.h"
+#include "UA2AnimationSubsystem.h"
 #include "Components/StaticMeshComponent.h"
 
 // Shipping layout; editor builds grow UObject (case-preserving FName), as in the other A2 classes.
@@ -29,10 +30,9 @@ FMatrix A2GetBatchableStaticMeshMatrix(UA2BatchableStaticMeshComponent* Componen
 {
 	if (Component->AnimationInstanceId != -1 && !Component->AnimationSocketName.IsNone())
 	{
-		// TODO(ida 0x145371690): shipping returns Component->AnimationSubsystem-><0x145371690>(AnimationInstanceId, AnimationSocketName,
-		// 0, &Result) (a forwarder to the animation manager at subsystem +0x40, method 0x145371350; undeclared, owner
-		// UA2AnimationSubsystem.h). Until then the matrix is all zero (the instance collapses) instead of shipping's socket matrix.
-		return FMatrix(ForceInitToZero);
+		FMatrix Result;
+		Component->AnimationSubsystem->GetSocketMatrix(Component->AnimationInstanceId, Component->AnimationSocketName, 0, Result); // 0x145371690 (+0x5F0)
+		return Result;
 	}
 	return Component->GetComponentTransform().ToMatrixWithScale();
 }

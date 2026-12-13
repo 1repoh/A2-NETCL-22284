@@ -1,4 +1,4 @@
-// @reconstructed
+﻿// @reconstructed
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -13,6 +13,9 @@ UCLASS(Blueprintable, BlueprintType)
 class AAFILEWATCHER_API UFileWatcherSubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
+
+public:
+	virtual TStatId GetStatId() const override { return TStatId(); }
 
 public:
 	// FTickableGameObject (secondary vtable 0x148051700 at +0x30)

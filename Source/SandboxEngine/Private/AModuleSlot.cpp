@@ -1,7 +1,7 @@
-// @wip NOT COMPLETE: PushNetVars needs the native Luau table ref (0x48-byte ref) + UNetVarSystem push (Luau/NetVars cluster)
+// @wip NOT COMPLETE: EndPlay slot 115 0x1446d28c0 (prefab ShutdownPrefab loop + UGamemodesManager::RemoveSlot 0x1446f5980) not reconstructed.
 // NOTE: done: ctor 0x1446be8f0 (mc #37), GetLifetimeReplicatedProps, GenerateUniqueSlotID, HandleLoadingGamemode, LuauGetTransform,
 // NOTE:   UpdateSlotIDFromPosition.
-// NOTE: left: PushNetVars body (native NetVar/Luau-ref push, see TODO).
+// NOTE: PushNetVars 0x1446f2ab0 (CommitRef of the gamemode entry) and the BeginPlay +0x303 term are done.
 // NOTE: (mc helper #49) real: BeginPlay 0x1446cbd00 (drains PendingModuleStateCallbacks, binds the three UModuleState native delegates;
 // NOTE:   handles at +0x2E0/+0x2E8/+0x2F0 now declared, which also fixes the 0x18-byte gap before bShouldLoadOnStart). Left: the
 // NOTE:   USandboxEngine +0x303 term in BeginPlay's load test, EndPlay slot 115 0x1446d28c0 (not declared; presumably removes the handles).
@@ -22,6 +22,8 @@
 #include "UModuleState.h"
 #include "ATicketManager.h"
 #include "USandboxEngine.h"
+#include "UNetVarsManager.h"
+#include "UNetVarSystem.h"
 
 // shipping file-static TOptional<FString>: value 0x149C09A48, bIsSet 0x149C09A58 (destroyed by the atexit stub 0x1472B1340 with three
 // sibling optionals at 0x149C09A60..0x149C09AC0). Only reader: BeginPlay 0x1446cbd00; no writer found in the binary. Name INFERRED.
@@ -45,10 +47,10 @@ void AModuleSlot::BeginPlay()
 		bShouldRunUnitTests = false; // +0x2FB
 	}
 	Super::BeginPlay();
-	// TODO(ida 0x1446cbf0a): shipping tests a third term between these two: (a discarded GetWorld() call, then) USandboxEngine
-	// (GetWorld()->GetSubsystem<USandboxEngine>() 0x1446B2F20) byte +0x303, which is not declared in USandboxEngine.h (no writer found
-	// yet), so that term is left out; the discarded GetWorld() call is kept in its place.
-	if (bShouldLoadOnStart || (GetWorld(), GetWorld()->GetSubsystem<USandboxEngine>()->bLocalSpectatorMode)) // +0x2F8, engine +0x305
+	// 0x1446cbeee..0x1446cbf2f: bShouldLoadOnStart (+0x2F8), else (after a discarded GetWorld() call) the engine's +0x303 byte, else its
+	// bLocalSpectatorMode (+0x305); each engine read re-fetches GetWorld()->GetSubsystem<USandboxEngine>() (0x1446B2F20).
+	if (bShouldLoadOnStart || (GetWorld(), GetWorld()->GetSubsystem<USandboxEngine>()->bUnknown303)
+		|| GetWorld()->GetSubsystem<USandboxEngine>()->bLocalSpectatorMode)
 	{
 		bHasModuleSlotLoadedYetOnClient = true; // +0x2F9
 		GetWorld()->GetSubsystem<UGamemodesManager>()->AddSlot(this); // 0x1446B2DA0
@@ -111,6 +113,7 @@ AModuleSlot::AModuleSlot()
 	Bounds->SetLineThickness(30.0f);                              // 0x1437ee970 (+0x534, then MarkRenderStateDirty)
 }
 
+// slot 62, 0x1446dc770. Slot 84 0x14469e280 is the UHT-generated ValidateGeneratedRepEnums.
 void AModuleSlot::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -165,14 +168,12 @@ FTransform AModuleSlot::LuauGetTransform()
 // impl 0x1446f2ab0
 void AModuleSlot::PushNetVars()
 {
-	// Binary: if (LoadedGameMode && LoadedGameMode's native NetVars Luau table ref (ULoadedGameMode+0x220, state ptr at +0x250) is valid)
-	//   { NetVarsManager(GetWorld())->netVarSystem->Push(copy of that table ref); }
-	// which is exactly the body of ULoadedGameMode::PushNetVars.
-	// TODO(ida 0x1446720F0): native UNetVarSystem push of a Luau table ref; the ref type (0x48-byte Luau ref, addref 0x144651EF0 /
-	// release 0x144675A60) is not reconstructed yet, so the validity check is delegated.
-	if (LoadedGameMode)
+	// LoadedGameMode (+0x440) with a live entry ref (ULoadedGameMode::RootRef +0x218, holder +0x250): UNetVarsManager::Get(GetWorld())
+	// (0x144664960)->netVarSystem (+0x58, no null check)->CommitRef(copy of that ref) (0x1446720F0; the copy registers 0x144651EF0 and is
+	// released 0x144675A60 afterwards). The same body as ULoadedGameMode::PushNetVars, but on the slot's world.
+	if (LoadedGameMode != nullptr && LoadedGameMode->RootRef.Holder != nullptr)
 	{
-		LoadedGameMode->PushNetVars();
+		UNetVarsManager::Get(GetWorld())->netVarSystem->CommitRef(FNetVarRef(LoadedGameMode->RootRef));
 	}
 }
 

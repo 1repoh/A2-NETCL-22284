@@ -1,15 +1,15 @@
 // @reconstructed
 // NOTE: Done: GetMinDesiredSkeletalMeshLODLevel (0x1454af0b0), ...WithGameInstance (0x1454af110), IsRunningSimulate
 // NOTE:   (impl folded to the shared "return false" stub 0x140f9a580; editor-only in shipping).
-// NOTE: Left: FindCanvasEdgeLocationForWorldLocation (0x1454ab860, 0x5be bytes; the decomp has broken locals). Known so far:
-// NOTE:   clears isOnCanvas/outRotationAngleDegrees; PC = 0x14391F0E0(worldContextObject, 0) (likely
-// NOTE:   UGameplayStatics::GetPlayerController), needs PC+0x2D8 (Player) set; viewport size from GEngine->GameViewport->Viewport
-// NOTE:   (vfunc +40); in front (dot(inLocation-mainActorPos, mainActorForward) >= 0) it projects inLocation with
-// NOTE:   0x143D30150 (ProjectWorldLocationToScreen, bPlayerViewportRelative=false) and, if inside the canvas, maps the
-// NOTE:   centred screen position into canvasRect and sets isOnCanvas; otherwise (or behind, using the point mirrored across the
-// NOTE:   forward plane) it clamps to the canvas edge scaled by edgePercent along atan2 (0x140FDA3F0) and returns the angle in degrees.
+// NOTE: FindCanvasEdgeLocationForWorldLocation 0x1454ab860: on-screen points map into canvasRect; off-screen / behind points (mirrored
+// NOTE:   across the forward plane) clamp to the edge box scaled by edgePercent along atan2, with the angle in degrees.
 // NOTE: Findings: sub_1453EA4E0(World) = Cast<UA2GameInstance>(World->GetGameInstance()) with a null-world check.
 #include "UGameplayUtilityStatics.h"
+#include "UnrealClient.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/Engine.h"
+#include "GameFramework/PlayerController.h"
+#include "Kismet/GameplayStatics.h"
 #include "APlayerRenderer.h"
 #include "UA2GameInstance.h"
 #include "Engine/World.h"
@@ -24,7 +24,70 @@ void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* wo
 {
 	isOnCanvas = false;
 	outRotationAngleDegrees = 0.0f;
-	// TODO(ida 0x1454ab860): projection / edge clamping (see NOTE).
+	if (worldContextObject == nullptr)
+	{
+		return;
+	}
+	APlayerController* PC = UGameplayStatics::GetPlayerController(worldContextObject, 0); // 0x14391f0e0
+	if (PC == nullptr || PC->Player == nullptr || GEngine == nullptr || GEngine->GameViewport == nullptr || GEngine->GameViewport->Viewport == nullptr) // PC +0x2D8
+	{
+		return;
+	}
+	const FIntPoint ViewportSize = GEngine->GameViewport->Viewport->GetSizeXY(); // vtable +0x28
+	const double CanvasW = canvasRect.Max.X - canvasRect.Min.X;
+	const double CanvasH = canvasRect.Max.Y - canvasRect.Min.Y;
+	const double HalfX = (double)ViewportSize.X * 0.5;
+	const double HalfY = (double)ViewportSize.Y * 0.5;
+	const float Aspect = (float)((double)ViewportSize.X / (double)ViewportSize.Y);
+	const double EdgeX = (double)edgePercent * CanvasW;
+	const double EdgeY = (double)edgePercent * CanvasH;
+	const float Facing = (float)FVector::DotProduct(inLocation - mainActorPos, mainActorForward);
+	const bool bBehind = Facing < 0.f;
+	FVector2D Screen;
+	if (!bBehind)
+	{
+		PC->ProjectWorldLocationToScreen(inLocation, Screen, false); // 0x143d30150
+		Screen -= FVector2D(HalfX, HalfY);
+		if (Screen.X >= canvasRect.Min.X - canvasRect.Max.X && Screen.X <= CanvasW && Screen.Y >= canvasRect.Min.Y - canvasRect.Max.Y && Screen.Y <= CanvasH)
+		{
+			// on screen: the centred position mapped into the canvas rect
+			outScreenPosition.X = Screen.X / HalfX * CanvasW + canvasRect.Min.X;
+			outScreenPosition.Y = Screen.Y / HalfY * (1.f / Aspect) * CanvasH + canvasRect.Min.Y;
+			isOnCanvas = true;
+			return;
+		}
+	}
+	else
+	{
+		// behind: the point mirrored across the forward plane
+		const double Mirror = (double)Facing + (double)Facing;
+		PC->ProjectWorldLocationToScreen(inLocation - mainActorForward * Mirror, Screen, false);
+		Screen -= FVector2D(HalfX, HalfY);
+	}
+	// off screen: clamp the direction to the edge box (EdgeX, EdgeY)
+	const float Angle = FMath::Atan2((float)Screen.Y, (float)Screen.X); // 0x14303a3f0
+	outRotationAngleDegrees = Angle * 57.295776f;
+	const float Sin = FMath::Sin(Angle);
+	const float Cos = FMath::Cos(Angle);
+	const double Slope = (double)(Sin / Cos);
+	FVector2D Edge = Sin > 0.f ? FVector2D(EdgeY / Slope, EdgeY) : FVector2D(-(EdgeY / Slope), -EdgeY);
+	if (Edge.X > EdgeX)
+	{
+		Edge = FVector2D(EdgeX, Slope * EdgeX);
+	}
+	else if (Edge.X < -EdgeX)
+	{
+		Edge = FVector2D(-EdgeX, -(Slope * EdgeX));
+	}
+	else if (bBehind)
+	{
+		Edge.X = Cos > 0.f ? EdgeX : (Cos < 0.f ? -EdgeX : 0.0);
+	}
+	outRotationAngleDegrees = FMath::Atan2((float)Edge.Y, (float)Edge.X) * 57.29577951308232f;
+	const double U = (CanvasW + Edge.X) / HalfX;
+	const double V = (CanvasH + Edge.Y) / HalfY * (double)(1.f / Aspect);
+	outScreenPosition.X = CanvasW * U;
+	outScreenPosition.Y = CanvasH * V;
 }
 
 // native thunk 0x14531e540, impl 0x1454af0b0

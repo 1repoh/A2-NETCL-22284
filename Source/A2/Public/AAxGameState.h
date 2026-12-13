@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "A2Types.h"
 #include "GameFramework/GameStateBase.h"
+#include "NetVarRef.h"
 #include "AAxGameState.generated.h"
 
 class AAxPlayerState;
@@ -88,9 +89,7 @@ public:
 	// 0x20-byte result {uint64 @0, int32 @8, FString @0x10} here (0x1453dd6c9 / 0x1453dd6d4 / FString move into +0x3E0);
 	// EndPlay hands a copy to 0x145404b90 (the NetVars unregister also used by AVRPawn / UA2OutOfBoundsComponent).
 	// The ctor does not store +0x3D0/+0x3D8; it constructs the FString from an empty TEXT("") (0x1453d5f38 -> 0x140fbd9e0, 0x14733bb60).
-	uint64 NetVarRegistrationId;                  // shipping +0x3D0
-	int32 NetVarRegistrationIndex;                // shipping +0x3D8
-	FString NetVarRegistrationName = TEXT("");    // shipping +0x3E0
+	FNetVarSubscriptionHandle VisualizePriorityPropsSubscription; // shipping +0x3D0..+0x3EF (config.gameStateSettings.visualizePriorityProps)
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

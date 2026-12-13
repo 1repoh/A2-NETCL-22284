@@ -40,7 +40,9 @@ public:
 	UStunnerComponent(); // shipping 0x1453d8db0
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454017a0
 
-	// Non-reflected members (no writer found in the reconstructed code yet; TODO).
+	// Non-reflected members. Shipping has NO writer besides the ctor/Tick: OwnerStunnable is never assigned (not even by the ctor;
+	// UObject memory is zeroed), ActiveTimeRemaining is only set to -1 by the ctor and counted down by Tick. Verified: every
+	// function referencing UStunnerComponent/UStunnableComponent::StaticClass, and all dword stores to +0x260 in 0x145300000..0x145600000.
 	UStunnableComponent* OwnerStunnable = nullptr; // shipping +0x258: stunned instead of the target when the target is blocking
 	float ActiveTimeRemaining = -1.f; // shipping +0x260: when it runs out the stunner deactivates itself
 };

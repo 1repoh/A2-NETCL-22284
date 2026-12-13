@@ -85,6 +85,16 @@ public:
 
 	UTeamChangeComponent();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	// slot 199 0x145392b40: Super, the two "_TeamChangeActor_*Overlap_OnServer" listeners on the actor, the module state ticket-manager
+	// hooks (handles +0x4B0 / +0x4B8) and the actor's gamemode begun / stopped bindings.
+	virtual void LuauSlot195_OnGameDataChanged() override;                                     // slot 195, 0x1453adea0
+	virtual void LuauSlot198_OnPrefabEvent() override;                                        // slot 198, 0x1453b3fa0
+	virtual void LuauSlot199_BindGameData() override;
+	virtual void LuauSlot200_UnbindNetVars() override;                                        // slot 200, 0x145398540
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a5830
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;              // slot 203, 0x1453a8220
+	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x4B0
+	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x4B8
 
 private:
 	FDelegateHandle TeamSizesChangedHandle;   // shipping +0x4A0 (UModuleState native delegate +0x718)

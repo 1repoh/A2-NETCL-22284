@@ -1,19 +1,13 @@
-// NOTE: mc helper #26. NOT marked: every lua_* call is a TODO(ida) until the LuauLib ThirdParty module is wired in
-// NOTE:   (Luau 0.637/0.638, Boss-approved, staged separately). Real: ctor defaults, dtor shape, Initialize/Deinitialize
-// NOTE:   control flow and every UE-side call, GetStatId, LuauAlloc, LuauInterrupt counters. Layout asserted (0x40..0x628).
-// NOTE: lua_* map (bodies checked in scratchpad mc26\lua1.c): 0x146e3cf60 luaL_openlibs, 0x146e3cfd0 luaL_sandbox,
-// NOTE:   0x146e3d0b0 luaL_sandboxthread, 0x146e3d3c0 lua_close, 0x146e3d3f0 lua_newstate, 0x146e3e390 lua_absindex,
-// NOTE:   0x146e3e410 lua_callbacks, 0x146e3e420 lua_checkstack, 0x146e3e4c0 lua_cleartable, 0x146e3e640 lua_createtable,
-// NOTE:   0x146e3ea30 lua_getfield, 0x146e3ec60 lua_gettable, 0x146e3ed00 lua_gettop, 0x146e3ed10 lua_insert,
-// NOTE:   0x146e3f060 lua_newuserdatadtor, 0x146e3f2b0 lua_pcall, 0x146e3f3b0 lua_pushcclosurek,
-// NOTE:   0x146e3f500 lua_pushlightuserdatatagged, 0x146e3f5e0 lua_pushstring, 0x146e3f680 lua_pushvalue, 0x146e3f9f0 lua_rawgeti,
-// NOTE:   0x146e3fc10 lua_rawset, 0x146e3feb0 lua_ref, 0x146e3ffc0 lua_remove, 0x146e40240 lua_setfield,
-// NOTE:   0x146e40310 lua_setmetatable, 0x146e40570 lua_settop, 0x146e409e0 lua_topointer, 0x146e40cd0 lua_type,
-// NOTE:   0x146e40d50 lua_unref, 0x146e411b0 luau_load, 0x146e1d470 luau_compile.
-// NOTE: shipping also makes calls whose results are discarded (lua_gettop, lua_type, lua_topointer). They are kept in the TODOs.
+// @reconstructed
+// NOTE: ULuauVM on Luau 0.638 (ThirdParty/LuauLib). lua_* map: 0x146e3cf60 luaL_openlibs, 0x146e3cfd0 luaL_sandbox,
+// NOTE:   0x146e3d0b0 luaL_sandboxthread, 0x146e3d3c0 lua_close, 0x146e3d3f0 lua_newstate, 0x146e3e410 lua_callbacks,
+// NOTE:   0x146e3f2b0 lua_pcall, 0x146e3f3b0 lua_pushcclosurek, 0x146e411b0 luau_load, 0x146e1d470 luau_compile. Shipping's discarded
+// NOTE:   lua_gettop / lua_type / lua_topointer calls (no side effects) are omitted. The script message log at +0x460 (FLuauScriptLog)
+// NOTE:   is implemented in LuauScriptLog.cpp.
 #include "ULuauVM.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "DrawDebugHelpers.h"
 #include "HAL/UnrealMemory.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -22,6 +16,13 @@
 #include "ULuauScriptRunner.h"
 #include "UTypeContainer.h"
 #include "UUnrealLuaBridge.h"
+#include "ULuauClock.h"
+#include "LuauBinding.h"
+THIRD_PARTY_INCLUDES_START
+#include "lua.h"
+#include "lualib.h"
+#include "luacode.h"
+THIRD_PARTY_INCLUDES_END
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistory) == 0x040, "ULuauVM::InterruptCountHistory +0x40");
@@ -29,7 +30,7 @@ static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistoryIndex) == 0x440, "ULua
 static_assert(STRUCT_OFFSET(ULuauVM, bCountedOnLuaBridge) == 0x444, "ULuauVM::bCountedOnLuaBridge +0x444");
 static_assert(STRUCT_OFFSET(ULuauVM, ScriptRunners) == 0x448, "ULuauVM::ScriptRunners +0x448");
 static_assert(STRUCT_OFFSET(ULuauVM, L) == 0x458, "ULuauVM::L +0x458");
-static_assert(STRUCT_OFFSET(ULuauVM, DebugDrawState) == 0x460, "ULuauVM::DebugDrawState +0x460");
+static_assert(STRUCT_OFFSET(ULuauVM, ScriptLog) == 0x460, "ULuauVM::ScriptLog +0x460");
 static_assert(STRUCT_OFFSET(ULuauVM, bUnknown620) == 0x620, "ULuauVM::bUnknown620 +0x620");
 static_assert(STRUCT_OFFSET(ULuauVM, bStepGCOnTick) == 0x621, "ULuauVM::bStepGCOnTick +0x621");
 static_assert(sizeof(ULuauVM) == 0x628, "ULuauVM shipping size is 0x628");
@@ -53,22 +54,148 @@ static UUnrealLuaBridge* GetLuaBridge(UWorld* /*World*/)
 	return GEngine->GetEngineSubsystem<UUnrealLuaBridge>();
 }
 
+DEFINE_LOG_CATEGORY(LogLuau); // shipping category global 0x149c07ca8 (declared in LuauRuntime.h)
+
+namespace A2Luau
+{
+	// LuaBridge-style lambda trampoline: upvalue 1 is a userdata holding the owning ULuauVM (Align8 pointer).
+	ULuauVM* GetUpvalueVM(lua_State* State)
+	{
+		void* Data = lua_touserdata(State, lua_upvalueindex(1)); // 0x146e40b80
+		return Data != nullptr ? *static_cast<ULuauVM**>(Data) : nullptr;
+	}
+
+	FString ToFString(lua_State* State, int Index)
+	{
+		size_t Length = 0;
+		const char* Text = luaL_tolstring(State, Index, &Length); // 0x1446298e0 (std::string conversion)
+		FString Result = Text != nullptr ? FString(UTF8_TO_TCHAR(Text)) : FString();
+		lua_pop(State, 1);
+		return Result;
+	}
+
+	// 0x1445cab70 -> 0x1445f0c90: spawn(fn, ...) runs fn on a new thread right away (errors are logged, not raised).
+	int Spawn(lua_State* State)
+	{
+		const int ArgCount = lua_gettop(State);
+		if (ArgCount < 1)
+		{
+			return 0;
+		}
+		// spawn(thread, ...) resumes an existing coroutine (Promise.luau resumes awaiting threads this way);
+		// spawn(fn, ...) runs fn on a new thread.
+		lua_State* Thread = lua_tothread(State, 1);
+		int ThreadRef = LUA_NOREF;
+		if (Thread == nullptr)
+		{
+			if (lua_type(State, 1) != LUA_TFUNCTION)
+			{
+				luaL_typeerrorL(State, 1, "function or thread");
+			}
+			Thread = lua_newthread(State); // 0x146e9ef60
+			++GLuaRefCount;
+			ThreadRef = lua_ref(State, -1);
+			lua_pop(State, 1);
+			lua_xpush(State, Thread, 1);
+		}
+		else if (lua_status(Thread) != LUA_YIELD && lua_status(Thread) != LUA_OK)
+		{
+			return 0;
+		}
+		for (int Arg = 2; Arg <= ArgCount; ++Arg)
+		{
+			lua_xpush(State, Thread, Arg);
+		}
+		const int Status = lua_resume(Thread, State, ArgCount - 1); // 0x146ea27b0
+		if (Status != LUA_OK && Status != LUA_YIELD)
+		{
+			UE_LOG(LogLuau, Error, TEXT("spawn: %s"), *ToFString(Thread, -1));
+		}
+		if (ThreadRef != LUA_NOREF && !GClosedLuaStates.Contains(State))
+		{
+			lua_unref(State, ThreadRef);
+			--GLuaRefCount;
+		}
+		lua_pushthread(Thread);
+		lua_xmove(Thread, State, 1);
+		return 1;
+	}
+
+	// 0x1445cac50: debuglog(value)
+	int DebugLog(lua_State* State)
+	{
+		UE_LOG(LogLuau, Display, TEXT("[Global]: %s"), *ToFString(State, 1)); // LuauVM.cpp:188
+		return 0;
+	}
+
+	// 0x1445dfd90 -> 0x1445db020 (Warning, severity 2) / 0x1445e09a0 -> 0x1445db3b0 (Error, severity 3): Logging.warn(source, value) /
+	// Logging.error(source, value). The arguments are decoded by 0x1445e2530 (a registry reference to argument 2, then argument 1 as
+	// an FString). Logged as "[Global: <source>]: <tostring(value)>" and added to the VM's script log under the runner-less source.
+	int LogMessage(lua_State* State, ELuauScriptLogSeverity Severity)
+	{
+		ULuauVM* VM = GetUpvalueVM(State);
+		FLuauBridgeRef Value;
+		Value.L = State;
+		if (lua_checkstack(State, 1))
+		{
+			lua_pushvalue(State, 2);
+			Value.Ref = lua_ref(State, -1);
+			lua_pop(State, 1);
+		}
+		if (!lua_isstring(State, 1)) // 0x144625a60 (Stack<FString>::get)
+		{
+			luaL_error(State, "Error decoding argument #%d: %s", 1, "string expected"); // 0x1446291c0, does not return
+		}
+		const FString Source = UTF8_TO_TCHAR(lua_tostring(State, 1));
+		lua_rawgeti(State, LUA_REGISTRYINDEX, Value.Ref);
+		const FString Text = LuauBinding::ToDisplayString(State, -1); // 0x1446298e0
+		lua_pop(State, 1);
+		if (Severity == ELuauScriptLogSeverity::Warning)
+		{
+			UE_LOG(LogLuau, Warning, TEXT("[Global: %s]: %s"), *Source, *Text);
+		}
+		else
+		{
+			UE_LOG(LogLuau, Error, TEXT("[Global: %s]: %s"), *Source, *Text); // LuauVM.cpp:199
+		}
+		if (VM != nullptr) // shipping uses the upvalue unchecked
+		{
+			FLuauScriptLogSource* LogSource = VM->ScriptLog.FindOrAddSource(nullptr, Source); // +0x460, 0x144609a40
+			VM->ScriptLog.AddValue(LogSource, (uint8)Severity, Value);                     // 0x144614390
+		}
+		return 0;
+	}
+	int Warn(lua_State* State) { return LogMessage(State, ELuauScriptLogSeverity::Warning); }
+	int Error(lua_State* State) { return LogMessage(State, ELuauScriptLogSeverity::Error); }
+
+	// addFunction: a closure whose upvalue 1 is a userdata holding the VM pointer, stored at Table[Name].
+	void AddVMFunction(lua_State* State, int TableIndex, const char* Name, lua_CFunction Function, ULuauVM* VM)
+	{
+		const int Table = lua_absindex(State, TableIndex);
+		void* Holder = lua_newuserdatadtor(State, sizeof(ULuauVM*), [](void*) {}); // 0x146e3f060, empty dtor 0x140f9a450
+		*static_cast<ULuauVM**>(Holder) = VM;
+		lua_pushcclosurek(State, Function, Name, 1, nullptr); // 0x146e3f3b0
+		lua_setfield(State, Table, Name);
+	}
+
+	void SetGlobalFunction(lua_State* State, const char* Name, lua_CFunction Function)
+	{
+		lua_pushcclosurek(State, Function, Name, 0, nullptr);
+		lua_setfield(State, LUA_GLOBALSINDEX, Name);
+	}
+}
+
 // ctor 0x1445d7ae0
 ULuauVM::ULuauVM()
 {
-	// shipping order: +0x444 = false, vftables, ScriptRunners = {}, L, +0x460 init, +0x620/+0x621 = true.
-	// TODO(ida 0x1445d7ae0): L = lua_newstate(&ULuauVM::LuauAlloc, nullptr) (0x146e3d3f0). Until then L stays at the
-	//   zeroed UObject allocation (nullptr).
-	// TODO(ida 0x1445e59c0): construct DebugDrawState (type not reconstructed; zeroes containers, sets two sparse
-	//   arrays' MaxBits = 128 / FirstFree = -1, the float constants 0x14801beb0..0x14801bf70, two TArrays of 5 x 16 B,
-	//   +0x1A4 = -1).
+	// shipping order: +0x444 = false, vftables, ScriptRunners = {}, L, +0x460 init (0x1445e59c0), +0x620/+0x621 = true.
+	L = lua_newstate(&ULuauVM::LuauAlloc, nullptr); // 0x146e3d3f0
 }
 
 // slot 0, 0x1445f74d0 (compiler-generated in shipping: member dtors in reverse order)
 ULuauVM::~ULuauVM()
 {
-	// TODO(ida 0x1445ebb40): destroy DebugDrawState (type not reconstructed).
-	// ScriptRunners is freed by its own dtor (FMemory::Free of +0x448 in shipping).
+	// ScriptLog (shipping 0x1445ebb40) and ScriptRunners are freed by their own dtors.
 }
 
 // 0x1445ffe40
@@ -89,10 +216,10 @@ void ULuauVM::LuauInterrupt(lua_State* State, int /*GC*/)
 	{
 		if (GLuauDisabledByInterrupt)
 		{
-			// TODO(ida 0x1446122f0): luaL_error(State, "Lua is disabled due to infinite loop detection. You must restart the application.") (0x144627690, does not return)
+			luaL_error(State, "Lua is disabled due to infinite loop detection. You must restart the application."); // 0x144627690, does not return
 		}
 		GLuauDisabledByInterrupt = true;
-		// TODO(ida 0x1446122f0): luaL_error(State, "Possible infinite loop detected (You exceeded 1 billion operations in a single frame. Calm down). Disabling Lua permanently. This is unrecoverable and you must restart the application") (0x144627690, does not return)
+		luaL_error(State, "Possible infinite loop detected (You exceeded 1 billion operations in a single frame. Calm down). Disabling Lua permanently. This is unrecoverable and you must restart the application"); // 0x144627690
 	}
 }
 
@@ -115,13 +242,13 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 	}
 
 	lua_State* State = L;
-	// TODO(ida 0x144610ea0): luaL_openlibs(State) (0x146e3cf60).
-	// TODO(ida 0x14123cad0): GetLuaBridge(GetWorld())->TypeContainer [+0x118, native TMap<lua_State*, UWorld*>, not
-	//   declared on UTypeContainer].Emplace(L, GetWorld()) (the key is read through &this->L).
+	luaL_openlibs(State); // 0x146e3cf60
+	GetLuaBridge(GetWorld())->TypeContainer->WorldsByState.Emplace(L, GetWorld()); // TypeContainer +0x118 (0x14123cad0)
 	GClosedLuaStates.Remove(State);
 
-	// TODO(ida 0x144610ea0): lua_Callbacks* Callbacks = lua_callbacks(State) (0x146e3e410);
-	//   Callbacks->interrupt = &ULuauVM::LuauInterrupt (0x1446122f0); Callbacks->panic = empty function 0x140f9a450.
+	lua_Callbacks* Callbacks = lua_callbacks(State); // 0x146e3e410
+	Callbacks->interrupt = &ULuauVM::LuauInterrupt; // 0x1446122f0
+	Callbacks->panic = [](lua_State*, int) {}; // empty 0x140f9a450
 	InterruptCountHistoryIndex = 0;
 
 	// TObjectIterator<UClass> (GetObjectsOfClass(UClass::StaticClass(), .., true, RF_ClassDefaultObject, ..) 0x141379cd0,
@@ -150,14 +277,7 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 
 	if (GetLuaBridge(GetWorld()) != nullptr)
 	{
-		GetLuaBridge(GetWorld());
-		UUnrealLuaBridge* Bridge = GetLuaBridge(GetWorld());
-		// TODO(ida 0x144611960): Bridge->[member 0x144611960](State), not declared on UUnrealLuaBridge yet:
-		//   Bridge->Unknown70 (+0x70) = State; lua_getfield(State, LUA_GLOBALSINDEX, "Enum"); lua_createtable(State, 0, 0);
-		//   lua_setfield(State, LUA_GLOBALSINDEX, "Enum"); then for every pair of Bridge->TypeContainer->Types (+0x78,
-		//   TMap<FName, LuaType*>) calls Type->vtable[4](Type, State, Name.ToString()).
-		(void)Bridge;
-		GetLuaBridge(GetWorld());
+		GetLuaBridge(GetWorld())->RegisterTypesWithState(State); // 0x144611960
 	}
 
 	BindEngineTypes();
@@ -167,38 +287,43 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 
 	FString PromiseSource;
 	FFileHelper::LoadFileToString(PromiseSource, *PromisePath);
-	const auto PromiseAnsi = StringCast<ANSICHAR>(*PromiseSource);
+	const FTCHARToUTF8 PromiseUtf8(*PromiseSource);
 	size_t BytecodeSize = 0;
-	// TODO(ida 0x1446113b7): char* Bytecode = luau_compile(PromiseAnsi.Get(), PromiseAnsi.Length(), nullptr, &BytecodeSize)
-	//   (0x146e1d470). Shipping never frees Bytecode.
-	(void)PromiseAnsi;
-	(void)BytecodeSize;
+	char* Bytecode = luau_compile(PromiseUtf8.Get(), PromiseUtf8.Length(), nullptr, &BytecodeSize); // 0x146e1d470
 
-	// TODO(ida 0x1446113c2): register the global "spawn" (LuaBridge-style lambda function). In order:
-	//   lua_gettop(State) [discarded]; lua_newuserdatadtor(State, 1, empty dtor 0x140f9a450) [the captureless lambda];
-	//   lua_pushcclosurek(State, 0x1445cab70, nullptr, 1, nullptr); ++GLuaRefCount; Ref = lua_ref(State, -1); lua_settop(State, -2);
-	//   lua_rawgeti(State, LUA_REGISTRYINDEX, Ref); release that temporary FLuaRef {L = State, Ref} (0x1445eba50);
-	//   lua_setfield(State, LUA_GLOBALSINDEX, "spawn").
-	//   0x1445cab70 (spawn): Fn = lua_touserdata(State, lua_upvalueindex(1)) (0x146e40b80); 0x1445f0c90(Fn, State); return 0.
-	// TODO(ida 0x144611460): FLuaTable GlobalsTable = <new table helper 0x144620610>(State) [kept alive to the end of
-	//   Initialize, destroyed by 0x1445eba50]: Top = lua_gettop; lua_createtable(0, 0); counted lua_ref; if lua_type ==
-	//   LUA_TTABLE the result takes a counted ref to it; the temporary ref is released; lua_settop(Top).
-	// TODO(ida 0x14461147d): register the global "debuglog" exactly like "spawn" with C function 0x1445cac50
-	//   (debuglog: takes the upvalue, builds a LuaBridge-style ref to arg 1, converts it to a std::string (0x1446298e0),
-	//   UE_LOG(LogLuau, Display, TEXT("[Global]: %s"), *FString(Str)) (LuauVM.cpp:188, category global 0x149c07ca8), lua_unref).
-	// TODO(ida 0x1446114f7): beginNamespace("Logging") on _G: lua_getfield(State, LUA_GLOBALSINDEX, "_G");
-	//   lua_createtable(State, 0, 0); lua_pushvalue(State, -1); lua_type(State, -3) [discarded]; Abs = lua_absindex(State, -3);
-	//   lua_pushstring(State, "Logging"); lua_insert(State, -2); lua_rawset(State, Abs); lua_createtable(State, 0, 0);
-	//   lua_pushvalue(State, -1); lua_setmetatable(State, -3); lua_type(State, -1) [discarded].
-	// TODO(ida 0x1446115aa): addFunction "warn": P = lua_newuserdatadtor(State, 15, empty dtor); *Align8(P) = this;
-	//   lua_pushcclosurek(State, 0x1445dfd90, "", 1, nullptr); lua_type(State, -3); Abs = lua_absindex(State, -3);
-	//   lua_pushstring(State, "warn"); lua_insert(State, -2); lua_rawset(State, Abs); lua_type(State, -1).
-	//   0x1445dfd90 (warn): optional type check of the upvalue, then 0x1445db020(State, this).
-	// TODO(ida 0x144611640): addFunction "error": as "warn" with C function 0x1445e09a0 (-> 0x1445db3b0(State, this)).
-	// TODO(ida 0x1446116ba): endNamespace: lua_settop(State, -3); lua_gettop(State) [discarded]; lua_settop(State, -2).
-	// TODO(ida 0x1446116f2): luau_load(State, "Promise.luau", Bytecode, BytecodeSize, 0); lua_type(State, -1) [discarded];
-	//   lua_pcall(State, 0, 1, 0) [result ignored]; lua_setfield(State, LUA_GLOBALSINDEX, "Promise");
-	//   luaL_sandbox(State); luaL_sandboxthread(State).
+	A2Luau::SetGlobalFunction(State, "spawn", &A2Luau::Spawn);       // 0x1445cab70
+	A2Luau::SetGlobalFunction(State, "debuglog", &A2Luau::DebugLog); // 0x1445cac50
+
+	// beginNamespace("Logging") on _G, addFunction "warn" (0x1445dfd90) / "error" (0x1445e09a0), endNamespace.
+	lua_getfield(State, LUA_GLOBALSINDEX, "_G");
+	lua_createtable(State, 0, 0);
+	A2Luau::AddVMFunction(State, -1, "warn", &A2Luau::Warn, this);
+	A2Luau::AddVMFunction(State, -1, "error", &A2Luau::Error, this);
+	lua_setfield(State, -2, "Logging");
+	// Deviation pending verification: club golf scripts call a global warn(); aliased to Logging.warn (shipping registration not located).
+	A2Luau::AddVMFunction(State, -1, "warn", &A2Luau::Warn, this);
+	lua_settop(State, -2);
+
+	if (luau_load(State, "Promise.luau", Bytecode, BytecodeSize, 0) == 0) // 0x146e411b0
+	{
+		if (lua_pcall(State, 0, 1, 0) == LUA_OK) // 0x146e3f2b0
+		{
+			lua_setfield(State, LUA_GLOBALSINDEX, "Promise");
+		}
+		else
+		{
+			UE_LOG(LogLuau, Error, TEXT("Promise.luau: %s"), UTF8_TO_TCHAR(lua_tostring(State, -1)));
+			lua_settop(State, -2);
+		}
+	}
+	else
+	{
+		UE_LOG(LogLuau, Error, TEXT("Promise.luau failed to load (%s): %s"), *PromisePath, UTF8_TO_TCHAR(lua_tostring(State, -1)));
+		lua_settop(State, -2);
+	}
+	free(Bytecode); // shipping never frees it
+	luaL_sandbox(State);       // 0x146e3cfd0
+	luaL_sandboxthread(State); // 0x146e3d0b0
 }
 
 // slot 89, 0x144608290
@@ -214,7 +339,9 @@ void ULuauVM::Deinitialize()
 		Runner->UnloadScripts(); // 0x144623390
 	}
 
-	// TODO(ida 0x1446082ea): lua_close(L) (0x146e3d3c0).
+	ULuauClock::ClearWorld(GetWorld());
+	LuauBinding::OnStateClosing(L);
+	lua_close(L); // 0x146e3d3c0
 	GClosedLuaStates.Add(L);
 
 	Super::Deinitialize();
@@ -236,11 +363,10 @@ void ULuauVM::Tick(float DeltaTime)
 
 	if (!GLuauDisabledByInterrupt)
 	{
-		// TODO(ida 0x144620cf3): <0x144620890>(GetWorld()): the ULuauClock timer/timeout consumer (fires the CreateTimer
-		//   callbacks of the global TMap 0x14957c590 and resumes Timeout waiters, see ULuauClock.cpp). Not declared yet.
+		ULuauClock::ProcessTimers(GetWorld(), DeltaTime); // 0x144620890
 		if (bStepGCOnTick)
 		{
-			// TODO(ida 0x144620d13): lua_gc(L, LUA_GCSTEP, 1000) (0x146e3e7f0, what = 6).
+			lua_gc(L, LUA_GCSTEP, 1000); // 0x146e3e7f0
 		}
 	}
 }
@@ -251,17 +377,70 @@ TStatId ULuauVM::GetStatId() const
 	RETURN_QUICK_DECLARE_CYCLE_STAT(ULuauVM, STATGROUP_Tickables);
 }
 
-// 0x1445f7ae0
-void ULuauVM::BindEngineTypes()
+namespace
 {
-	// TODO(ida 0x1445f7ae0): 0x7df5-byte LuaBridge-style registration of the engine types on L. Not decompiled in detail yet.
+	FColor DebugColor(lua_State* State, int First)
+	{
+		FLinearColor Color;
+		if (LuauBinding::ToLinearColor(State, First, Color))
+		{
+			return Color.ToFColor(true);
+		}
+		return FLinearColor(float(luaL_optnumber(State, First, 1.0)), float(luaL_optnumber(State, First + 1, 0.0)),
+			float(luaL_optnumber(State, First + 2, 0.0))).ToFColor(true);
+	}
+
+	// 0x1445de2d0: World.drawLine(start, end, r, g, b, thickness, duration)
+	int DrawLine(lua_State* State)
+	{
+		ULuauVM* VM = A2Luau::GetUpvalueVM(State);
+		FVector Start, End;
+		if (VM == nullptr || !LuauBinding::ToVector(State, 1, Start) || !LuauBinding::ToVector(State, 2, End))
+		{
+			return 0;
+		}
+		const bool bColorObject = lua_type(State, 3) == LUA_TUSERDATA;
+		const int After = bColorObject ? 4 : 6;
+		DrawDebugLine(VM->GetWorld(), Start, End, DebugColor(State, 3), false, float(luaL_optnumber(State, After + 1, 0.0)), 0,
+			float(luaL_optnumber(State, After, 1.0)));
+		return 0;
+	}
+
+	// 0x1445df170: World.drawPoint(position, size, r, g, b, duration)
+	int DrawPoint(lua_State* State)
+	{
+		ULuauVM* VM = A2Luau::GetUpvalueVM(State);
+		FVector Position;
+		if (VM == nullptr || !LuauBinding::ToVector(State, 1, Position))
+		{
+			return 0;
+		}
+		const bool bColorObject = lua_type(State, 3) == LUA_TUSERDATA;
+		DrawDebugPoint(VM->GetWorld(), Position, float(luaL_optnumber(State, 2, 8.0)), DebugColor(State, 3), false,
+			float(luaL_optnumber(State, bColorObject ? 4 : 6, 0.0)));
+		return 0;
+	}
+
+	// 0x1445dfd30: World.clear() flushes the world's line batcher.
+	int ClearDebug(lua_State* State)
+	{
+		if (ULuauVM* VM = A2Luau::GetUpvalueVM(State))
+		{
+			FlushDebugStrings(VM->GetWorld());
+			FlushPersistentDebugLines(VM->GetWorld());
+		}
+		return 0;
+	}
 }
 
 // 0x1445ffba0
 void ULuauVM::BindWorldDebugDraw()
 {
-	// TODO(ida 0x1445ffba0): on L: lua_getfield(L, LUA_GLOBALSINDEX, "_G"); beginNamespace "World" (0x1445e65a0, guard {L, 1});
-	//   then 3 x addFunction (lua_newuserdatadtor(15) holding `this`, lua_pushcclosurek(.., "", 1, nullptr), absindex/
-	//   pushstring/insert/rawset): "drawLine" 0x1445de2d0, "drawPoint" 0x1445df170, "clear" 0x1445dfd30; then the
-	//   namespace guards pop (lua_settop(-2), and lua_settop(~n) when lua_gettop shows extra values).
+	lua_getfield(L, LUA_GLOBALSINDEX, "_G");
+	lua_createtable(L, 0, 3);
+	A2Luau::AddVMFunction(L, -1, "drawLine", &DrawLine, this);
+	A2Luau::AddVMFunction(L, -1, "drawPoint", &DrawPoint, this);
+	A2Luau::AddVMFunction(L, -1, "clear", &ClearDebug, this);
+	lua_setfield(L, -2, "World");
+	lua_pop(L, 1);
 }

@@ -23,6 +23,7 @@ public:
 	virtual void Prioritize(FNetObjectPrioritizationParams& PrioritizationParams) override;
 
 private:
-	void PrioritizeStep1(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x1454387b0 (TODO name/body)
-	void PrioritizeStep2(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x145438cb0 (TODO name/body)
+	void PrioritizeStep1(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x1454387b0 (game-mode slot boost/scaling)
+	void PrioritizeStep2(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x145438cb0 (spectator boost)
+	class AVRPawn* GetPawnForConnectionID(uint32 ConnectionId);                    // shipping 0x145427660
 };

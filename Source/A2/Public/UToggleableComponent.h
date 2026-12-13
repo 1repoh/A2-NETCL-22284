@@ -18,6 +18,7 @@ class A2_API UToggleableComponent : public ULuauBehavior, public ILuauPlugin, pu
 	GENERATED_BODY()
 
 public:
+	UToggleableComponent(); // ctor 0x14538ca70
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	UPROPERTY(EditDefaultsOnly, Category="A2")
 	bool DefaultEnabledValue = false; // 0x0478
@@ -34,4 +35,7 @@ public:
 	void LuaDisable(); // thunk 0x145351600
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void LuaEnable(); // thunk 0x145351620
+
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453aedb0
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a88e0 (199 / 202 are shared Super thunks)
 };

@@ -9,6 +9,8 @@
 #include "UA2OnlineCommunicationsComponent.generated.h"
 
 
+class IConsoleObject;
+
 // shipping size 0x1A0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UA2OnlineCommunicationsComponent : public UActorComponent
@@ -47,7 +49,7 @@ public:
 	float UnknownFloatCC = 0.05f; // shipping +0xCC
 	float UnknownFloatD0 = 10.f; // shipping +0xD0
 	float UnknownFloatD4 = 15.f; // shipping +0xD4
-	uint8 Pad_00D8[0x8] = {};
+	double LastPositionUpdateTime = 0.0; // shipping +0xD8 (world time of the last positional update; interval UnknownFloatCC). Name INFERRED.
 	FVector LastOwnerLocation = FVector::ZeroVector; // shipping +0xE0 (BeginPlay caches the owner root's location)
 	FVector LastOwnerForward = FVector::ZeroVector; // shipping +0xF8
 	FVector LastOwnerUp = FVector::ZeroVector; // shipping +0x110
@@ -56,7 +58,8 @@ public:
 	FString ChannelIds[3]; // shipping +0x130: spatial, echo, PTT
 	FString JoinTokens[3]; // shipping +0x160: spatial, echo, PTT
 	class UA2VOIPSubsystem* VOIPSubsystem = nullptr; // shipping +0x190 (game-instance subsystem, cached in BeginPlay)
-	FDelegateHandle ConsoleVariableSinkHandle; // shipping +0x198 (registered in BeginPlay for the local controller)
+	IConsoleObject* PositionalSettingsCommand = nullptr; // shipping +0x198: the "a2.ChangeVoipPositionalSettings" command registered in BeginPlay
+	                                                    // for the local player controller, unregistered in EndPlay. Name INFERRED.
 
 	/** shipping 0x1454438a0: push-to-talk pressed; bound by AVRPlayerController::SetupInputComponent to inputPTT (Triggered). */
 	void StartPushToTalk(const FInputActionValue& Value);

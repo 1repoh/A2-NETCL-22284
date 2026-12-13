@@ -1,7 +1,7 @@
 // @reconstructed
 // NOTE: Done: ctor 0x1453d4520, BeginPlay 0x1453dca40, OnConstruction 0x1453f03a0, helpers 0x1453e2350 (GatherRecoveryNavNodes)
 // NOTE:   and 0x1453e9e00 (SpawnRecoveryNavNode). Source: decomp\virtuals + uncached j3.c (bin2 #4), data refs checked with pedis.
-// NOTE: Left: the 8 non-reflected bytes at +0x2B0 (no reader found; the dtor only frees RecoveryNavNodes).
+// NOTE: +0x2B0 (Unknown2B0) is only zeroed by the ctor; nothing else in the class reads or writes it.
 // NOTE: Sweep = sphere r=60, ECC_WorldStatic (0), FQuat::Identity, default response params; a node is kept when the sweep
 // NOTE:   from this spot to the node does NOT block (shipping tests FHitResult::bBlockingHit in memory, not the return value).
 #include "AA2OutOfBoundsRecoverySpot.h"

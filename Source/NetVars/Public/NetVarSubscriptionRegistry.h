@@ -29,7 +29,8 @@ struct NETVARS_API FNetVarDirtyNode
 	~FNetVarDirtyNode();
 
 	TMap<FNetVarId, FNetVarDirtyNode*> Children;  // +0x00 dirty child id -> its node (owned: 0x14464d550)
-	uint8 Unknown50 = 0;                          // +0x50 1 = a child was attached (0x14465ca70); TODO(ida 0x144662fa0): reader unknown
+	uint8 Unknown50 = 0;                          // +0x50 1 = a child was attached / detached (0x14465ca70 / 0x14465ccd0). NOTE: FlushDirty 0x144662fa0 only moves it with the node
+	                                              // (0x144663001 / 0x14466304a); no other reader identified
 };
 
 // Per-node listener lists. Shipping sizeof 0x60: Malloc 0x60 + 12 zeroed qwords (MakeUnique) in 0x144652bb0, dtor 0x14464e990 + sized free 0x60.
@@ -51,16 +52,16 @@ struct NETVARS_API FNetVarSubscriberList
 	FString Name;                                   // +0x00 the node path (FNetVarId string form 0x144665f80), set when the list is created
 	TArray<FNetVarSubscription*> ValueSubscriptions; // +0x10 slot 3 called with the node by the value-type update 0x14470dd00
 	TArray<FNetVarSubscription*> Subscriptions;      // +0x20 plain subscriptions (FNetVarSubscription::AddToList 0x1446539f0 / RemoveFromList 0x144675790)
-	TArray<FNetVarSubscription*> Unknown30;          // +0x30 TODO(ida 0x14464e990): only the dtor seen; adder unknown
-	TArray<FNetVarSubscription*> Unknown40;          // +0x40 TODO(ida 0x14464e990): only the dtor seen; adder unknown
-	TArray<FNetVarSubscription*> Unknown50;          // +0x50 TODO(ida 0x14464e990): only the dtor seen; adder unknown
+	TArray<FNetVarSubscription*> Unknown30;          // +0x30 freed by the dtor 0x14464e990; no subscription class adds to it
+	TArray<FNetVarSubscription*> ChildAddedSubscriptions;   // +0x40 child-added subscriptions (AddToList 0x144653950), run by 0x14465ca70
+	TArray<FNetVarSubscription*> ChildRemovedSubscriptions; // +0x50 child-removed subscriptions (AddToList 0x1446539a0), run by 0x14465ccd0
 };
 
 // Per-type property-update entry (table 0x14957CD50, Num 0x14957CD58), indexed by FNetworkedVariable::Type. Called with the node's list, the node
 // and a flag: 0x14465d010 passes false, 0x1446684a0 passes true.
 using FNetVarPropertyUpdateFn = void (*)(FNetVarSubscriberList* List, FNetworkedVariable* Node, bool bFlag);
 // 0x14957CD50. Shipping: one push per type registrar (NetworkedVariable.cpp matrix): Object/Array -> 0x14470dd60, all others -> 0x14470dd00.
-// TODO(ida 0x1447102d0): the registrars in NetworkedVariable.cpp don't push these entries yet (cross-owner request in agent_notes), so it stays empty.
+// Filled by the registrars in NetworkedVariable.cpp (bin0 helper #10; defined there, ahead of the registration object).
 extern NETVARS_API TArray<FNetVarPropertyUpdateFn> GNetVarPropertyUpdateFns;
 // The two table entries (shipping profiler name "NetVars.SubscriptionManager::Internal_PropertyUpdate<%hs> (Calling User Code)", one per type;
 // the bodies are COMDAT-folded into two). 0x14470dd00: value types (Bool, Number, String, Type6, Vector3, Rotation); when !bFlag, the plain
@@ -98,6 +99,46 @@ FORCEINLINE uint32 GetTypeHash(const FNetVarSubscriptionHandle& Handle)
 	return GetTypeHash(Handle.SubscriptionId);
 }
 
+// Value subscription: the other 0x20-byte FNetVarSubscription subclass (vtable 0x1480239C0, ctor 0x1446486a0 / base part 0x1446ab7b0).
+// Shipping +0x10 holds a heap delegate called through its instance vtable +0x58 with &Node->Value (+0x38); +0x18 = the value type id.
+// Kept in the subscriber list's ValueSubscriptions (+0x10) and run by the value-type update 0x14470dd00 with the changed node.
+// Here the callback is a type-erased TFunction taking the node (FNetVarSubscriptionManager::SubscribeValue reads the value). Name INFERRED.
+class NETVARS_API FNetVarValueSubscription : public FNetVarSubscription
+{
+public:
+	FNetVarValueSubscription(TFunction<void(FNetworkedVariable*)> InCallback, uint8 InValueType);
+	// slot 1, 0x144653900: List->ValueSubscriptions.Add(this)
+	virtual void AddToList(FNetVarSubscriberList* InList) override;
+	// slot 2, 0x144675670: List->ValueSubscriptions.Remove(this)
+	virtual void RemoveFromList(FNetVarSubscriberList* InList) override;
+	// slot 3, 0x14466a020: only a node of the subscribed type reaches the callback
+	virtual void Invoke(FNetworkedVariable* Node) override;
+
+	TFunction<void(FNetworkedVariable*)> Callback;
+	uint8 ValueType;                                 // shipping +0x18
+};
+
+// Child subscriptions: shipping 0x28-byte subclasses, child-added vtable 0x14804C2F0 (base ctor 0x14464a960, AddToList 0x144653950 -> list +0x40)
+// and child-removed vtable 0x14804C310 (base 0x14464ae10, AddToList 0x1446539a0 -> list +0x50). +0x18 holds a heap TDelegate<void(const FNetVarRef&)>,
+// +0x20 the child type filter; slot 3 (0x1446e2a00) is called with the child's FNetVarRef and runs the delegate when the child node's type equals
+// the filter. Created by the child-subscription helpers (e.g. 0x1446b5a20 / 0x1446b6fa0 / 0x144718ca0). Here the callback is a TFunction and a
+// filter of 0 accepts every type.
+class NETVARS_API FNetVarChildSubscription : public FNetVarSubscription
+{
+public:
+	FNetVarChildSubscription(TFunction<void(const FNetVarRef&)> InCallback, uint8 InTypeFilter, bool bInRemoved);
+	virtual void AddToList(FNetVarSubscriberList* InList) override;
+	virtual void RemoveFromList(FNetVarSubscriberList* InList) override;
+	// Child subscriptions are only run through InvokeChild.
+	virtual void Invoke(FNetworkedVariable* Node) override {}
+	// 0x1446e2a00
+	void InvokeChild(const FNetVarRef& Child);
+
+	TFunction<void(const FNetVarRef&)> Callback;
+	uint8 TypeFilter;
+	bool bRemoved;
+};
+
 // The subscription registry. Shipping sizeof 0x178: Malloc 0x178 + memset + TSet inits, inlined in UNetVarSystem's ctor 0x14464c430,
 // which stores it at UNetVarSystem +0x80 and sets +0xA8 = the system.
 class NETVARS_API FNetVarSubscriptionRegistry
@@ -114,16 +155,20 @@ public:
 	// (mc helper #56) 0x14467be90 (12 callers): every handle Listener holds is released (copy of its handle set, Unregister per handle), then
 	// its ListenerHandles entry is removed. Listeners are only hashed (PointerHash), never dereferenced: TNetVarMapWatcher passes itself.
 	void UnregisterAll(UObject* Listener);
-	// 0x14465d010: the store's change notification for node {1, Index}. Callers (TODO(ida)): 0x14466e740, 0x14466f740, 0x14467c580.
+	// 0x14465d010: the store's change notification for node {1, Index}. Callers (all reconstructed): SwitchActiveChild 0x14466e740,
+	// RestoreActiveChild 0x14466f740, NetVarApplyValueUpdates 0x14467c580.
 	void NotifyPropertyChanged(FNetVarStore* Store, uint16 Index);
-	// 0x1446684a0: same dispatch for an id, with flag true (the value-type update then does nothing). Caller (TODO(ida)): 0x144670e40.
+	// 0x1446684a0: same dispatch for an id, with flag true (the value-type update then does nothing). Caller: NotifyDirtyTree 0x144670e40.
 	void NotifySubscriptions(const FNetVarId& Id);
 	// 0x14466b850 (this, &OldId, &NewId), called by FNetVarStoreSet::SwitchActiveChild 0x14466e740 / RestoreActiveChild 0x14466f740.
 	// (bin0 helper #13) Real: moves Old's listener list into New's (created + named like Register when missing). Name kept for the API.
 	void Unknown14466B850(const FNetVarId& OldId, const FNetVarId& NewId);
-	// 0x14465ca70 (this, &NewParentId, &Id), called by FNetVarStoreSet::NotifyChildAttached 0x14466e4a0. TODO(ida 0x14465ca70): not
-	// reconstructed (bin0 #9 disasm scratchpad\bin0h9\f_0x14465ca70.asm). Stub does nothing.
+	// 0x14465ca70 (this, &NewParentId, &Id), called by FNetVarStoreSet::NotifyChildAttached 0x14466e4a0. (bin0 helper #13)
+	// Real: marks NewParentId dirty (+0x50 = 1), then runs NewParentId's child-added subscriptions with the stack ref {NewParentId, Id}.
 	void Unknown14465CA70(const FNetVarId& NewParentId, const FNetVarId& Id);
+	// 0x14465ccd0 (bin0h9 f_0x14465ccd0): Id was detached from ParentId: the parent's dirty node gets +0x50 = 1 and loses Id's dirty node, the
+	// parent's child-removed subscriptions run with {ParentId, Id}, and Id is queued in RemovedIds. Name INFERRED.
+	void NotifyChildDetached(const FNetVarId& ParentId, const FNetVarId& Id);
 	// 0x144666860 (Id by value: rdx = pointer to the caller's copy). Called first by NotifyPropertyChanged. Clears the node's Flag19 and returns
 	// Id's dirty-tree node, creating it (and, recursively, its ancestors') on a miss.
 	FNetVarDirtyNode* MarkDirty(FNetVarId Id);
@@ -156,6 +201,14 @@ public:
 // (bin0 helper #10, Theo-approved) The subscription context IS the UNetVarSystem: its ctor 0x14464c430 allocates the registry at this +0x80
 // (UNetVarSystem::SubscriptionRegistry) and the manager (+0x30) as an 8-byte {this}. The former overlay struct FNetVarSubscriptionContext is gone.
 
+// 0x1446572a0 (5 callers; first reconstructed file-local in ULuauBehavior.cpp): the handle goes by value to its own registry's Unregister
+// (FString copied, 0x14467c280), then Handle.Registry is cleared. Name INFERRED.
+inline void NetVarReleaseSubscription(FNetVarSubscriptionHandle& Handle, UObject* Listener)
+{
+	Handle.Registry->Unregister(Listener, Handle);
+	Handle.Registry = nullptr;
+}
+
 // U_Interface_NetVarSystem +0x30. Shipping sizeof 8 (Malloc 8 in 0x14464c430).
 class FNetVarSubscriptionManager
 {
@@ -172,11 +225,32 @@ public:
 		return Registry->Register(Listener, Ref.Id, new FNetVarSubscription(MoveTemp(NewDelegate), true, true));
 	}
 
+
+	// (value-subscription helpers) Shipping instantiations 0x1453d3640 (AAxGameState, bool) / 0x1453d2fe0 (UA2OutOfBoundsComponent, number) and
+	// the 19 UPropMovementComponent bindings: a value subscription of type TNode on Ref whose callback gets the node's value; registered
+	// (0x144652bb0) with Listener. The callback is not run here.
+	template<typename TNode, typename TValue>
+	FNetVarSubscriptionHandle SubscribeValue(const FNetVarRef& Ref, UObject* Listener, uint8 ValueTypeId, TFunction<void(const TValue&)> Callback)
+	{
+		FNetVarSubscriptionRegistry* Registry = Context->SubscriptionRegistry; // *(Context + 0x80)
+		TFunction<void(FNetworkedVariable*)> NodeCallback = [Callback = MoveTemp(Callback)](FNetworkedVariable* Node)
+		{
+			Callback(static_cast<TNode*>(Node)->Value); // node +0x38
+		};
+		return Registry->Register(Listener, Ref.Id, new FNetVarValueSubscription(MoveTemp(NodeCallback), ValueTypeId));
+	}
+
+	// The child-subscription helpers (0x1446b5a20 / 0x1446b6fa0 for the map watchers, 0x144718ca0 for UObject listeners): a child-added and a
+	// child-removed subscription on Ref (listener = Listener), then, unless bSkipExisting, OnAdded for every existing child whose type passes the
+	// filter (0 = any). The handles stay with the registry (UnregisterAll(Listener) drops them).
+	NETVARS_API void SubscribeChildren(const FNetVarRef& Ref, UObject* Listener, TFunction<void(const FNetVarRef&)> OnAdded,
+		TFunction<void(const FNetVarRef&)> OnRemoved, uint8 TypeFilter, bool bSkipExisting);
+
 	UNetVarSystem* Context;                   // +0x00 the owning system (0x14464c430)
 };
 
 static_assert(sizeof(FNetVarSubscriberList) == 0x60 && STRUCT_OFFSET(FNetVarSubscriberList, ValueSubscriptions) == 0x10
-	&& STRUCT_OFFSET(FNetVarSubscriberList, Subscriptions) == 0x20 && STRUCT_OFFSET(FNetVarSubscriberList, Unknown50) == 0x50,
+	&& STRUCT_OFFSET(FNetVarSubscriberList, Subscriptions) == 0x20 && STRUCT_OFFSET(FNetVarSubscriberList, ChildRemovedSubscriptions) == 0x50,
 	"shipping list layout (0x14464e990 / 0x1446704f0 / 0x14470dd00)");
 static_assert(sizeof(FNetVarStoreSubscriptions) == 0x58 && STRUCT_OFFSET(FNetVarStoreSubscriptions, Lists) == 0x08,
 	"shipping: pair stride 0x68, map at pair +0x10 (0x144652bb0)");

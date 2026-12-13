@@ -1,9 +1,11 @@
 // @reconstructed
 // NOTE: AAxGameState. Done: all UFUNCTIONs, ctor, BeginPlay (partial), EndPlay (partial), PostInitializeComponents, FAxTickFunction.
-// NOTE: Also done: HandleBeginPlay, OnRep_ReplicatedHasBegunPlay (with TODOs for a FeatureFlag world hook and an inlined transition call).
+// NOTE: Also done: HandleBeginPlay, OnRep_ReplicatedHasBegunPlay (FeatureFlag world hook done; the inlined transition call has no remaining effect).
 // NOTE: Tick (0x1453f8eb0) is reconstructed, including the replay tick 0x145487560 (bin1 #7).
 // NOTE: The "Visibility Room Manager Component" subobject is created but the result is NOT stored in shipping (VisibilityRoomManagerComponent stays null here).
 #include "AAxGameState.h"
+#include "A2NetVarUtils.h"
+#include "UPropMovementManagerComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "AAxPlayerState.h"
 #include "UA2AnnouncementManagerComponent.h"
@@ -82,8 +84,13 @@ void AAxGameState::BeginPlay()
 	{
 		MassSystem->PostPhysicsProcessors.Add(NewObject<UA2PhysicsSyncProcessor>(this));
 	}
-	// TODO(ida 0x1453d3640): (out, this, &this, &qword_149C545F0, &qword_149C54B18, &qword_149C54B20) -> stores {uint64, int32} at +0x3D0
-	// and an FString at +0x3E0 (a registration/handle with name); not reconstructed.
+	// 0x1453d3640: config.gameStateSettings.visualizePriorityProps (FNames 0x149C545F0 / 0x149C54B18 / 0x149C54B20), bool value subscription whose
+	// callback (functor vtable 0x14855e000, invoker 0x1453e8b50) writes the value into PropMovementManagerComponent (+0x350) -> +0xF8, unchecked.
+	VisualizePriorityPropsSubscription = A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("gameStateSettings")), FName(TEXT("visualizePriorityProps")),
+		GNetVarTypeId_Bool, [this](const bool& bValue)
+		{
+			PropMovementManagerComponent->bVisualizePriorityProps = bValue;
+		});
 }
 
 // 0x1453e8270
@@ -93,7 +100,7 @@ void AAxGameState::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 	if (EndPlayReason != EEndPlayReason::Quit)
 	{
-		// TODO(ida 0x145404b90): (this, copy of the +0x3D0/+0x3E0 registration from BeginPlay) - unregisters it.
+		A2UnsubscribeNetVar(this, VisualizePriorityPropsSubscription); // 0x145404b90 (copy of +0x3D0)
 	}
 }
 
@@ -111,7 +118,7 @@ void AAxGameState::FAxTickFunction::ExecuteTick(float DeltaTime, ELevelTick Tick
 	{
 		if (UAAMassEntitySystem* MassSystem = Target->GetWorld()->GetSubsystem<UAAMassEntitySystem>())
 		{
-			// TODO(ida 0x144e5dcf0): MassSystem-><pre-physics tick>(DeltaTime)
+			MassSystem->ExecutePrePhysicsProcessors(DeltaTime); // 0x144e5dcf0
 		}
 	}
 }
@@ -126,11 +133,12 @@ void AAxGameState::HandleBeginPlay()
 		NetVarsManager->InitNetVarSystem(GetWorld(), true);
 		UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>();
 		FeatureFlags->BindToWorld(GetWorld()); // 0x145379f90
-		// TODO(ida 0x140f9a580): a bool query on GetWorld() that is constant false in shipping (folded `return false`); the block below always runs.
+		// 0x140f9a580: shipping tests a bool query on GetWorld() that is folded to `return false` in this build, so the block always runs.
 		{
 			UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>();
 			AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
-			// TODO(ida 0x1453eb7be): Transition-><inlined call whose only remaining effect is a virtual GetWorld() (UObject slot 49)>
+			// 0x1453eb7be: a Transition call is inlined here whose only remaining instruction is a virtual GetWorld() (UObject slot 49); no effect.
+			(void)Transition;
 			if (LocalPawn)
 			{
 				LocalPawn->Server_RequestExitLoadingScreen();
@@ -157,7 +165,8 @@ void AAxGameState::OnRep_ReplicatedHasBegunPlay()
 		GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()->FadeFromBlack(); // inlined body of 0x1453e9810 ("FadeFromBlack", A2TransitionSubsystem.cpp:189)
 		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>();
 		AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
-		// TODO(ida 0x1453f1070): Transition-><inlined call; only a virtual GetWorld() remains>
+		// 0x1453f1070: the same inlined Transition call (only a virtual GetWorld() remains); no effect.
+		(void)Transition;
 		if (LocalPawn)
 		{
 			LocalPawn->Server_RequestExitLoadingScreen();
@@ -184,7 +193,7 @@ void AAxGameState::Tick(float DeltaSeconds)
 		FeatureFlags->BindToWorld(GetWorld()); // 0x145379f90
 		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>(); // 0x1453cf740
 		AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1454ead60
-		// TODO(ida 0x1453f8eb0): Transition->vtable +0x188 (same inlined call as in OnRep_ReplicatedHasBegunPlay, see TODO 0x1453f1070).
+		// 0x1453f8eb0: Transition->vtable +0x188 (GetWorld), the same no-effect residue as in OnRep_ReplicatedHasBegunPlay.
 		(void)Transition;
 		if (LocalPawn)
 		{
@@ -256,6 +265,7 @@ FName AAxGameState::FAxTickFunction::DiagnosticContext(bool bDetailed)
 	return FName(TEXT("AAxGameState::AxTickFunction"));
 }
 
+// vtable slot 62, shipping 0x1453ea940
 void AAxGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

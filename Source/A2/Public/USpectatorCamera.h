@@ -20,6 +20,7 @@ class A2_API USpectatorCamera : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	USpectatorCamera(); // ctor 0x145456350
 	UPROPERTY()
 	FVector cameraPosition; // 0x00A8
 	UPROPERTY()
@@ -27,10 +28,25 @@ public:
 	UPROPERTY()
 	float fieldOfView = 0.f; // 0x00E0
 
+	// Struct-relative offsets (verified: FollowCamera 0x145464080 writes it through rdi = this+0x1C0). size 0x70, align 16.
+	struct FFollowTransition
+	{
+		float PositionBlendTime = 0.5f;            // +0x00
+		float RotationBlendTime = 0.5f;            // +0x04
+		float FieldOfViewBlendTime = 0.5f;         // +0x08
+		double StartTime = 0.0;                    // +0x10 (UWorld::TimeSeconds)
+		FVector StartPosition = FVector::ZeroVector; // +0x18
+		FQuat StartRotation = FQuat::Identity;     // +0x30
+		float StartFieldOfView = 0.f;              // +0x50
+		FString Name;                              // +0x58
+		USpectatorCamera* FromCamera = nullptr;    // +0x68
+	};
+
 	// Non-reflected state (layout: nfix #1, asserted in Generated\A2LayoutAsserts.cpp). Ctor 0x145456350 constructs SEVEN
-	// multicast delegates at +0xE8..+0x178 (stride 0x18; CompactionThreshold = 2 stored at +0x10 of each). The first three
-	// have no identified user yet (signature unverified; any TMulticastDelegate has this layout).
-	FSimpleMulticastDelegate UnknownDelegate_0E8;  // shipping +0x0E8
+	// multicast delegates at +0xE8..+0x178 (stride 0x18; CompactionThreshold = 2 stored at +0x10 of each). +0x100 / +0x118 have no
+	// identified user (NOTE: signature not recoverable; any TMulticastDelegate has this layout).
+	// +0xE8: BeginPlay 0x14545b960 binds a lambda taking the transition by value (functor 0x14856E168 frees its FString +0x58). Name INFERRED.
+	TMulticastDelegate<void(FFollowTransition)> UnknownDelegate_0E8;  // shipping +0x0E8
 	FSimpleMulticastDelegate UnknownDelegate_100;  // shipping +0x100
 	FSimpleMulticastDelegate UnknownDelegate_118;  // shipping +0x118
 	FSimpleMulticastDelegate OnFollowerAdded;      // shipping +0x130 (broadcast on the target when a camera starts following it)
@@ -53,19 +69,6 @@ public:
 	UPROPERTY()
 	bool _LuauIsFollowed = false; // 0x01B0
 
-	// Struct-relative offsets (verified: FollowCamera 0x145464080 writes it through rdi = this+0x1C0). size 0x70, align 16.
-	struct FFollowTransition
-	{
-		float PositionBlendTime = 0.5f;            // +0x00
-		float RotationBlendTime = 0.5f;            // +0x04
-		float FieldOfViewBlendTime = 0.5f;         // +0x08
-		double StartTime = 0.0;                    // +0x10 (UWorld::TimeSeconds)
-		FVector StartPosition = FVector::ZeroVector; // +0x18
-		FQuat StartRotation = FQuat::Identity;     // +0x30
-		float StartFieldOfView = 0.f;              // +0x50
-		FString Name;                              // +0x58
-		USpectatorCamera* FromCamera = nullptr;    // +0x68
-	};
 	TOptional<FFollowTransition> Transition;       // shipping +0x1C0 (IsSet byte +0x230; 0x14546432c `lea rdi,[rbx+0x1c0]`)
 
 	UPROPERTY()
@@ -80,8 +83,11 @@ public:
 	bool _LuauShowNameTags = false; // 0x025C
 	UPROPERTY()
 	bool HideNearestHead = false; // 0x025D
-	uint8 Pad_025E[0x32] = {};    // shipping +0x25E..+0x28F (no access identified)
+	uint8 Pad_025E[0x2] = {};     // shipping +0x25E..+0x25F (no access identified)
+	FVector SmoothedPositionVelocity = FVector::ZeroVector; // shipping +0x260 (TickComponent 0x145489260 spring state)
+	FVector SmoothedRotationVelocity = FVector::ZeroVector; // shipping +0x278 (rotator-space spring velocity, degrees)
 	float CurrentFieldOfView = 0.f; // shipping +0x290 (0x14533db05 `mov eax,[rcx+0x290]`)
+	float FieldOfViewVelocity = 0.f; // shipping +0x294
 
 	UFUNCTION()
 	bool _LuauGetShowNameTags(); // thunk 0x14533ff40

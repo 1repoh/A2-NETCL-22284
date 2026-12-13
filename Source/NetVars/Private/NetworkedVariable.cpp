@@ -3,8 +3,8 @@
 // NOTE:   value-node ctors (inlined in the Make* exec thunks), type-id / destroy-table / node-count globals.
 // NOTE: (bin0 helper #5) Done: the static-init type registration 0x144729320 (8 registrars in shipping order, ids from GNetVarNextTypeId, real destroy entries),
 // NOTE:   node factories 0x1446432d0/0x1446434e0/0x144643350, default-value globals. Object dtor 0x14464e580 verified = member dtors.
-// NOTE: Left (TODO(ida)): the 13 other per-type tables, the JSON decoder map entries and the profiler names in each registrar (entry matrix below),
-// NOTE:   the allocation-stats bodies (0x144648020/0x1446470f0, 0x144647db0, 0x144647ed0, 0x144647e40, and the untrack half of every destroy entry).
+// NOTE: The allocation-stats bodies (every tracker and the untrack half of every destroy entry) are implemented on the memory-stats tree
+// NOTE:   (NetVarMemoryStatsTrack / Untrack). The registrar tables that are not reconstructed are listed with their reason above the registrars.
 // NOTE: Finding: 0x1447102d0 is the OBJECT registrar. The 0x10-low decomp (071044_2556_362aaa.c) made D570 look like the TMap; pedis shows D570 = destroy TArray, D580 = TMap.
 // NOTE: (bin0 helper #10) Done: every registrar pushes GNetVarPropertyUpdateFns (0x14957CD50) and GNetVarTypeHasChildren (0x149C08480), verified per
 // NOTE:   registrar with pedis (Object/Array: 0x14470dd60 + 1; the other six: 0x14470dd00 + 0). Both tables are DEFINED here, ahead of the
@@ -21,6 +21,8 @@
 #include "NetVarStore.h"
 #include "NetVarSubscriptionRegistry.h"
 #include "Serialization/MemoryWriter.h"
+#include "NetVarJsonEncoder.h"
+#include "Misc/Base64.h"
 
 TArray<bool> GNetVarTypeHasChildren;                       // 0x149C08480 (extern in NetVarStore.h)
 // (bin0 helper #12) Starts as { nullptr }: dynamic initializer 0x140e9e870 (ResizeForCopy 0x1411c9c50 (1, 0), element 0 = 0; .data Num = 1 at
@@ -434,7 +436,7 @@ FNetworkedNumber::FNetworkedNumber(const FName& InName, float InValue)
 	: FNetworkedVariable(InName, 3)
 	, Value(InValue)
 {
-	// TODO(ida MakeNumber thunk): shipping calls isnan(Value) here and discards the result (likely a compiled-out NaN diagnostic).
+	// NOTE: shipping calls isnan(Value) here and discards the result (a compiled-out NaN diagnostic); it has no effect, so nothing is emitted.
 }
 
 // ctor inlined in the MakeString exec thunk
@@ -485,6 +487,25 @@ FNetVarNodePtr NetVarMakeDefaultBytesNode(const FName& InName)
 	return FNetVarNodePtr(Node);
 }
 
+// 0x144675a70 (decomp of this pass)
+void FNetworkedObjectBase::RemoveChild(const FNetworkedVariable* Child)
+{
+	int32 RemovedIndex = INDEX_NONE;
+	if (const int32* Found = ChildIndices.Find(Child->Name)) // FindId 0x143ebbba0 (node +0x30)
+	{
+		RemovedIndex = *Found;
+		ChildIndices.Remove(Child->Name); // RemoveByIndex 0x141258430
+	}
+	for (TPair<FName, int32>& Pair : ChildIndices)
+	{
+		if (Pair.Value > RemovedIndex)
+		{
+			--Pair.Value;
+		}
+	}
+	Children.RemoveAt(RemovedIndex); // element released through the destroy table (null-checked), memmove, Num--, shrink (0x140fb56b0)
+}
+
 // 0x14465c730 (no null check in shipping; the deleter checks)
 void NetVarReleaseNode(FNetworkedVariable* Node)
 {
@@ -495,45 +516,143 @@ void NetVarReleaseNode(FNetworkedVariable* Node)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Allocation statistics (bodies not reconstructed)
+// Allocation statistics (the memory-stats tree, NetworkedVariable.h)
 // ---------------------------------------------------------------------------------------------------------------------
 
-// 0x144648020
+static bool GNetVarMemoryStatsInitialized = false; // 0x149C08500 (set by 0x144678f10 or inline in each tracker)
+static bool GNetVarMemoryStatsDisabled = false;    // 0x149C08501 (only read in shipping; no writer)
+
+// 0x149C08350
+FNetVarMemoryStatNode& NetVarMemoryStatsRoot()
+{
+	static FNetVarMemoryStatNode Root;
+	return Root;
+}
+
+// 0x14957CC60
+TSet<const void*>& NetVarMemoryStatsReleased()
+{
+	static TSet<const void*> Released;
+	return Released;
+}
+
+// The guard prologue of every tracker: `if (!byte 0x149C08500) byte 0x149C08500 = 1; if (!byte 0x149C08501) { ... }`.
+bool NetVarMemoryStatsEnabled()
+{
+	if (!GNetVarMemoryStatsInitialized)
+	{
+		GNetVarMemoryStatsInitialized = true; // 0x144678f10
+	}
+	return !GNetVarMemoryStatsDisabled;
+}
+
+// Generic form of the unrolled track walkers (e.g. 0x1446470f0 -> 0x144646ef0 -> 0x144646cb0 for the object node).
+void NetVarMemoryStatsTrack(const void* Object, int64 Size, std::initializer_list<FName> Path)
+{
+	FNetVarMemoryStatNode* Node = &NetVarMemoryStatsRoot();
+	for (const FName& Name : Path)
+	{
+		++Node->InclusiveCount;       // ++*(node + 0x10)
+		Node->InclusiveBytes += Size; // *(node + 0x20) += Size
+		TSharedPtr<FNetVarMemoryStatNode>* Child = Node->Children.Find(Name);
+		if (!Child)
+		{
+			// Malloc 0x128 (refcounts 1/1, vtable 0x1480243E8, node ctor 0x14464a730), then TMap::Emplace 0x141157d50.
+			Child = &Node->Children.Add(Name, MakeShared<FNetVarMemoryStatNode>());
+		}
+		Node = Child->Get();
+	}
+	// Leaf (tail of 0x144646cb0): IsInGameThread() result discarded, Released.Remove(Object) 0x1411c8300, InstanceSize = Size,
+	// {ExactCount, InclusiveCount} += {1, 1}, {ExactBytes, InclusiveBytes} += {Size, Size}, LiveObjects.Add(Object) 0x14122e610.
+	NetVarMemoryStatsReleased().Remove(Object);
+	Node->InstanceSize = Size;
+	++Node->ExactCount;
+	++Node->InclusiveCount;
+	Node->ExactBytes += Size;
+	Node->InclusiveBytes += Size;
+	Node->LiveObjects.Add(Object);
+}
+
+// Generic form of the unrolled untrack walkers (e.g. 0x144709d10 -> 0x1447129a0 for the bool node).
+void NetVarMemoryStatsUntrack(const void* Object, int64 Size, std::initializer_list<FName> Path)
+{
+	FNetVarMemoryStatNode* Node = &NetVarMemoryStatsRoot();
+	for (const FName& Name : Path)
+	{
+		--Node->InclusiveCount;       // --*(node + 0x10)
+		Node->InclusiveBytes -= Size; // *(node + 0x20) -= Size
+		TSharedPtr<FNetVarMemoryStatNode>* Child = Node->Children.Find(Name);
+		if (!Child)
+		{
+			return; // shipping returns as soon as a path name is missing
+		}
+		Node = Child->Get();
+	}
+	// Leaf (tail of 0x1447129a0): IsInGameThread() result discarded, Released.Add(Object) 0x141030f60, {ExactCount, InclusiveCount} += {-1, -1},
+	// {ExactBytes, InclusiveBytes} += {-Size, -Size}, LiveObjects.Remove(Object) 0x1411c8300.
+	NetVarMemoryStatsReleased().Add(Object);
+	--Node->ExactCount;
+	--Node->InclusiveCount;
+	Node->ExactBytes -= Size;
+	Node->InclusiveBytes -= Size;
+	Node->LiveObjects.Remove(Object);
+}
+
+// Shipping type-name strings used by the trackers (each wrapper builds FName(..., FNAME_Add) per call).
+static const TCHAR* const NetVarStatName_Variable = TEXT("NetworkedVariable");     // 0x14957CC50 / literal
+static const TCHAR* const NetVarStatName_ObjectBase = TEXT("NetworkedObjectBase"); // 0x14957CCD8
+static const TCHAR* const NetVarStatName_Object = TEXT("NetworkedObject");         // 0x14957CCE0
+static const TCHAR* const NetVarStatName_Array = TEXT("NetworkedArray");           // 0x14957CCE8
+static const TCHAR* const NetVarStatName_Vector3 = TEXT("NetworkedVector3");       // 0x14957CCF0
+static const TCHAR* const NetVarStatName_Boolean = TEXT("NetworkedBoolean");       // 0x149C08548 (= *0x14957C9F0, initializer 0x140e9e420)
+static const TCHAR* const NetVarStatName_Float = TEXT("NetworkedFloat");           // 0x149C08560 (= *0x14957CA08, initializer 0x140e9e3f0)
+static const TCHAR* const NetVarStatName_String = TEXT("NetworkedString");         // 0x149C08578 (= *0x14957C9F8, initializer 0x140e9e410)
+static const TCHAR* const NetVarStatName_RawData = TEXT("NetworkedRawData");       // 0x149C086B0 (= *0x14957CA10, initializer 0x140e9e400)
+static const TCHAR* const NetVarStatName_Rotation = TEXT("NetworkedRotation");     // 0x149580FD8
+
+// 0x144648020 -> 0x1446470f0: {"NetworkedVariable", "NetworkedObjectBase", "NetworkedObject"}, 0xA0 bytes.
 void NetVarTrackObjectAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144648020): if the stats are enabled (lazy init 0x144678f10 behind guard 0x149C08500, disable flag 0x149C08501): count++, bytes += 0xA0,
-	//   per-type record keyed by FName("NetworkedVariable") (296-byte shared records, vt 0x1480243E8) via 0x1446470f0 with the names
-	//   "NetworkedObjectBase" / "NetworkedObject", then 0x144646ef0.
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0xA0, { FName(NetVarStatName_Variable), FName(NetVarStatName_ObjectBase), FName(NetVarStatName_Object) });
+	}
 }
 
-// 0x144647db0
+// 0x144647db0 -> 0x144644ed0: {"NetworkedVariable", "NetworkedFloat"}, 0x48 bytes.
 void NetVarTrackNumberAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144647db0): stats track for the number node (count++, bytes += 0x48, per-type record). Same guards as above.
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x48, { FName(NetVarStatName_Variable), FName(NetVarStatName_Float) });
+	}
 }
 
-// 0x144647ed0
+// 0x144647ed0 -> 0x144645750: {"NetworkedVariable", "NetworkedBoolean"}, 0x40 bytes.
 void NetVarTrackBoolAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144647ed0): stats track for the bool node (count++, bytes += 0x40, per-type record). Same guards as above.
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x40, { FName(NetVarStatName_Variable), FName(NetVarStatName_Boolean) });
+	}
 }
 
-// 0x144647e40
+// 0x144647e40 -> 0x144645310: {"NetworkedVariable", "NetworkedString"}, 0x50 bytes.
 void NetVarTrackStringAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144647e40): stats track for the string node (count++, bytes += 0x50, per-type record). Same guards as above.
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_String) });
+	}
 }
 
-// 0x144647f60
+// 0x144647f60 -> 0x1446470f0: {"NetworkedVariable", "NetworkedObjectBase", "NetworkedArray"}, 0xA0 bytes.
 void NetVarTrackArrayAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144647f60): stats track for the array node, same shape as 0x144648020 (guards 0x149C08500 / 0x149C08501, FName("NetworkedVariable")
-	//   record via 0x1446470f0 with the names at 0x14957CCE8 / 0x14957CCD8 / 0x14957CC50).
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0xA0, { FName(NetVarStatName_Variable), FName(NetVarStatName_ObjectBase), FName(NetVarStatName_Array) });
+	}
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -572,27 +691,31 @@ FNetVarNodePtr NetVarMakeArrayNode(const FName& InName)
 	return FNetVarNodePtr(Node);
 }
 
-// 0x1446480e0 (mc helper #39)
+// 0x1446480e0 (mc helper #39) -> 0x144645310: {"NetworkedVariable", "NetworkedVector3"}, 0x50 bytes.
 void NetVarTrackVector3Allocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x1446480e0): stats track for the vector node (count++, bytes += 0x50, per-type record). Same guards as above.
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_Vector3) });
+	}
 }
 
-// 0x1446bc830 (mc helper #48)
+// 0x1446bc830 (mc helper #48) -> 0x1446bc100: {"NetworkedVariable", "NetworkedRawData"}, 0x50 bytes.
 void NetVarTrackBytesAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x1446bc830): stats track for the type-6 node: same guards as above, then 0x1446bc100(Node, record 0x149C08350, FName(qword
-	//   0x149C086B0 = the runtime type name), FName("NetworkedVariable")).
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_RawData) });
+	}
 }
 
-// 0x1447138d0 (mc helper #48)
+// 0x1447138d0 (mc helper #48) -> 0x1446bc100: {"NetworkedVariable", "NetworkedRotation"}, 0x50 bytes.
 void NetVarTrackRotationAllocation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x1447138d0): stats track for the rotation node: same guards as above, then 0x1446bc100(Node, record 0x149C08350,
-	//   FName("NetworkedRotation"), FName("NetworkedVariable")).
-	(void)Node;
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsTrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_Rotation) });
+	}
 }
 
 // 0x1446b4b10 (mc helper #48; decomp scratchpad\mc48\k1.c:1408)
@@ -822,66 +945,286 @@ static void NetVarAssign_Rotation(FNetworkedVariable* Dest, const FNetworkedVari
 // Destroy entries. All have the same shape: stats untrack (lazy init 0x144678f10 behind guard 0x149C08500; skipped while 0x149C08501 is set;
 // count--, bytes -= node size, per-type record), then `if (Node) Node->vtable[0](Node, 1)`, i.e. the virtual deleting destructor.
 
-// 0x144709fa0
+// 0x144709fa0 -> 0x144712ca0: {"NetworkedVariable", "NetworkedObjectBase", "NetworkedObject"}, 0xA0 bytes.
 static void NetVarDestroyNode_Object(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144709fa0): stats untrack (record via 0x144712ca0, names "NetworkedObjectBase"/"NetworkedObject").
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0xA0, { FName(NetVarStatName_Variable), FName(NetVarStatName_ObjectBase), FName(NetVarStatName_Object) });
+	}
 	delete Node;
 }
 
-// 0x144709d10
+// 0x144709d10 -> 0x1447129a0: {"NetworkedVariable", "NetworkedBoolean"}, 0x40 bytes.
 static void NetVarDestroyNode_Bool(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144709d10): stats untrack (bytes -= 0x40).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x40, { FName(NetVarStatName_Variable), FName(NetVarStatName_Boolean) });
+	}
 	delete Node;
 }
 
-// 0x144709800
+// 0x144709800 -> 0x1447126a0: {"NetworkedVariable", "NetworkedFloat"}, 0x48 bytes.
 static void NetVarDestroyNode_Number(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144709800): stats untrack (bytes -= 0x48).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x48, { FName(NetVarStatName_Variable), FName(NetVarStatName_Float) });
+	}
 	delete Node;
 }
 
-// 0x144709b60
+// 0x144709b60 -> 0x144712820: {"NetworkedVariable", "NetworkedString"}, 0x50 bytes.
 static void NetVarDestroyNode_String(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144709b60): stats untrack (bytes -= 0x50).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_String) });
+	}
 	delete Node;
 }
 
-// 0x144709ec0
+// 0x144709ec0 -> 0x144712ca0: {"NetworkedVariable", "NetworkedObjectBase", "NetworkedArray"}, 0xA0 bytes.
 static void NetVarDestroyNode_Array(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x144709ec0): stats untrack (record via 0x144712ca0).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0xA0, { FName(NetVarStatName_Variable), FName(NetVarStatName_ObjectBase), FName(NetVarStatName_Array) });
+	}
 	delete Node;
 }
 
-// 0x1447099b0
+// 0x1447099b0 -> 0x144712820: {"NetworkedVariable", "NetworkedRawData"}, 0x50 bytes.
 static void NetVarDestroyNode_Type6(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x1447099b0): stats untrack (bytes -= 0x50).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_RawData) });
+	}
 	delete Node;
 }
 
-// 0x14470a410
+// 0x14470a410 -> 0x144712820: {"NetworkedVariable", "NetworkedVector3"}, 0x50 bytes.
 static void NetVarDestroyNode_Vector3(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x14470a410): stats untrack (bytes -= 0x50).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_Vector3) });
+	}
 	delete Node;
 }
 
-// 0x14470a260
+// 0x14470a260 -> 0x144712820: {"NetworkedVariable", "NetworkedRotation"}, 0x50 bytes.
 static void NetVarDestroyNode_Rotation(FNetworkedVariable* Node)
 {
-	// TODO(ida 0x14470a260): stats untrack (bytes -= 0x50).
+	if (NetVarMemoryStatsEnabled())
+	{
+		NetVarMemoryStatsUntrack(Node, 0x50, { FName(NetVarStatName_Variable), FName(NetVarStatName_Rotation) });
+	}
 	delete Node;
 }
 
-// One registrar per type. TODO(ida <registrar>): the leading profiler-name call and the other pushes of the matrix above (D5D0, D580 map,
-// profiler FString, CD40, CD00, D620, D630). Reconstructed: equality (CD20) and assignment (CD30) (mc #56), destroy (D570), clone (CD10, mc #39), serialize-with-name (D5F0) and
-// value (D610) (mc #48), deserialize (D5E0, mc #52), read (D600), property update (CD50)
-// and has-children (0x149C08480, last push before the id), in shipping push order.
+// ---------------------------------------------------------------------------------------------------------------------
+// JSON decoder entries (map 0x14957D580, key = the type's name FName (globals 0x149C08510..), pushed by every registrar).
+// Each makes the type's default node named Name, then fills it from the context (BaseEncodings.cpp helpers).
+// ---------------------------------------------------------------------------------------------------------------------
+
+// 0x1447094f0
+static FNetVarNodePtr NetVarJsonDecode_Object(FNetVarJsonContext& Context, FName Name)
+{
+	FNetworkedObject* Node = new FNetworkedObject(Name); // Malloc 0xA0 + 0x14464b970
+	NetVarTrackObjectAllocation(Node);                   // 0x144648020
+	NetVarJsonDecodeObject(Context, Node);               // 0x14465a060
+	return FNetVarNodePtr(Node);
+}
+
+// 0x1447093d0
+static FNetVarNodePtr NetVarJsonDecode_Bool(FNetVarJsonContext& Context, FName Name)
+{
+	FNetVarNodePtr Node = NetVarMakeBoolNode(Name);
+	NetVarJsonDecodeBool(Context, static_cast<FNetworkedBool*>(Node.Get())); // 0x144659b90
+	return Node;
+}
+
+// 0x144709270
+static FNetVarNodePtr NetVarJsonDecode_Number(FNetVarJsonContext& Context, FName Name)
+{
+	FNetVarNodePtr Node = NetVarMakeNumberNode(Name);
+	NetVarJsonDecodeNumber(Context, static_cast<FNetworkedNumber*>(Node.Get())); // 0x144659830
+	return Node;
+}
+
+// 0x144709370
+static FNetVarNodePtr NetVarJsonDecode_String(FNetVarJsonContext& Context, FName Name)
+{
+	FNetVarNodePtr Node = NetVarMakeStringNode(Name); // 0x144643350
+	NetVarJsonDecodeString(Context, static_cast<FNetworkedString*>(Node.Get())); // 0x144659ae0
+	return Node;
+}
+
+// 0x144709470
+static FNetVarNodePtr NetVarJsonDecode_Array(FNetVarJsonContext& Context, FName Name)
+{
+	FNetVarNodePtr Node = NetVarMakeArrayNode(Name); // 0x14464b910
+	NetVarJsonDecodeArray(Context, static_cast<FNetworkedArray*>(Node.Get())); // 0x144659c90
+	return Node;
+}
+
+// 0x144659930 (BaseEncodings.cpp): the value string is Base64; from {"value": ...} when the context has an object.
+static void NetVarJsonDecodeRawData(FNetVarJsonContext& Context, FNetworkedBytes* Node)
+{
+	FString Encoded;
+	if (Context.Object.IsSet())
+	{
+		if (!Context.Object.GetValue()->TryGetStringField(TEXT("value"), Encoded))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Failed to find \"value\" property in config"));
+		}
+	}
+	else
+	{
+		Encoded = Context.Value.GetValue()->AsString(); // 0x1411726c0
+	}
+	TArray<uint8> Bytes;
+	FBase64::Decode(Encoded, Bytes); // 0x143115f80
+	Node->Value = MoveTemp(Bytes);
+}
+
+// 0x144709310
+static FNetVarNodePtr NetVarJsonDecode_Type6(FNetVarJsonContext& Context, FName Name)
+{
+	FNetVarNodePtr Node = NetVarMakeBytesNode(Name, GNetVarDefaultBytes); // 0x14470e080
+	NetVarJsonDecodeRawData(Context, static_cast<FNetworkedBytes*>(Node.Get()));
+	return Node;
+}
+
+// 0x14465a720 (Vector3) / 0x14465a570 (Rotation): a number fills all three components, an array the three in order; no value -> zero.
+static void NetVarJsonDecodeTriple(FNetVarJsonContext& Context, double (&Out)[3])
+{
+	Out[0] = Out[1] = Out[2] = 0.0;
+	if (!Context.Value.IsSet() || !Context.Value.GetValue().IsValid())
+	{
+		return;
+	}
+	const TSharedPtr<FJsonValue>& Value = Context.Value.GetValue();
+	if (Value->Type == EJson::Number)
+	{
+		Out[0] = Out[1] = Out[2] = Value->AsNumber();
+	}
+	else if (Value->Type == EJson::Array)
+	{
+		const TArray<TSharedPtr<FJsonValue>> Elements = Value->AsArray();
+		for (int32 Index = 0; Index < 3 && Index < Elements.Num(); ++Index)
+		{
+			Out[Index] = Elements[Index]->AsNumber();
+		}
+	}
+	else
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Unexpected JSON value for a vector property"));
+	}
+}
+
+// 0x144709780
+static FNetVarNodePtr NetVarJsonDecode_Vector3(FNetVarJsonContext& Context, FName Name)
+{
+	double Values[3];
+	NetVarJsonDecodeTriple(Context, Values);
+	FNetworkedVector3* Node = new FNetworkedVector3(Name, FVector(Values[0], Values[1], Values[2])); // Malloc 0x50, type 7
+	NetVarTrackVector3Allocation(Node);
+	return FNetVarNodePtr(Node);
+}
+
+// 0x1447096f0
+static FNetVarNodePtr NetVarJsonDecode_Rotation(FNetVarJsonContext& Context, FName Name)
+{
+	double Values[3];
+	NetVarJsonDecodeTriple(Context, Values);
+	FNetworkedRotation* Node = new FNetworkedRotation(Name, FRotator(Values[0], Values[1], Values[2])); // Malloc 0x50, type 8
+	NetVarTrackRotationAllocation(Node); // 0x1447138d0
+	return FNetVarNodePtr(Node);
+}
+
+// One registrar per type, in shipping push order. Reconstructed: destroy (D570), JSON decoder map (D580), serialize-with-name (D5F0, mc #48),
+// deserialize (D5E0, mc #52), value (D610, mc #48), read (D600), property update (CD50), equality (CD20) and assignment (CD30) (mc #56),
+// clone (CD10, mc #39) and has-children (0x149C08480, last push before the id).
+// NOTE: not pushed here, because nothing in this reconstruction consumes them and their entries wrap code that only those consumers reach:
+//   - the leading profiler-name call (0x144706f30 / 0x144706810 / ...) and the profiler FString array 0x149C08530 ("NetVars.SubscriptionManager::
+//     Internal_PropertyUpdate<%hs> (Calling User Code)"): trace-scope names only; the reconstructed property updates open no trace scope.
+//   (D5D0, the JSON encoders, IS pushed now: GNetVarJsonEncoders, NetVarJsonEncoder.cpp; entries 0x14470b700.. above the registrars.)
+//   - CD40 (the "empty copy" clone: object/array entries build an empty node of the same name, value entries = the clone): read only by
+//     0x144667d50 / 0x1446681d0 (not reconstructed).
+//   - CD00 (child merge entries 0x144704290..): read only by 0x144652570 / 0x1446b3b10 / 0x144704770 / 0x1447055f0 (not reconstructed).
+//   - D620 / D630: the ImGui value editors of the NetVars debug inspector (0x14470a5c0 -> 0x144676020: InputFloat "%.3f", ...), read by the
+//     inspector's draw code (0x144677440 / 0x14465df60 / 0x14465e0e0 / 0x144676b20); the inspector is not built (UNetVarsManager.cpp) and the
+//     NetVars module has no ImGui dependency.
+//   The SandboxEngine registrars (ObjectPrefab / ObjectMetaData) follow the same reduced push list, so the tables stay index-aligned.
+
+// JSON encoder table entries (0x14957D5D0), in registrar push order. Typed = {"type": <registrar type name>, "value": ...}.
+// 0x14470b700
+static void NetVarJsonEncode_Object(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	NetVarJsonEncodePlain(Out, Node, MoveTemp(Name), &NetVarJsonVisitObject); // 0x14470bc50
+}
+// 0x14470b530: typed when the dword +0x3C is set
+static void NetVarJsonEncode_Bool(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	if (static_cast<const FNetworkedBool*>(Node)->Unknown3C != 0)
+	{
+		NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedBool")), &NetVarJsonVisitBool); // 0x14470c890
+	}
+	else
+	{
+		NetVarJsonEncodePlain(Out, Node, MoveTemp(Name), &NetVarJsonVisitBool); // 0x14470bb80
+	}
+}
+// 0x14470b360: typed (with minValue / maxValue) when the floats +0x3C / +0x40 are not both 0
+static void NetVarJsonEncode_Number(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	float Range[2];
+	FMemory::Memcpy(Range, static_cast<const FNetworkedNumber*>(Node)->Unknown3C, 8);
+	if (Range[0] == 0.f && Range[1] == 0.f)
+	{
+		NetVarJsonEncodePlain(Out, Node, MoveTemp(Name), &NetVarJsonVisitNumber); // 0x14470b9e0
+	}
+	else
+	{
+		NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedNumber")), &NetVarJsonVisitNumber); // 0x14470bf90
+	}
+}
+// 0x14470b490: plain when the dword +0x48 is 0x200 (its construction value)
+static void NetVarJsonEncode_String(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	if (static_cast<const FNetworkedString*>(Node)->Unknown48 == 0x200)
+	{
+		NetVarJsonEncodePlain(Out, Node, MoveTemp(Name), &NetVarJsonVisitString); // 0x14470bab0
+	}
+	else
+	{
+		NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedString")), &NetVarJsonVisitString); // 0x14470c590
+	}
+}
+// 0x14470b5d0 (inlined plain form)
+static void NetVarJsonEncode_Array(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	NetVarJsonEncodePlain(Out, Node, MoveTemp(Name), &NetVarJsonVisitArray);
+}
+// 0x14470b410
+static void NetVarJsonEncode_Bytes(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedRawData")), &NetVarJsonVisitBytes); // 0x14470c290
+}
+// 0x14470b960
+static void NetVarJsonEncode_Vector3(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedVector3")), &NetVarJsonVisitVector3); // 0x14470d490
+}
+// 0x14470b8e0
+static void NetVarJsonEncode_Rotation(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
+{
+	NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("NetworkedRotation")), &NetVarJsonVisitRotation); // 0x14470d190
+}
 
 // 0x1447102d0
 static void NetVarRegisterType_Object()
@@ -895,6 +1238,8 @@ static void NetVarRegisterType_Object()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
 	GNetVarEqualFns.Add(&NetVarEqual_Object); // 0x14957CD20 0x144705bb0 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Object); // 0x14957CD30 0x140f9a450 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedObject")), &NetVarJsonDecode_Object); // 0x14957D580, key 0x149C08510
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Object); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(true);                                   // 0x1447106e9
 	GNetVarTypeId_Object = GNetVarNextTypeId++;
 }
@@ -911,6 +1256,8 @@ static void NetVarRegisterType_Bool()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_Bool); // 0x14957CD20 0x144705ba0 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Bool); // 0x14957CD30 0x144708250 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedBool")), &NetVarJsonDecode_Bool); // key 0x149C08540
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Bool); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470fe69
 	GNetVarTypeId_Bool = GNetVarNextTypeId++;
 }
@@ -927,6 +1274,8 @@ static void NetVarRegisterType_Number()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_Number); // 0x14957CD20 0x144705af0 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Number); // 0x14957CD30 0x144708160 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedNumber")), &NetVarJsonDecode_Number); // key 0x149C08558
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Number); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470f1a9
 	GNetVarTypeId_Number = GNetVarNextTypeId++;
 }
@@ -943,6 +1292,8 @@ static void NetVarRegisterType_String()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_String); // 0x14957CD20 0x144705b50 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_String); // 0x14957CD30 0x1447081f0 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedString")), &NetVarJsonDecode_String); // key 0x149C08570
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_String); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470fa29
 	GNetVarTypeId_String = GNetVarNextTypeId++;
 }
@@ -959,6 +1310,8 @@ static void NetVarRegisterType_Array()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Object); // 0x14470dd60
 	GNetVarEqualFns.Add(&NetVarEqual_Object); // 0x14957CD20 0x144705bb0 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Object); // 0x14957CD30 0x140f9a450 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedArray")), &NetVarJsonDecode_Array); // key 0x149C08518
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Array); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(true);                                   // 0x1447102a9
 	GNetVarTypeId_Array = GNetVarNextTypeId++;
 }
@@ -975,6 +1328,8 @@ static void NetVarRegisterType_Type6()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_Type6); // 0x14957CD20 0x144705b10 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Type6); // 0x14957CD30 0x144708170 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedRawData")), &NetVarJsonDecode_Type6); // key 0x149C086A8
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Bytes); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x14470f5e9
 	GNetVarTypeId_Type6 = GNetVarNextTypeId++;
 }
@@ -991,6 +1346,8 @@ static void NetVarRegisterType_Vector3()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_Vector); // 0x14957CD20 0x144705d30 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Vector); // 0x14957CD30 0x1447082e0 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedVector3")), &NetVarJsonDecode_Vector3); // key 0x149C08528
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Vector3); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x144710f69
 	GNetVarTypeId_Vector3 = GNetVarNextTypeId++;
 }
@@ -1007,13 +1364,19 @@ static void NetVarRegisterType_Rotation()
 	GNetVarPropertyUpdateFns.Add(&NetVarInternalPropertyUpdate_Value); // 0x14470dd00
 	GNetVarEqualFns.Add(&NetVarEqual_Rotation); // 0x14957CD20 0x144705d30 (mc helper #56)
 	GNetVarAssignFns.Add(&NetVarAssign_Rotation); // 0x14957CD30 0x1447082e0 (mc helper #56)
+	GNetVarJsonDecoders.Add(FName(TEXT("NetworkedRotation")), &NetVarJsonDecode_Rotation); // key 0x149C08520
+	GNetVarJsonEncoders.Add(&NetVarJsonEncode_Rotation); // 0x14957D5D0
 	GNetVarTypeHasChildren.Add(false);                                 // 0x144710b29
 	GNetVarTypeId_Rotation = GNetVarNextTypeId++;
 }
 
-// TODO(ida 0x14470e940 / 0x14470e4f0): two more registrars of the same shape (each pushes HasChildren 1: 0x14470ed67 / 0x14470e917). They run
-// from 0x144724e50 behind guard byte 0x149C09FDC, and each first calls 0x144729320 when byte 0x149C09FDB is 0. Their types and table
-// entries are not modelled, so they are not reconstructed here.
+// 0x14470e940 / 0x14470e4f0: two more registrars of the same shape (each pushes HasChildren 1: 0x14470ed67 / 0x14470e917), for the
+// SandboxEngine node types "ObjectPrefab" / "ObjectMetaData". They run from USandboxEngine::Initialize 0x144724e50 behind guard byte
+// 0x149C09FDC and are reconstructed there (RegisterNetworkedObjectPrefabTypes, SandboxEngine NetworkedObjectPrefab.cpp). Each first calls
+// 0x144729320 when GNetVarBaseTypesRegistered (0x149C09FDB) is 0; here the static initializer below always runs first.
+
+FName GNetVarObjectBaseTypeName;          // 0x149C08508 (set at the end of 0x144729320)
+bool GNetVarBaseTypesRegistered = false; // 0x149C09FDB (tested by 0x14470e940 / 0x14470e4f0)
 
 // Dynamic initializer 0x144729320 (called from the CRT init table). Shipping order is kept, so the ids come out as 1..8.
 // Two more registrars with the same shape (0x14470e940 / 0x14470e4f0) are NOT called from here; their caller is 0x144724e50 (see above).
@@ -1030,6 +1393,8 @@ static struct FNetVarTypeRegistration
 		NetVarRegisterType_Type6();
 		NetVarRegisterType_Vector3();  // call at 0x144729347
 		NetVarRegisterType_Rotation(); // call at 0x14472934c
-		// TODO(ida 0x144729351): then FName(*(const TCHAR**)0x14957CCD8, FNAME_Add) -> qword 0x149C08508 and byte 0x149C09FDB = 1 (FName not identified; the byte is the "base types registered" guard tested by 0x14470e940 / 0x14470e4f0).
+		// 0x144729351: the FName of *(const TCHAR**)0x14957CCD8 (= "NetworkedObjectBase", FNAME_Add) into 0x149C08508, then the guard byte.
+		GNetVarObjectBaseTypeName = FName(TEXT("NetworkedObjectBase"));
+		GNetVarBaseTypesRegistered = true; // 0x149C09FDB
 	}
 } GNetVarTypeRegistration;

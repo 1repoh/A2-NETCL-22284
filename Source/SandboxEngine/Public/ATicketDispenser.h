@@ -21,6 +21,7 @@ class SANDBOXENGINE_API ATicketDispenser : public AActor, public ILuauPlugin, pu
 	GENERATED_BODY()
 
 public:
+	ATicketDispenser(); // ctor 0x144716960
 	UPROPERTY(Instanced)
 	TObjectPtr<UPrefabComponent> objectPrefabComponent; // 0x02C0
 	UPROPERTY()
@@ -35,4 +36,7 @@ public:
 	TObjectPtr<AActor> ticketDispenser; // 0x02E8
 	UPROPERTY(Instanced)
 	TObjectPtr<ULuauScriptComponent> luauComp; // 0x0350
+
+	// slot 158, 0x14472b760 (no Super call in shipping)
+	virtual void Tick(float DeltaSeconds) override;
 };

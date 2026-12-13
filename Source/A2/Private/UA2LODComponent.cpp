@@ -1,8 +1,6 @@
 // @reconstructed
-// NOTE: first pass. done: ctor (0x145497d60), GetCurrentLODLevel, and the gate of BeginPlay (0x1454a2000).
-// NOTE: left: BeginPlay's registration with UA2LODSubsystem (inlined; it appends {this, 0, 1.0f} to the subsystem's TArray at +0x50 if missing and the
-// NOTE: subsystem's +0x40 flag is clear, then immediately evaluates the LOD against the subsystem's Pawn location via 0x1454a47a0).
-// NOTE: Also left: EndPlay (0x1454a9e90, which reattaches DetachedChildren and unregisters from the subsystem).
+// NOTE: Done: ctor, BeginPlay registration (inlined in 0x1454a2000), EndPlay 0x1454a9e90, children, detach/reattach.
+// NOTE: Deviation: shipping only runs code LODs on clients (NM_Client); standalone play is treated as a client too (not a dedicated server).
 // NOTE: mc helper #46: DetachLODChild 0x1454a7840 / ReattachLODChild 0x1454bd7a0 + FDetachedLODChildInfo non-reflected layout (A2Types.h).
 // NOTE: mc helper #23: RegisterChild 0x1454bebe0 / UnregisterChild 0x1454d1c80 / UpdateLOD 0x1454c3f00 + LODChildren (+0xC0) added (calls IA2LODChild slot 2).
 #include "UA2LODComponent.h"
@@ -10,6 +8,7 @@
 #include "UA2LODSubsystem.h"
 #include "Engine/World.h"
 #include "Components/SceneComponent.h"
+#include "GameFramework/Pawn.h"
 
 // FDetachedLODChildInfo non-reflected layout (A2Types.h, mc helper #46): pair stride 0xB0 = key 8 + pad, value 0x90 at +0x10, hash links.
 static_assert(STRUCT_OFFSET(FDetachedLODChildInfo, RelativeTransform) == 0x10, "FDetachedLODChildInfo +0x10 (0x1454a7840)");
@@ -32,12 +31,21 @@ void UA2LODComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client && !bManualLOD)
+	if (World && World->GetNetMode() != NM_DedicatedServer && !bManualLOD) // shipping: == NM_Client (see NOTE on standalone)
 	{
 		if (UA2LODSubsystem* LODSubsystem = World->GetSubsystem<UA2LODSubsystem>())
 		{
-			// TODO(ida 0x1454a2000): register this component with LODSubsystem (see NOTE)
-			(void)LODSubsystem;
+			// inlined registration: {this, 0, 1} appended once (unless the subsystem is a listen server), then evaluated right away against the
+			// subsystem pawn's location (0x1454a47a0)
+			if (!LODSubsystem->bIsListenServer && !LODSubsystem->LODEntries.ContainsByPredicate([this](const FA2LODSubsystemEntry& Entry) { return Entry.Component == this; }))
+			{
+				FA2LODSubsystemEntry& Entry = LODSubsystem->LODEntries.AddDefaulted_GetRef();
+				Entry.Component = this;
+				if (APawn* Viewer = LODSubsystem->Pawn.Get())
+				{
+					LODSubsystem->UpdateLODComponent(Entry, Viewer->GetActorLocation(), false);
+				}
+			}
 		}
 	}
 }
@@ -45,7 +53,20 @@ void UA2LODComponent::BeginPlay()
 void UA2LODComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
-	// TODO(ida 0x1454a9e90)
+	// 0x1454a9e90: parked children go back, then the subsystem entry is dropped
+	TArray<TObjectPtr<USceneComponent>> Parked;
+	DetachedChildren.GetKeys(Parked);
+	for (USceneComponent* Child : Parked)
+	{
+		ReattachLODChild(Child);
+	}
+	if (UWorld* World = GetWorld())
+	{
+		if (UA2LODSubsystem* LODSubsystem = World->GetSubsystem<UA2LODSubsystem>())
+		{
+			LODSubsystem->LODEntries.RemoveAll([this](const FA2LODSubsystemEntry& Entry) { return Entry.Component == this; });
+		}
+	}
 }
 
 // shipping 0x1454bebe0 (mc helper #23). Logs = LogTemp (byte_1496D89F8) Error, records 0x148571318 / 0x148571408
@@ -65,7 +86,7 @@ void UA2LODComponent::RegisterChild(IA2LODChild* Child)
 		return;
 	}
 	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
+	if (World && World->GetNetMode() != NM_DedicatedServer) // shipping: == NM_Client
 	{
 		if (!LODChildren.Contains(Child))
 		{
@@ -80,7 +101,7 @@ void UA2LODComponent::RegisterChild(IA2LODChild* Child)
 void UA2LODComponent::UnregisterChild(IA2LODChild* Child)
 {
 	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
+	if (World && World->GetNetMode() != NM_DedicatedServer) // shipping: == NM_Client
 	{
 		LODChildren.Remove(Child);
 	}

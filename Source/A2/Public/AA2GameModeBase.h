@@ -16,6 +16,9 @@ class APlayerController;
 class APlayerRenderer;
 class UNetVarsManager;
 
+// 0x149c5c880 (AA2GameModeBase::BeginPlay): the world the Iris sphere prioritizer uses for config lookups.
+extern A2_API UWorld* GA2PrioritizationWorld;
+
 // shipping size 0x440
 UCLASS(Blueprintable, BlueprintType, Config=Game, Transient, NotPlaceable)
 class A2_API AA2GameModeBase : public AGameModeBase
@@ -78,7 +81,9 @@ public:
 private:
 	void HandleSessionJoinComplete(bool bWasSuccessful, const FA2SessionSearchResult& JoinedSession); // shipping 0x1453ec380
 	void HandleDisplayNameChanged(const FString& NewName);                                            // shipping 0x1453ec130
+public:
 	void SetupPlayerAfterLogin(APlayerController* NewPlayer); // shipping 0x1453f8340 (also called by ASpectatorCameraManagerPawn)
+private:
 	void InitializePlayerStarts();                            // shipping 0x1453e1de0
 	AActor* ChoosePlayerStart(const TArray<TObjectPtr<AActor>>& PlayerStarts, int32& InOutIndex) const; // shipping 0x1453eb210
 };

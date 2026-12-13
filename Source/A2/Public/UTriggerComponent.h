@@ -1,5 +1,5 @@
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
-// (mc helper #27) ctor + slot 118/206 overrides added. Not marked: slot 206 keeps an ImGui TODO (see the .cpp NOTE).
+// (mc helper #27) ctor + slot 118/206 overrides added (slot 206 draws the Hide/Show Trigger buttons).
 #pragma once
 
 #include "CoreMinimal.h"

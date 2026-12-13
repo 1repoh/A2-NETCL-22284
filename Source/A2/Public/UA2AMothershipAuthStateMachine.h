@@ -15,4 +15,12 @@ class A2_API UA2AMothershipAuthStateMachine : public UA2AuthStateMachine
 	GENERATED_BODY()
 
 public:
+	// Non-reflected (the ictor zeroes +0x80..+0x10F). Read by UA2AuthSubsystem's completion handler 0x14542b3f0. Names INFERRED.
+	FString PlatformAccountId;  // +0x80  -> UA2AuthSubsystem::PlatformAccountId
+	FString DisplayName;        // +0x90  -> UA2AuthSubsystem::DisplayName
+	uint8 Pad_00A0[0x30] = {};  // +0xA0..+0xCF (not decoded)
+	FString MothershipId;       // +0xD0  -> UA2AuthSubsystem::MothershipId
+	FString MothershipToken;    // +0xE0  -> UA2AuthSubsystem::MothershipToken
+	TArray<FString> PlayerTags; // +0xF0  -> UA2AuthSubsystem::PlayerTags
+	uint8 Pad_0100[0x10] = {};  // +0x100..+0x10F (not decoded)
 };

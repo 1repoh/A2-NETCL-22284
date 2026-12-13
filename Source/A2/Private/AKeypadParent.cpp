@@ -4,9 +4,7 @@
 // NOTE: ":7777" when no port was typed and calls UA2SessionSubsystem::DirectConnectToServerByIPAndPort. CreateTemplateIP spawns
 // NOTE: 4 preset-address buttons. Each button's OnLocalButtonPressedNative (+0x2C0) is bound to HandleButtonPressed.
 // NOTE: The button text is placed at (Extent.X*2+1 + RelLoc.X, RelLoc.Y + Extent.Y, RelLoc.Z + Extent.Z), using the button mesh bounds.
-// NOTE: mc #37: ictor 0x14532a7a0 tail-jumps to a real ctor 0x14540b290 (default ctor; CreateDefaultSubobject root + a second
-// NOTE:   component attached to it, ...) and overrides.json lists BeginPlay (slot 114) 0x145416c60. Neither is reconstructed yet.
-// TODO(ida 0x14540b290, 0x145416c60): reconstruct the ctor and BeginPlay (missing; the class is not complete without them).
+// NOTE: ctor 0x14540b290 (RootComp + the "Enter Server IP" text) and BeginPlay 0x145416c60 (CreateKeypad, CreateTemplateIP).
 // NOTE: the attachment rules global dword_149A072B4 is FAttachmentTransformRules::KeepRelativeTransform (verified, see KeypadAttachRules).
 #include "AKeypadParent.h"
 #include "AKeypadButton.h"
@@ -39,6 +37,28 @@ namespace
 }
 
 // native thunk 0x14532c090, impl 0x14541f270
+// 0x14540b290
+AKeypadParent::AKeypadParent()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComp"));
+	ipTextRender = CreateDefaultSubobject<UTextRenderComponent>(TEXT("ip_text")); // +0x298
+	ipTextRender->SetupAttachment(RootComponent);
+	ipTextRender->SetText(FText::FromString(TEXT("Enter Server IP"))); // 0x14588e450
+	ipTextRender->SetHorizontalAlignment(EHTA_Center);
+	ipTextRender->SetVerticalAlignment(EVRTA_TextCenter);
+	// relative location (0, -25, 50), keeping the current relative rotation (0x14584f950)
+	ipTextRender->SetRelativeLocationAndRotation(FVector(0.0, -25.0, 50.0), ipTextRender->GetRelativeRotation());
+	ipTextRender->SetRelativeScale3D(FVector(1.0, 1.0, 1.0));
+}
+
+// slot 114, 0x145416c60
+void AKeypadParent::BeginPlay()
+{
+	Super::BeginPlay();
+	CreateKeypad();
+	CreateTemplateIP();
+}
+
 void AKeypadParent::CreateKeypad()
 {
 	TArray<FString> Labels = { TEXT("1"), TEXT("2"), TEXT("3"), TEXT("4"), TEXT("5"), TEXT("6"), TEXT("7"), TEXT("8"), TEXT("9"), TEXT("."), TEXT("0"), TEXT("<-") };

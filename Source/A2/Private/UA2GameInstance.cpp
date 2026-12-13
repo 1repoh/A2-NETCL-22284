@@ -11,15 +11,65 @@
 #include "SceneManagement.h"
 
 #include "A2Log.h"
+#include "SceneView.h"
+#include "SceneViewExtension.h"
+#include "StereoRendering.h"
+
+// The view cache writer. Shipping fills ViewOrigin (+0x410), ViewFrustum (+0x210) and ProjectionMatrix from the rendered view outside this
+// class; its writer was not located (IDA scan pending), so a scene view extension does it from the game-thread view setup. Without it the
+// origin stays at (0,0,0) and the game-object / character scene managers cull every instance beyond its max draw distance from the origin
+// (hand rollers, balls). Stereo views leave the frustum empty (everything passes) since one eye's frustum would cull the other's edge.
+class FA2ViewCacheExtension : public FSceneViewExtensionBase
+{
+public:
+	FA2ViewCacheExtension(const FAutoRegister& AutoRegister, UA2GameInstance* InGameInstance)
+		: FSceneViewExtensionBase(AutoRegister), GameInstance(InGameInstance)
+	{
+	}
+
+	virtual void SetupViewFamily(FSceneViewFamily& InViewFamily) override {}
+	virtual void SetupView(FSceneViewFamily& InViewFamily, FSceneView& InView) override
+	{
+		UA2GameInstance* Instance = GameInstance.Get();
+		if (Instance == nullptr || InViewFamily.Scene == nullptr || Instance->GetWorld() == nullptr
+			|| InViewFamily.Scene->GetWorld() != Instance->GetWorld())
+		{
+			return;
+		}
+		const bool bStereo = IStereoRendering::IsStereoEyeView(InView);
+		if (bStereo && !IStereoRendering::IsAPrimaryView(InView))
+		{
+			return;
+		}
+		Instance->ViewOrigin = InView.ViewMatrices.GetViewOrigin();
+		Instance->ProjectionMatrix = InView.ViewMatrices.GetProjectionMatrix();
+		if (bStereo)
+		{
+			Instance->ViewFrustum = FConvexVolume();
+		}
+		else
+		{
+			GetViewFrustumBounds(Instance->ViewFrustum, InView.ViewMatrices.GetViewProjectionMatrix(), false);
+		}
+	}
+	virtual void BeginRenderViewFamily(FSceneViewFamily& InViewFamily) override {}
+
+private:
+	TWeakObjectPtr<UA2GameInstance> GameInstance;
+};
+
+static TSharedPtr<FA2ViewCacheExtension, ESPMode::ThreadSafe> GA2ViewCacheExtension;
 
 // ctor 0x1453d7650 (default ctor via FObjectInitializer::Get)
 UA2GameInstance::UA2GameInstance()
 {
 	ViewOrigin = FVector::ZeroVector;
 	ProjectionMatrix = FMatrix::Identity;
-	// The remaining defaults are member initializers in the header (0x428..0xC10); only the +0x490 bitfield is set here.
-	bUnknownFlag490_0 = false;
-	bUnknownFlag490_1 = true;
+	// +0x430..+0xC28 CachedCameraView: FMinimalViewInfo defaults (bConstrainAspectRatio clear, bUseFieldOfViewForLOD set, OrthoWidth 512,
+	// OrthoFarClipPlane 2097152, PerspectiveNearClipPlane -1, AspectRatio 4:3). FOV / DesiredFOV (+0x460 / +0x464) are stored as 90.0f
+	// (0x42B40000) by the ctor 0x1453d7650, i.e. the FMinimalViewInfo default.
+	CachedCameraView.FOV = 90.f;        // +0x460
+	CachedCameraView.DesiredFOV = 90.f; // +0x464
 }
 
 // slot 91, 0x1453ed660
@@ -30,6 +80,8 @@ void UA2GameInstance::Init()
 	UA2SessionSubsystem* SessionSubsystem = GetSubsystem<UA2SessionSubsystem>(); // 0x1453d00f0
 	// 0x1453ce3f0 = TMulticastDelegate::AddUObject (method ptr {0x1453ec500, adj 0}); delegate at subsystem +0x80
 	SessionSubsystemDelegateHandle = SessionSubsystem->OnA2SessionJoinComplete.AddUObject(this, &UA2GameInstance::HandleSessionJoinComplete);
+
+	GA2ViewCacheExtension = FSceneViewExtensions::NewExtension<FA2ViewCacheExtension>(this);
 
 	GEngine->GameUserSettingsClass = UA2GameUserSettings::StaticClass();
 	GEngine->GetGameUserSettings()->LoadSettings(false);
@@ -59,6 +111,7 @@ void UA2GameInstance::HandleSessionJoinComplete(bool bWasSuccessful, const FA2Se
 void UA2GameInstance::Shutdown()
 {
 	Super::Shutdown();
+	GA2ViewCacheExtension.Reset();
 	// Shipping tail-calls GetSubsystem<UA2SessionSubsystem>() here and discards the result (the delegate removal that
 	// presumably followed was compiled out or inlined away).
 	GetSubsystem<UA2SessionSubsystem>();
@@ -105,3 +158,14 @@ bool UA2GameInstance::IsSphereInViewFrustum(const FVector& Center, float Radius)
 {
 	return ViewFrustum.IntersectSphere(Center, Radius);
 }
+
+// 0x1453e1c10 (called from UA2GameViewportClient::FinalizeViews with the local player camera manager's GetCameraCacheView()).
+void UA2GameInstance::CacheCameraView(const FMinimalViewInfo& View)
+{
+	CachedCameraView = View; // +0x430..+0xC28 (field-wise copy incl. PostProcessSettings and the optional PreviousViewTransform)
+}
+
+#if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
+static_assert(STRUCT_OFFSET(UA2GameInstance, CachedCameraView) == 0x430, "UA2GameInstance::CachedCameraView +0x430 (0x1453e1c10)");
+static_assert(STRUCT_OFFSET(UA2GameInstance, ProjectionMatrix) == 0xC30, "UA2GameInstance::ProjectionMatrix +0xC30");
+#endif

@@ -96,9 +96,13 @@ public:
 	// 234 OnGrabbed, 235 OnReleased, 236 OnThrown.
 	// Slot 229, 0x1454a02e0: called by UA2ToolSpawnerComponent on the spawned tool. Name from its log "Attaching to pawn (%s)".
 	virtual void AttachToPawn();
-	// Slot 230, 0x1454b3d00: IsValid(ActiveGrabComponent). Used by IsNetRelevantFor.
-	virtual bool HasActiveGrabComponent() const;
-	// Slot 231, 0x140f9a580 (shared "return false" body). No caller identified; TODO name.
+	// Slot 230, 0x1454b3d00: IsValid(ActiveGrabComponent). Called by IsNetRelevantFor with the Super result (the base ignores it;
+	// AA2TetherTool 0x1454b3cd0 stays relevant while its tether is attached and Super says relevant).
+	virtual bool HasActiveGrabComponent(bool bSuperRelevant) const;
+	// Slot 231, 0x140f9a580 (shared "return false" body); AA2TetherTool overrides it with "return bTetherAttached" (0x1454a29a0).
+	// The real name is not recoverable: it is not a UFUNCTION and no code calls vtable +0x738 on a tool (all +0x738 call sites in
+	// 0x145300000..0x145600000 checked: they are UPrimitiveComponent::SetCollisionProfileName or APlayerRenderer slot 231).
+	// Name kept because AA2TetherTool overrides it under this name.
 	virtual bool Unknown231() const;
 	// Slots 232/233 (empty in the base, 0x140f9a450): called by Multicast_TriggerAction_Implementation on press/release.
 	virtual void OnTriggerPressed();

@@ -29,7 +29,7 @@ struct LUAU_API FLuaRef
 	TObjectPtr<UTypeContainer> TypeContainer; // 0x0000
 
 	lua_State* L = nullptr; // +0x08
-	uint64 Unknown10 = 0;   // +0x10 (zeroed by every ctor, never copied; TODO(ida 0x1445c7530): role)
+	uint64 Unknown10 = 0;   // +0x10 NOTE: zeroed by every ctor (0x1445c7530); neither the copy 0x1445c7610 nor the destruct 0x1445eba50 touches it and no reader was identified, so its role is unknown
 	int32 Ref = -1;         // +0x18 (registry reference, -1 = none)
 
 	// 0x1445c7530
@@ -45,6 +45,12 @@ struct LUAU_API FLuaRef
 
 	// 0x14460a1d0 (8 callers): drop the registry reference
 	void Release();
+
+	// Helpers used by the binding layer (shipping inlines lua_rawgeti(LUA_REGISTRYINDEX, Ref) / lua_pushvalue + lua_ref at each site).
+	// Pushes the referenced value onto Target (any thread of the same VM; default L), or nil when unset.
+	void Push(lua_State* Target = nullptr) const;
+	bool IsValid() const;
+	static FLuaRef FromStack(lua_State* State, int Index, UTypeContainer* Container = nullptr);
 };
 
 // size 0x20
@@ -63,3 +69,14 @@ struct LUAU_API FLuaTable : public FLuaRef
 	GENERATED_BODY()
 
 };
+
+// A pending ULuauClock::Timeout (shipping: 0x28-byte shared waiter in the global TMap 0x14957c540). Resolve is the
+// Promise resolver captured when the binding layer turns the Timeout call into a Promise.
+struct LUAU_API FLuauTimeoutWaiter
+{
+	float Seconds = 0.f;
+	FLuaRef Resolve;
+};
+
+// shipping 0x149c07d40: the waiter of the Timeout call in progress (set by ULuauClock::Timeout, consumed by the binding layer).
+extern LUAU_API TSharedPtr<FLuauTimeoutWaiter> GLuauPendingTimeout;

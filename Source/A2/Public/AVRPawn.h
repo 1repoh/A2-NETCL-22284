@@ -17,6 +17,7 @@
 #include "ULuauPlugin.h"
 #include "UObject/NoExportTypes.h"
 #include "UTicketHolder.h"
+#include "NetVarRef.h"
 #include "AVRPawn.generated.h"
 
 class AA2ToolBase;
@@ -181,6 +182,8 @@ struct FA2PawnVelocitySampler
 	FVector GetAverage(float Window) const;
 	/** shipping 0x1454AF330 (5 callers, name inferred): the newest sample's value (ring index Head - 1, wrapping to Count - 1). */
 	FVector GetLatest() const;
+	/** shipping 0x1454AC0E0: time-weighted average over the last Window seconds (the ball sim inputs use 1/45 s). */
+	FVector GetTimeWeightedAverage(float Window) const;
 };
 
 // shipping size 0x2080
@@ -188,6 +191,9 @@ UCLASS(Blueprintable, BlueprintType, Config=Game)
 class A2_API AVRPawn : public APawn, public ILuauPlugin, public IImGuiDebuggable, public ITicketHolder
 {
 	GENERATED_BODY()
+	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
+	friend class UA2OutOfBoundsComponent; // HandleOutOfBoundsRecovery (0x1453F7EF0) uses GetFragmentHeadTransWorld (0x1454EA210)
+	friend class UA2ToolSpawnerComponent; // the tick helper 0x1454a3730 reads the fragment hand transforms (0x1454EA890 / 0x1454EC050)
 
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnSettingsAndSafetyUpdated, const FA2SettingsAndSafety&, NewSettingsAndSafety);
@@ -688,6 +694,11 @@ public:
 	static AVRPawn* GetLocalInstance(); // thunk 0x1453503e0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	static AVRPawn* GetLocalInstanceWithWorld(UWorld* World); // thunk 0x145350400
+	/** shipping 0x1454e8da0: builds this frame's FBallSimPlayerInputs (hands, head, body, velocities), queues it on the ball sim and in
+	 *  BallSimInputBuffer, and on the last sub-step sends the buffer to the server (Server_SubmitInputs). */
+	void GenerateBallSimInput(int32 SimIndex, int32 Frame, bool bLastSubStep);
+	/** shipping 0x1454e9930: whether the ball sim lets this player's contacts touch balls (replicated bCanHoldBall; true without an entity). */
+	bool CanTouchBalls() const;
 	UFUNCTION()
 	static AVRPawn* GetLocalPlayer(UWorld* World); // thunk 0x145350490
 	UFUNCTION()
@@ -1021,13 +1032,13 @@ private:
 	/** shipping 0x1454F7710 (0x8a2 bytes): grab boost update (arm on grip, fire on release from the hand's relative velocity). */
 	void UpdateGrabBoost(bool bLeftGrip, bool bRightGrip);
 	/** shipping 0x1454F6C50 (0xac0 bytes): climbing movement (conveyor/grind rail, root move, grip-broken release). ComputeGrabOffset
-	 *  (private in UGrabComponent) and the UA2PlayerEntity velocity getter 0x145427D90 are TODO(ida). */
+	 *  (friend access to UGrabComponent) and the UA2PlayerEntity velocity getter 0x145427D90 are wired. */
 	void UpdateClimbing(float DeltaSeconds);
 	/** shipping 0x1454FE010 (name inferred): decays PushOffMomentum once SurfaceContactTimer >= 0.5 (UpdateClimbing, UpdateHandCollisions). */
 	void DecayPushOffMomentum(float DeltaSeconds, const FVector& Move);
 	/** shipping 0x1454F7FC0 (0x47b5 bytes): hand-collision move (4th arg not read). Prologue, loop 1 (per-hand sweep, side assist,
-	 *  push-off, contact correction), root move, loop 2, the two sampler writes, push-off / gravity / friction climb (mc #54) and tail are real; loop 3 is a skeleton
-	 *  (sliding solver, palm stop 0x1454DC350, renderer 0x145440B80, haptics 0x1454FC780 are TODO(ida) in the .cpp). */
+	 *  push-off, contact correction), root move, loop 2, the two sampler writes, push-off / gravity / friction climb (mc #54), loop 3 (mc #58) and tail are real
+	 *  (sliding solver, palm stop 0x1454DC350, renderer 0x145440B80, haptics 0x1454FC780 included). */
 	void UpdateHandCollisions(float DeltaSeconds, const FVector& MoveDelta, void* UnknownOut);
 	/** shipping 0x14550C530 (name inferred): rebuilds HandSurfaceStates[2] from UA2Config, grip and grab state. */
 	void BuildHandSurfaceStates();
@@ -1076,17 +1087,46 @@ private:
 	FHitResult FindSoccerChinFloorHit(const TArray<FHitResult>& Hits) const;
 	void UpdateSoccerChinLowerBody(float DeltaSeconds); // xmm1 = DeltaSeconds (0x1454fc6c1)
 	void PostHandCollisionUpdate(float DeltaSeconds);   // xmm1 = DeltaSeconds (0x1454fc6cc)
+public:
+	// ---- Climbing (names inferred; called by UGrabComponent::TryGrab / ReleaseGrabbed and the climb RPCs) ----
+	/** shipping 0x1454DD820: starts climbing Grabbable with Grabber; resolves climbing onto another player (separation / tackle). False = no climb. */
+	bool BeginClimb(UGrabbableComponent* Grabbable, UGrabComponent* Grabber);
+	/** shipping 0x1454E7470: ends the climb held by Grabber; unless a new grab follows, converts the hand fling into pawn velocity. */
+	void EndClimb(UGrabComponent* Grabber, bool bStartingNewGrab);
+	/** shipping 0x14550AE20: climbing onto Other -> separate (climb chain loops back to this pawn) or tackle (relative speed). */
+	void ResolveClimbOnPlayer(AVRPawn* Other, bool& bSeparate, FVector& SeparationVector, bool& bTackle, bool& bTackleOther, FVector& TackleImpulse,
+		bool& bForceRelease) const;
+	/** shipping 0x1454E7290: DisableGrabbingFor(0.25) and SeparationVector * 50 added to PendingImpulse and PushOffMomentum. */
+	void ApplyClimbSeparation(AVRPawn* Other, const FVector& SeparationVector);
+	/** shipping 0x145504020 (callers UA2HeartCoreComponent 0x1454b9810 / 0x1454ba620): local bHeartCoreProxyVisible (+0x1E68) + renderer proxy
+	 *  visibility + Server_SetHeartCoreProxyVisibility, only when the value changes. */
+	void SetHeartCoreProxyVisible(bool bVisible);
+	FVector ClimbStartVelocity = FVector::ZeroVector;     // shipping +0xE50 (PawnVelocity at BeginClimb; EndClimb within 0.5 s of it uses it)
+	FVector ClimbReleaseVelocity = FVector::ZeroVector;   // shipping +0xF68 (push-off velocity of the last EndClimb)
+	FVector ClimbReleaseVelocityF80 = FVector::ZeroVector; // shipping +0xF80 (same value, second copy; reader not identified)
+	// Climb-fling fatigue (EndClimb): Float1CA8 accumulates |release|; above Float1CAC the next release is damped linearly up to
+	// Float1CB8 at Float1CB0. Ctor 0x1454d9044..0x1454d9062.
+	float Float1CAC = 700.f;                              // shipping +0x1CAC
+	float Float1CB0 = 1200.f;                             // shipping +0x1CB0
+	float Float1CB8 = 0.6f;                               // shipping +0x1CB8
+
+private:
 	/** shipping 0x1454E06F0 (name inferred): -Velocity.GetSafeNormal() * min(|Velocity|, max(min(*CfgSlidingNormalForceMax, NormalForce),
 	 *  *CfgSlidingNormalForceMin) * FrictionStrength * DeltaSeconds). Used by UpdateSoccerChinLowerBody and loop 3 of UpdateHandCollisions. */
 	FVector ComputeSlidingFriction(float DeltaSeconds, const FVector& Velocity, float NormalForce, float FrictionStrength) const;
 	/** shipping 0x1454E5EB0: distance of the grabber's hand collision from the grabbable owner's origin, in owner-local space (100 if null). */
 	float GetClimbHandLocalDistance(UGrabComponent* Grabber, UGrabbableComponent* Grabbable) const;
-	/** shipping 0x145503B30 (0x4e6 bytes): hand scene transforms from the hand collisions; the entity fragment push is TODO(ida 0x145440700). */
+	/** shipping 0x145503B30 (0x4e6 bytes): hand scene transforms from the hand collisions; then the entity fragment push UA2PlayerEntity::SetHandWorldTransform 0x145440700. */
 	void UpdateHandTransforms();
-	/** shipping 0x14550C890 (0xf04 bytes): widget cursor + interaction follow; the index-socket part is TODO(ida 0x145371690). */
+	/** shipping 0x14550C890 (0xf04 bytes): widget cursor + interaction follow; the index-socket part uses UA2AnimationSubsystem::GetSocketMatrix (0x145371690). */
 	void PostMovementUpdate(float DeltaSeconds);
 	/** shipping 0x1454E7030: speed decay between speedDecayStart/End at speedDecayStartRate/EndRate. */
 	void ApplySpeedDecay(float DeltaSeconds);
+
+public:
+	// 0x145504380 (plain member; name INFERRED): switches the widget interaction (per-hand components and UI hover collision with touch
+	// UI, else the single component) on or off. Callers: AA2KioskActor overlap handlers, AArenaModerationPanel::Tick.
+	void SetWidgetInteractionEnabled(bool bEnable);
 
 public:
 	// ---- non-reflected state read/written by the movement update 0x145507980 (offsets checked against reflection gaps) ----
@@ -1190,7 +1230,7 @@ public:
 	bool bDebugBoostEnabled = false;        // shipping +0xC41 (ReEnableDebugBoost / TurnOffAndDisableDebugBoost)
 	TArray<float> SlideRechargeTimers;      // shipping +0xC48 (two zero entries added in BeginPlay; [0]/[1] = left/right slide time, read in 0x145507980)
 	const bool* CfgSpeedLines = nullptr;    // shipping +0xBA0 (UA2Config "speedLines"; gates the speed-lines VFX register/unregister)
-	int32 PushOffCurveSampleCount = 0;      // shipping +0xD1C
+	int32 RollbackInputOffset = 0;      // shipping +0xD1C (config rollbackInputOffset: frames added to each ball-sim input CommandFrame)
 	float MaxPawnSpeed = -1.f;              // shipping +0xD78 (SetVelocity clamp; < 0 means no limit)
 	float DefaultFloatAC0 = 1.f;            // shipping +0xABC (ctor 1.0 at 0x1454d8175; restored into FloatAC0 by SetFloatAC0 when the value is < 0)
 	float FloatAC0 = 1.f;                   // shipping +0xAC0 (ctor 1.0; only SetFloatAC0 writes it; no float reader found in 0x1452e0000..0x145780000)
@@ -1215,6 +1255,19 @@ public:
 	/** shipping 0x1454e2000 (0xfb bytes; name from its UE_LOG, VRPawn.cpp:11288): one-shot settings-and-safety load request on
 	 *  UA2PersistenceSubsystem. Called by AVRPlayerController::OnLoginFlowComplete. */
 	void ClientReadSettingsAndSafetyPersistentData();
+	// persistence load results (bound by ClientReadSettingsAndSafetyPersistentData / Tick on UA2PersistenceSubsystem's native delegates;
+	// names from their UE_LOG records, VRPawn.cpp:11230-11949)
+	void ClientPersistenceSubsystemOnLoadSettingsAndSafety(FString UserId, FString KeyName, FString JsonData); // shipping 0x1454e1bf0
+	void ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(uint8 Code, const FString& KeyName);        // shipping 0x1454e1ed0
+	void ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString KeyName, FString JsonData);          // shipping 0x1454e18f0
+	void ClientPersistenceSubsystemOnLoadInventoryFailed(uint8 Code, const FString& KeyName);                 // shipping 0x1454e1ac0
+	FDelegateHandle DisplayNameChangedHandle; // shipping +0x1BD0 (OnProperLocalBegin: UA2AuthSubsystem::OnDisplayNameChanged -> Server_SetPlayerName)
+	/** shipping 0x1454F46D0: local-player setup (display name, inventory/settings load, quest component, loading screen, HMD reset, dashboard login). */
+	void OnProperLocalBegin();
+	FDelegateHandle SettingsLoadSucceededHandle; // shipping +0x1EC0
+	FDelegateHandle SettingsLoadFailedHandle;    // shipping +0x1EC8
+	FDelegateHandle InventoryLoadSucceededHandle; // shipping +0x2058
+	FDelegateHandle InventoryLoadFailedHandle;    // shipping +0x2060
 	bool bInventoryLoaded = false;          // shipping +0x2071
 	bool bItemSlotsDirty = false;           // shipping +0x2072 (set when ItemSlots changes)
 	bool bInventoryPersistenceEnabled = false; // shipping +0x2073
@@ -1312,8 +1365,13 @@ public:
 	// HandContacts[i].GrabResetVector / .bGrabResetPending (pawn helper #10).
 
 	bool bSkipNetVarsSubscriptions = false;    // shipping +0x1280 (meaning unknown; skips the NetVars config subscription)
+	FNetVarSubscriptionHandle PlayerConfigSubscription; // shipping +0xEE0 (config.player -> PlayerConfigNetVarsChanged; released in EndPlay)
+	FNetVarSubscriptionHandle SpawnPointSubscription;   // shipping +0xF00 (config.spawnPointSettings -> HandleSpawnPointOverride; locally controlled only)
 	double TargetRollbackRemainingTime = 0.022; // shipping +0x1B48 (Client_ReportRollbackAvgWorstRemainingTime target)
+	double MaxBufferedBallSimInputs = 3.0;     // shipping +0x1B50 (GenerateBallSimInput keeps at most this many inputs in BallSimInputBuffer)
+	TArray<FBallSimPlayerInputs> BallSimInputBuffer; // shipping +0xC58 (unacknowledged inputs resent by Server_SubmitInputs)
 	int32 RollbackReportMinSamples = 15;       // shipping +0x1B58
+	float RollbackSampleDelay = 0.25f;         // shipping +0x1B5C (Server_SubmitInputs records samples once RollbackReportTimer reaches it)
 	float RollbackReportInterval = 1.5f;       // shipping +0x1B60
 	TArray<float> RollbackRemainingTimeSamples; // shipping +0x1B68 (filled by Server_SubmitInputs)
 	float RollbackReportTimer = 0.f;           // shipping +0x1B78

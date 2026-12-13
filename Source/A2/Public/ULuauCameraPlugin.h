@@ -1,4 +1,4 @@
-// NOTE(Theo): NOT COMPLETE (Luau VM calls in BindLuauClasses 0x14545bcd0 are TODO) - unmarked; Do NOT regen.
+// NOTE(Theo): BindLuauClasses 0x14545bcd0 builds _G.Camera through A2LuauClasses; hand-edited, do NOT regen.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,6 +21,7 @@ class A2_API ULuauCameraPlugin : public UActorComponent, public ILuauPlugin
 	GENERATED_BODY()
 
 public:
+	ULuauCameraPlugin(); // ctor 0x145455b10
 	UPROPERTY(EditAnywhere, Category="A2")
 	TSubclassOf<AActor> TempGoalVFX; // 0x00B8
 	UPROPERTY()

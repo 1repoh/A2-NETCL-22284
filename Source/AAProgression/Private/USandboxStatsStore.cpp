@@ -12,6 +12,8 @@
 #include "TimerManager.h"
 #include "HAL/PlatformProcess.h"
 #include "UObject/Package.h"
+#include "UClientProgression.h"
+#include "UA2PlayerQuestComponent.h"
 
 namespace
 {
@@ -105,6 +107,22 @@ void USandboxStatsStore::OnWorldBeginPlay(UWorld& InWorld)
 void USandboxStatsStore::Deinitialize()
 {
 	GetWorld()->GetTimerManager().ClearTimer(SaveTimerHandle); // inline: FindTimer 0x143fc0870, InternalClearTimer 0x143fcbfb0, Invalidate
+}
+
+// 0x14468b470
+void USandboxStatsStore::SetQuestCompleted(const FString& QuestID)
+{
+	FGuid Guid;
+	if (!FGuid::Parse(QuestID, Guid)) // 0x1410eb9a0
+	{
+		return;
+	}
+	UWorld* World = Cast<UWorld>(GetOuter()); // 0x143f835a0 (outer +0x20 checked against UWorld)
+	UClientProgression* Progression = World != nullptr ? World->GetSubsystem<UClientProgression>() : nullptr; // 0x1446849a0
+	if (Progression != nullptr && Progression->PlayerQuestComponent != nullptr) // +0x3F0
+	{
+		Progression->PlayerQuestComponent->Server_SetProgress(Guid, 0xFF); // ProcessEvent NAME_Server_SetProgress, progress byte -1
+	}
 }
 
 // 0x14468b500

@@ -21,6 +21,9 @@ class AAPROGRESSION_API UClientProgression : public UWorldSubsystem, public ISha
 public:
 	// QuestEntries (shipping +0x150) is inherited from ISharedProgression (interface subobject +0x30, member +0x120).
 
+	// slot 87, 0x144693730
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+
 	// shipping +0x3F8 (non-reflected): guards GlyphMeshComponents.
 	FCriticalSection GlyphMeshComponentsLock;
 
@@ -30,6 +33,19 @@ public:
 	void UnregisterGlyphMeshComponent(const FGuid& QuestID);
 	// shipping +0x3E0 (non-reflected): quests currently running on this client (IsQuestRunning / StopQuest).
 	TArray<FGuid> RunningQuests;
+	// 0x144693840 (caller A2 UProgressionButtonComponent::OnPressed 0x145470530): when QuestID is not running yet, it is added to
+	// RunningQuests and its QuestDelegates entry (if any) broadcasts OnQuestStarted. Name INFERRED (counterpart of StopQuest).
+	void StartQuest(const FGuid& QuestID);
+
+	// 0x14468c8e0 (UA2PlayerQuestComponent::OnRep_QuestProgression): merges the replicated progression into QuestInstance, drops quests
+	// the server no longer has, recalculates and broadcasts OnQuestProgressionUpdated.
+	void ApplyQuestProgression(const FA2QuestProgression& Progression);
+	// 0x14468de20 (UA2ProgressionBinderSystem::OnWorldBeginPlay): ingests the core quest bundle and, once the instance is initialized,
+	// recalculates and broadcasts.
+	void SetCoreQuestBundle(const FAAQuestBundle& Bundle);
+	// 0x144692cc0 (UA2ProgressionBinderSystem persistence load): keeps the stored quests that carry any progress and a valid ID, then
+	// hands the result to PlayerQuestComponent->CacheAndSendQuestProgression (inlined in shipping).
+	void SetPersistedQuestProgression(const FA2QuestProgression& Progression);
 
 	// 0x144690ff0: swaps PlayerQuestComponent and hands the old component's progression to the new one. Called from AVRPawn::BeginPlay.
 	void SetPlayerQuestComponent(UA2PlayerQuestComponent* NewPlayerQuestComponent);

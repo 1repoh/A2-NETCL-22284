@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #27) done: ctor 0x14549a1f0, BeginPlay (slot 118) 0x1454a26a0, TickComponent (slot 121) 0x1454ce040; layout asserted. No TODO.
+// NOTE: (mc helper #27) done: ctor 0x14549a1f0, BeginPlay (slot 118) 0x1454a26a0, TickComponent (slot 121) 0x1454ce040; layout asserted.
 // NOTE: Slots verified against the USceneComponent vtable 0x147bd1120: only 0 (implicit dtor 0x14534a2a0, frees the two sampler arrays),
 // NOTE:   118 and 121 differ. No UFUNCTIONs; no direct callers of the ctor besides the ictor 0x145348fe0.
 // NOTE: The two samplers are FA2PawnVelocitySampler (AVRPawn.h). FINDING for its owner: shipping's inline sampler init (here and in the

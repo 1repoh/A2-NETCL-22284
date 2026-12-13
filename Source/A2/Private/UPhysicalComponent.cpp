@@ -2,14 +2,21 @@
 // NOTE: bin0 helper #2 (2026-12-05): all 12 UFUNCTIONs written; no ctor body or virtual overrides in shipping (no virtuals file).
 // NOTE: done fully: DisableCollisionLua/SetDefaultCollision/SetTriggerCollision ("NoCollision"/"BlockAll"/"OverlapAll" -> 0x1453be1f0),
 // NOTE: HideLuaClientside, ShowLuaClientside, OnHit, OverlapBegin (except the net-event send), OverlapEnd.
-// NOTE: left: (1) Luau property-bag writes (0x14463FE20 lookup + 0x144644120 string set / 0x1446443B0 bool set, same open TODO as
-// NOTE: AScoreboard/AA2ProgressionButtonActor): SetCollisionProfileProperty body, and HideLua/ShowLua's "isVisible" branch, which is taken when
-// NOTE: ULoadedGameMode::bUnknown_0x11D (+0x11D) is set; that branch is still a TODO.
-// NOTE: (2) OverlapBegin's server net event (0x145383720, name = 0x145380280(this+0x240) + "_PhysicalComponent_OnServer"), same TODO as UEventComponent.
+// NOTE: The Luau property bag is the behavior's gameData (+0x288) / serverData (+0x2D0) through the ULuauBehavior helpers.
 // NOTE: (3) GetLocalPosition: shared thunk 0x14531e4f0 = ObjectPrefabComponent's ISelectableTransform (+0x230) slot 9 (impl 0x1446dc890), unnamed.
 // NOTE: Identified: 0x1437F2740 = USceneComponent::SetVisibility(bool, EVisibilityPropagation) (2 = Propagate), USceneComponent slot 162 = IsVisible,
 // NOTE: APawn slot 251 = IsLocallyControlled, AVRPawn +0x1C22 = PlayerIndex.
 #include "UPhysicalComponent.h"
+#include "AModuleSlot.h"
+#include "UPrefabComponent.h"
+#include "ULoadedGameMode.h"
+#include "NetVarStore.h"
+#include "NetVarRef.h"
+#include "NetworkedObjectPrefab.h"
+#include "UNetEventsManager.h"
+#include "NetVarRef.h"
+#include "NetVarStore.h"
+#include "NetworkedVariable.h"
 #include "ADiscEntity.h"
 #include "AVRPawn.h"
 #include "UNetEventsManager.h"
@@ -27,9 +34,14 @@ void UPhysicalComponent::DisableCollisionLua()
 // native thunk 0x14531e4f0 (shared with UEventComponent)
 FVector UPhysicalComponent::GetLocalPosition()
 {
-	// TODO(ida 0x1446dc890): returns ObjectPrefabComponent's ISelectableTransform (+0x230) virtual slot 9 (an FVector); the interface
-	// declares no natives yet.
-	return FVector::ZeroVector;
+	// 0x1446dc890 (ISelectableTransform slot 9 of the prefab): the actor's location in its gamemode slot's space
+	if (ObjectPrefabComponent == nullptr || ObjectPrefabComponent->actor == nullptr)
+	{
+		return FVector::ZeroVector;
+	}
+	const FVector World = ObjectPrefabComponent->actor->GetActorLocation();
+	AActor* Slot = ObjectPrefabComponent->Gamemode != nullptr ? ObjectPrefabComponent->Gamemode->AttachedSlot.Get() : nullptr;
+	return Slot != nullptr && Slot->GetRootComponent() != nullptr ? Slot->GetRootComponent()->GetComponentTransform().InverseTransformPosition(World) : World;
 }
 
 // native thunk 0x145330a00, impl 0x1453a2c20
@@ -40,7 +52,7 @@ void UPhysicalComponent::HideLua()
 		meshComponent->SetVisibility(false, true);
 		return;
 	}
-	// TODO(ida 0x14463FE20 lookup + 0x1446443B0 bool set): write the Luau property "isVisible" = false (property bag at this+0x288).
+	SetGameDataBool(FName("isVisible"), false); // +0x288, 0x14463FE20 + 0x1446443B0
 }
 
 // native thunk 0x145330a20, impl 0x1453a2ce0
@@ -88,8 +100,12 @@ void UPhysicalComponent::OverlapBegin(UPrimitiveComponent* OverlappedComponent, 
 			if (Pawn->IsLocallyControlled())
 			{
 				UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
-				// TODO(ida 0x145383720): NetEventsManager-><send int>(<net-event name 0x145380280(this+0x240)> + "_PhysicalComponent_OnServer", Pawn->PlayerIndex);
-				(void)NetEventsManager;
+				// 0x145380280(RootRef) = GetPrefabNode(RootRef.Id)->GetData() (data +0x10 Idx); SendEvent<int32> 0x145383720
+				// Clone safety (deviation): shipping has no check; its prefab refs are always bound. Unbound level-placed components skip the send.
+				if (IsNetworkReady())
+				{
+					NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_PhysicalComponent_OnServer"), (int32)Pawn->PlayerIndex);
+				}
 			}
 		}
 
@@ -131,7 +147,7 @@ void UPhysicalComponent::ShowLua()
 		meshComponent->SetVisibility(true, true);
 		return;
 	}
-	// TODO(ida 0x14463FE20 lookup + 0x1446443B0 bool set): write the Luau property "isVisible" = true (property bag at this+0x288).
+	SetGameDataBool(FName("isVisible"), true); // +0x288, 0x14463FE20 + 0x1446443B0
 }
 
 // native thunk 0x1453327e0, impl 0x1453c1640
@@ -147,7 +163,115 @@ void UPhysicalComponent::ShowLuaClientside()
 // 0x1453be1f0
 void UPhysicalComponent::SetCollisionProfileProperty(FString ProfileName, bool bAlsoSetDefault)
 {
-	// TODO(ida 0x1453be1f0, 0x14463FE20/0x144644120/0x14463BD40): Luau property bag writes:
-	//   if (this+0x2C0 != null) bag(this+0x288)["collisionProfile"] = ProfileName;
-	//   if (bAlsoSetDefault) bag(this+0x2D0)["default__collisionProfile"] = ProfileName (added as a new string property, flags 512, if missing).
+	if (GameDataRef.Holder != nullptr) // +0x2C0
+	{
+		SetGameDataString(FName("collisionProfile"), ProfileName); // +0x288, 0x14463fe20 + 0x144644120
+	}
+	if (bAlsoSetDefault && ServerDataRef.Holder != nullptr) // +0x2D0
+	{
+		const FName DefaultKey("default__collisionProfile");
+		if (TOptional<FNetVarRef> Leaf = ServerDataRef.FindLeaf(DefaultKey, false))
+		{
+			NetVarSetString(Leaf.GetValue(), ProfileName);
+		}
+		else
+		{
+			// added as a new string property (0x14463bd40), then set
+			const FNetVarRef Added = FNetVarRef::AddChild(ServerDataRef, NetVarMakeStringNode(DefaultKey));
+			NetVarSetString(Added, ProfileName);
+		}
+	}
+}
+
+// 0x1453b0bb0
+void UPhysicalComponent::HandleOverlapOnServer(int32 PlayerIndex)
+{
+	OnOverlapByPlayerServer.Broadcast(PlayerIndex); // +0x4E0
+}
+
+// slot 195, 0x1453ac180 (no Super call). Unless the client-side override is active, the mesh follows "isVisible"; a non-empty
+// "collisionProfile" is applied to the collider. Both leaves are IsSet-checked here.
+void UPhysicalComponent::LuauSlot195_OnGameDataChanged()
+{
+	auto LeafNode = [](const TOptional<FNetVarRef>& Ref) -> FNetworkedVariable*
+	{
+		const FNetVarId& Id = Ref.GetValue().Id;
+		return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
+	};
+	if (!bClientsideOverride) // +0x501
+	{
+		TOptional<FNetVarRef> VisibleRef = GameDataRef.FindLeaf(FName("isVisible"), false); // +0x288
+		if (meshComponent != nullptr) // +0x4F8
+		{
+			if (VisibleRef.IsSet())
+			{
+				const bool bShouldBeVisible = static_cast<FNetworkedBool*>(LeafNode(VisibleRef))->Value;
+				if (meshComponent->IsVisible() != bShouldBeVisible) // USceneComponent slot 162
+				{
+					meshComponent->SetVisibility(bShouldBeVisible); // 0x1437f2740
+				}
+			}
+		}
+	}
+	TOptional<FNetVarRef> ProfileRef = GameDataRef.FindLeaf(FName("collisionProfile"), false);
+	if (collider != nullptr && ProfileRef.IsSet()) // +0x4F0
+	{
+		const FString& Profile = static_cast<FNetworkedString*>(LeafNode(ProfileRef))->Value;
+		if (Profile.Len() > 0) // Num > 1
+		{
+			collider->SetCollisionProfileName(FName(*Profile), true); // vtable +0x738
+		}
+	}
+}
+
+// slot 199, 0x145392900: Super, then the server listener for "<prefab Idx>_PhysicalComponent_OnServer".
+void UPhysicalComponent::LuauSlot199_BindGameData()
+{
+	Super::LuauSlot199_BindGameData(); // 0x1446cb640
+	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
+	NetEventsManager->AddServerListener<int32>(this, &UPhysicalComponent::HandleOverlapOnServer,
+		GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_PhysicalComponent_OnServer")); // 0x1453828c0
+}
+
+// slot 200, 0x145398290: drop this object's net-event listeners, then Super.
+void UPhysicalComponent::LuauSlot200_UnbindNetVars()
+{
+	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440
+	Super::LuauSlot200_UnbindNetVars();
+}
+
+// slot 203, 0x1453a7ef0: Super, then "default__isVisible" = true and "default__collisionProfile" = "".
+void UPhysicalComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+{
+	Super::LuauSlot203_BuildDefaults(Defaults);
+	FNetworkedBool* VisibleNode = new FNetworkedBool(FName("default__isVisible"), true); // Malloc 0x40, type 2
+	NetVarTrackBoolAllocation(VisibleNode);
+	int32 Index = Defaults->Children.Add(FNetVarNodePtr(VisibleNode));
+	Defaults->ChildIndices.Add(VisibleNode->Name, Index);
+	FNetworkedString* ProfileNode = new FNetworkedString(FName("default__collisionProfile"), FString()); // Malloc 0x50, type 4, +0x48 = 0x200
+	NetVarTrackStringAllocation(ProfileNode); // 0x1446a7e40
+	Index = Defaults->Children.Add(FNetVarNodePtr(ProfileNode));
+	Defaults->ChildIndices.Add(ProfileNode->Name, Index);
+}
+
+// slot 118, 0x145395e10: the base BeginPlay (0x1446cc040), then the collider's hit / overlap events are bound to this component.
+void UPhysicalComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	if (collider != nullptr) // +0x4F0
+	{
+		// sparse "OnComponentHit" add by name (OnHit takes the impulse as const FVector&, so AddDynamic's signature check is bypassed)
+		FScriptDelegate HitDelegate;
+		HitDelegate.BindUFunction(this, FName(TEXT("OnHit")));
+		collider->OnComponentHit.Add(HitDelegate);
+		collider->OnComponentBeginOverlap.AddDynamic(this, &UPhysicalComponent::OverlapBegin);  // 0x145361c20
+		collider->OnComponentEndOverlap.AddDynamic(this, &UPhysicalComponent::OverlapEnd);      // 0x145361cc0
+	}
+}
+
+// ctor 0x14538c030 (shipping; ULuauBehavior() 0x1446c0250 first)
+UPhysicalComponent::UPhysicalComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2
+	ComponentName = FString("physical"); // +0x360
 }

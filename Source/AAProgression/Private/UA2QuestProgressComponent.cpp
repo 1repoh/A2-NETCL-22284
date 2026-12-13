@@ -1,10 +1,11 @@
 // @reconstructed
 // NOTE: Done: GetProgressOnLocalClient (thunk 0x1446950b0, A2QuestProgressComponent.cpp:83), OnQuestProgressionUpdated (impl 0x14468d070),
 // NOTE:   SetQuestID (inlined in thunk 0x144696980). Partial: GetProgressOnServerForPawn (invalid-pawn log done, A2QuestProgressComponent.cpp:91;
-// NOTE:   server lookup TODO). Left: SetProgressFromLocalClient (impl 0x1446915a0), SetProgressFromServer (impl 0x144691710), BeginPlay 0x1446885b0,
+// NOTE:   server lookup done). Done: SetProgressFromLocalClient (impl 0x1446915a0). Done: SetProgressFromServer (impl 0x144691710). Left: BeginPlay 0x1446885b0,
 // NOTE:   EndPlay 0x14468a350 (decomp in C:\RE\A2\decomp\virtuals\AAProgression__UA2QuestProgressComponent.c).
 #include "UA2QuestProgressComponent.h"
 #include "UClientProgression.h"
+#include "UServerProgression.h"
 #include "UA2PlayerQuestComponent.h"
 #include "UA2GlyphMeshComponent.h"
 #include "Engine/World.h"
@@ -42,10 +43,24 @@ uint8 UA2QuestProgressComponent::GetProgressOnServerForPawn(APawn* Pawn) const
 		UE_LOG(LogA2Progression, Error, TEXT("%s, %s cannot get progress, input pawn is invalid."), *GetNameSafe(GetOwner()), *GetNameSafe(this));
 		return 0;
 	}
-	// TODO(ida 0x1446951d0): UServerProgression* Server = Pawn->GetWorld()->GetSubsystem<UServerProgression>(); if Server and its native
-	//   TMap<APawn*, UA2PlayerQuestComponent*> at +0x260 (24-byte set elements, hash of the pointer) is non-empty, find Pawn; if the component is
-	//   non-null, look QuestID up with 0x14468a540(component + 0x128) and return the found entry's byte at +0x10 (Progress). Otherwise 0.
-	//   Needs the +0x260 map declared on UServerProgression.
+	// 0x144695260..: Server = Pawn->GetWorld()->GetSubsystem<UServerProgression>(); PawnMapping (+0x260) probed only when non-empty; the
+	// component's QuestProgression.Quests (+0x128) searched by ID (0x14468a540) and the entry's Progress (+0x10) returned. Otherwise 0.
+	if (UServerProgression* Server = Pawn->GetWorld()->GetSubsystem<UServerProgression>())
+	{
+		if (const TObjectPtr<UA2PlayerQuestComponent>* Found = Server->PawnMapping.Find(Pawn))
+		{
+			if (const UA2PlayerQuestComponent* Component = *Found)
+			{
+				for (const FA2QuestStorage& Quest : Component->QuestProgression.Quests)
+				{
+					if (Quest.ID == QuestID)
+					{
+						return Quest.Progress;
+					}
+				}
+			}
+		}
+	}
 	return 0;
 }
 
@@ -58,16 +73,35 @@ void UA2QuestProgressComponent::OnQuestProgressionUpdated(const FAAPlayerQuestIn
 	}
 }
 
-// native thunk 0x144696540
+// native thunk 0x144696540, impl 0x1446915a0
 void UA2QuestProgressComponent::SetProgressFromLocalClient(APawn* Pawn, const uint8 Progress) const
 {
-	// TODO(ida 0x1446915a0): out-of-line impl (identified by bin2 #4), not reconstructed.
+	if (IsValid(Pawn) && GetWorld() != nullptr) // null + RF_MirroredGarbage test, then the component's world (+0xA0 or 0x14371bbd0)
+	{
+		if (UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x1446849a0
+		{
+			// 0x144691070 = UClientProgression::SetProgress (PlayerQuestComponent->Server_SetProgress); 0 means DefaultProgress (+0xB8).
+			ClientProgression->SetProgress(QuestID, Progress != 0 ? Progress : DefaultProgress);
+		}
+		return;
+	}
+	// log record 0x14808ED18 (line 178), LogA2Progression Error
+	UE_LOG(LogA2Progression, Error, TEXT("%s, %s cannot set progress, input pawn or world is invalid."), *GetNameSafe(GetOwner()), *GetNameSafe(this));
 }
 
-// native thunk 0x144696760
+// native thunk 0x144696760, impl 0x144691710
 void UA2QuestProgressComponent::SetProgressFromServer(APawn* Pawn, const uint8 Progress) const
 {
-	// TODO(ida 0x144691710): out-of-line impl (identified by bin2 #4), not reconstructed.
+	if (IsValid(Pawn) && GetWorld() != nullptr)
+	{
+		if (UServerProgression* Server = GetWorld()->GetSubsystem<UServerProgression>()) // 0x144684aa0
+		{
+			Server->SetProgress(Pawn, QuestID, Progress != 0 ? Progress : DefaultProgress); // 0x1446910d0
+		}
+		return;
+	}
+	// log record 0x14802EC78, LogA2Progression Error
+	UE_LOG(LogA2Progression, Error, TEXT("%s, %s cannot set progress, input pawn or world is invalid."), *GetNameSafe(GetOwner()), *GetNameSafe(this));
 }
 
 // native thunk 0x144696980 (body inlined)
@@ -89,4 +123,12 @@ void UA2QuestProgressComponent::SetQuestID(const FGuid& Guid)
 			OnLocalQuestUpdated.Broadcast(*State);
 		}
 	}
+}
+
+// ctor 0x144684f40 (shipping; UActorComponent() first)
+UA2QuestProgressComponent::UA2QuestProgressComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;          // byte +0x42 &= 0xF9
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+	DefaultProgress = 0xFF; // +0xB8 = -1
 }

@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #31) done: ctor 0x145455d20, slot 196 (LuauSlot196_OnServerDataChanged) 0x1454718d0; layout asserted. No TODO.
+// NOTE: (mc helper #31) done: ctor 0x145455d20, slot 196 (LuauSlot196_OnServerDataChanged) 0x1454718d0; layout asserted. Nothing left.
 // NOTE: Slots verified against the ULuauBehavior vtable: only 0 (implicit dtor 0x145333f50) and 196 differ (209 slots each, no new
 // NOTE:   virtuals). No UFUNCTIONs.
 // NOTE: The ctor exposes TargetQuests / Header / PreviousHeader / RewardHeader as the Luau net vars "TargetQuests", "Kiosk_Header",

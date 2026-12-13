@@ -50,4 +50,20 @@ public:
 	TObjectPtr<UAkAudioEvent> TickSound; // 0x04C8
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
 	TObjectPtr<UA2SoundComponent> RedCoinTimedQuestSoundComponent; // 0x04D0
+
+	// 0x14547af30: Coin leaves the active set; the last one plays the complete sound and effect and completes the quest (slot 229), any
+	// other plays the collect sound with the collected-count RTPC and effect at the coin.
+	void OnRedCoinCollected(AA2RedCoinActor* Coin);
+
+	// AA2TimedQuestActor game virtuals (plain overrides of the base UFUNCTION virtuals)
+	virtual void OnLocalQuestUpdated(const FAARuntimeQuestState& Quest) override; // slot 227, 0x145470450
+	virtual void CompleteQuestFromUniqueClientInteraction() override;           // slot 229, 0x14545f050
+	virtual void FailQuestFromUniqueClient() override;                          // slot 230, 0x145463ee0
+	virtual void TickUniqueClientTimer(float DeltaSeconds) override;            // slot 232, 0x14548aca0
+
+	// Non-reflected members (shipping offsets).
+	bool bDoubleTickStarted = false; // +0x358 (coins switched to their double-tick look once DoubleTickSoundDuration is reached)
+	float TickSoundTimer = 0.f;      // +0x4D8 (tick sound cadence: 1 s, 0.5 s after DoubleTickSoundDuration)
+
+	AA2RedCoinTimedQuestActor(const FObjectInitializer& ObjectInitializer); // 0x145453b70
 };

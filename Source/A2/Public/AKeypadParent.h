@@ -39,4 +39,7 @@ public:
 	void CreateTemplateIP(); // thunk 0x14532c0b0
 	UFUNCTION()
 	void HandleButtonPressed(const FString& buttonValue); // thunk 0x14532c1c0
+
+	AKeypadParent(); // 0x14540b290
+	virtual void BeginPlay() override; // slot 114, 0x145416c60
 };

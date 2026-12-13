@@ -28,4 +28,8 @@ public:
 	TObjectPtr<UGameTimeComponent> gameTimeComponent; // 0x02B8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float storedGameTime = 0.f; // 0x02C0
+
+	ATimerDisplay(); // 0x14538a300
+
+	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x1453c8040
 };

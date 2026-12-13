@@ -1,10 +1,11 @@
 // @reconstructed
 // NOTE: Done: the 3 UFUNCTIONs (OnOverlapBegin 0x1453f08a0, OnOverlapEnd 0x1453f0c70, SetPlayersHidden 0x1453f5780).
-// NOTE: Left: ctor/BeginPlay/Tick. There's no decomp\virtuals file, and the vtable found via the InternalConstructor
-// NOTE:   (0x1484fbc88) doesn't line up with AActor's, so the overrides weren't located. TODO(ida) the pool helper
-// NOTE:   0x1453D2820(World, Count, TArray<AActor*>*, TSubclassOf<AActor>*): resizes an actor pool (called with 0 = clear).
+// NOTE: ctor/BeginPlay/Tick done; Tick runs UpdateMinimap 0x1453f67a0 off listen servers (replay frames -> pooled renderers via
+// NOTE:   ResizeActorPool 0x1453D2820).
 // NOTE: Finding: OnOverlapEnd passes BallRendererBP for the PlayerRenderers pool too (shipping behaviour, kept).
 #include "AMinimap.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UA2ReplaySystem.h"
 #include "GameFramework/Pawn.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -79,7 +80,7 @@ void AMinimap::Tick(float DeltaSeconds)
 	UWorld* World = GetWorld();
 	if (World == nullptr || World->GetNetMode() != NM_ListenServer)
 	{
-		// TODO(ida 0x1453f67a0): the minimap update helper (positions/pools the player and ball renderers).
+		UpdateMinimap(); // 0x1453f67a0
 	}
 }
 
@@ -117,5 +118,130 @@ void AMinimap::SetPlayersHidden(bool bHidePlayers)
 	for (AActor* PlayerRenderer : PlayerRenderers)
 	{
 		PlayerRenderer->SetActorHiddenInGame(bHidePlayers);
+	}
+}
+
+namespace
+{
+	// region space: the point relative to RegionCenter, rotated by the inverse of RegionOrientation
+	FVector ToRegionSpace(const FVector& Point, const FVector& Center, const FQuat& Orientation)
+	{
+		return Orientation.Inverse().RotateVector(Point - Center);
+	}
+
+	// the actor's transform applied to a region-space point (rotation, scale, translation)
+	FVector FromRegionSpace(const AActor* Actor, const FVector& Local)
+	{
+		const USceneComponent* Root = Actor->GetRootComponent();
+		if (Root == nullptr)
+		{
+			return Local;
+		}
+		const FTransform& Transform = Root->GetComponentTransform();
+		return Transform.GetLocation() + Transform.GetRotation().RotateVector(Local * Transform.GetScale3D());
+	}
+}
+
+// 0x1453f67a0
+void AMinimap::UpdateMinimap()
+{
+	UA2ReplaySystem* Replay = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UA2ReplaySystem>() : nullptr; // 0x145358580
+	if (Replay == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AMinimap: no replay system"));
+		return;
+	}
+	TArray<FReplayFrame> Frames;
+	if (bShowReplays) // +0x33C
+	{
+		if (!Replay->GetAllFrames(Frames, true, true)) // 0x145466080
+		{
+			UE_LOG(LogTemp, Warning, TEXT("AMinimap: could not read the replay frames"));
+			return;
+		}
+	}
+	else
+	{
+		Replay->GetLiveFrame(LiveFrame); // 0x145465700 into +0x340
+		Frames.Add(LiveFrame);
+	}
+	if (PlayerRendererBP == nullptr) // +0x328
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AMinimap: no player renderer class"));
+		return;
+	}
+	const FVector Scale = (GetRootComponent() != nullptr ? GetRootComponent()->GetComponentScale() : FVector::OneVector) * (double)EntityScale; // +0x338
+	auto InRegion = [this](const FVector& Local)
+	{
+		return !bRegionOnly || (FMath::Abs(Local.X) < RegionSize.X && FMath::Abs(Local.Y) < RegionSize.Y && FMath::Abs(Local.Z) < RegionSize.Z); // +0x299, +0x2E0
+	};
+
+	// players
+	TArray<FVector> PlayerPositions;
+	TArray<FQuat> PlayerRotations;
+	TArray<FColor> PlayerColors;
+	if (Replay->GetAllFrames(Frames, true, true))
+	{
+		for (const FReplayFrame& Frame : Frames)
+		{
+			for (const FReplayPlayer& Player : Frame.Players)
+			{
+				const FVector Local = ToRegionSpace(Player.Head.Position, RegionCenter, RegionOrientation); // +0x60, +0x2A0 / +0x2C0
+				if (InRegion(Local))
+				{
+					PlayerPositions.Add(Local);
+					PlayerRotations.Add(RegionOrientation.Inverse() * Player.Head.Rotation); // +0x80
+					PlayerColors.Add(Player.RoleColor); // +0x208
+				}
+			}
+		}
+	}
+	ResizeActorPool(GetWorld(), PlayerPositions.Num(), PlayerRenderers, PlayerRendererBP); // 0x1453d2820, +0x2F8
+	PlayerMaterials.SetNumZeroed(PlayerPositions.Num()); // +0x308
+	for (int32 Index = 0; Index < PlayerPositions.Num(); ++Index)
+	{
+		AActor* Renderer = PlayerRenderers[Index];
+		if (Renderer == nullptr)
+		{
+			continue;
+		}
+		Renderer->SetActorLocationAndRotation(FromRegionSpace(this, PlayerPositions[Index]), PlayerRotations[Index], false, nullptr, ETeleportType::None); // 0x14351aa70
+		Renderer->SetActorScale3D(Scale); // 0x14351b830
+		if (UStaticMeshComponent* Mesh = Renderer->FindComponentByClass<UStaticMeshComponent>())
+		{
+			if (PlayerMaterials[Index] == nullptr)
+			{
+				PlayerMaterials[Index] = UMaterialInstanceDynamic::Create(Mesh->GetMaterial(0), Mesh); // 0x143823820 / 0x145b161e0
+			}
+			PlayerMaterials[Index]->SetVectorParameterValue(FName("Emissive Color"), FLinearColor(PlayerColors[Index])); // 0x145b283d0
+			Mesh->SetMaterial(0, PlayerMaterials[Index]); // vtable +0x668
+		}
+	}
+
+	// balls
+	if (BallRendererBP == nullptr || !bShowBalls) // +0x330, +0x298
+	{
+		return;
+	}
+	TArray<FVector> BallPositions;
+	for (const FReplayFrame& Frame : Frames)
+	{
+		for (const FReplayBall& Ball : Frame.Balls) // stride 0x70
+		{
+			const FVector Local = ToRegionSpace(Ball.Transform.Position, RegionCenter, RegionOrientation);
+			if (InRegion(Local))
+			{
+				BallPositions.Add(Local);
+			}
+		}
+	}
+	ResizeActorPool(GetWorld(), BallPositions.Num(), BallRenderers, BallRendererBP); // +0x318
+	for (int32 Index = 0; Index < BallPositions.Num(); ++Index)
+	{
+		if (AActor* Renderer = BallRenderers[Index])
+		{
+			Renderer->SetActorLocation(FromRegionSpace(this, BallPositions[Index]), false, nullptr, ETeleportType::None); // 0x14351a8c0
+			Renderer->SetActorScale3D(Scale);
+		}
 	}
 }

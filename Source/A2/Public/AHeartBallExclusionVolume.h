@@ -23,4 +23,8 @@ public:
 	void OnVolumeBeginOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14532cc70
 	UFUNCTION()
 	void OnVolumeEndOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14532cd40
+
+	virtual void BeginPlay() override; // slot 114, 0x1453ddf20
+
+	AHeartBallExclusionVolume(); // 0x1453d6eb0
 };

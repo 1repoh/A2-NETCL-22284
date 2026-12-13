@@ -18,6 +18,7 @@ class AAPROGRESSION_API UA2PlayerQuestComponent : public UActorComponent, public
 	GENERATED_BODY()
 
 public:
+	UA2PlayerQuestComponent(); // ctor 0x144684e70
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Transient, Category="A2")
 	FGameplayTagContainer ProgressionTags; // 0x0100
 	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing=OnRep_QuestProgression, Transient, Category="A2")
@@ -41,6 +42,9 @@ public:
 	// 0x14468f600 (IDA name UClientProgression::ResetQuests; called through UClientProgression::ResetQuests): clears the world's
 	// USandboxStatsStore and saves it, then sends an empty progression to the server.
 	void ResetQuests();
+
+	// 0x14468c710: marks QuestProgression dirty (push model) and, on a standalone or listen server, runs OnRep_QuestProgression locally.
+	void ReplicateQuestProgression();
 
 	UFUNCTION(Client, Reliable)
 	void Client_SetQuests(const FAAQuestBundle& FullTable, bool IsRemoving); // thunk 0x144694880

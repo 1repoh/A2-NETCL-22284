@@ -15,6 +15,9 @@ class SANDBOXENGINE_API UModuleStateExternalLuaAPI : public UObject
 	GENERATED_BODY()
 
 public:
+	// +0x28 (non-reflected): set by UGamemodesManager::GetGamemode 0x1446dbec0 for the read-only view other scripts get.
+	bool bReadonly = false;
+
 	UPROPERTY()
 	TObjectPtr<ULoadedGameMode> TargetGamemode; // 0x0030
 

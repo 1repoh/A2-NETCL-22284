@@ -43,5 +43,9 @@ public:
 	UPROPERTY()
 	TObjectPtr<UTypeContainer> TypeContainer; // 0x0068
 
-	uint8 Unknown70[8];                 // shipping +0x70 (never written by the ctor or this class's code)
+	// +0x70: the lua_State the types were last registered on (0x144611960 writes it).
+	lua_State* LastRegisteredState = nullptr;
+
+	// 0x144611960: creates the global "Enum" table and registers every type of TypeContainer on State (LuaType slot 4).
+	void RegisterTypesWithState(lua_State* State);
 };

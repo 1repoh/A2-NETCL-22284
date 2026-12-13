@@ -26,8 +26,8 @@ public:
 	// +0x48: Broadcast() in ALevelEditorPawn::SetupPlayerInputComponent 0x1452d8040 (0x1452d8194), once the local input is set up.
 	FSimpleMulticastDelegate OnLevelEditorInputSetup; // shipping +0x48
 	// +0x60: inlined Broadcast(static_cast<I*>(EditorPawn)) in ALevelEditorPawn 0x1452d76c0, when the pawn first enters.
-	// Open item (tracked as TODO in ULevelEditorMinimalSubsystem.cpp, 0x1452d7799): the parameter is ALevelEditorPawn's native (non-UINTERFACE) base at +0x320 (vtable 0x148465118),
-	//   which is not declared yet; APawn* is a placeholder for the pointer parameter until it is.
+	// The parameter is ALevelEditorPawn's native (non-UINTERFACE) base at +0x320 (vtable 0x148465118, see the NOTE in ULevelEditorMinimalSubsystem.cpp),
+	//   which is not declared (it would change ALevelEditorPawn's reflected layout); APawn* stands in for the pointer parameter.
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnLevelEditorPawnStarted, APawn*);
 	FOnLevelEditorPawnStarted OnLevelEditorPawnStarted; // shipping +0x60
 	// +0x78: Broadcast() in ALevelEditorPawn::EndPlay 0x1452d7500 (0x1452d7532), when the pawn had entered.

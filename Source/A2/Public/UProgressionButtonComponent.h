@@ -16,6 +16,7 @@ class A2_API UProgressionButtonComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UProgressionButtonComponent(); // ctor 0x145455be0
 	UPROPERTY()
 	TArray<FProgressionQuestReference> TargetQuests; // 0x0450
 	UPROPERTY()
@@ -23,4 +24,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void OnPressed(); // thunk 0x145335350
+
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x14546d7b0 (Super last); 196 = Super thunk
 };

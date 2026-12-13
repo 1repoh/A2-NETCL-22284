@@ -113,10 +113,10 @@ void UBallLauncherComponent::SpawnBall(bool CanSpawnMany, const FVector& Overrid
 	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0])
 	{
 		// sub_145378b30 (inlined disc helper): MovementComponent->Velocity = v, AngularVelocity = 0
-		if (ADiscEntity* Disc = Cast<ADiscEntity>(SpawnedBalls[0]))
+		if (ADiscEntity* LaunchedDisc = Cast<ADiscEntity>(SpawnedBalls[0]))
 		{
-			Disc->MovementComponent->Velocity = LaunchVelocity;
-			Disc->MovementComponent->AngularVelocity = FVector::ZeroVector;
+			LaunchedDisc->MovementComponent->Velocity = LaunchVelocity;
+			LaunchedDisc->MovementComponent->AngularVelocity = FVector::ZeroVector;
 		}
 	}
 	if (UGrabbableComponent* Grabbable = SpawnedBalls[0]->FindComponentByClass<UGrabbableComponent>())

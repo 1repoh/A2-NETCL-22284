@@ -17,7 +17,11 @@ class A2_API UBasicBoostComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	// Non-reflected members (shipping offsets). No ctor dump exists, so initial values are unknown.
+	UBasicBoostComponent(); // shipping 0x145498710
+	virtual void BeginPlay() override; // slot 118, 0x1454a21e0
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454cde70
+
+	// Non-reflected members (shipping offsets); initial values from the ctor 0x145498710.
 	float Energy = 0.f;               // shipping +0xA8 (economy energy)
 	float ImpulseCancelTimer = 0.f;   // shipping +0xAC (-1 after an impulse, ImpulseCancelDelay at full charge)
 	float ImpulseCharge = 0.f;        // shipping +0xB0 (also the energy value when the economy is off)
@@ -30,7 +34,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category="A2")
 	float ImpulseChargeMax = 0.f; // 0x00C4
 	bool bBoostEconomyEnabled = false; // shipping +0xC8
-	// shipping +0xD0..+0x100: pointers to the non-zone tuning values (set outside the decomp; TODO(ida) source).
+	// shipping +0xD0..+0x100: pointers to the non-zone tuning values (set by the ctor from the A2 config block).
 	uint8 Pad_00C9[0x7] = {};
 	const float* ThrusterCostRatePtr = nullptr; // shipping +0xD0
 	const float* ImpulseCooldownPtr = nullptr;  // shipping +0xD8

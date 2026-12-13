@@ -38,8 +38,9 @@ public:
 	UPROPERTY()
 	TObjectPtr<AActor> WhitelistDisplay; // 0x0300
 	uint64 Unknown308 = 0;            // shipping +0x308 zeroed by the ctor; use unknown
-	// shipping +0x310..+0x35F: a TSet/TMap (ctor: MaxBits 128 at +0x33C, FirstFree -1 at +0x340). TODO(ida 0x14538a4b0): element type unknown.
-	uint8 Unknown310[0x50] = {};
+	// shipping +0x310..+0x35F: a default-constructed TSet (ctor 0x14538a4b0: MaxBits 128 at +0x33C, FirstFree -1 at +0x340).
+	// Element: see FA2UnknownStringKeyedSetElement (dtor 0x145361940 empties it with the 48-byte-stride 0x1417d2200).
+	TSet<FA2UnknownStringKeyedSetElement> Unknown310;
 	bool Unknown360 = false;          // shipping +0x360 zeroed by the ctor; use unknown
 	uint8 Pad_0361[0x07] = {};
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

@@ -1,17 +1,41 @@
 // @reconstructed
-// NOTE: Both UFUNCTIONs done. GetCosmeticLoadout's exec thunk dispatches through the IA2CosmeticInterface sub-vtable (+0x2A0? slot 2);
-// NOTE:   that body wasn't decompiled, so it returns the reflected CosmeticLoadout (TODO verify). OnStaticMeshBeginOverlap: when
-// NOTE:   bCollectedByDisc (+0x2A0) any ADiscEntity collects, else only AVRPawn::GetLocalPlayer(World) (= sub_1454EAD60).
-// NOTE: Left: ctor/BeginPlay (no virtuals decomp), the two callees 0x14547AF30 (TimedQuestActor gets the coin) and 0x145485E80.
+// NOTE: ctor 0x145453940, OnStaticMeshBeginOverlap (any ADiscEntity collects when bCollectedByDisc, else only the local player pawn),
+// NOTE:   Collect 0x145485e80. GetCosmeticLoadout dispatches through IA2CosmeticInterface slot 2 (folded with AA2ClimbingHoldActor).
 #include "AA2RedCoinActor.h"
+#include "UA2SoundComponent.h"
+#include "UA2GameObjectSceneManagerComponent.h"
+#include "UA2CosmeticLoadout.h"
+#include "AA2RedCoinTimedQuestActor.h"
+#include "Components/StaticMeshComponent.h"
 #include "AA2RedCoinTimedQuestActor.h"
 #include "ADiscEntity.h"
 #include "AVRPawn.h"
 
+// 0x145453940
+AA2RedCoinActor::AA2RedCoinActor()
+{
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~6
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	bCollectedByDisc = false;  // dword +0x2A0 = 0x01010000
+	bShownInScene = false;
+	bUsesSceneManager = true;
+	DoAnimate = true;
+	bActive = false;           // +0x2A4
+	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMesh"));
+	RootComponent = StaticMeshComponent;
+	StaticMeshComponent->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true); // vtable +0x738
+	StaticMeshComponent->SetCastShadow(false);
+	StaticMeshComponent->SetGenerateOverlapEvents(false);
+	StaticMeshComponent->SetHiddenInGame(true);
+	RedCoinSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("RedCoinSound"));
+	RedCoinSoundComponent->SetupAttachment(RootComponent); // 0x145853690
+	CosmeticLoadout = CreateDefaultSubobject<UA2CosmeticLoadout>(TEXT("CosmeticLoadout"));
+}
+
 // native thunk 0x1452dec70 (IA2CosmeticInterface virtual)
 UA2CosmeticLoadout* AA2RedCoinActor::GetCosmeticLoadout()
 {
-	// TODO(ida): interface slot body not decompiled; reflected CosmeticLoadout assumed.
+	// IA2CosmeticInterface slot 2: the loadout subobject
 	return CosmeticLoadout;
 }
 
@@ -39,7 +63,40 @@ void AA2RedCoinActor::OnStaticMeshBeginOverlap(UPrimitiveComponent* OverlappedCo
 
 	if (bShouldCollect)
 	{
-		// TODO(ida 0x14547AF30): TimedQuestActor-><coin collected>(this)
-		// TODO(ida 0x145485E80): this-><on collected>() (likely hides/destroys the coin)
+		TimedQuestActor->OnRedCoinCollected(this); // 0x14547af30
+		Collect();                                  // 0x145485e80
 	}
+}
+
+// 0x145485e80
+void AA2RedCoinActor::Collect()
+{
+	if (!bActive) // +0x2A4
+	{
+		return;
+	}
+	bActive = false;
+	if (CosmeticLoadout != nullptr) // +0x2B0
+	{
+		CosmeticLoadout->SetMaterialScalarParameter((EA2CosmeticMaterialScalarParam)0, 0.f);
+		if (DoAnimate) // +0x2A3
+		{
+			CosmeticLoadout->SetMaterialVector2Parameter((EA2CosmeticMaterialVec2Param)0, FVector2D::ZeroVector);
+		}
+	}
+	bShownInScene = false; // +0x2A1
+	if (StaticMeshComponent != nullptr) // +0x2C0
+	{
+		if (bUsesSceneManager) // +0x2A2
+		{
+			UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(StaticMeshComponent);
+		}
+		else
+		{
+			StaticMeshComponent->SetHiddenInGame(true);
+		}
+		StaticMeshComponent->SetGenerateOverlapEvents(false);
+		StaticMeshComponent->OnComponentBeginOverlap.RemoveDynamic(this, &AA2RedCoinActor::OnStaticMeshBeginOverlap);
+	}
+	TimedQuestActor = nullptr; // +0x2A8
 }

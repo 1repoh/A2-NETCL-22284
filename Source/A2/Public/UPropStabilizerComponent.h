@@ -23,4 +23,12 @@ public:
 	FVector velocityAlignmentDirection; // 0x00C8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float velocityAlignmentFactor = 0.f; // 0x00E0
+
+	UPropStabilizerComponent(); // 0x14540e0d0
+	virtual void BeginPlay() override;                                                                                     // slot 118, 0x145419080
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454463e0
+
+	// Non-reflected members (shipping offsets), cached by BeginPlay.
+	TObjectPtr<class UPrimitiveComponent> Primitive = nullptr;     // +0xE8
+	TObjectPtr<class UPropMovementComponent> Movement = nullptr;   // +0xF0
 };

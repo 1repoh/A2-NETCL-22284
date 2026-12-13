@@ -36,8 +36,8 @@ struct FCharacterSceneRenderBucket
 {
 	UA2InstancedSkinningMeshComponent* Component;       // +0x00 renderer (MID +0x558, material infos +0x560, instance data +0x5B0)
 	USkeletalMesh* Mesh;                                // +0x08 (mc helper #46) the mesh the bucket renders; matched by name in RegisterCharacter 0x1453da880
-	uint8 Unknown10[0x38];                              // +0x10..+0x47 (bucket creation 0x1453e70f0 copies the mesh bounds here; not reconstructed)
-	float BoundsRadius;                                 // +0x48 frustum sphere radius / GetMinDesiredSkeletalMeshLODLevel radius
+	FBoxSphereBounds Bounds;                            // +0x10..+0x47 Mesh->GetBounds() (vtable +0x3E8) at bucket creation 0x1453e70f0
+	float BoundsRadius = 1.0f;                          // +0x48 (float)Bounds.SphereRadius; frustum sphere radius / GetMinDesiredSkeletalMeshLODLevel radius
 	TArray<int32> InstanceCountPerLOD;                  // +0x50 per-frame instance write cursor per LOD
 	TArray<FCharacterSceneLODStats> LODStats;           // +0x60
 };
@@ -105,4 +105,7 @@ private:
 	void UpdateBucketInstanceCounts();
 	// 0x1453e70f0 (only caller RegisterCharacter; name INFERRED): creates the UA2InstancedSkinningMeshComponent bucket for Renderer's mesh.
 	FCharacterSceneRenderBucket* CreateRenderBucket(AActor* Renderer);
+	// 0x1453ed3f0 (name inferred; twin of UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x1453ed770): finds the
+	// 'CharacterLightingLocation' tagged actor or spawns one at ActorForRenderingLocation with an "A2 Character Scene Component - Root".
+	void EnsureActorForRendering();
 };

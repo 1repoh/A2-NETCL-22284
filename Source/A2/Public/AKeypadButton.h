@@ -81,4 +81,7 @@ public:
 	bool bRegisteredWithBatchRenderer = false; // shipping +0x30C (name is a guess)
 	int32 UnknownInt318 = 250; // shipping +0x318 (ctor default only; use unknown)
 	float ButtonCullDistance = 3000.f; // shipping +0x31C (applied in BeginPlay; name is a guess)
+
+	// 0x14547bbb0: registers with the game state's batch renderer (true when a renderer accepted the button)
+	bool RegisterWithBatchRenderer();
 };

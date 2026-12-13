@@ -9,7 +9,7 @@
 //       Slot 20 (PostLoad 0x141260810) is the parent's, so overrides.json's PostLoad entry is a false positive.
 // NOTE: finding: when cooking, Data is rebuilt from a file-static TOptional<T> (0x149c07dc0, atexit dtor 0x1472b0b30) that no
 //       shipping code fills; when loading, Data is decoded into the +0x40 member.
-// NOTE: the registry's LuaType virtual interface (vtable slots 1..10/11) is still TODO in LuauBridgeTypeData.h; this class
+// NOTE: the registry's LuaType virtual interface (vtable slots 1..10/11) is declared in LuauBridgeTypeData.h; this class
 //       only stores and serializes the registry, so it does not depend on it.
 #include "UUnrealLuaBridgeDataAsset.h"
 #include "Serialization/ArchiveUObjectFromStructuredArchive.h"

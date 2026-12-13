@@ -1,10 +1,6 @@
 // @reconstructed
 // NOTE: Done: ctor defaults (inlined into the ictor), OnWorldBeginPlay 0x1454ba8c0, Tick 0x1454cd820 (FTickableGameObject slot 0 of the
 // NOTE:   secondary vtable 0x1484919f0), UpdateLODComponent 0x1454a47a0, the a2.SpectatorForceCodeLODsOff CVar (static init 0x140f0ad90).
-// NOTE: Left: UpdateLODComponent's writes into UA2LODComponent (+0xAC distance, +0xB0 in-view flag, and the listener array at +0xC0:
-// NOTE:   listener vtable +0x10 (Listener, Component, bInView)) are TODO: those members are protected/undeclared on UA2LODComponent
-// NOTE:   (other owner). Original file: A2\Source\A2\Private\Utils\A2LODSubsystem.cpp.
-// NOTE: The CVar is also read by UA2LODComponent::BeginPlay (0x1454a215a); it is file-static here (TODO share it if that owner needs it).
 // NOTE: 0x1454ce3e0 / 0x1454ce9b0 (listed in the bin2 #4 handoff) are NOT LOD code (they lock a critical section; gravity-related).
 #include "UA2LODSubsystem.h"
 #include "AVRPawn.h"
@@ -109,9 +105,7 @@ void UA2LODSubsystem::UpdateLODComponent(FA2LODSubsystemEntry& Entry, const FVec
 		bInView = GameInstance->IsSphereInViewFrustum(OwnerLocation, Component->LODRadius);
 	}
 
-	// TODO(ida 0x1454a47a0): Component +0xAC = Distance; Component +0xB0 = bInView; then for each non-null listener in the
-	//   component's +0xC0 array: Listener->(vtable +0x10)(Component, bInView). Needs access to UA2LODComponent's members.
-	(void)bInView;
+	Component->UpdateLOD(Distance, bInView); // +0xAC / +0xB0, then every listener in +0xC0 (slot 2)
 
 	Entry.UpdateRate = FMath::Max(FMath::Min((13800.f - FMath::Min(Distance, 15000.f)) * (1.f / 13800.f), 1.f), 0.f) * 44.f + 2.f;
 }

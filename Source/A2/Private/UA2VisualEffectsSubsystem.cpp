@@ -5,8 +5,7 @@
 // NOTE:   RemoveSpeedLiningComponent 0x1454c0110, GetPawnIsSpeedLining 0x1454b07e0, CreateInstancedStaticMeshComponentIfNotExisting
 // NOTE:   0x1454af420, DestroyUnusedInstancedStaticMeshComponents 0x1454a6e50, TickMeshEffects 0x1454ce3e0, TickSpeedLines 0x1454cf1e0,
 // NOTE:   FA2VisualEffectsMeshKey GetMaterials 0x145309820 / operator== 0x14549a690 / GetTypeHash (A2Types.h), layout asserts.
-// NOTE: Left (TODO): TickTrails 0x1454cffc0 (0xF2C bytes: max-trails distance sort + per-sample 12-float custom data), and the spawn
-// NOTE:   block of TickSlideBraking 0x1454ce9b0 (needs two non-reflected APlayerRenderer FVectors at shipping +0x580/+0x598).
+// NOTE: TickTrails 0x1454cffc0 and the TickSlideBraking spawn block (hand contact normals +0x580 / +0x598) are reconstructed.
 // NOTE: Dtor slot 0 (0x145308df0 -> 0x1453082a0) is compiler-generated member destruction (TMaps + FCriticalSection); no user dtor.
 // NOTE: Initialize (slot 88) is NOT overridden: slot 88 = 0x1414129a0 = UTickableWorldSubsystem::Initialize (parent's pointer).
 #include "UA2VisualEffectsSubsystem.h"
@@ -604,12 +603,8 @@ void UA2VisualEffectsSubsystem::TickSlideBraking()
 				if (SlideBrakeProperties.bActive && TimeSeconds >= SlideBrakeProperties.NextSpawnTime)
 				{
 					SlideBrakeProperties.NextSpawnTime = (float)(TimeSeconds + SlideBrakeProperties.Cooldown);
-					// TODO(ida 0x1454cec1b): the spawn orientation is a non-reflected APlayerRenderer FVector: shipping +0x580 when
-					// bUseSecondRendererVector is false, +0x598 when true. APlayerRenderer (not laid out to shipping) doesn't declare
-					// them and their writer isn't reconstructed. Once declared, the rest of the spawn block below is the shipping code
-					// (verified against 0x1454cec1b..0x1454cef40):
-#if 0
-					const FVector& Direction = SlideBrakeProperties.bUseSecondRendererVector ? PlayerRenderer->Unknown598 : PlayerRenderer->Unknown580;
+					// 0x1454cec1b: the spawn orientation is the renderer's hand contact normal (+0x580, or +0x598 with bUseSecondRendererVector)
+					const FVector& Direction = SlideBrakeProperties.bUseSecondRendererVector ? PlayerRenderer->RightHandContactNormal : PlayerRenderer->LeftHandContactNormal;
 					const FTransform SpawnTransform(Direction.ToOrientationQuat(), Hand->GetComponentLocation());
 					const float EndTime = (float)(TimeSeconds + SlideBrakeProperties.LifeSpan);
 					const FPrimitiveInstanceId InstanceId = SlideBrakeProperties.InstancedStaticMeshComponent->AddInstanceById(SpawnTransform, true);
@@ -621,7 +616,6 @@ void UA2VisualEffectsSubsystem::TickSlideBraking()
 					SlideBrakeProperties.InstancedStaticMeshComponent->SetCustomDataById(InstanceId, CustomData);
 					SlideBrakeProperties.Instances.Add(FA2VisualEffectsTimedInstance{ EndTime, InstanceId });
 					UE_CLOG(bLogSlideBraking, LogA2VisualEffects, Display, TEXT("Adding slide brake instance; there are %d instances now."), SlideBrakeProperties.Instances.Num());
-#endif
 				}
 				for (int32 Index = 0; SlideBrakeProperties.Instances.IsValidIndex(Index); ++Index)
 				{
@@ -747,16 +741,126 @@ void UA2VisualEffectsSubsystem::TickSpeedLines(float DeltaTime)
 // 0x1454cffc0 (source lines 877-1049)
 void UA2VisualEffectsSubsystem::TickTrails(float DeltaTime)
 {
-	// TODO(ida 0x1454cffc0): not reconstructed (0xF2C bytes, follow-up scope). Shape, from the decomp:
-	//  - FScopeLock; Location = IsValid(LocalVRPawn) ? LocalVRPawn->GetActorLocation() : ZeroVector.
-	//  - if Trails.Num() > MaximumNumberOfTrails and Location != ZeroVector: sort Trails by key distance to Location
-	//    (0x1454a4200 / 0x1454951b0, then rehash 0x1454bef30).
-	//  - per trail (index < MaximumNumberOfTrails counts, v153): invalid key -> remove all sample instances, log 877, RemoveCurrent.
-	//    Otherwise: out of MaximumRenderDistanceSquaredForTrails -> 0 instances; velocity = bUseGetComponentVelocity ?
-	//    Component->GetComponentVelocity() (slot 161) : (Location - LastLocation) / DeltaTime (LastLocation updated);
-	//    instance count = round(lerp(NumberOfInstancesRange, clamp01((|v| - VelocityRange.X)/(VelocityRange.Y - VelocityRange.X))));
-	//    0 -> remove all (log 948) and reset Samples to Max NumberOfInstancesRange.Y; else SampleTimer += dt, every LocationSamplePeriod
-	//    append {Zero, -1, location} and drop the oldest over the count (log 973); then per sample i write Segment, AddInstanceById
-	//    (log 1049) for new ones, and SetCustomDataById with 12 floats (segment, location, i/N, (i+1)/N,
-	//    Component scale X * Radius / InitialComponentScale).
+	FScopeLock Lock(&CriticalSection); // +0x48
+	const FVector ViewLocation = IsValid(LocalVRPawn) ? LocalVRPawn->GetActorLocation() : FVector::ZeroVector; // +0xD0
+	// more trails than allowed: the closest ones come first (0x1454a4200 / 0x1454951b0, rehash 0x1454bef30)
+	if (Trails.Num() > MaximumNumberOfTrails && ViewLocation != FVector::ZeroVector) // +0x200, +0x1F8
+	{
+		Trails.KeySort([&ViewLocation](const USceneComponent& A, const USceneComponent& B)
+		{
+			return FVector::DistSquared(A.GetComponentLocation(), ViewLocation) < FVector::DistSquared(B.GetComponentLocation(), ViewLocation);
+		});
+	}
+	auto RemoveAllInstances = [](FA2VisualEffectsTrailProperties& Trail)
+	{
+		for (const FA2VisualEffectsTrailSample& Sample : Trail.Samples)
+		{
+			if (Sample.InstanceId.IsValid() && Trail.InstancedStaticMeshComponent != nullptr)
+			{
+				Trail.InstancedStaticMeshComponent->RemoveInstanceById(Sample.InstanceId); // vtable +0xAF8
+			}
+		}
+	};
+	int32 DrawnTrails = 0;
+	for (auto It = Trails.CreateIterator(); It; ++It)
+	{
+		USceneComponent* Component = It.Key();
+		FA2VisualEffectsTrailProperties& Trail = It.Value();
+		if (Component == nullptr || !IsValid(Component))
+		{
+			RemoveAllInstances(Trail);
+			UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed trail instances from %s; invalid component."), *GetNameSafe(Trail.InstancedStaticMeshComponent)); // line 877
+			It.RemoveCurrent(); // 0x14551fef0
+			continue;
+		}
+		const FVector Location = Component->GetComponentLocation();
+		int32 InstanceCount = -1;
+		if (ViewLocation != FVector::ZeroVector && FVector::DistSquared(Location, ViewLocation) > MaximumRenderDistanceSquaredForTrails) // +0x1FC
+		{
+			InstanceCount = 0;
+		}
+		FVector Velocity = FVector::ZeroVector;
+		if (!Trail.bUseGetComponentVelocity) // +0x74
+		{
+			if (DeltaTime > 0.f && Trail.LastLocation != FVector::ZeroVector)
+			{
+				Velocity = (Location - Trail.LastLocation) * (1.0 / DeltaTime);
+			}
+			Trail.LastLocation = Location; // +0x18
+		}
+		else
+		{
+			Velocity = Component->GetComponentVelocity(); // vtable +0x508
+		}
+		bool bDraw = false;
+		if (InstanceCount == -1)
+		{
+			// instance count from the speed: VelocityRange (+0x78) -> NumberOfInstancesRange (+0x38), rounded
+			const double Speed = (float)FMath::Max(FMath::Min(Velocity.Size(), Trail.VelocityRange.Y), 0.0);
+			if (Speed >= Trail.VelocityRange.X)
+			{
+				const double Alpha = (float)((Speed - Trail.VelocityRange.X) / (Trail.VelocityRange.Y - Trail.VelocityRange.X));
+				const double Count = Trail.NumberOfInstancesRange.X + Alpha * (Trail.NumberOfInstancesRange.Y - Trail.NumberOfInstancesRange.X);
+				InstanceCount = (int32)(Count + 0.5 + Count) >> 1;
+				bDraw = InstanceCount > 0 && DrawnTrails < MaximumNumberOfTrails;
+			}
+		}
+		if (!bDraw)
+		{
+			// nothing to draw: every sample instance goes and the samples are reset (capacity NumberOfInstancesRange.Y)
+			if (Trail.Samples.Num() > 0)
+			{
+				RemoveAllInstances(Trail);
+				UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed trail instances from %s; not drawn."), *GetNameSafe(Trail.InstancedStaticMeshComponent)); // line 948
+				Trail.Samples.Empty((int32)Trail.NumberOfInstancesRange.Y);
+			}
+			continue;
+		}
+		++DrawnTrails;
+		// sampling: a new sample every LocationSamplePeriod (+0x30), the oldest beyond InstanceCount removed
+		Trail.SampleTimer += DeltaTime; // +0x70
+		if (Trail.SampleTimer >= Trail.LocationSamplePeriod)
+		{
+			Trail.SampleTimer -= Trail.LocationSamplePeriod;
+			FA2VisualEffectsTrailSample& NewSample = Trail.Samples.AddDefaulted_GetRef();
+			NewSample.Location = Location;
+			while (Trail.Samples.Num() > InstanceCount)
+			{
+				if (Trail.Samples[0].InstanceId.IsValid() && Trail.InstancedStaticMeshComponent != nullptr)
+				{
+					Trail.InstancedStaticMeshComponent->RemoveInstanceById(Trail.Samples[0].InstanceId);
+					UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed trail instance from %s (%d samples)."), *GetNameSafe(Trail.InstancedStaticMeshComponent), Trail.Samples.Num()); // line 973
+				}
+				Trail.Samples.RemoveAt(0);
+			}
+		}
+		// per sample: segment to the next sample (the last one reaches the component), and 12 custom floats
+		const int32 NumSamples = Trail.Samples.Num();
+		const float Scale = (float)Component->GetComponentScale().X * Trail.Radius / Trail.InitialComponentScale; // +0x210, +0x48 / +0x4C
+		for (int32 Index = 0; Index < NumSamples; ++Index)
+		{
+			FA2VisualEffectsTrailSample& Sample = Trail.Samples[Index];
+			const bool bLast = Index >= NumSamples - 1;
+			const FVector Next = bLast ? Location : Trail.Samples[Index + 1].Location;
+			const FVector Segment = Next - Sample.Location;
+			const bool bHasPrevious = bLast ? (InstanceCount > 1 && NumSamples > 1) : Index > 0;
+			const FVector PreviousSegment = bHasPrevious ? Trail.Samples[Index - 1].Segment : Segment;
+			Sample.Segment = Segment;
+			const float InvCount = 1.f / (float)NumSamples;
+			const float CustomData[12] = {
+				(float)Sample.Location.X, (float)Sample.Location.Y, (float)Sample.Location.Z, (float)Next.X,
+				(float)Next.Y, (float)Next.Z, (float)PreviousSegment.X, (float)PreviousSegment.Y,
+				(float)PreviousSegment.Z, (float)Index * InvCount, (float)(Index + 1) * InvCount, Scale };
+			if (Trail.InstancedStaticMeshComponent == nullptr)
+			{
+				continue;
+			}
+			if (!Sample.InstanceId.IsValid())
+			{
+				Sample.InstanceId = Trail.InstancedStaticMeshComponent->AddInstanceById(FTransform(FQuat::Identity, Sample.Location, FVector::OneVector), true); // 0x143a11d50
+				UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added trail instance to %s (%d instances)."), *GetNameSafe(Trail.InstancedStaticMeshComponent), Trail.InstancedStaticMeshComponent->GetInstanceCount()); // line 1049
+			}
+			Trail.InstancedStaticMeshComponent->SetCustomDataById(Sample.InstanceId, MakeArrayView(CustomData, 12)); // 0x143a310a0
+		}
+	}
 }

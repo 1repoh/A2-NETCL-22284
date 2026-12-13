@@ -8,6 +8,7 @@
 #include "UAAMassEntitySystem.generated.h"
 
 class UMassProcessor;
+struct FMassCommandBuffer;
 
 // shipping size 0x60
 UCLASS(Blueprintable, BlueprintType)
@@ -30,6 +31,8 @@ public:
 	void ExecutePostPhysicsProcessors(float DeltaSeconds);
 
 private:
-	struct FAAMassEntitySystemState; // 0x40-byte native object: FCriticalSection, two pointers (+0x28/+0x30), a bool (+0x38). Not identified.
-	TSharedPtr<FAAMassEntitySystemState, ESPMode::ThreadSafe> State; // +0x30
+	// +0x30: FMassCommandBuffer (0x40 bytes: AppendingCommandsCS +0x00, CommandInstances +0x28, bIsFlushing +0x38). Identified from
+	// the shared-ptr deleter 0x144751900 -> ~FMassCommandBuffer 0x1447420e0 (deletes each CommandInstances entry, frees the array,
+	// DeleteCriticalSection).
+	TSharedPtr<FMassCommandBuffer, ESPMode::ThreadSafe> State;
 };

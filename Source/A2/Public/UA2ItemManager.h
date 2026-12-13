@@ -33,6 +33,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	static int32 GetItemSupportedSlotsByItemId(const UObject* Context, FName InItemId, TArray<EA2ItemSlot>& OutSupportedSlots); // thunk 0x1452e8980
 
+	// ---- non-reflected metadata helpers (callers AVRPawn inventory / cosmetics queries) ----
+	/** shipping 0x145424ca0: Context->GetWorld() -> item catalog -> FindRow<FA2CatalogItemMetadata>(ItemId, "", false) -> GetRow<FA2ItemMetadataBase>(""). */
+	static const FA2ItemMetadataBase* FindItemMetadata(const UObject* Context, FName ItemId);
+	/** shipping 0x145424c30: FindItemMetadata(State.InitContext, State.ItemId); null without an InitContext. */
+	static const FA2ItemMetadataBase* FindItemMetadataForState(const FA2ItemState& State);
+	/** shipping 0x14542ce30: fills State from ItemId's catalog metadata (Count 1, not equipped, type, flags, supported slots,
+	 *  InitContext = Context). False (State untouched) when the item has no metadata. */
+	static bool InitItemState(FA2ItemState& State, UObject* Context, FName ItemId);
+
 
 private:
 	static UDataTable* GetItemCatalogTable(const UObject* Context); // shipping 0x1453ea8e0 (takes the world)

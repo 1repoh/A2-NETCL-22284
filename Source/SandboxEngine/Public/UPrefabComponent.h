@@ -7,7 +7,11 @@
 #include "SandboxEngineTypes.h"
 #include "UObject/NoExportTypes.h"
 #include "USelectableTransform.h"
+#include "NetVarRef.h"
 #include "UPrefabComponent.generated.h"
+
+struct FNetworkedObjectPrefabData;
+class USandboxEngine;
 
 class AActor;
 class UA2Object;
@@ -59,6 +63,49 @@ public:
 	int32 LODIndex = INDEX_NONE; // shipping +0x394, index into UPrefabLODSystem::LODEntries
 	TArray<ULE_ComponentGenerator*> ComponentGenerators; // shipping +0x448 (non-reflected, filled by BeginComponent)
 	bool bEditorScaleOverridden = false; // shipping +0x430 (set by BP_SetEditorAbsoluteScale)
+	// Shipping +0x290 / +0x2A8 / +0x2C0 / +0x2D8 (non-reflected): native multicast delegates every ULuauBehavior of the prefab binds in its
+	// slot 193 (0x1446dff80, AddUObject 0x141fc0530) to slots 198 / 199 / 200 / 197. Broadcast by the prefab state machine below. Names INFERRED.
+	FSimpleMulticastDelegate OnPrefabEvent;      // +0x290 -> LuauSlot198_OnPrefabEvent
+	FSimpleMulticastDelegate OnBindGameData;     // +0x2A8 -> LuauSlot199_BindGameData
+	FSimpleMulticastDelegate OnUnbindNetVars;    // +0x2C0 -> LuauSlot200_UnbindNetVars
+	FSimpleMulticastDelegate OnBindServerData;   // +0x2D8 -> LuauSlot197_BindServerData
+
+	// ---- spawn runtime (USandboxEngine::SpawnPrefab 0x14472a980; shipping offsets in the comments) ----
+	bool bComponentsSetUp = false;   // +0x270 (SetupBehaviors 0x1446e05d0 runs once)
+	bool bIgnoreDataTransform = false; // +0x273 (when set, data changes do not move the actor)
+	int32 PrefabState = 0;           // +0x28C 0 spawned, 1 components set up, 2 active (gamemode loaded), 3 playing
+	bool bSpawned = false;           // +0x390
+	FNetVarRef RootRef;              // +0x3A0 the prefab's node under the gamemode's "objects"
+	FString PrefabName;              // +0x3F0 data "name"
+
+	// 0x1446e05d0: the behaviors' Luau type binding (bridge type by component name), then the components are marked set up (state 1).
+	void SetupBehaviors(USandboxEngine* Engine);
+	// 0x1446e3340: the data's transform (relative to the slot) and name applied to the actor.
+	void ApplyData(const FNetworkedObjectPrefabData& Data);
+	// 0x1446eb6d0: the prefab node changed: re-applies the data.
+	void OnPrefabDataChanged();
+	// state 1 -> 2 (0x1446ef420 when the gamemode is loaded): the LOD entry is enabled (+0xCA) and the behaviors bind their net vars.
+	void ActivatePrefab();
+	// state 2 -> 3 (0x1446ef420 when the gamemode plays): external references bound into the scripts, then their "BeginPlay".
+	void BeginPrefabPlay();
+	void StartPrefabData();
+	void RunPrefabScripts();
+	void StopPrefabPlay();
+	void ForEachBehavior(TFunctionRef<void(class ULuauBehavior*)> Function);
+	// Teardown for USandboxEngine::DespawnPrefab (0x1446efa50): subscriptions dropped, sub actors and the actor destroyed.
+	void DespawnPrefab();
+	// 0x1446FCED0 (callers: EndPlay 0x1446d29c0, AModuleSlot::EndPlay 0x1446d28c0): the prefab stops for good (state 4). Name INFERRED.
+	void ShutdownPrefab();
+	// Editor transform setters (names INFERRED). The absolute ones (0x1446F8660 / 0x1446F8970) work in the attached slot's space; the relative
+	// ones are this component's ISelectableTransform I-vtable slots 17 / 19 / 18 (0x1446f8bd0 / 0x1446f8cf0 / 0x1446f8e10; I-vtable
+	// 0x148040bd8 at +0x230). Each sets bEditorScaleOverridden (+0x430), writes the value into the prefab data and moves the actor.
+	void SetEditorAbsolutePosition(FVector Position);
+	void SetEditorAbsoluteRotation(const FQuat& Rotation);
+	void SetEditorRelativePosition(const FVector& Position);
+	void SetEditorRelativeRotation(const FQuat& Rotation);
+	void SetEditorRelativeScale(const FVector& Scale);
+	// The data write-back the setters share (0x1446B5780 on RootRef): see UPrefabComponent.cpp.
+	void WritePrefabTransformLeaf(const TCHAR* ChildName, FNetVarNodePtr NewLeaf);
 
 	UPrefabComponent(const FObjectInitializer& ObjectInitializer);
 	virtual void BeginDestroy() override;

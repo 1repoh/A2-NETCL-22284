@@ -16,6 +16,6 @@ struct AALEVELEDITOR_MINIMAL_API FReplicatedLevelEditorTransformData
 	UPROPERTY()
 	FVector_NetQuantize10 position; // 0x0000
 	UPROPERTY()
-	FRotator rotation; // 0x0018
+	FRotator rotation = FRotator(ForceInit); // 0x0018
 };
 

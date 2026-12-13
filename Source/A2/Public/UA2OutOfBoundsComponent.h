@@ -6,6 +6,7 @@
 #include "A2Types.h"
 #include "Components/ActorComponent.h"
 #include "UA2OwningConnectionInterface.h"
+#include "NetVarRef.h"
 #include "UA2OutOfBoundsComponent.generated.h"
 
 class AA2TowBot;
@@ -80,15 +81,42 @@ public:
 private:
 	/** Timer callback 0x1453F1960 (fires OutOfBoundsDuration after the player lost all gravity modifiers). */
 	void OnOutOfBoundsTimerExpired();
-	/** 0x1453F7EF0: recovery action used when OutOfBoundsMode == 1 (name not in the binary; body TODO). */
+	/** 0x1453F7EF0: recovery action used when OutOfBoundsMode == 1 (name not in the binary; reconstructed in the .cpp). */
 	void HandleOutOfBoundsRecovery();
-	/** 0x1453F53C0: switches to NewMode (BeginPlay forces a re-apply by setting Max first); body TODO. */
+	/** 0x1453F53C0: switches to NewMode (BeginPlay forces a re-apply by setting Max first); reconstructed in the .cpp. */
 	void SetOutOfBoundsMode(EA2OutOfBoundsMode NewMode);
+	/** 0x1453E7AE0: sphere sweep (ECC_Pawn, radius PlayerSphereRadius when Radius <= 0) ignoring the pawn; true when nothing blocks. */
+	bool SweepIsClear(const FVector& Start, const FVector& End, FHitResult& OutHit, float Radius = -1.f) const;
+	/** 0x1453F9DD0: BigChinTickPeriod tick: tracks floor contact, the last safe location above the player and the start of history tracking. */
+	void TickBigChin(float DeltaTime);
+	/** 0x145402030: LocationHistoryTickPeriod tick: records a sweep-connected trail back to the last safe location. */
+	void TickLocationHistory(float DeltaTime);
+	/** 0x1453F1770: drops every history point after the first one the player can see. */
+	bool TrimLocationHistoryToVisible();
+	/** 0x1453F5350: RecoveryPath = LocationHistory, pushed to the tow bot and (from a client) to the server. */
+	void UpdateRecoveryPath();
+	/** 0x1453ED100: adopts TowBot and listens for its destruction, grab and release. */
+	void BindTowBot(AA2TowBot* NewTowBot);
+	friend class AVRPawn;
+	friend class AA2TowBot;
+	friend class UBasicBoostComponent; // BeginPlay 0x1454a21e0 binds OnActiveZoneTypeChanged
 
 	// Non-reflected members (shipping offsets)
+	FNetVarSubscriptionHandle OutOfBoundsModeSubscription; // shipping +0xB8 (config.outOfBoundsSettings.outOfBoundsMode; Registry null until BeginPlay subscribes)
 	bool bOutOfBoundsTimerFired = false; // shipping +0xD8
 	FPlayerOutOfBoundsZoneDelegate OnActiveZoneTypeChanged; // shipping +0x100 (broadcast with ActiveZoneType)
-	bool bAwaitingTowBotGrab = false; // shipping +0x128
+	bool bTrackLocationHistory = false; // shipping +0x128 (set when the player leaves gravity or the ground below; cleared when the tow bot is grabbed)
 	bool bIsOutOfBounds = false; // shipping +0x1A0
 	FTimerHandle OutOfBoundsTimerHandle; // shipping +0x1B0
+	float BigChinTimer = 0.f; // shipping +0xE8
+	bool bLowerBodyCollidingCached = false; // shipping +0xF0 (VRPawn bLowerBodyColliding at the last BigChin tick)
+	float LostFloorContactTime = 0.f; // shipping +0xF4 (world time when the floor contact was lost)
+	TArray<FVector> LocationHistory; // shipping +0x118
+	FVector LastSafeLocation = FVector::ZeroVector; // shipping +0x130
+	FVector LastHistoryCandidate = FVector::ZeroVector; // shipping +0x148
+	float LocationHistoryTimer = 0.f; // shipping +0x160
+	TArray<FVector> RecoveryPath; // shipping +0x190 (the tow bot follows it in reverse)
+	float CurrentRandomDistance = 0.f; // shipping +0x1BC
+	float RandomDistanceStep = 100.f; // shipping +0x1C0
+	float InitialRandomDistance = 500.f; // shipping +0x1C4
 };

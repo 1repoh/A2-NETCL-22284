@@ -2,7 +2,7 @@
 // NOTE: Done: all 10 UFUNCTIONs (GetOverlappingInclusionVolumes = shipping 0x145370de0, HandleEnteringInclusionVolume = 0x145371950).
 // NOTE: Done (bin1c): InitializeLevelsArray (0x145375e90): LevelAssets = loaded levels of the streaming levels whose world asset
 // NOTE:   name equals a WorldAssets entry's name (case-sensitive) or contains "<name>_LevelInstance". Levels (FName) is not read there.
-// NOTE: No ctor/virtual overrides are in the decomp (no virtuals dump for this class); BeginPlay / overlap binding not reconstructed.
+// NOTE: BeginPlay (slot 114, 0x145362660) / EndPlay (slot 115, 0x14536ecc0) reconstructed from the vtable.
 // NOTE: Findings: 0x14379dd40 = UPrimitiveComponent::IsOverlappingActor; Manager vfunc +0x3D8 = SetComponentTickEnabled;
 // NOTE: APawn slot 251 = IsLocallyControlled. Needed non-reflected members on UExclusionVolumeManagerComponent (+0xC0/+0xC1/+0xC8/+0xD8).
 #include "AA2ExclusionVolume.h"
@@ -14,6 +14,7 @@
 #include "Engine/Level.h"
 #include "Engine/World.h"
 #include "Engine/LevelStreaming.h"
+#include "AAxGameState.h"
 
 bool AA2ExclusionVolume::IsLevelInOtherVolume(const TArray<AA2ExclusionVolume*>& Volumes, ULevel* Level)
 {
@@ -193,7 +194,7 @@ void AA2ExclusionVolume::HandleExitingInclusionVolume(APawn* Pawn)
 // impl 0x145374870
 void AA2ExclusionVolume::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (Manager && Manager->bWorldReady && !Manager->bFlagC0 && OtherActor && OtherComp)
+	if (Manager && Manager->bWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
 	{
 		APawn* Pawn = Cast<APawn>(OtherActor);
 		if (Pawn && Pawn->GetRootComponent() && OtherComp == Pawn->GetRootComponent() && Pawn->IsLocallyControlled())
@@ -214,7 +215,7 @@ void AA2ExclusionVolume::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AAc
 // impl 0x145374930
 void AA2ExclusionVolume::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if (Manager && Manager->bWorldReady && !Manager->bFlagC0 && OtherActor && OtherComp)
+	if (Manager && Manager->bWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
 	{
 		APawn* Pawn = Cast<APawn>(OtherActor);
 		if (Pawn && Pawn->GetRootComponent() && OtherComp == Pawn->GetRootComponent() && Pawn->IsLocallyControlled())
@@ -260,7 +261,7 @@ void AA2ExclusionVolume::OnWorldReady()
 			const TArray<AA2ExclusionVolume*> OverlappingExclusionVolumes = GetOverlappingExclusionVolumes(Pawn);
 			const TArray<AA2ExclusionVolume*> OverlappingInclusionVolumes = GetOverlappingInclusionVolumes(Pawn);
 			USphereComponent* PawnSphere = Cast<USphereComponent>(Pawn->GetRootComponent());
-			if (Manager->bFlagC0 || (PawnSphere && PawnSphere->IsOverlappingActor(this)))
+			if (Manager->bInclusionExclusionSystemDisabled || (PawnSphere && PawnSphere->IsOverlappingActor(this)))
 			{
 				HandleEnteringInclusionVolume(Pawn);
 			}
@@ -295,10 +296,69 @@ void AA2ExclusionVolume::OnWorldReady()
 		if (Pawn)
 		{
 			USphereComponent* PawnSphere = Cast<USphereComponent>(Pawn->GetRootComponent());
-			if (!Manager->bFlagC0 && PawnSphere && PawnSphere->IsOverlappingActor(this))
+			if (!Manager->bInclusionExclusionSystemDisabled && PawnSphere && PawnSphere->IsOverlappingActor(this))
 			{
 				HandleEnteringExclusionVolume(Pawn);
 			}
 		}
 	}
+}
+
+// 0x14535d4a0
+AA2ExclusionVolume::AA2ExclusionVolume()
+{
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~6
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("DefaultSceneRoot")); // +0x2B0
+	SetRootComponent(Root);
+	RootComponent->SetMobility(EComponentMobility::Static); // vtable +0x5A8
+	Bounds = CreateDefaultSubobject<UBoxComponent>(TEXT("Exclusion Bounds")); // +0x2C0
+	Bounds->SetMobility(EComponentMobility::Static);
+	Bounds->SetupAttachment(Root);
+	Bounds->SetCollisionEnabled(ECollisionEnabled::QueryOnly); // vtable +0x730
+	Bounds->ShapeColor = FColor(0x1A, 0xBC, 0x9C, 0xFF);    // +0x520 = 0xFF1ABC9C
+	Bounds->SetLineThickness(15.f);                          // 0x1437ee970
+	Bounds->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true);
+	Bounds->SetHiddenInGame(true);
+	Bounds->SetGenerateOverlapEvents(true);
+	bGenerateOverlapEventsDuringLevelStreaming = true; // AActor byte +0x62 |= 0x40 (bit identified by position)
+	Bounds->OnComponentBeginOverlap.AddDynamic(this, &AA2ExclusionVolume::OnOverlapBegin);
+	Bounds->OnComponentEndOverlap.AddDynamic(this, &AA2ExclusionVolume::OnOverlapEnd);
+}
+
+// slot 114, 0x145362660: Super, hidden in game (vtable slot 108); the manager is the AAxGameState's ExclusionVolumeManagerComponent
+// (+0x360, via 0x1453ea5d0 / 0x1453ea4d0). Without a first player controller with a pawn the manager stops ticking (bCanEverTick
+// cleared, SetComponentTickEnabled(false)). OnWorldReady runs now if the manager is ready, otherwise when it broadcasts OnWorldReady.
+void AA2ExclusionVolume::BeginPlay()
+{
+	Super::BeginPlay();
+	SetActorHiddenInGame(true);
+	AAxGameState* GameState = GetWorld() != nullptr ? Cast<AAxGameState>(GetWorld()->GetGameState()) : nullptr;
+	if (GameState == nullptr || GameState->ExclusionVolumeManagerComponent == nullptr)
+	{
+		return;
+	}
+	Manager = GameState->ExclusionVolumeManagerComponent; // +0x2B8
+	UWorld* World = GetWorld();
+	APlayerController* FirstPlayerController = World != nullptr ? World->GetFirstPlayerController() : nullptr; // 0x14403b600
+	if (FirstPlayerController == nullptr || FirstPlayerController->GetPawn() == nullptr) // +0x2D8
+	{
+		Manager->PrimaryComponentTick.bCanEverTick = false; // +0x42 &= ~2
+		Manager->SetComponentTickEnabled(false);
+	}
+	if (Manager->bWorldReady) // +0xC1
+	{
+		OnWorldReady();
+	}
+	else
+	{
+		Manager->OnWorldReady.AddDynamic(this, &AA2ExclusionVolume::OnWorldReady); // +0xA8
+	}
+}
+
+// slot 115, 0x14536ecc0: LevelAssets (+0x2D8) emptied, then the base EndPlay.
+void AA2ExclusionVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	LevelAssets.Empty();
+	Super::EndPlay(EndPlayReason);
 }

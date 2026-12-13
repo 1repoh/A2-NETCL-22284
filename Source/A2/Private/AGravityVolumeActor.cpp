@@ -1,32 +1,12 @@
 // @reconstructed
 // NOTE: done: ctor (0x145496450), BeginPlay (slot 114, 0x1454a0ae0), OnOverlapBegin (0x1454b83a0), OnOverlapEnd (0x1454b8b50).
 // NOTE: The modifier key is GetNameSafe(GetOuter()) + GetNameSafe(this). Pawns use AVRPawn::GravityComponent directly; props go
-// NOTE: through UPropMovementComponent's lazy gravity-component getter 0x1453ea790 (non-reflected, not declared in that
-// NOTE: class's header; mirrored here by GetPropGravityComponent).
+// NOTE: through UPropMovementComponent::GetGravityComponent 0x1453ea790 (lazy cached lookup).
 #include "AGravityVolumeActor.h"
 #include "Components/BoxComponent.h"
 #include "AVRPawn.h"
 #include "UA2GravityComponent.h"
 #include "UPropMovementComponent.h"
-
-namespace
-{
-	// shipping 0x1453ea790 (UPropMovementComponent member): cached lookup of the owner's UA2GravityComponent.
-	// TODO(theo): move onto UPropMovementComponent as a member (shipping 0x1453ea790) and drop this mirror.
-	UA2GravityComponent* GetPropGravityComponent(UPropMovementComponent* PropMovement)
-	{
-		if (PropMovement->gravityComponent == nullptr)
-		{
-			UA2GravityComponent* Found = Cast<UA2GravityComponent>(PropMovement->GetOwner()->FindComponentByClass(UA2GravityComponent::StaticClass()));
-			if (Found == nullptr)
-			{
-				return nullptr;
-			}
-			PropMovement->gravityComponent = Found;
-		}
-		return PropMovement->gravityComponent;
-	}
-}
 
 // ctor 0x145496450
 AGravityVolumeActor::AGravityVolumeActor(const FObjectInitializer& ObjectInitializer)
@@ -85,7 +65,7 @@ void AGravityVolumeActor::OnOverlapBegin(AActor* OverlappedActor, AActor* OtherA
 		UPropMovementComponent* PropMovement = Cast<UPropMovementComponent>(OtherActor->FindComponentByClass(UPropMovementComponent::StaticClass()));
 		if (PropMovement != nullptr)
 		{
-			if (UA2GravityComponent* GravityComp = GetPropGravityComponent(PropMovement))
+			if (UA2GravityComponent* GravityComp = PropMovement->GetGravityComponent() /* 0x1453ea790 */)
 			{
 				FA2Gravity Gravity;
 				Gravity.GravityDir = GetActorUpVector();
@@ -119,7 +99,7 @@ void AGravityVolumeActor::OnOverlapEnd(AActor* OverlappedActor, AActor* OtherAct
 		UPropMovementComponent* PropMovement = Cast<UPropMovementComponent>(OtherActor->FindComponentByClass(UPropMovementComponent::StaticClass()));
 		if (PropMovement != nullptr)
 		{
-			if (UA2GravityComponent* GravityComp = GetPropGravityComponent(PropMovement))
+			if (UA2GravityComponent* GravityComp = PropMovement->GetGravityComponent() /* 0x1453ea790 */)
 			{
 				GravityComp->RemoveGravityModifier(*(GetNameSafe(GetOuter()) + GetNameSafe(this)));
 			}

@@ -18,6 +18,7 @@ class A2_API UScoreComponent : public ULuauBehavior, public ILuauPlugin, public 
 	GENERATED_BODY()
 
 public:
+	UScoreComponent(); // 0x14538c310
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostPassesGoal, int32, passes, const FString&, playerScored, int32, scoringTeam);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostBouncesGoal, int32, bounces, const FString&, playerScored, int32, scoringTeam);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateLongestGoal, float, goalDistance, const FString&, playerScored, int32, scoringTeam);
@@ -100,4 +101,9 @@ public:
 	void ResetScore(); // thunk 0x14533e4c0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetTeamPoints(int32 TeamIndex, int32 Points); // thunk 0x14533fda0
+
+	// ULuauBehavior overrides (plain virtuals)
+	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ac370 (no Super call)
+	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453984b0
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4980 (no Super call)
 };

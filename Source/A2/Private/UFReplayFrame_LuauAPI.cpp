@@ -1,11 +1,14 @@
 // @reconstructed
 // NOTE: done: the search logic of GetLocalPlayer / GetPlayerByID / GetPlayerByName, plus ToJson.
-// NOTE: left: pushing the found FReplayPlayer to Luau. Shipping gets the ULuauVM state from GetWorld() (sub_14460F1D0),
-// NOTE: marshals the struct (sub_14531CF50 copy, then sub_1454511C0 push+ref), and returns a nil ref (lua_pushnil + ref,
-// NOTE: sub_14460A370) when nothing matches. The Luau runtime API isn't exposed by the stub Luau module yet: TODO(luau).
+// NOTE: The found FReplayPlayer (or nil) is pushed into the world's Luau VM (LuauBinding::PushStruct) and returned as a registry ref.
 // NOTE: ToJson uses FJsonObjectConverter::UStructToJsonObjectString (0x141FAC1B0).
 // NOTE: Log category LogA2ReplaySystem (global 0x149c5cd78), source Replays/ReplayFormat/FReplayFrame.cpp:252.
 #include "UFReplayFrame_LuauAPI.h"
+#include "A2LuauClasses.h"
+#include "LuauBinding.h"
+#include "ULuauVM.h"
+#include "lua.h"
+#include "Engine/World.h"
 #include "JsonObjectConverter.h"
 #include "A2ReplaySystemLog.h"
 
@@ -13,8 +16,25 @@
 // Pushes a replay player into the world's Luau VM and returns a ref to it (nullptr = push nil).
 static FLuaRef PushReplayPlayer(const UObject* WorldContext, const FReplayPlayer* Player)
 {
-	// TODO(luau 0x1454511c0 / 0x14460a370): marshal *Player (or nil) into the VM and return the registry ref.
-	return FLuaRef();
+	// 0x14460f1d0: the world's VM state
+	UWorld* World = WorldContext != nullptr ? WorldContext->GetWorld() : nullptr;
+	ULuauVM* VM = World != nullptr ? World->GetSubsystem<ULuauVM>() : nullptr;
+	lua_State* L = A2LuauClasses::StateOf(VM);
+	if (L == nullptr)
+	{
+		return FLuaRef();
+	}
+	if (Player != nullptr)
+	{
+		LuauBinding::PushStruct(L, FReplayPlayer::StaticStruct(), Player); // copy 0x14531cf50 + push 0x1454511c0
+	}
+	else
+	{
+		lua_pushnil(L); // 0x14460a370
+	}
+	FLuaRef Result = FLuaRef::FromStack(L, -1);
+	lua_settop(L, -2);
+	return Result;
 }
 
 // native thunk 0x14531e420, impl 0x145467280

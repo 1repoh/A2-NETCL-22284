@@ -21,6 +21,7 @@ class A2_API UPhysicalComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UPhysicalComponent(); // ctor 0x14538c030
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnOverlapByPlayerServer, int32, PlayerIndex);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnOverlapEndByPlayerSimple);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnOverlapByPlayerClientside);
@@ -78,6 +79,8 @@ public:
 	void SetDefaultCollision(); // thunk 0x145332780
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetTriggerCollision(); // thunk 0x1453327a0
+
+	virtual void BeginPlay() override; // slot 118, 0x145395e10
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void ShowLua(); // thunk 0x1453327c0
 	UFUNCTION(BlueprintCallable, Category="A2")
@@ -87,4 +90,13 @@ public:
 protected:
 	// 0x1453be1f0 (non-UFUNCTION; ProfileName by value). Writes the Luau properties "collisionProfile" and, if bAlsoSetDefault, "default__collisionProfile".
 	void SetCollisionProfileProperty(FString ProfileName, bool bAlsoSetDefault);
+
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453ac180
+	virtual void LuauSlot199_BindGameData() override;                            // slot 199, 0x145392900
+	virtual void LuauSlot200_UnbindNetVars() override;                           // slot 200, 0x145398290
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a7ef0 (206 = ImGui panel 0x1453b8d00)
+
+private:
+	/** 0x1453b0bb0: the "_PhysicalComponent_OnServer" server listener: OnOverlapByPlayerServer.Broadcast(PlayerIndex). */
+	void HandleOverlapOnServer(int32 PlayerIndex);
 };

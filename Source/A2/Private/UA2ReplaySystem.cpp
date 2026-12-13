@@ -8,8 +8,9 @@
 // NOTE:   RegisterPlayer 0x1453f2e90 / UnregisterPlayer 0x145404120 (called by UA2PlayerEntity BeginPlay/EndPlay).
 // NOTE: Done (bin1 #10): ApplyFrame drives the player renderers: BuildRendererState 0x14548be10, bClearCosmetics / bColorsFromPlayerName overrides,
 // NOTE:   APlayerRenderer::PushReplicatedState 0x1454152f0 / UpdateFloorPlane 0x1454364e0 / SetNameTag 0x145440d50.
-// NOTE: Left: ApplyFrame's spectator pushes (0x14549e4d0, 0x1454c7350); TickRecording's per-entity fills
-// NOTE:   for spectators (0x145455010/0x145456f60); file association 0x14547b300; ImGui hook 0x1445c1f80; UReplayBuffer file loader 0x14546d5e0.
+// NOTE: Done (agent C): ApplyFrame's spectator pushes (0x14549e4d0, 0x1454c7350), file association 0x14547b300, the replay ImGui window
+// NOTE:   0x14547c950 + its RegisterWindow, LoadReplay -> UReplayBuffer::LoadFromFile 0x14546d5e0.
+// NOTE: Left: TickRecording's per-entity fills for spectators (0x145455010/0x145456f60).
 #include "UA2ReplaySystem.h"
 #include "UReplayBuffer.h"
 #include "APlayerRenderer.h"
@@ -18,6 +19,8 @@
 #include "ADiscEntity.h"
 #include "UA2PlayerEntity.h"
 #include "UA2SpectatorEntity.h"
+#include "ASpectatorCameraManagerPawn.h"
+#include "GameFramework/PlayerState.h"
 #include "UA2GameUserSettings.h"
 #include "UA2FeatureFlagSubsystem.h"
 #include "UReplaySubsystemSettings.h"
@@ -29,6 +32,88 @@
 #include "Misc/Crc.h"
 #include "Misc/ScopeLock.h"
 #include "UObject/Package.h"
+#include "UCameraLoader.h"
+#include "UImGuiManager.h"
+#include "imgui.h"
+
+#if PLATFORM_WINDOWS
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <winreg.h>
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
+
+namespace
+{
+#if PLATFORM_WINDOWS
+	// 0x145483870: HKCU\<KeyPath>: <ValueName> (default value when empty) = Value (REG_SZ).
+	bool SetCurrentUserRegistryString(const FString& KeyPath, const FString& ValueName, const FString& Value)
+	{
+		HKEY Key;
+		if (RegCreateKeyExW(HKEY_CURRENT_USER, *KeyPath, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &Key, nullptr) != ERROR_SUCCESS)
+		{
+			return false;
+		}
+		const LSTATUS Status = RegSetValueExW(Key, ValueName.Len() > 0 ? *ValueName : nullptr, 0, REG_SZ, (const BYTE*)*Value, (Value.Len() + 1) * sizeof(TCHAR));
+		RegCloseKey(Key);
+		return Status == ERROR_SUCCESS;
+	}
+#endif
+
+	// 0x14547b300 (Extension, Description, OpenCommand, Icon): per-user Windows file association. The ProgID is the description without
+	// spaces: Software\Classes\<ext>\OpenWithProgIds: <ProgID> = "", Software\Classes\<ProgID> = Description, ...\DefaultIcon = Icon,
+	// ...\shell\open\command = OpenCommand.
+	bool RegisterFileAssociation(const FString& Extension, const FString& Description, const FString& OpenCommand, const FString& Icon)
+	{
+#if PLATFORM_WINDOWS
+		const FString ProgId = Description.Replace(TEXT(" "), TEXT(""), ESearchCase::CaseSensitive); // 0x140fcad80
+		if (!SetCurrentUserRegistryString(FString(TEXT("Software\\Classes\\")) + Extension + FString(TEXT("\\OpenWithProgIds")), ProgId, FString(TEXT(""))))
+		{
+			return false;
+		}
+		if (!SetCurrentUserRegistryString(FString(TEXT("Software\\Classes\\")) + ProgId, FString(TEXT("")), Description))
+		{
+			return false;
+		}
+		if (!SetCurrentUserRegistryString(FString(TEXT("Software\\Classes\\")) + ProgId + TEXT("\\DefaultIcon"), FString(TEXT("")), Icon))
+		{
+			return false;
+		}
+		return SetCurrentUserRegistryString(FString(TEXT("Software\\Classes\\")) + ProgId + TEXT("\\shell\\open\\command"), FString(TEXT("")), OpenCommand);
+#else
+		return false;
+#endif
+	}
+}
+
+namespace
+{
+	// 0x145455010: FReplaySpectator(const FReplicatedTransformData& Transform, APlayerState* PlayerState).
+	FReplaySpectator MakeReplaySpectator(const FReplicatedTransformData& Transform, APlayerState* PlayerState)
+	{
+		FReplaySpectator Spectator;
+		if (PlayerState != nullptr)
+		{
+			if (!PlayerState->IsSpectator()) // +0x2A2 bit 1
+			{
+				UE_LOG(LogTemp, Error, TEXT("PlayerState is not a spectator")); // record 0x14856c068
+			}
+			Spectator.PlayerId = PlayerState->GetPlayerId();         // +0x29C
+			Spectator.PlayerName = PlayerState->GetPlayerName();     // 0x143d79590
+			Spectator.bIsLocalPlayer = PlayerState->HasLocalNetOwner(); // vtable +0x2D0
+			Spectator.Ping = PlayerState->GetCompressedPing();       // +0x2A0
+		}
+		else
+		{
+			Spectator.PlayerId = 0;
+			Spectator.PlayerName = TEXT("Replay");
+			Spectator.bIsLocalPlayer = true;
+			Spectator.Ping = 0;
+		}
+		Spectator.Transform.Position = Transform.position;
+		Spectator.Transform.Rotation = Transform.rotation.Quaternion(); // 0x141099650
+		return Spectator;
+	}
+}
 
 // global 0x149c5cc80
 UA2ReplaySystem* UA2ReplaySystem::Instance = nullptr;
@@ -70,12 +155,14 @@ void UA2ReplaySystem::Initialize(FSubsystemCollectionBase& Collection)
 	const FString ExePath = FPaths::ConvertRelativePathToFull(FString(FPlatformProcess::ExecutablePath())).Replace(TEXT("/"), TEXT("\\")); // 0x141153480 / 0x141102b40 / 0x140fcaf90
 	const FString IconPath = FString::Printf(TEXT("%s,0"), *ExePath);
 	const FString OpenCommand = FString::Printf(TEXT("\"%s\" -LoadReplay=\"%%1\""), *ExePath);
-	// TODO(ida 0x14547b300): shipping registers the Windows file association here (0x3dc bytes, not decoded):
-	//   if (0x14547b300(FString(".a2replay"), FString("Orion Drift Replay"), OpenCommand, IconPath))
-	//       UE_LOG(LogTemp, Log, TEXT("File association registered successfully."));  // :52, record 0x14856aa50
-	//   else UE_LOG(LogTemp, Error, TEXT("Failed to register file association."));     // :56, record 0x14856ab10
-	(void)IconPath;
-	(void)OpenCommand;
+	if (RegisterFileAssociation(FString(TEXT(".a2replay")), FString(TEXT("Orion Drift Replay")), OpenCommand, IconPath)) // 0x14547b300
+	{
+		UE_LOG(LogTemp, Log, TEXT("File association registered successfully.")); // :52, record 0x14856aa50
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to register file association.")); // :56, record 0x14856ab10
+	}
 }
 
 // 0x1454726e0. Shipping does not call Super::OnWorldBeginPlay.
@@ -86,8 +173,11 @@ void UA2ReplaySystem::OnWorldBeginPlay(UWorld& InWorld)
 	SpectatorRendererClass = Settings->SpectatorRendererBP; // +0x40
 	BallRendererClass = Settings->BallRendererBP;           // +0x48
 
-	// TODO(ida 0x1445c1f80): GetWorld()->GetSubsystem<UImGuiManager>() (0x1445be300) then 0x1445c1f80(ImGui, *(int32*)0x1495df8f0, this,
-	// delegate {TWeakObjectPtr(this), 0x14547c950}) registers a debug UI callback. UImGuiManager's API isn't declared yet.
+	if (UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>())
+	{
+		ImGuiManager->RegisterWindow(GImGuiPath_GameplayReplay, this, FSimpleDelegate::CreateUObject(this, &UA2ReplaySystem::DrawReplayWindow),
+			FImGuiWindowInstanceNameDelegate()); // 0x1445c1f80
+	}
 
 	UnknownD8 = FindReplayFiles(); // 0x1454688a0, assigned with 0x1411840a0
 
@@ -232,9 +322,7 @@ void UA2ReplaySystem::StopRecordingToFile()
 void UA2ReplaySystem::LoadReplay(const FString& Path)
 {
 	UReplayBuffer* Replay = NewObject<UReplayBuffer>(GetTransientPackage());
-	// TODO(ida 0x14546d5e0): Replay->LoadFromFile(Path, bInitialized) (UReplayBuffer file loader, third argument = +0x78). Not decoded,
-	// so the replay stays empty and GetFrameAtTimestamp returns false for it.
-	(void)Path;
+	Replay->LoadFromFile(Path, bInitialized, Unknown7C); // 0x14546d5e0 (+0x78, +0x7C)
 	PlaybackReplays.Add(Replay);
 	Replay->bIsPlaying = true; // +0x2EA
 }
@@ -303,10 +391,7 @@ void UA2ReplaySystem::TickRecording(float DeltaTime)
 		if (IsValid(Spectator))
 		{
 			FReplaySpectator& Slot = RecordingFrame.Spectators[NumSpectators++];
-			// TODO(ida 0x145455010 / 0x145456f60): Slot = FReplaySpectator(Spectator->LocalData (+0xD0), Spectator->Pawn (+0x100)->PlayerState (+0x2B8)).
-			// 0x145455010 is an FReplaySpectator(transform, APlayerState*) ctor: PlayerId = PS+0x29C, PlayerName = 0x143d79590(PS), bIsLocalPlayer =
-			// PS vtable +0x2D0, Ping = PS+0x2A0, "Replay" name and an error log 0x14856c068 when PS is null. Not reconstructed yet.
-			(void)Slot;
+			Slot = MakeReplaySpectator(Spectator->LocalData, Spectator->Pawn->GetPlayerState()); // 0x145455010 + move-assign 0x145456f60
 		}
 	}
 	RecordingFrame.Spectators.SetNum(NumSpectators);
@@ -432,10 +517,11 @@ void UA2ReplaySystem::ApplyFrame(const FReplayFrame& Frame, const FReplayPlaybac
 	{
 		ASpectatorRenderer* Renderer = SpectatorRenderers[SpectatorIndex + NumSpectatorRenderersUsed];
 		const FReplaySpectator& Spectator = Frame.Spectators[SpectatorIndex];
-		// TODO(ida 0x14549e4d0, 0x1454c7350): 0x14549e4d0(Renderer, {Spectator.Transform.Position, Spectator.Transform.Rotation.Rotator()})
-		// (transform setter), then 0x1454c7350(Renderer, Spectator.PlayerName). Not declared on ASpectatorRenderer yet.
-		(void)Renderer;
-		(void)Spectator;
+		FReplicatedTransformData Data;
+		Data.position = Spectator.Transform.Position;
+		Data.rotation = Spectator.Transform.Rotation.Rotator(); // 0x14109d8d0
+		Renderer->SetSpectatorTransform(Data);               // 0x14549e4d0
+		Renderer->SetSpectatorName(Spectator.PlayerName);    // 0x1454c7350
 	}
 
 	for (int32 BallIndex = 0; BallIndex < NumBalls; ++BallIndex)
@@ -509,4 +595,236 @@ void UA2ReplaySystem::BuildRendererState(const FReplayPlayer& Player, FReplicate
 	OutCosmetics.CurrentTeamColor = TeamColor;                                                       // +0xD0
 
 	OutCosmetics.RoleColor = Player.RoleColor;                                                       // +0xEC <- +0x208
+}
+
+// 0x145466080
+bool UA2ReplaySystem::GetAllFrames(TArray<FReplayFrame>& OutFrames, bool bLive, bool bPlayback)
+{
+	FScopeLock Lock(&RecordingLock); // +0xF0
+	OutFrames.Reset();
+	if (bLive)
+	{
+		FReplayFrame Frame; // 0x145454e10 defaults (version, network changelist)
+		if (!LiveBuffer->GetFrameAtTimestamp(LiveBuffer->PlaybackTimestamp, Frame, false)) // +0xE8, +0x1D8
+		{
+			return false;
+		}
+		OutFrames.Add(MoveTemp(Frame));
+	}
+	if (bPlayback)
+	{
+		for (UReplayBuffer* Replay : PlaybackReplays) // +0x88
+		{
+			FReplayFrame Frame;
+			if (Replay->GetFrameAtTimestamp(Replay->PlaybackTimestamp, Frame, true))
+			{
+				OutFrames.Add(MoveTemp(Frame));
+			}
+		}
+	}
+	return true;
+}
+
+// 0x145465700 (decomp of this pass)
+bool UA2ReplaySystem::GetLiveFrame(FReplayFrame& OutFrame)
+{
+	FScopeLock Lock(&RecordingLock); // EnterCriticalSection(+0xF0)
+	return LiveBuffer->GetFrameAtTimestamp(LiveBuffer->PlaybackTimestamp, OutFrame, false); // 0x145465ba0 (+0xE8, +0x1D8)
+}
+
+namespace
+{
+	// 0x147fd55f4 / 0x147fd5574: the Font Awesome play (U+F04B) / pause (U+F04C) glyphs, UTF-8.
+	const char* ReplayPlayIcon = "\xef\x81\x8b";
+	const char* ReplayPauseIcon = "\xef\x81\x8c";
+}
+
+// 0x14547c950: the "Gameplay/Replay (F6)" debug window (registered by OnWorldBeginPlay).
+void UA2ReplaySystem::DrawReplayWindow()
+{
+	FString& ReadReplayPath = Pad_0198; // +0x198 the "Read" path
+	if (NextReplayFileName.Len() <= 0) // +0x188
+	{
+		NextReplayFileName = GetNewReplayFileName(); // 0x145468100
+	}
+	ImGui::InputText("Write", 256, NextReplayFileName); // 0x1445c56b0
+	if (ReplayWriteFile != nullptr) // +0x118
+	{
+		ImGui::SameLine();
+		if (ImGui::Button("Close"))
+		{
+			StopRecordingToFile();          // 0x145485d80
+			UnknownD8 = FindReplayFiles();  // 0x1454688a0
+		}
+	}
+	else
+	{
+		ImGui::SameLine();
+		if (ImGui::Button("Record"))
+		{
+			StartRecordingToFile(NextReplayFileName); // 0x145484e50
+		}
+	}
+	ImGui::SameLine();
+	ImGui::Checkbox("Record at startup", &GameUserSettings->bRecordOnStartup); // +0x1A8 -> +0x178 (no null check)
+	if (ImGui::IsItemHovered())
+	{
+		ImGui::BeginTooltip();
+		ImGui::TextUnformatted("Starts replay recording when the game starts.\nWarning! This could take a lot of storage space.");
+		ImGui::EndTooltip();
+	}
+	if (ImGui::IsItemDeactivatedAfterEdit())
+	{
+		GameUserSettings->SaveSettings(); // vtable +0x300
+	}
+	if (ImGui::Button("Open Replays Folder"))
+	{
+		const FString Url = FString(TEXT("file://")) + FPaths::ConvertRelativePathToFull(GetReplayDirectory()); // 0x141102b40
+		FPlatformProcess::LaunchURL(*Url, nullptr, nullptr); // 0x14115c360
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Refresh List"))
+	{
+		UnknownD8 = FindReplayFiles();
+	}
+	ImGui::SameLine();
+	ImGui::Checkbox("Preload into Memory", &bInitialized); // +0x78
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(150.0f);
+	ImGui::InputFloat("Subsample Playback", &Unknown7C, 0.0f, 0.0f, "%.3f", 0); // +0x7C
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(150.0f);
+	if (ImGui::InputFloat("Replay file save Hz", &ReplayFileSaveRate, 1.0f, 10.0f, "%.1f Hz", 0)) // +0x80
+	{
+		if (GameUserSettings != nullptr)
+		{
+			ReplayFileSaveRate = FMath::Max(FMath::Min(ReplayFileSaveRate, 240.0f), 1.0f);
+			GameUserSettings->ReplayFileSaveInterval = 1.0f / ReplayFileSaveRate; // +0x15C
+			GameUserSettings->SaveConfig(CPF_Config, nullptr, GConfig, true);    // 0x1433382d0
+		}
+		else
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("GameUserSettings is null")); // :620, record 0x14856ae88
+		}
+	}
+
+	static int32 SelectedReplayFileIndex = -1; // 0x149c5cdbc
+	if (ImGui::BeginListBox("Select Replay File to Load", ImVec2(0.0f, 0.0f)))
+	{
+		for (int32 FileIndex = UnknownD8.Num() - 1; FileIndex >= 0; --FileIndex) // newest last on disk -> listed first
+		{
+			const bool bSelected = SelectedReplayFileIndex == FileIndex;
+			if (ImGui::Selectable(TCHAR_TO_UTF8(*FPaths::GetCleanFilename(UnknownD8[FileIndex])), bSelected, 0, ImVec2(0.0f, 0.0f))) // 0x141109f40
+			{
+				SelectedReplayFileIndex = FileIndex;
+				ReadReplayPath = FPaths::Combine(GetReplayDirectory(), UnknownD8[FileIndex]); // +0x198
+				LoadReplay(ReadReplayPath); // 0x14546dce0
+			}
+			if (bSelected)
+			{
+				ImGui::SetItemDefaultFocus();
+			}
+		}
+		ImGui::EndListBox();
+	}
+	if (ReadReplayPath.Len() <= 0)
+	{
+		ReadReplayPath = FPaths::Combine(GetReplayDirectory(), FString("replay.a2replay"));
+	}
+	ImGui::InputText("Read", 256, ReadReplayPath);
+	ImGui::SameLine();
+	if (ImGui::Button("Load"))
+	{
+		UReplayBuffer* Replay = NewObject<UReplayBuffer>(GetTransientPackage()); // 0x1412cf6a0 / 0x1454513c0
+		Replay->LoadFromFile(ReadReplayPath, bInitialized, Unknown7C); // 0x14546d5e0
+		PlaybackReplays.Add(Replay);
+		Replay->bIsPlaying = true; // +0x2EA
+	}
+	ImGui::NewLine(); // 0x144500700
+
+	for (int32 ReplayIndex = 0; ReplayIndex < PlaybackReplays.Num(); ++ReplayIndex)
+	{
+		ImGui::PushID(ReplayIndex);
+		UReplayBuffer* Replay = PlaybackReplays[ReplayIndex];
+		const FString BaseName = FPaths::GetBaseFilename(Replay->FileName); // 0x141109e20, +0x1F0
+		bool bKeepOpen = true;
+		if (ImGui::CollapsingHeader(TCHAR_TO_UTF8(*BaseName), &bKeepOpen, ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			ImGui::SetItemTooltip("%s", TCHAR_TO_UTF8(*Replay->FileName));
+			ImGui::Indent();
+			if (ImGui::Button(Replay->bIsPlaying ? ReplayPauseIcon : ReplayPlayIcon)) // 0x1480d5574 / 0x1480d55f4
+			{
+				Replay->bIsPlaying = !Replay->bIsPlaying;
+			}
+			ImGui::SetItemTooltip(Replay->bIsPlaying ? "Pause" : "Play");
+			ImGui::SameLine();
+			float PlaybackSeconds = (float)((double)(Replay->PlaybackTimestamp - Replay->StartTimestamp).GetTicks() * 0.0000001); // +0x1D8 - +0x1E0
+			ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x);
+			if (ImGui::SliderFloat("Playback Time (s)", &PlaybackSeconds, 0.0f,
+				(float)((double)(Replay->EndTimestamp - Replay->StartTimestamp).GetTicks() * 0.0000001), "%.3f s", 0))
+			{
+				Replay->bIsPlaying = false;
+				Replay->PlaybackTimestamp = Replay->StartTimestamp + FTimespan((int64)FMath::FloorToDouble((double)(PlaybackSeconds * 10000000.0f + 0.5f)));
+			}
+			ImGui::PopItemWidth();
+			ImGui::BeginHorizontal("Replay Speed", ImVec2(0.0f, 0.0f), -1.0f); // 0x144435e70 (stack layout)
+			if (ImGui::Button("0.5x"))
+			{
+				Replay->PlaybackRate = 0.5f; // +0x318
+			}
+			ImGui::SetItemTooltip("Play back at half speed");
+			if (ImGui::Button("1x"))
+			{
+				Replay->PlaybackRate = 1.0f;
+			}
+			ImGui::SetItemTooltip("Reset speed");
+			if (ImGui::Button("2x"))
+			{
+				Replay->PlaybackRate = 2.0f;
+			}
+			ImGui::SetItemTooltip("Play back at 2x speed");
+			ImGui::DragFloat("Playback Speed", &Replay->PlaybackRate, 0.005f, 0.0f, 0.0f, "%.3f", 0); // 0x144486440
+			ImGui::EndHorizontal(); // 0x14448e7a0
+			ImGui::Checkbox("Show Spectators", &Replay->PlaybackOptions.bShowSpectators); // +0x2F0
+			ImGui::SameLine();
+			ImGui::Checkbox("Show Balls", &Replay->PlaybackOptions.bShowBalls); // +0x2F1
+			ImGui::SameLine();
+			ImGui::Checkbox("Hide Cosmetics", &Replay->PlaybackOptions.bClearCosmetics); // +0x310
+			ImGui::SameLine();
+			ImGui::Checkbox("Random Cosmetics", &Replay->PlaybackOptions.bColorsFromPlayerName); // +0x311
+			ImGui::SameLine();
+			ImGui::Checkbox("Interpolate", &Replay->PlaybackOptions.bInterpolate); // +0x308
+			FString HiddenPlayers;
+			bool bFirst = true;
+			for (const FString& HiddenName : Replay->PlaybackOptions.HiddenPlayerNames) // +0x2F8
+			{
+				if (!bFirst)
+				{
+					HiddenPlayers += TEXT(",");
+				}
+				bFirst = false;
+				HiddenPlayers += HiddenName;
+			}
+			ImGui::InputText("Hidden Players", 256, HiddenPlayers);
+			if (ImGui::IsItemHovered())
+			{
+				ImGui::BeginTooltip();
+				ImGui::TextUnformatted("Comma separated list of player names to hide. e.g. Player1,Player2,Player3");
+				ImGui::EndTooltip();
+			}
+			HiddenPlayers.ParseIntoArray(Replay->PlaybackOptions.HiddenPlayerNames, TEXT(","), true); // 0x140fc7ec0
+			ImGui::Unindent();
+		}
+		if (!bKeepOpen)
+		{
+			PlaybackReplays.RemoveAt(ReplayIndex); // memmove + shrink (0x140fb56b0)
+		}
+		ImGui::PopID();
+	}
+}
+
+// 0x145471380: jmp UWorldSubsystem::GetWorld (0x143f835a0); the result is unused.
+void UA2ReplaySystem::OnServerReplaySettingsChanged()
+{
+	GetWorld();
 }

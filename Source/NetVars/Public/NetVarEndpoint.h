@@ -111,10 +111,11 @@ struct NETVARS_API FNetVarBatch
 	FNetVarBatch(const FNetVarBatch&) = delete;
 	FNetVarBatch& operator=(const FNetVarBatch&) = delete;
 
-	uint64 Unknown00 = 0;                       // +0x00 = UNetVarSystem +0x1D0 at creation (0x1446566f0). TODO(ida 0x1446566a0): role
+	uint64 Unknown00 = 0;                       // +0x00 = UNetVarSystem +0x1D0 at creation (0x1446566f0); sent in FNetVarBatchBeginMessage. NOTE: the source field has no identified writer (stays 0)
 	uint64 BatchId = 0;                         // +0x08 removed (by value) from FNetVarEndpoint::PendingBatchIds by ApplyBatch 0x144671050 / 0x1446710a0
 	TArray<TUniquePtr<FNetVarOp>> Ops;          // +0x10
-	// TODO(ida 0x1446500a0): element type unknown (only the storage is freed); kept as bytes-element TArray so the teardown matches.
+	// NOTE: element type not recoverable: the teardown 0x1446500a0 only frees the storage and no reconstructed function touches +0x20; kept
+	// as a bytes-element TArray so the teardown matches.
 	TArray<uint8> Unknown20;                    // +0x20
 	// +0x30 value / +0x38 is-set byte (BeginBatch clears only +0x38). (mc helper #48) The server SendBatch 0x144678870 sends the batch to this
 	// single connection when set, else to every connection in FNetVarServerEndpoint::Unknown0D0. Writer not identified. Name INFERRED.
@@ -292,7 +293,7 @@ public:
 	// Name INFERRED.
 	void SendMessage(TUniquePtr<FNetVarMessage> Msg);
 
-	TArray<TUniquePtr<FNetVarMessage>> Unknown00; // +0x00 owned messages (deleted through vtable slot 0 in 0x14464d7f0); TODO(ida 0x14464d7f0): writer unknown
+	TArray<TUniquePtr<FNetVarMessage>> Unknown00; // +0x00 owned messages (deleted through vtable slot 0 in 0x14464d7f0). NOTE: no writer identified (empty in this reconstruction)
 	APlayerController* PlayerController = nullptr; // +0x10 the owning player (PostLogin 0x1453f2281; key of FNetVarServerEndpoint::ConnectionsByController)
 	// +0x18..+0x78: one delegate per received message type (receive 0x144670150: case N executes the delegate at +0x18 + 0x10 * N).
 	FNetVarMessageDelegate OnMessage0;            // +0x18 (case 0; not bound by the server endpoint)
@@ -376,5 +377,10 @@ public:
 	virtual void ApplyBatch(TUniquePtr<FNetVarBatch> Batch) override; // slot 13, 0x144671050
 	virtual void SendBatch(TUniquePtr<FNetVarBatch> Batch) override;  // slot 14, 0x1446784e0
 
-	FNetVarConnection* Connection = nullptr; // +0x70 owned (deleted by the dtor 0x144650700); TODO(ida 0x144678ca0): set by TickDataChannel's 0x144678ca0
+	// 0x144678ca0: Connection = InConnection (the previous one is not deleted), then six lambdas capturing this are bound raw into its message
+	// delegates; each calls the handler slot with (Connection (+0x70), Msg): OnMessage4 -> 7, 5 -> 8, 6 -> 9, 2 -> 12, 1 -> 10, 3 -> 11 (instance
+	// vtables 0x148024460 / 4C8 / 530 / 598 / 600 / 668, Execute 0x144663850 / 38b0 / 3910 / 3a30 / 39d0 / 3970). Name INFERRED.
+	void SetConnection(FNetVarConnection* InConnection);
+
+	FNetVarConnection* Connection = nullptr; // +0x70 owned (deleted by the dtor 0x144650700); set by SetConnection 0x144678ca0
 };

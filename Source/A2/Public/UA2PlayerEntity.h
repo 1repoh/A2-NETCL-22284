@@ -10,6 +10,7 @@
 #include "UA2PlayerEntity.generated.h"
 
 class AActor;
+class AAxPlayerState;
 class ADiscEntity;
 class AVRPawn;
 class UA2LODComponent;
@@ -21,6 +22,10 @@ class A2_API UA2PlayerEntity : public UA2Entity, public IA2LODChild
 {
 	GENERATED_BODY()
 	friend class AVRPawn; // AVRPawn calls the entity's private Server_* RPCs (Server_SetCurrentColor / Server_SetEquippedItems / Server_SetCosmeticData)
+	friend class AVRPlayerController; // Server_LoginToStationDashboard / GetUserRolesResponseHandler call SetRoleColor (0x14543fde0)
+	friend class AA2TowBot; // TickMatchPlayer (0x145402920) reads the owner's GetLatestData
+	friend class UPasserSpawnerComponent; // TickComponent (0x1453c90b0) reads the passing player's root position
+	friend class UA2PhysicsSync; // ApplyServerData (0x145415b30) reads the thrower's GetLatestData (thunk body 0x1452ef230)
 
 	// Non-reflected, between the IA2LODChild subobject (+0xD0, 0x10) and pawn (+0xE8). Defaults from ctor 0x14540df90.
 	float LODHideDistance = 600.f;   // shipping +0xE0 (OnLODUpdated 0x145435080: pawn is parked away at/above this distance)
@@ -79,6 +84,20 @@ public:
 	static void UpdateClimbDrivenRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData);
 	/** shipping 0x14541b460: IsClimbDriven ? UpdateClimbDrivenRemoteTransforms : UpdateUnclimbedRemoteTransforms. */
 	static void UpdateRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData);
+	/** shipping 0x145441790 (AVRPawn tick, local player): Prev = Current pawn transform, store the new local transforms, UpdateWorldTransforms. */
+	static void SetLocalTransforms(FA2PlayerTransformsFragment& Transforms, const FTransform& PawnTransform, const FTransform& LeftHandTransform,
+		const FTransform& RightHandTransform, const FRotator& HMDRotation);
+	/** shipping 0x145440700 / 0x1454412a0 (AVRPawn::UpdateHandTransforms): store one hand's world transform (+0x200 / +0x260) and recompute
+	 *  the rotation and translation (not the scale) of its pawn-relative transform (+0xC0 / +0x120) from CurrentPawnTrans. */
+	static void SetHandWorldTransform(FA2PlayerTransformsFragment& Transforms, bool bLeftHand, const FTransform& WorldTransform);
+	/** shipping 0x145413730 (name inferred; climb tackle): transforms fragment velocity override = Impulse, active, cleared at tackle generation 127. */
+	void SetLocalVelocityOverride(const FVector& Impulse);
+	/** shipping 0x1454135f0 (name inferred; climbing onto a fast player): transforms fragment velocity clamp of Amount for Duration seconds. */
+	void SetLocalVelocityClamp(float Amount, float Duration);
+	/** shipping 0x145427d90 (name inferred): GetReplicatedVelocity over this entity's transforms and replicated-data fragments. */
+	FVector GetCurrentReplicatedVelocity() const;
+	/** shipping 0x14541c040 (AVRPawn tick, local player): root / hmdRotation / hands of Data from the fragment's current local transforms. */
+	static void WriteTransformsToFrequentData(const FA2PlayerTransformsFragment& Transforms, FReplicatedFrequentData& Data);
 
 	// Non-reflected (shipping offsets)
 	bool bGrabChainDebuffApplied = false; // shipping +0x318 (set/cleared by UpdateGrabChainDiscDebuff 0x14541b290)
@@ -91,11 +110,33 @@ public:
 	 *  owner has a net connection, sends Server_SetFrequentData on even GFrameNumber frames. */
 	void SetLocalFrequentData(const FReplicatedFrequentData& Data);
 
+	// Client-side prediction wrappers (names inferred; A2PlayerEntity.cpp range): write the value into the local cosmetics fragment, then send
+	// the matching Server RPC through its UHT caller. Called by AVRPawn's cosmetics code.
+	/** shipping 0x1454401e0: CurrentTeamColor / TeamIndex, then Server_SetCurrentColor (only while the Mass handle is set). */
+	void SetCurrentColor(const FTeamColor& TeamColor, int8 NewTeamIndex);
+	/** shipping 0x145440270: EquippedItems, then Server_SetEquippedItems (always). */
+	void SetEquippedItems(const TArray<FName>& NewEquippedItems);
+	/** shipping 0x145440040: mesh name / material metadata / preferred and custom team, then Server_SetCosmeticData (always). */
+	void SetCosmeticData(const FName& MeshName, const FA2CosmeticMaterialMetadata& Metadata, const FTeamColor& PreferredTeamColor, const FTeamColor& CustomTeamColor);
+
+	/** shipping 0x1454418b0 (name inferred; only caller AVRPawn::BeginPlay 0x1454de082, before Super::BeginPlay): stores the pawn, tags a
+	 *  locally controlled entity with FA2MassLocalPlayerTag, seeds the cosmetics fragment, and binds to the pawn's AAxPlayerState. */
+	void SetPawn(AVRPawn* InPawn);
+
 private:
+	/** shipping 0x145427870: the entity's FA2PlayerStateFragment (inlined entity view, checked access). */
+	FA2PlayerStateFragment& GetPlayerStateFragment() const;
+	/** shipping 0x145436d80 (name inferred): AAxPlayerState::OnPlayerStateUpdated listener bound in SetPawn (AddUObject). */
+	void HandlePlayerStateUpdated(AAxPlayerState* PlayerState);
+
 	/** shipping 0x145424af0: the entity's FA2PlayerCosmeticsFragment (Mass entity view, checked access). */
 	FA2PlayerCosmeticsFragment& GetCosmeticsFragment() const;
 	/** shipping 0x14543f960: copies Fragment into CosmeticsFragmentReplicationOnly, stamps it, marks it dirty and mirrors it back. */
 	void ApplyCosmeticsFragment(const FA2PlayerCosmeticsFragment& Fragment);
+	/** shipping 0x14543fde0 (name from IDA): with a valid Mass handle, the cosmetics fragment's RoleColor (+0xEC) = Color, then ApplyCosmeticsFragment. */
+	void SetRoleColor(FColor Color);
+	/** shipping 0x14543fda0: with a valid Mass handle, the cosmetics fragment's PartyId (+0xC) = InPartyId, then ApplyCosmeticsFragment. */
+	void SetPartyId(int32 InPartyId);
 
 	UFUNCTION()
 	ADiscEntity* FindDiscInGrabChain(UA2PlayerEntity* entity); // thunk 0x1452ef190

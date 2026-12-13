@@ -74,3 +74,15 @@ void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::GatherActorListsForCo
 		}
 	}
 }
+
+// 0x1453743a0
+void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityAdd(FName LevelName, UWorld* StreamingWorld)
+{
+	AlwaysRelevantStreamingLevelsNeedingReplication.Add(LevelName);
+}
+
+// 0x145374400 (removes every occurrence, order kept)
+void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityRemove(FName LevelName)
+{
+	AlwaysRelevantStreamingLevelsNeedingReplication.Remove(LevelName);
+}

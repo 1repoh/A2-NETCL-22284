@@ -3,14 +3,17 @@
 // NOTE: OnOverlapBegin 0x145436690, OnOverlapEnd 0x145436b20, SetButtonColor 0x14543fe30, SetButtonText 0x14543fe60,
 // NOTE: SetCallbackText 0x14543fec0).
 // NOTE: Done (bin1b 2026-12-05): ctor 0x14540aeb0, BeginPlay (slot 114, 0x145416c10), Tick (slot 158, 0x145445130).
-// NOTE: Left: batch-renderer registration helper 0x14547bbb0 (World -> 0x1430085d0 -> 0x1454654a0 lookup, then vfunc +0x2B8
-// NOTE:   (this)) is a TODO; Tick keeps its control flow. +0x318 int 250 is only set in the ctor (use unknown).
+// NOTE: Batch-renderer registration 0x14547bbb0: the AAxGameState (World +0x160) BatchRenderingManagerComponent (+0x338)
+// NOTE:   finds or creates the renderer (0x1454654a0) and calls its RegisterRenderable (slot 87). +0x318 int 250 is ctor-only.
 // NOTE: Findings: 0x1437f3400 = USceneComponent::SetWorldScale3D; 0x1437a66a0 = UPrimitiveComponent::SetCullDistance;
 // NOTE:   0x14383aab0/0x1438387f0/0x14383af70 = UTextRenderComponent SetTextRenderColor/SetHorizontalAlignment/SetVerticalAlignment.
 // NOTE: Native delegates: +0x2B0 / +0x2C0 are TDelegate<void(FString)>. AKeypadParent binds +0x2C0 to UFUNCTION HandleButtonPressed.
 // NOTE: Names OnButtonPressedNative / OnLocalButtonPressedNative are guesses.
 // NOTE: Uncertain: the second (local) branch checks OtherActor's local role in {AutonomousProxy, Authority}.
 #include "AKeypadButton.h"
+#include "UAxBatchRenderer.h"
+#include "UAxBatchRenderingManagerComponent.h"
+#include "AAxGameState.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/Material.h"
@@ -67,8 +70,7 @@ void AKeypadButton::Tick(float DeltaSeconds)
 	}
 	if (!bRegisteredWithBatchRenderer && bShouldRegisterWithBatchRenderer)
 	{
-		// TODO(ida 0x14547bbb0): bRegisteredWithBatchRenderer = <batch renderer>->Register(this) (lookup via the world's
-		//   0x1430085d0 / 0x1454654a0, then vfunc +0x2B8). Until reconstructed, registration is not performed.
+		bRegisteredWithBatchRenderer = RegisterWithBatchRenderer(); // 0x14547bbb0
 	}
 	SetActorTickEnabled(false);
 }
@@ -165,4 +167,14 @@ void AKeypadButton::SetButtonText(const FString& text)
 void AKeypadButton::SetCallbackText(const FString& text)
 {
 	CallbackText = text;
+}
+
+// 0x14547bbb0
+bool AKeypadButton::RegisterWithBatchRenderer()
+{
+	UWorld* World = GetWorld();
+	AAxGameState* GameState = World != nullptr ? Cast<AAxGameState>(World->GetGameState()) : nullptr; // 0x1453ea5d0
+	UAxBatchRenderingManagerComponent* Manager = GameState != nullptr ? GameState->BatchRenderingManagerComponent.Get() : nullptr; // 0x1430085d0
+	UAxBatchRenderer* Renderer = Manager != nullptr ? Manager->FindOrCreateRenderer(this) : nullptr; // 0x1454654a0
+	return Renderer != nullptr && Renderer->RegisterRenderable(this); // slot 87
 }

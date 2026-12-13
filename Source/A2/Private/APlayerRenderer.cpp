@@ -38,10 +38,16 @@
 // NOTE:   (0x145404200) and register via the chassis apply, config reads (UA2Config::GetConfigValuePtr 0x1453703d0) incl. CachedSettingBytes,
 // NOTE:   OnLODUpdated 0x145434d70 (UA2LODComponent Detach/ReattachLODChild, UA2AnimationSubsystem DetachFromSocket), AttachBallSockets
 // NOTE:   0x145416360, ApplyCosmeticMeshMetadata 0x145414610 + ApplyChassisMetadata 0x1454142b0. 0x1495df4ec is NOT a cvar (see the global).
-// NOTE: Open (mc helper #46): NetVars subscribe 0x1446b93d0 / unsubscribe 0x1454488c0 (staged for mc #39's cluster, see the TODOs),
+// NOTE: Open (mc helper #46): NetVars subscribe 0x1446b93d0 / unsubscribe 0x1454488c0 (subscribe wired through A2SubscribeConfigValue),
 // NOTE:   ball-socket transform update 0x14543b920 (needs UA2AnimationSubsystem 0x14536ffd0 -> manager 0x14536fc20), net-debug FText,
 // NOTE:   hand rollers 0x14544a560/0x14544b3e0, LOD VFX 0x145446d30, Wwise x2, Luau.
+// NOTE: (2026-12-07) Done since: Luau bindings 0x145419310 (BindLuauClasses), net-debug FText (0x145449e86..0x14544a446, UNetConnection
+// NOTE:   fields mapped), LOD VFX/SFX 0x145446d30 (UpdateLODEffects). The "Open" lists above are historical.
 #include "APlayerRenderer.h"
+#include "A2LuauClasses.h"
+#include "Engine/NetConnection.h"
+#include "GameFramework/PlayerController.h"
+#include "A2NetVarUtils.h"
 
 #include "AVRPawn.h"
 #include "Components/SceneComponent.h"
@@ -74,7 +80,7 @@
 #include "UASimpleTimelineComponent.h"
 #include "UAxTextRenderComponent.h"
 #include "UHUDCanvas.h"
-#include "UAkGameObject.h"
+#include "AkGameObject.h"
 #include "UBasicBoostComponent.h"
 
 namespace
@@ -145,29 +151,29 @@ APlayerRenderer::APlayerRenderer()
 	LeftHandVelocity = FVector::ZeroVector;
 	rightHandVelocity = FVector::ZeroVector;
 
-	// TODO(ida 0x1451f7410): Wwise sound-engine naming, not expressible here (A2Stubs' AkAudio module has no sound-engine API). Shipping
-	// calls 0x1451f7410 (sound-engine instance getter) once, keeps qword_149C4F1F0, and after each sound component below (after its
-	// isStationary store) calls engine vtable +0x210 (game object ID via 0x140f9d3f0(component), ANSI name) with "playerRenderer_leftHand",
-	// "playerRenderer_rightHand", "playerRenderer_head", "playerRenderer_lowerBody".
 	leftHandSoundComponent = CreateDefaultSubobject<UA2SoundComponent>("LeftHandSoundComponent");
 	leftHandSoundComponent->SetupAttachment(lHand);
 	leftHandSoundComponent->bUseAttachParentBound = true;
 	leftHandSoundComponent->isStationary = false;
+	UA2SoundComponent::RegisterWwiseGameObject(leftHandSoundComponent, "playerRenderer_leftHand"); // 0x1451f7410, vtable +0x210
 
 	rightHandSoundComponent = CreateDefaultSubobject<UA2SoundComponent>("RightHandSoundComponent");
 	rightHandSoundComponent->SetupAttachment(rHand);
 	rightHandSoundComponent->bUseAttachParentBound = true;
 	rightHandSoundComponent->isStationary = false;
+	UA2SoundComponent::RegisterWwiseGameObject(rightHandSoundComponent, "playerRenderer_rightHand"); // 0x1451f7410, vtable +0x210
 
 	headSoundComponent = CreateDefaultSubobject<UA2SoundComponent>("HeadSoundComponent");
 	headSoundComponent->SetupAttachment(head);
 	headSoundComponent->bUseAttachParentBound = true;
 	headSoundComponent->isStationary = false;
+	UA2SoundComponent::RegisterWwiseGameObject(headSoundComponent, "playerRenderer_head"); // 0x1451f7410, vtable +0x210
 
 	lowerBodySoundComponent = CreateDefaultSubobject<UA2SoundComponent>("LowerBodySoundComponent");
 	lowerBodySoundComponent->SetupAttachment(lowerBody);
 	lowerBodySoundComponent->bUseAttachParentBound = true;
 	lowerBodySoundComponent->isStationary = false;
+	UA2SoundComponent::RegisterWwiseGameObject(lowerBodySoundComponent, "playerRenderer_lowerBody"); // 0x1451f7410, vtable +0x210
 
 	RightRoller = CreateDefaultSubobject<UA2BatchableStaticMeshComponent>(TEXT("RightRoller"));
 	RightRoller->SetVisibility(true, true);
@@ -315,11 +321,9 @@ AfterThrusters:
 	LeftRoller->DetachFromComponent(FDetachmentTransformRules::KeepRelativeTransform);
 
 	UA2Config::GetConfigValuePtr(this, A2ConfigKeys::useComplexMesh); // 0x145417795, result unused in shipping
-	// TODO(ida 0x1446b93d0): NetVars subscription, staged for mc #39's NetVars cluster (scratchpad\mc46\netvars_stage\NOTES.txt). Shipping:
-	// GetWorld(); manager = cached qword_149C08598 (flag byte_149C08590) or GetSubsystem<UNetVarsManager> (0x14470dc80) of World +0x1D8;
-	// Ref = 0x1453cfec0(manager->netVarSystem->GetRootRef(), &qword_149C545F0, &qword_149C545F8, &qword_149C54858) (3-level FindOrAdd);
-	// manager->netVarSystem->SubscriptionManager (+0x30)->0x1446b93d0(&Handle, Ref, this, method 0x140f9a450 (empty body)), bool-value
-	// subscription (vtable off_1480239C0, type byte_14957CD60); then the ref is released (0x144675a60) and the handle string freed.
+	// 0x1446b93d0: bool value subscription on config.player.useComplexMesh whose handler is the empty body 0x140f9a450; the handle is not kept
+	// (EndPlay drops every subscription of this through UnregisterAll).
+	A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("player")), FName(TEXT("useComplexMesh")), GNetVarTypeId_Bool, [](const bool&) {});
 
 	CosmeticLoadout = NewObject<UA2CosmeticLoadout>(this, UA2CosmeticLoadout::StaticClass(), FName(TEXT("A2CosmeticLoadout")));
 	ApplyCosmeticMeshMetadata(DefaultCosmeticMeshMetadata, false, false);
@@ -328,14 +332,20 @@ AfterThrusters:
 	{
 		UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(RightRoller, true);
 		UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(LeftRoller, true);
-		// 0x14541796f..0x145417c20: each read is followed by its NetVars subscription (TODO below).
+		// 0x14541796f..0x145417c20: each read is followed by its NetVars subscription (below).
 		CachedSettingBytes[0] = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::hideBallWhenHoldingObject); // +0x378
 		CachedSettingBytes[1] = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::hideBallOnGripButton);      // +0x379
 		CachedSettingBytes[2] = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::hideBallWhenNotColliding);  // +0x37A
 		CachedSettingBytes[3] = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::hideBallDuringMagnetHand);  // +0x37B
-		// TODO(ida 0x1446b93d0): the four subscriptions (same chain as useComplexMesh above, staged for mc #39), keys qword_149C54770/780/
-		// 778/788, handlers 0x1454404c0 (+0x378 = *Value), 0x1454404b0 (+0x379), 0x1454404d0 (+0x37A), 0x1454404a0 (+0x37B), each
-		// `CachedSettingBytes[i] = *(const uint8*)Value`. The handlers are not declared until the subscription signature is settled.
+		// the four config.player subscriptions (keys qword_149C54770/780/778/788), handlers 0x1454404c0 / 0x1454404b0 / 0x1454404d0 / 0x1454404a0:
+		// CachedSettingBytes[i] = value; handles not kept.
+		static const TCHAR* const HideBallKeys[4] = { TEXT("hideBallWhenHoldingObject"), TEXT("hideBallOnGripButton"), TEXT("hideBallWhenNotColliding"),
+			TEXT("hideBallDuringMagnetHand") };
+		for (int32 Index = 0; Index < 4; ++Index)
+		{
+			A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("player")), FName(HideBallKeys[Index]), GNetVarTypeId_Bool,
+				[this, Index](const bool& bValue) { CachedSettingBytes[Index] = bValue; });
+		}
 	}
 	else
 	{
@@ -438,10 +448,14 @@ void APlayerRenderer::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(HeartBallProxy);
 	UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(RightRoller);
 	UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(LeftRoller);
-	// TODO(ida 0x1454488c0): NetVars unsubscribe of this (undoes BeginPlay's 0x1446b93d0 subscriptions): if (GetWorld()) { manager =
-	// qword_149C08598 or GetSubsystem<UNetVarsManager>(GetWorld()->OwningGameInstance (+0x1D8)); if (manager->netVarSystem (+0x58))
-	// manager->netVarSystem->SubscriptionRegistry (+0x80)->UnregisterAll(this) (0x14467be90) }. GetWorld is called twice. UnregisterAll is
-	// staged for mc #39's NetVars cluster (scratchpad\mc46\netvars_stage); wire it here once it is declared.
+	// 0x1454488c0: every NetVars subscription of this is dropped (GetWorld twice; manager override or game-instance subsystem; +0x58 -> +0x80)
+	if (GetWorld() != nullptr)
+	{
+		if (UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem)
+		{
+			NetVarSystem->SubscriptionRegistry->UnregisterAll(this); // 0x14467be90
+		}
+	}
 	if (!isLocalPlayer || isLocalPlayerProxy)
 	{
 		LODComponent->UnregisterChild(this); // 0x1454d1c80 (tail jump 0x145421dfe; mc helper #23)
@@ -478,9 +492,7 @@ void APlayerRenderer::OnLODUpdated(float Distance, bool bInView)
 				}
 			}
 			AttachBallSockets(); // 0x145416360
-			// TODO(ida 0x14543b920): this->0x14543b920() here: if bNonReflected_941 && AnimationSubsystem && AnimationInstanceId != -1, for
-			// LeftRoller, RightRoller, HeartBallProxy: M = AnimationSubsystem->0x14536ffd0(Id, Comp, 0) (manager 0x14536fc20, not
-			// reconstructed), Comp->MoveComponent(M.GetOrigin() - Comp->GetComponentLocation(), M.Rotator(), true) (0x1437e5530).
+			SnapRollersToSockets(); // 0x14543b920
 			UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(HeartBallProxy, true); // 0x1453f3780
 			UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(RightRoller, true);
 			UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(LeftRoller, true);
@@ -557,9 +569,11 @@ void APlayerRenderer::ApplyChassisMetadata(const FA2ItemChassisMetadata* Chassis
 	{
 		return;
 	}
-	// TSoftObjectPtr<USkinnedAsset>::Get 0x145431f10 on +0x48 (first person) or +0x70 (third person).
+	// 0x145431f10 on +0x48 (first person) or +0x70 (third person) = TSoftObjectPtr<USkinnedAsset>::LoadSynchronous: its inner 0x141338ec0
+	// resolves, then TryLoad (IDA mislabels the folded body as ATemplateSequenceActor::LoadSequence) and resolves again; then Cast.
+	// A plain Get() only finds an already-loaded mesh, which returned null here and skipped the whole chassis setup.
 	const TSoftObjectPtr<USkinnedAsset>& MeshPtr = bFirstPerson ? Chassis->FirstPersonMesh : Chassis->ThirdPersonMesh;
-	CurrentSkinnedMesh = MeshPtr.Get(); // +0x968
+	CurrentSkinnedMesh = MeshPtr.LoadSynchronous(); // +0x968
 	if (CurrentSkinnedMesh == nullptr)
 	{
 		return;
@@ -618,8 +632,25 @@ void APlayerRenderer::ApplyChassisMetadata(const FA2ItemChassisMetadata* Chassis
 // native thunk 0x145334a00, impl 0x145419310
 void APlayerRenderer::BindLuauClasses(ULuauVM* luauVM, UWorld* world)
 {
-	// TODO(ida 0x145419310): registers a Lua class "APlayerRenderer" in _G with methods "GetHeadColor" and "GetHandColor"
-	// (closures 0x145405B50 / 0x14540A7F0) through the Luau C API wrappers.
+	// 0x145419310: getGlobal "_G" on luauVM +0x458, LuaBridge beginClass "APlayerRenderer" (0x14540a820), then two static functions on
+	// the class table, "GetHeadColor" and "GetHandColor". Both are the same function 0x145405b50 (returns FLinearColor::White, xmmword
+	// 0x14735cb50) wrapped by the LuaBridge thunk 0x14540a7f0 (function pointer as upvalue 1, result pushed by 0x14540a5e0). world unused.
+	lua_State* L = A2LuauClasses::StateOf(luauVM);
+	if (L == nullptr)
+	{
+		return;
+	}
+	LuauBinding::EnsureGlobalClassTable(L, "APlayerRenderer");
+	lua_getglobal(L, "APlayerRenderer");
+	struct FStatic
+	{
+		static int White(lua_State* S) { LuauBinding::PushLinearColor(S, FLinearColor::White); return 1; } // 0x145405b50 via 0x14540a7f0
+	};
+	lua_pushcclosure(L, &FStatic::White, "GetHeadColor", 0);
+	lua_setfield(L, -2, "GetHeadColor");
+	lua_pushcclosure(L, &FStatic::White, "GetHandColor", 0);
+	lua_setfield(L, -2, "GetHandColor");
+	lua_pop(L, 1);
 }
 
 // native thunk 0x145334b50, impl 0x1454216d0
@@ -627,9 +658,11 @@ void APlayerRenderer::DisableAllSoundComponents()
 {
 	if (!bSoundComponentsDisabled)
 	{
-		// TODO(ida 0x1451f7410): Wwise, not expressible here (A2Stubs' AkAudio has no sound-engine API): sound-engine instance getter
-		// 0x1451f7410, then engine vtable +0x220 (unregister game object) with the game object IDs of head, right hand, left hand and
-		// lower body sound components (in that order).
+		// 0x1451f7410, vtable +0x220: unregister head, right hand, left hand and lower body (in that order).
+		UA2SoundComponent::UnregisterWwiseGameObject(headSoundComponent);
+		UA2SoundComponent::UnregisterWwiseGameObject(rightHandSoundComponent);
+		UA2SoundComponent::UnregisterWwiseGameObject(leftHandSoundComponent);
+		UA2SoundComponent::UnregisterWwiseGameObject(lowerBodySoundComponent);
 		headSoundComponent->DestroyComponent(false);
 		leftHandSoundComponent->DestroyComponent(false);
 		rightHandSoundComponent->DestroyComponent(false);
@@ -638,7 +671,7 @@ void APlayerRenderer::DisableAllSoundComponents()
 	}
 }
 
-// slot 227
+// slot 227, shipping 0x145432800 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LowerBodyCollisionChanged_Implementation(const bool bIsActive, const float ImpactForce)
 {
 	if (!IsAliveSoundComponent(assignedBodySoundComponent))
@@ -667,7 +700,7 @@ void APlayerRenderer::LowerBodyCollisionChanged_Implementation(const bool bIsAct
 	}
 }
 
-// slot 228
+// slot 228, shipping 0x14543c9c0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::RightGrabConveyorChanged_Implementation(const bool bIsOnConveyor, const bool bIsGrindRail)
 {
 	if (!IsAliveSoundComponent(rightHandSoundComponent))
@@ -689,7 +722,7 @@ void APlayerRenderer::RightGrabConveyorChanged_Implementation(const bool bIsOnCo
 	}
 }
 
-// slot 229
+// slot 229, shipping 0x145430d00 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LeftGrabConveyorChanged_Implementation(const bool bIsOnConveyor, const bool bIsGrindRail)
 {
 	if (!IsAliveSoundComponent(leftHandSoundComponent))
@@ -711,7 +744,7 @@ void APlayerRenderer::LeftGrabConveyorChanged_Implementation(const bool bIsOnCon
 	}
 }
 
-// slot 230
+// slot 230, shipping 0x145434cb0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::OnHeadImpact_Implementation(const FVector& ImpactVelocity)
 {
 	if (!bAudioDisabledByLOD && IsAliveSoundComponent(headSoundComponent))
@@ -721,7 +754,7 @@ void APlayerRenderer::OnHeadImpact_Implementation(const FVector& ImpactVelocity)
 	}
 }
 
-// slot 231
+// slot 231, shipping 0x14543ce50 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::RightSlidingChangedVFX_Implementation(const bool bIsActive)
 {
 	if (GetWorld() == nullptr)
@@ -749,7 +782,7 @@ void APlayerRenderer::RightSlidingChangedVFX_Implementation(const bool bIsActive
 	}
 }
 
-// slot 232
+// slot 232, shipping 0x145431190 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LeftSlidingChangedVFX_Implementation(const bool bIsActive)
 {
 	if (GetWorld() == nullptr)
@@ -777,7 +810,7 @@ void APlayerRenderer::LeftSlidingChangedVFX_Implementation(const bool bIsActive)
 	}
 }
 
-// slot 233
+// slot 233, shipping 0x14543cdb0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::RightSlidingChangedSFX_Implementation(const bool bIsActive)
 {
 	if (GetWorld() == nullptr)
@@ -792,7 +825,7 @@ void APlayerRenderer::RightSlidingChangedSFX_Implementation(const bool bIsActive
 	}
 }
 
-// slot 234
+// slot 234, shipping 0x1454310f0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LeftSlidingChangedSFX_Implementation(const bool bIsActive)
 {
 	if (GetWorld() == nullptr)
@@ -807,7 +840,7 @@ void APlayerRenderer::LeftSlidingChangedSFX_Implementation(const bool bIsActive)
 	}
 }
 
-// slot 235
+// slot 235, shipping 0x14543c940 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::RightClimbingChanged_Implementation(const bool bIsActive, const bool bGrabbingPlayer, const bool bTeammate)
 {
 	if (bIsActive && IsAliveSoundComponent(rightHandSoundComponent) && !bAudioDisabledByLOD)
@@ -823,7 +856,7 @@ void APlayerRenderer::RightClimbingChanged_Implementation(const bool bIsActive, 
 	}
 }
 
-// slot 236
+// slot 236, shipping 0x145430c80 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LeftClimbingChanged_Implementation(const bool bIsActive, const bool bGrabbingPlayer, const bool bTeammate)
 {
 	if (bIsActive && IsAliveSoundComponent(leftHandSoundComponent) && !bAudioDisabledByLOD)
@@ -839,7 +872,7 @@ void APlayerRenderer::LeftClimbingChanged_Implementation(const bool bIsActive, c
 	}
 }
 
-// slot 237
+// slot 237, shipping 0x145419500 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::BrakingChanged_Implementation(const bool bIsActive)
 {
 	if (bIsActive && !bAudioDisabledByLOD)
@@ -855,7 +888,7 @@ void APlayerRenderer::BrakingChanged_Implementation(const bool bIsActive)
 	}
 }
 
-// slot 238
+// slot 238, shipping 0x1454192a0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::BigBoostChanged_Implementation(const bool bIsActive)
 {
 	if (!IsAliveSoundComponent(headSoundComponent))
@@ -869,7 +902,7 @@ void APlayerRenderer::BigBoostChanged_Implementation(const bool bIsActive)
 	}
 }
 
-// slot 239
+// slot 239, shipping 0x14543cbd0 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::RightSlidePaddlingChanged_Implementation(const bool bIsActive, const FVector& RightHandSpeed, const FVector& RightHandImpulse, const FVector& RightHandOnlySpeed)
 {
 	if (GetWorld() != nullptr && !bAudioDisabledByLOD && bIsActive && IsAliveSoundComponent(rightHandSoundComponent))
@@ -884,7 +917,7 @@ void APlayerRenderer::RightSlidePaddlingChanged_Implementation(const bool bIsAct
 	}
 }
 
-// slot 240
+// slot 240, shipping 0x145430f10 (BlueprintNativeEvent _Implementation)
 void APlayerRenderer::LeftSlidePaddlingChanged_Implementation(const bool bIsActive, const FVector& LeftHandSpeed, const FVector& LeftHandImpulse, const FVector& LeftHandOnlySpeed)
 {
 	if (GetWorld() != nullptr && !bAudioDisabledByLOD && bIsActive && IsAliveSoundComponent(leftHandSoundComponent))
@@ -1053,14 +1086,24 @@ void APlayerRenderer::UpdateLocalHUD()
 		HUDPacketLossUpdateTimer += GetWorld()->DeltaTimeSeconds;
 	}
 
-	if (bShowNetDebugText && GetWorld()->GetNetDriver() != nullptr /* && World+0x38 */)
+	// 0x145449e86..0x14544a446: bShowNetDebugText (+0x8F8) && World->GetFirstPlayerController() (0x14403b600) && World->NetDriver (+0x38)
+	if (bShowNetDebugText && GetWorld()->GetFirstPlayerController() != nullptr && GetWorld()->GetNetDriver() != nullptr)
 	{
-		// TODO(ida 0x145449e93..0x14544a446): condition is bShowNetDebugText && 0x14403b600(World) && World +0x38; the body takes
-		// 0x14403b600(World) -> vtable +0x540 (connection-like object) and formats five values with FText::AsNumber (int 0x141045810 from
-		// +0x4B8 / +0x4B4 (scaled, rounded, sar 1), +0x518 * 2; float 0x141045850 from +0x50C / +0x4F4) into FText::Format 0x14104f020 of
-		// the localized "InPL: {0}%, OutPL: {1}%, Jitter: {2}ms\nInB/s {3}k, OutB/s {4}k" (0x141014720), then
-		// SetHUDNetDebugText(hudCanvas, Text, true). The engine getter 0x14403b600, the vtable +0x540 call and the five fields are not
-		// identified against the 5.4 source yet.
+		// PC vtable +0x540 = GetNetConnection. UNetConnection fields: +0x4B4 InBytesPerSecond, +0x4B8 OutBytesPerSecond, +0x4F4 / +0x50C
+		// In/OutPacketsLossPercentage.LossPercentage, +0x518 AverageJitterInMS. Rounding as shipping: RoundToInt(bytes * 0.001),
+		// RoundToInt(jitter), RoundToInt(loss * 10) * 0.1f. Deviation: shipping does not null-check the connection (a listen server's
+		// local controller has none); the text is skipped then.
+		if (const UNetConnection* Connection = GetWorld()->GetFirstPlayerController()->GetNetConnection())
+		{
+			const FText OutBytes = FText::AsNumber(FMath::RoundToInt((float)Connection->OutBytesPerSecond * 0.001f)); // 0x1410a5810
+			const FText InBytes = FText::AsNumber(FMath::RoundToInt((float)Connection->InBytesPerSecond * 0.001f));
+			const FText Jitter = FText::AsNumber(FMath::RoundToInt(Connection->GetAverageJitterInMS()));
+			const FText OutLoss = FText::AsNumber((float)FMath::RoundToInt(Connection->GetOutLossPercentage().GetLossPercentage() * 10.0f) * 0.1f); // 0x1410a5850
+			const FText InLoss = FText::AsNumber((float)FMath::RoundToInt(Connection->GetInLossPercentage().GetLossPercentage() * 10.0f) * 0.1f);
+			const FText Text = FText::Format(NSLOCTEXT("NetDebugText", "NetDebugText", "InPL: {0}%, OutPL: {1}%, Jitter: {2}ms\nInB/s {3}k, OutB/s {4}k"),
+				InLoss, OutLoss, Jitter, InBytes, OutBytes); // 0x14104f020 (ordered arguments)
+			SetHUDNetDebugText(hudCanvas, Text, true); // 0x145440de0
+		}
 	}
 	else
 	{
@@ -1521,8 +1564,8 @@ void APlayerRenderer::ApplyEquippedItems(const TArray<FName>& EquippedItems)
 					{
 						continue;
 					}
-					// SetStaticMesh = vtable +0xA68 (result unused); FSoftObjectPtr::Get 0x141338ec0 + Cast<UStaticMesh>.
-					WearableComponentsPerSlot[i]->SetStaticMesh(Cast<UStaticMesh>((isLocalPlayer ? Wearable->FirstPersonMesh : Wearable->ThirdPersonMesh).Get()));
+					// SetStaticMesh = vtable +0xA68 (result unused); 0x141338ec0 = FSoftObjectPtr::LoadSynchronous (resolve, TryLoad, resolve) + Cast<UStaticMesh>.
+					WearableComponentsPerSlot[i]->SetStaticMesh(Cast<UStaticMesh>((isLocalPlayer ? Wearable->FirstPersonMesh : Wearable->ThirdPersonMesh).LoadSynchronous()));
 					// StaticMesh read twice (+0x560); UStaticMesh::GetMaterial(0) inlined as 0x143f1f0a0.
 					if (WearableComponentsPerSlot[i]->GetStaticMesh() != nullptr
 						&& WearableComponentsPerSlot[i]->GetStaticMesh()->GetMaterial(0) != nullptr)
@@ -1779,8 +1822,7 @@ void APlayerRenderer::TickStateEffects(float DeltaTime)
 	if (isLocalPlayer && !isLocalPlayerProxy)
 	{
 		UpdateLocalHUD(); // impl 0x145449740
-		// TODO(ida 0x14544a560): this->0x14544a560(DeltaTime) (0x2FC-insn local-player hand-roller/anim update: two FName sockets,
-		// UA2AnimationSubsystem 0x14536ffd0/0x14537cf10, SetMaterialScalarParameter). Not reconstructed or declared yet.
+		UpdateLocalRollers(DeltaTime); // 0x14544a560
 	}
 
 	if (CharacterSceneDesiredLOD <= MaxLODForVFXUpdate) // +0x984 <= +0x518
@@ -1809,14 +1851,230 @@ void APlayerRenderer::TickStateEffects(float DeltaTime)
 
 		if (!isLocalPlayer && !bHeartBallVisible && bNonReflected_941) // +0x4D4, +0x5DC, +0x941
 		{
-			// TODO(ida 0x14544b3e0): this->0x14544b3e0(DeltaTime) (0x156-insn remote hand-roller update: RightRoller/LeftRoller, RollerSphereRadius,
-			// PrevBaseVelocity, ball-hide floats +0x360.., UA2AnimationSubsystem 0x14536ffd0/0x14537cf10). Not reconstructed or declared yet.
+			UpdateRemoteRollers(DeltaTime); // 0x14544b3e0
 		}
 	}
 
-	// TODO(ida 0x145446d30): tail call this->0x145446d30() (0x25C-insn LOD-driven VFX/SFX cleanup: RemoveTrailingComponent 0x1454c05c0,
-	// UnregisterGameObjectNoManager, SetHiddenInGame on the thruster meshes, SetWorldRotation). Not reconstructed or declared yet.
+	UpdateLODEffects(); // tail call 0x145446d30
 }
+
+// Shared by the roller updates: rotates the roller attached to the animation instance by Delta (world-space rotation vector) and returns the
+// new world rotation. GetAttachmentMatrix 0x14536ffd0 (space 0) -> ToQuat, Exp(Delta / 2) (UKismetMathLibrary::Quat_Exp) * that,
+// normalised (identity below 1e-8), written back with the attachment's world translation (0x143102150 + 0x14537cf10).
+static FQuat SpinAttachedRoller(UA2AnimationSubsystem* AnimationSubsystem, int32 InstanceId, USceneComponent* Roller, const FVector& Delta)
+{
+	FMatrix Current = FMatrix::Identity; // left untouched by GetAttachmentMatrix when the roller is not attached
+	AnimationSubsystem->GetAttachmentMatrix(InstanceId, Roller, 0, Current);
+	const FQuat Spin = FQuat(Delta.X * 0.5, Delta.Y * 0.5, Delta.Z * 0.5, 0.0).Exp();
+	const FQuat Rotation = (Spin * Current.ToQuat()).GetNormalized();
+	FMatrix World = FQuatRotationMatrix(Rotation);
+	World.SetOrigin(Current.GetOrigin());
+	AnimationSubsystem->SetAttachmentWorldMatrix(InstanceId, Roller, World);
+	return Rotation;
+}
+
+// 0x14543b920 (called right after AttachBallSockets): once the ball sockets are attached, moves LeftRoller (+0x2D0), RightRoller (+0x2C8)
+// and HeartBallProxy (+0x2E0) onto their attachment's world matrix (GetAttachmentMatrix 0x14536ffd0, space 0) with a swept MoveComponent
+// (0x1437e5530; IDA mislabels it K2_SetActorRotation): delta to the matrix origin, the matrix rotator (0x1430fd430).
+void APlayerRenderer::SnapRollersToSockets()
+{
+	if (!bNonReflected_941 || AnimationSubsystem == nullptr || AnimationInstanceId == -1)
+	{
+		return;
+	}
+	USceneComponent* const Components[] = { LeftRoller, RightRoller, HeartBallProxy };
+	for (USceneComponent* Component : Components)
+	{
+		FMatrix World = FMatrix::Identity;
+		AnimationSubsystem->GetAttachmentMatrix(AnimationInstanceId, Component, 0, World);
+		Component->MoveComponent(World.GetOrigin() - Component->GetComponentLocation(), World.Rotator(), true);
+	}
+}
+// 0x14544a560 (local player; runs once the rollers are attached to the ball sockets, bNonReflected_941). Per hand (left, then right):
+//  - touching (LatestFreqData.left/rightColliding): the roller rolls along the surface. The contact delta (hand start - hand collision) is
+//    projected on the contact plane; when the delta is longer than 100 * dt the tangent is clamped to 100 * dt + 10% of the excess. Spin
+//    axis = normalize(normal x tangent), rate = |tangent| / RollerSphereRadius capped at 12 pi * dt; the spin vector is kept for coasting.
+//  - otherwise the kept spin coasts (x0.92 per update) and the time since contact grows.
+//  RollerRotation keeps the roller relative to the hand. The ball shows / hides (BallHideTransitionTime) from grip, holding, contact
+//  timing and the four Lua setting bytes; HandballOn / Off are posted on the hand's sound component when it starts showing / stops being
+//  fully shown, and the roller's loadout BlinkValue parameter gets 1 - visibility.
+void APlayerRenderer::UpdateLocalRollers(float DeltaTime)
+{
+	if (!bNonReflected_941)
+	{
+		return;
+	}
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		const bool bRight = Hand != 0;
+		UA2BatchableStaticMeshComponent* Roller = bRight ? RightRoller : LeftRoller;                  // +0x2C8 / +0x2D0
+		USceneComponent* HandComponent = bRight ? rHand : lHand;                                       // +0x398 / +0x390
+		const bool bColliding = bRight ? LatestFreqData.rightColliding : LatestFreqData.leftColliding; // +0x7CA / +0x7C9
+		const FVector& ContactDelta = bRight ? RightHandContactDelta : LeftHandContactDelta;            // +0x568 / +0x550
+		const FVector& ContactNormal = bRight ? RightHandContactNormal : LeftHandContactNormal;          // +0x598 / +0x580
+		UA2SoundComponent* Sound = bRight ? rightHandSoundComponent : leftHandSoundComponent;           // +0x528 / +0x520
+		const FQuat HandRotation = HandComponent->GetComponentQuat();
+		UA2CosmeticLoadout* Loadout = Roller->GetCosmeticLoadout(); // IA2CosmeticInterface (+0x5E0) slot 2
+		FVector& Spin = RollerAngularVelocity[Hand];
+		float& Visibility = Hand == 0 ? NonReflected_360 : NonReflected_364;      // +0x360 / +0x364
+		float& TimeSinceGrip = Hand == 0 ? NonReflected_370 : NonReflected_374;   // +0x370 / +0x374
+		float& TimeSinceContact = TimeSinceRollerContact[Hand];                   // +0x368 / +0x36C
+		float SinceContact;
+		if (bColliding)
+		{
+			FVector Tangent = ContactDelta - ContactNormal * (ContactDelta | ContactNormal);
+			const float DeltaLength = (float)FMath::Sqrt(ContactDelta | ContactDelta);
+			const float MaxStep = DeltaTime * 100.0f;
+			if (DeltaLength > MaxStep)
+			{
+				const float Excess = DeltaLength - MaxStep;
+				const double Limit = (float)((Excess * 0.1f + DeltaLength) - Excess);
+				if (Limit >= 1e-4)
+				{
+					const double SizeSquared = Tangent.SizeSquared();
+					if (SizeSquared > Limit * Limit)
+					{
+						Tangent *= (1.0 / FMath::Sqrt(SizeSquared)) * Limit;
+					}
+				}
+				else
+				{
+					Tangent = FVector::ZeroVector;
+				}
+			}
+			FVector Axis = ContactNormal ^ Tangent;
+			const double AxisSizeSquared = Axis.SizeSquared();
+			if (AxisSizeSquared != 1.0)
+			{
+				Axis = AxisSizeSquared >= 1e-8 ? Axis * (1.0 / FMath::Sqrt(AxisSizeSquared)) : FVector::ZeroVector;
+			}
+			const float Rate = (float)Tangent.Size() * (1.0f / RollerSphereRadius); // +0x2D8
+			const double Angle = FMath::Min(Rate, DeltaTime * 37.699112f);           // 12 pi rad/s
+			Spin = -(Axis * Angle);
+			const FQuat Rotation = SpinAttachedRoller(AnimationSubsystem, AnimationInstanceId, Roller, Spin); // +0x970, +0x944
+			RollerRotation[Hand] = (HandRotation.Inverse() * Rotation).GetNormalized();
+			TimeSinceContact = 0.f;
+			SinceContact = 0.f;
+		}
+		else
+		{
+			const FQuat Rotation = SpinAttachedRoller(AnimationSubsystem, AnimationInstanceId, Roller, Spin);
+			RollerRotation[Hand] = HandRotation.Inverse() * Rotation; // not normalised on this path
+			Spin *= 0.92f;
+			TimeSinceContact += DeltaTime;
+			SinceContact = TimeSinceContact;
+		}
+
+		// ball visibility target
+		const bool bHolding = bRight ? bRightHandHolding : bLeftHandHolding; // +0x5B0 / +0x5B1
+		const float Grip = bRight ? RightGripValue : LeftGripValue;            // +0x5B4 / +0x5B8
+		const bool bGripping = Grip > 0.5f;
+		if (bGripping)
+		{
+			TimeSinceGrip = 0.f;
+		}
+		else
+		{
+			TimeSinceGrip += DeltaTime;
+		}
+		float Target = 1.0f;
+		const bool bHideWhileGripping = CachedSettingBytes[1] != 0; // +0x379
+		const bool bHideAfterContact = CachedSettingBytes[2] != 0;  // +0x37A
+		if (bHideWhileGripping && !bColliding)
+		{
+			if (bGripping || (TimeSinceGrip <= SinceContact && bHideAfterContact)
+				|| (Visibility < 0.5f && TimeSinceGrip < BallShowDelayAfterGrip && !bHideAfterContact)) // +0x9D4
+			{
+				Target = 0.f;
+			}
+		}
+		if (CachedSettingBytes[0] != 0 && bHolding) // +0x378
+		{
+			Target = 0.f;
+		}
+		if (bHideAfterContact && !bHideWhileGripping && !bColliding && (SinceContact > BallHideDelayAfterCollision || bGripping)) // +0x9D0
+		{
+			Target = 0.f;
+		}
+		if (CachedSettingBytes[3] != 0 && bGripping && (bColliding || Visibility < 0.1f)) // +0x37B
+		{
+			Target = 0.f;
+		}
+		const float Previous = Visibility;
+		if (Previous < 0.f)
+		{
+			Visibility = Target; // first update: no fade
+		}
+		else
+		{
+			Visibility = FMath::Max(FMath::Min((DeltaTime / BallHideTransitionTime) * (Target > 0.f ? 1.0f : -1.0f) + Previous, 1.0f), 0.0f); // +0x9CC
+		}
+		if (Previous == 0.f && Target > 0.f)
+		{
+			Sound->PostAkEvent(HandballOnAudioEvent, 0, FOnAkPostEventCallback()); // vtable +0x600, +0xC50
+		}
+		else if (Previous == 1.0f && Target < 1.0f)
+		{
+			Sound->PostAkEvent(HandballOffAudioEvent, 0, FOnAkPostEventCallback()); // +0xC58
+		}
+		if (Previous != Visibility && Loadout != nullptr) // shipping calls through the loadout unchecked
+		{
+			Loadout->SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue, 1.0f - Visibility);
+		}
+	}
+}
+
+// 0x14544b3e0 (other players, when not showing the heart ball): grip (pose bit 8) hides a hand's ball, contact shows it. At LOD 0 a touching
+// hand's roller rolls with the replicated base velocity (axis = normalize(actor up x v * dt), angle = |v * dt| / RollerSphereRadius) and
+// the loadout BlinkValue fades toward 1 - visibility over BallHideTransitionTime; at other LODs it is set directly.
+void APlayerRenderer::UpdateRemoteRollers(float DeltaTime)
+{
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		const bool bRight = Hand != 0;
+		UA2BatchableStaticMeshComponent* Roller = bRight ? RightRoller : LeftRoller;
+		UA2CosmeticLoadout* Loadout = Roller->GetCosmeticLoadout();
+		const uint8 HandPose = bRight ? LatestFreqData.rightHandPose : LatestFreqData.leftHandPose; // +0x7D5 / +0x7D4
+		const bool bColliding = bRight ? LatestFreqData.rightColliding : LatestFreqData.leftColliding;
+		float& Visibility = Hand == 0 ? NonReflected_360 : NonReflected_364;
+		if ((HandPose & 8) != 0)
+		{
+			Visibility = 0.f;
+		}
+		else if (bColliding)
+		{
+			Visibility = 1.0f;
+		}
+		if (Loadout == nullptr)
+		{
+			continue;
+		}
+		if (CharacterSceneVisibleLOD != 0) // +0x988
+		{
+			Loadout->SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue, 1.0f - Visibility);
+			continue;
+		}
+		if (bColliding)
+		{
+			const FVector Step = PrevBaseVelocity * (double)DeltaTime; // +0x900
+			const FQuat ActorRotation = RootComponent != nullptr ? RootComponent->GetComponentQuat() : FQuat::Identity;
+			const FVector Up = ActorRotation.GetAxisZ();
+			FVector Axis = Up ^ Step;
+			const double AxisSizeSquared = Axis.SizeSquared();
+			if (AxisSizeSquared != 1.0)
+			{
+				Axis = AxisSizeSquared >= 1e-8 ? Axis * (1.0 / FMath::Sqrt(AxisSizeSquared)) : FVector::ZeroVector;
+			}
+			const double Angle = Step.Size() * (1.0 / RollerSphereRadius);
+			SpinAttachedRoller(AnimationSubsystem, AnimationInstanceId, Roller, Axis * Angle);
+		}
+		const float Shown = 1.0f - Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue);
+		const float Direction = 0.f >= Visibility ? -1.0f : 1.0f;
+		const float NewShown = FMath::Max(FMath::Min((DeltaTime / BallHideTransitionTime) * Direction + Shown, 1.0f), 0.0f);
+		Loadout->SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue, 1.0f - NewShown);
+	}
+}
+
 
 // 0x145430d90 (bin1 #11; only caller TickStateEffects).
 void APlayerRenderer::UpdateLeftSlideBrakeSFX(bool bActive)
@@ -1968,6 +2226,70 @@ void APlayerRenderer::UpdateThrusterVFX(bool bRightHand, bool bActive, bool& bSt
 	}
 }
 
+// 0x145440b80 (IDA-verified; caller AVRPawn::UpdateHandCollisions loop 3 at 0x1454fc52e)
+void APlayerRenderer::SetHandContact(bool bLeftHand, const FVector& Delta, const FVector& Normal)
+{
+	if (bLeftHand)
+	{
+		LeftHandContactDelta = Delta;   // +0x550
+		LeftHandContactNormal = Normal; // +0x580
+	}
+	else
+	{
+		RightHandContactDelta = Delta;   // +0x568
+		RightHandContactNormal = Normal; // +0x598
+	}
+}
+
+// 0x145440bf0 (IDA-verified). Gate: AnimationInstanceId (+0x944) != -1, AnimationSubsystem (+0x970) and isLocalPlayer (+0x4D4). While a
+// hand's ball is showing (+0x360 / +0x364 > 0.7) its grip is capped at 0.735 and its trigger at 0.81 for the animation only; the stored
+// grips (read by the roller update) are the raw values. 0x14537d240 copies the four floats into the manager's +0xD4.
+void APlayerRenderer::SetHandPoseInputs(float InLeftGrip, float InLeftTrigger, float InRightGrip, float InRightTrigger)
+{
+	if (AnimationInstanceId == -1 || AnimationSubsystem == nullptr || !isLocalPlayer)
+	{
+		return;
+	}
+	float Inputs[4] = { InLeftGrip, InLeftTrigger, InRightGrip, InRightTrigger };
+	if (NonReflected_360 > 0.7f)
+	{
+		Inputs[1] = FMath::Min(InLeftTrigger, 0.81f);
+		Inputs[0] = FMath::Min(InLeftGrip, 0.735f);
+	}
+	if (NonReflected_364 > 0.7f)
+	{
+		Inputs[3] = FMath::Min(InRightTrigger, 0.81f);
+		Inputs[2] = FMath::Min(InRightGrip, 0.735f);
+	}
+	AnimationSubsystem->SetFirstPersonHandInputs(Inputs); // 0x14537d240
+	RightGripValue = InRightGrip; // +0x5B4
+	LeftGripValue = InLeftGrip;   // +0x5B8
+}
+
+// 0x145440d00 (IDA-verified)
+void APlayerRenderer::SetHandsHolding(bool bLeftHolding, bool bRightHolding)
+{
+	bRightHandHolding = bRightHolding; // +0x5B0
+	bLeftHandHolding = bLeftHolding;   // +0x5B1
+}
+
+// 0x145440a40 (IDA-verified from the disassembly: dl = left, r8b = right, xmm3 = left force, stack = right force). The RTPC values are
+// (float)bCarving and the turn forces, on the left (+0x520) / right (+0x528) hand sound components (0x1452e5b50 = SetRTPCValue).
+void APlayerRenderer::SetHandsCarving(bool bLeftCarving, bool bRightCarving, float InLeftTurnForce, float InRightTurnForce)
+{
+	RightCarvingTurnForce = InRightTurnForce; // +0x5C0
+	LeftCarvingTurnForce = InLeftTurnForce;   // +0x5C4
+	bRightHandCarving = bRightCarving;        // +0x5BC
+	bLeftHandCarving = bLeftCarving;          // +0x5BD
+	if (!bSoundComponentsDisabled) // +0x548
+	{
+		leftHandSoundComponent->SetRTPCValue(nullptr, (float)bLeftCarving, 0, FString(TEXT("RTPC_Player_IsCarving")));
+		rightHandSoundComponent->SetRTPCValue(nullptr, (float)bRightCarving, 0, FString(TEXT("RTPC_Player_IsCarving")));
+		leftHandSoundComponent->SetRTPCValue(nullptr, InLeftTurnForce, 0, FString(TEXT("RTPC_Player_CarvingTurnForce")));
+		rightHandSoundComponent->SetRTPCValue(nullptr, InRightTurnForce, 0, FString(TEXT("RTPC_Player_CarvingTurnForce")));
+	}
+}
+
 // 0x1454364e0 (bin1 #10). Callers: UA2ReplaySystem::ApplyFrame, UInstantReplaySubsystem::Tick.
 void APlayerRenderer::UpdateFloorPlane()
 {
@@ -1998,6 +2320,148 @@ void APlayerRenderer::SetNameTag(FString Name)
 		if (!isLocalPlayer && !isLocalPlayerProxy && !NameTagText->Text.EqualTo(Text))
 		{
 			NameTagText->SetText(Text); // UTextRenderComponent::SetText 0x14382e450
+		}
+	}
+}
+
+// 0x145446d30 (tail-called by TickStateEffects). +0x980 CharacterSceneNumLODs, +0x988 CharacterSceneVisibleLOD, +0xD38/+0xD39 the
+// disabled flags, +0xD3C/+0xD40 the thresholds, +0xD48..+0xD59 the "effect currently active" flags kept by the individual updaters.
+// Shipping quirks kept: when the VFX get disabled only the RIGHT thruster meshes (+0xC78/+0xC80) are hidden (gated on the right thruster
+// flag +0xD53), and the left slide-brake sparks are deactivated on the left slide-brake SFX flag (+0xD48), the right ones on the right
+// VFX flag (+0xD4B).
+void APlayerRenderer::UpdateLODEffects()
+{
+	const int32 NumLODs = CharacterSceneNumLODs;
+	const int32 VisibleLOD = CharacterSceneVisibleLOD;
+	if (bShowLODDebug && NonReflected_D44 != VisibleLOD && GetWorld() != nullptr) // +0xD5A, +0xD44 (the debug output is compiled out)
+	{
+		NonReflected_D44 = VisibleLOD;
+		GetWorld();
+	}
+
+	// ---- SFX ----
+	if (bAudioDisabledByLOD)
+	{
+		if (VisibleLOD < LODAtWhichSFXAreDisabled && VisibleLOD != -1)
+		{
+			bAudioDisabledByLOD = false;
+			if (bLeftThrusterSFX)  { UpdateThrusterSFX(true, bLeftThrusterSFX, leftHandSoundComponent); }   // +0xD50 (inlined 0x145444f30)
+			if (bRightThrusterSFX) { UpdateThrusterSFX(true, bRightThrusterSFX, rightHandSoundComponent); } // +0xD51
+			if (bLeftSlideBrakeSFX)  { UpdateLeftSlideBrakeSFX(true); }  // +0xD48 (inlined 0x145430d90)
+			if (bRightSlideBrakeSFX) { UpdateRightSlideBrakeSFX(true); } // +0xD4A
+			if (bLeftHandSlidingSFX)  { LeftSlidingChangedSFX(true); }   // +0xD4C, event caller 0x145334310
+			if (bRightHandSlidingSFX) { RightSlidingChangedSFX(true); }  // +0xD4D, 0x145334560
+			if (bLowerBodyColliding) // +0xD54
+			{
+				bBodySlideAudioActive = true; // +0xA98
+				if (assignedBodySoundComponent != nullptr)
+				{
+					PostEvent(assignedBodySoundComponent, StartPlayerBodySlideAudioEvent); // +0xAB8
+				}
+			}
+			LeftGrabConveyorChanged(bLeftOnConveyor, bLeftOnGrindRail);    // 0x145334230 (+0xD55, +0xD56)
+			RightGrabConveyorChanged(bRightOnConveyor, bRightOnGrindRail); // 0x145334480 (+0xD57, +0xD58)
+			if (bBigBoostActive) { BigBoostChanged(true); }               // +0xD59, 0x145334120
+		}
+	}
+	else if (NumLODs > 1 && VisibleLOD >= LODAtWhichSFXAreDisabled)
+	{
+		bAudioDisabledByLOD = true;
+		if (bLeftThrusterSFX && leftHandSoundComponent != nullptr)       { PostEvent(leftHandSoundComponent, StopThrustLoopAudioEvent); }         // +0xC90
+		if (bRightThrusterSFX && rightHandSoundComponent != nullptr)     { PostEvent(rightHandSoundComponent, StopThrustLoopAudioEvent); }
+		if (bLeftSlideBrakeSFX && leftHandSoundComponent != nullptr)     { PostEvent(leftHandSoundComponent, StopPlayerSlideBrakeAudioEvent); }   // +0xC40
+		if (bRightSlideBrakeSFX && rightHandSoundComponent != nullptr)   { PostEvent(rightHandSoundComponent, StopPlayerSlideBrakeAudioEvent); }
+		if (bLeftHandSlidingSFX && leftHandSoundComponent != nullptr)    { PostEvent(leftHandSoundComponent, StopHandSlideAudioEvent); }          // +0xC30
+		if (bRightHandSlidingSFX && rightHandSoundComponent != nullptr)  { PostEvent(rightHandSoundComponent, StopHandSlideAudioEvent); }
+		if (bLowerBodyColliding && bBodySlideAudioActive)
+		{
+			bBodySlideAudioActive = false;
+			if (assignedBodySoundComponent != nullptr)
+			{
+				PostEvent(assignedBodySoundComponent, StopPlayerBodySlideAudioEvent); // +0xAC0
+			}
+		}
+		if (leftHandSoundComponent != nullptr)
+		{
+			PostEvent(leftHandSoundComponent, StopPlayerHandSlideRailAudioEvent); // +0xA70
+			PostEvent(leftHandSoundComponent, StopPlayerConveyorAudioEvent);      // +0xA60
+		}
+		if (rightHandSoundComponent != nullptr)
+		{
+			PostEvent(rightHandSoundComponent, StopPlayerHandSlideRailAudioEvent);
+			PostEvent(rightHandSoundComponent, StopPlayerConveyorAudioEvent);
+		}
+		if (bBigBoostActive && headSoundComponent != nullptr)
+		{
+			PostEvent(headSoundComponent, StopPlayerBigBoostAudioEvent); // +0x9E0
+		}
+	}
+
+	// ---- VFX ----
+	if (bVFXDisabledByLOD)
+	{
+		if (VisibleLOD >= LODAtWhichVFXAreDisabled || VisibleLOD == -1)
+		{
+			return;
+		}
+		bVFXDisabledByLOD = false;
+		if (bLeftThrusterVFX)  { UpdateThrusterVFX(false, true, bLeftThrusterVFX, LeftLocalThrusterMeshComponent, LeftRemoteThrusterMeshComponent); }    // +0xD52
+		if (bRightThrusterVFX) { UpdateThrusterVFX(true, true, bRightThrusterVFX, RightLocalThrusterMeshComponent, RightRemoteThrusterMeshComponent); } // +0xD53
+		if (bHandSlidingVFX)    { LeftSlidingChangedVFX(true); }  // +0xD4E, 0x145334350
+		if (bNonReflected_D4F)  { RightSlidingChangedVFX(true); } // +0xD4F, 0x1453345a0
+		if (bLeftSlideBrakeVFX)  { UpdateLeftSlideBrakeVFX(true); }  // +0xD49 (inlined 0x145430e80)
+		if (bRightSlideBrakeVFX) { UpdateRightSlideBrakeVFX(true); } // +0xD4B
+		return;
+	}
+	if (NumLODs > 1 && VisibleLOD >= LODAtWhichVFXAreDisabled)
+	{
+		bVFXDisabledByLOD = true;
+		if (bRightThrusterVFX)
+		{
+			for (UStaticMeshComponent* Mesh : { RightLocalThrusterMeshComponent.Get(), RightRemoteThrusterMeshComponent.Get() }) // +0xC78, +0xC80
+			{
+				if (!IsValid(Mesh))
+				{
+					continue;
+				}
+				if (bBatchThrusterEffects)
+				{
+					UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(Mesh); // 0x145404900
+				}
+				else
+				{
+					Mesh->SetHiddenInGame(true);
+				}
+				if (!isLocalPlayer)
+				{
+					if (UA2VisualEffectsSubsystem* VFX = UWorld::GetSubsystem<UA2VisualEffectsSubsystem>(GetWorld()))
+					{
+						VFX->RemoveTrailingComponent(Mesh); // 0x1454c05c0
+					}
+				}
+			}
+		}
+		if (bHandSlidingVFX)
+		{
+			if (UA2VisualEffectsSubsystem* VFX = UWorld::GetSubsystem<UA2VisualEffectsSubsystem>(GetWorld()))
+			{
+				VFX->RemoveTrailingComponent(LeftRoller); // +0x2D0
+			}
+		}
+		if (bNonReflected_D4F)
+		{
+			if (UA2VisualEffectsSubsystem* VFX = UWorld::GetSubsystem<UA2VisualEffectsSubsystem>(GetWorld()))
+			{
+				VFX->RemoveTrailingComponent(RightRoller); // +0x2C8
+			}
+		}
+		if (bLeftSlideBrakeSFX && !isLocalPlayerProxy)
+		{
+			LeftSlideBrakeSparksComponent->Deactivate(); // +0x9E8 vtable slot 89
+		}
+		if (bRightSlideBrakeVFX && !isLocalPlayerProxy)
+		{
+			RightSlideBrakeSparksComponent->Deactivate(); // +0x9F8
 		}
 	}
 }

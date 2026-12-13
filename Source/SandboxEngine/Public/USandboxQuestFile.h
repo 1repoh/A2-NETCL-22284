@@ -17,4 +17,8 @@ class SANDBOXENGINE_API USandboxQuestFile : public USandboxProjectFile
 public:
 	UPROPERTY()
 	TObjectPtr<USandboxProjectQuestData> ProjectData; // 0x0050
+
+	virtual FString GetDataFilePath() override;   // slot 87, 0x1446dbbb0
+	virtual bool SaveProjectFile() override;      // slot 88, 0x144702010
+	virtual FString GetDataFolderPath() override; // slot 89, 0x1446dbd90
 };

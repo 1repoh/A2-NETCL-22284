@@ -84,6 +84,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
 	bool IsADependency = false; // 0x0449
 
+	// shipping +0x298 (non-reflected, before the first property): load progress of the slot's gamemode. 2 = loading (0x1446d3c40),
+	// 6 = attaching (0x1446ee2e0), 7 = loaded. Name INFERRED.
+	int32 LoadingState = 0;
+
 	AModuleSlot(); // shipping 0x1446be8f0
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;

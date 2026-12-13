@@ -30,5 +30,5 @@ public:
 	TArray<UA2PlayerEntity*> PlayerEntities;      // shipping +0x30
 	int32 RenderUpdateCursor = 0;                 // shipping +0x40 (advanced by EntitiesPerFrame each frame, wraps)
 	int32 RenderUpdateCounter = 0;                // shipping +0x44 (reset each frame)
-	float ClosestUnprocessedDistance = 0.f;       // shipping +0x48 (FLT_MAX-seeded minimum from the last frame)
+	float ClosestUnprocessedDistance = FLT_MAX;   // shipping +0x48 (ctor 0x1452f3b10 stores FLT_MAX) (FLT_MAX-seeded minimum from the last frame)
 };

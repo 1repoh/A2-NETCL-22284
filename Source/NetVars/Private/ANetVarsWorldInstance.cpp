@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: Done (mc helper #25). Every own function is real; no TODOs.
+// NOTE: Done (mc helper #25). Every own function is real; nothing is left open.
 // NOTE:   Default ctor 0x144641b10 (the ictor passes only the object to AActor::AActor() 0x1434ee930): bReplicates (+0x63 bit 3),
 // NOTE:   PrimaryActorTick.bCanEverTick (+0x3A bit 1), bAlwaysRelevant (+0x60 bit 3); UniqueIdentifier = NAME_None (+0x298 qword 0). priority
 // NOTE:   (+0x2A0) is NOT written by shipping's ctor (the generated `= 0` initializer is a UPROPERTY line, left as is per rule 2; same zeroed result).

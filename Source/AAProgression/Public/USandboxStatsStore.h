@@ -50,6 +50,9 @@ public:
 	};
 
 	void RecordEvent(const FString& EventID, int32 Count);   // 0x14468b500
+	/** 0x14468b470 (caller AVRPawn::SetQuestCompletedFromLocalClient 0x1454e3740): parses QuestID as an FGuid and, on success, sends
+	 *  Server_SetProgress(Guid, 0xFF) through the world's UClientProgression PlayerQuestComponent (+0x3F0). */
+	void SetQuestCompleted(const FString& QuestID);
 	void NotifySubscribers(FString EventID, int32 Count);    // 0x14468b6a0
 	void RebuildSortedTotals();                              // 0x144688970
 	FSandboxStatsStorage LoadStats() const;                  // 0x14468b2c0

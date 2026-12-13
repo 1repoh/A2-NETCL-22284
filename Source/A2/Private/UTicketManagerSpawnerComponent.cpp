@@ -1,11 +1,12 @@
+// @reconstructed
 // NOTE: done: GetSpawnedTicketManager. KillTicketManager and SpawnTicketManager are virtual in shipping (the exec thunks
 // NOTE: dispatch through vtable slot 210 / 209, passing both maps by value); (mc #55) their slot bodies 0x1453a40e0 / 0x1453c3c80 are in.
 // NOTE: (mc #55) done: ctor 0x14538C7C0 (default form: ULuauBehavior() 0x1446c0250; ComponentName "ticketManagerSpawner"; binds
 // NOTE:   ATicketManager::TicketManagerTestsDelegate) and the test body 0x1453BBE90 (TicketManagerSpawnerComponent.cpp:408..777).
-// NOTE:   The @reconstructed marker is removed: the class is not complete. Primary vtable 0x148546318 overrides ULuauBehavior slots
+// NOTE:   Primary vtable 0x148546318 overrides ULuauBehavior slots
 // NOTE:   195 0x1453ae0c0, 199 0x145392fc0, 200 (empty 0x140f9a450), 202 0x1453a5ac0, 203 0x1453a83c0, 204 0x1453a0e80, 206 0x1453b98a0,
-// NOTE:   and adds 209 0x1453c3c80 (SpawnTicketManager) / 210 0x1453a40e0 (KillTicketManager). TODO(ida 0x1453ae0c0 / 0x145392fc0 /
-// NOTE:   0x1453a5ac0 / 0x1453a83c0 / 0x1453a0e80 / 0x1453b98a0): the ULuauBehavior slot overrides are not declared or reconstructed yet.
+// NOTE:   and adds 209 0x1453c3c80 (SpawnTicketManager) / 210 0x1453a40e0 (KillTicketManager). All slot overrides are reconstructed
+// NOTE:   below (195, 199, 200, 202, 203, 204, 206). +0x450 / +0x4A8 have no reader or writer besides the ctor (checked in every slot body).
 // NOTE:   No cooked Blueprint derives from this class (not in cdo_subobjects.json); the ctor creates no default subobjects.
 #include "UTicketManagerSpawnerComponent.h"
 #include "ATicketManager.h"
@@ -15,14 +16,20 @@
 #include "AVRAIController.h"
 #include "AA2GameModeBase.h"
 #include "Engine/World.h"
+#include "UPrefabComponent.h"
+#include "ULoadedGameMode.h"
+#include "NetVarRef.h"
+#include "NetVarStore.h"
+#include "NetVarMapView.h"
+#include "NetworkedVariable.h"
+#include "imgui.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, Unknown450) == 0x450, "shipping +0x450 (ctor 0x14538C7C0)");
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, DefaultTeamColor) == 0x458, "shipping 0x458");
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, TicketManagerClass) == 0x478, "shipping 0x478");
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, SpawnedTicketManager) == 0x480, "shipping 0x480");
-static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, Unknown488) == 0x488, "shipping +0x488 (ctor 0x14538C7C0)");
-static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, Unknown490) == 0x490, "shipping +0x490 (ctor 0x14538C7C0)");
+static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, AttachedSlotID) == 0x488, "shipping +0x488 (FString, slot 199)");
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, TicketManagerSpawned) == 0x498, "shipping 0x498");
 static_assert(STRUCT_OFFSET(UTicketManagerSpawnerComponent, Unknown4A8) == 0x4A8, "shipping +0x4A8");
 static_assert(sizeof(UTicketManagerSpawnerComponent) == 0x4B0, "shipping size 0x4B0");
@@ -379,4 +386,257 @@ void UTicketManagerSpawnerComponent::KillTicketManager()
 // destroys its two by-value map arguments; there is no other code.
 void UTicketManagerSpawnerComponent::SpawnTicketManager(const TMap<FName, float>& NewMaximumTeamSizes, const TMap<FName, float>& NewTeamColors)
 {
+}
+
+// slot 199, 0x145392fc0
+void UTicketManagerSpawnerComponent::LuauSlot199_BindGameData()
+{
+	Super::LuauSlot199_BindGameData(); // 0x1446cb640
+	// +0x438 -> +0x440 -> +0x320 -> +0x390 (no null checks), assigned with the range ctor 0x140fc1250 (Len)
+	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
+
+	// serverData (key 0x149C09020) . "spawnOnStart" leaf (0x14463fe20); gameData (0x149C09028) . "MaxTeamSizes" / "TeamColors" children
+	// (0x1446401d0). Every RootRef lookup is the cached FindChild 0x1446b1b40.
+	TOptional<FNetVarRef> SpawnOnStart;
+	if (TOptional<FNetVarRef> ServerData = RootRef.FindChild(FName(TEXT("serverData")), false))
+	{
+		SpawnOnStart = ServerData.GetValue().FindLeaf(FName("spawnOnStart"), false);
+	}
+	TOptional<FNetVarRef> MaxTeamSizes;
+	if (TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false))
+	{
+		MaxTeamSizes = GameData.GetValue().FindChild(FName("MaxTeamSizes"), false);
+	}
+	TOptional<FNetVarRef> TeamColors;
+	if (TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false))
+	{
+		TeamColors = GameData.GetValue().FindChild(FName("TeamColors"), false);
+	}
+
+	if (!SpawnOnStart.IsSet())
+	{
+		return;
+	}
+	const FNetVarRef& SpawnRef = SpawnOnStart.GetValue();
+	const FNetworkedVariable* SpawnNode = (SpawnRef.Id.Local.PoolSelect == 0 ? SpawnRef.Id.StoreData->Records0 : SpawnRef.Id.StoreData->Records1).GetData()[SpawnRef.Id.Local.Index]->Node;
+	if (!static_cast<const FNetworkedBool*>(SpawnNode)->Value || !MaxTeamSizes.IsSet()) // node +0x38, no type check in shipping
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client) // 0x1440a0990 != 3
+	{
+		return;
+	}
+	// two float map views (ctor 0x1446fa700, Ref move 0x1446c2950, GetValues 0x1446df7d0); TeamColors is moved without an IsSet test
+	TNetVarMapView<float> SizesView;
+	SizesView.Ref = MoveTemp(MaxTeamSizes.GetValue());
+	const TMap<FName, float> Sizes = SizesView.GetValues();
+	TNetVarMapView<float> ColorsView;
+	if (TeamColors.IsSet())
+	{
+		ColorsView.Ref = MoveTemp(TeamColors.GetValue());
+	}
+	const TMap<FName, float> Colors = TeamColors.IsSet() ? ColorsView.GetValues() : TMap<FName, float>();
+	SpawnTicketManager(Sizes, Colors); // vtable +0x688 (slot 209), maps copied (0x144fb3590)
+}
+
+// slot 200, shared empty body 0x140f9a450: shipping overrides ULuauBehavior's unbind with nothing (no Super call).
+void UTicketManagerSpawnerComponent::LuauSlot200_UnbindNetVars()
+{
+}
+
+// slot 204, 0x1453a0e80
+FLuauBehaviorTypeDefinitions UTicketManagerSpawnerComponent::LuauSlot204_GetLuauTypeDefinitions()
+{
+	FLuauBehaviorTypeDefinitions Definitions; // four empty FStrings (built from the empty literal), Unknown50 zeroed
+	Definitions.Declarations = FString("local SpawnTicketManager: () -> ()\nlocal KillTicketManager: () -> ()\n");
+	return Definitions;
+}
+
+namespace TicketManagerSpawnerNetVars
+{
+	// Malloc 0x48, 0x14464c150 type 3, vtable 0x148021310 (UNumberNetVar::MakeNumber_Implementation = the allocation tracker)
+	static FNetworkedVariable* MakeNumber(FName Name, float Value)
+	{
+		FNetworkedNumber* Node = new FNetworkedNumber(Name, Value);
+		NetVarTrackNumberAllocation(Node);
+		return Node;
+	}
+	// Malloc 0x50, type 4, vtable 0x148021318, +0x48 = 0x200 (tracker 0x1446a7e40)
+	static FNetworkedVariable* MakeString(FName Name, const FString& Value)
+	{
+		FNetworkedString* Node = new FNetworkedString(Name, Value);
+		NetVarTrackStringAllocation(Node);
+		return Node;
+	}
+	static void AddChild(FNetworkedObject* Parent, FNetworkedVariable* Child)
+	{
+		const int32 Index = Parent->Children.Add(FNetVarNodePtr(Child)); // +0x88
+		Parent->ChildIndices.Add(Child->Name, Index);                    // +0x38 (TMap add 0x14431c..., replaces)
+	}
+	// Malloc 0xA0 + 0x1446ab9d0 (name, moved child array), tracker 0x1446a8020
+	static FNetworkedObject* MakeObject(FName Name, std::initializer_list<FNetworkedVariable*> Children)
+	{
+		FNetworkedObject* Object = new FNetworkedObject(Name);
+		NetVarTrackObjectAllocation(Object);
+		for (FNetworkedVariable* Child : Children)
+		{
+			AddChild(Object, Child);
+		}
+		return Object;
+	}
+	// FNetworkedObject child lookup by name (0x1446bdcc0)
+	static const FNetworkedVariable* FindChild(const FNetworkedObject* Object, FName Name)
+	{
+		const int32* Index = Object->ChildIndices.Find(Name);
+		return Index != nullptr && Object->Children.IsValidIndex(*Index) ? Object->Children[*Index].Get() : nullptr;
+	}
+}
+
+// slot 195, 0x1453ae0c0 (no Super call). Reads gameData's TeamSizes / MaxTeamSizes / TeamColors (number maps) and TeamDisplayStrings
+// (string map) through four map views (0x1446fa700 / 0x1446c2950; GetValues 0x1446df7d0, or the cached-node path 0x14473c560 +
+// 0x14473f8c0 when the record has a pending replacement), builds the key and value arrays of each (0x1434d2ca0 / 0x1446b19a0 /
+// 0x1434d2fe0) and copies the display strings into a TArray<FString>, then destroys everything: the body has no lasting effect beyond
+// the views' record reads (debug code whose consumer was compiled out).
+void UTicketManagerSpawnerComponent::LuauSlot195_OnGameDataChanged()
+{
+	TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false); // 0x1446b1b40 per lookup in shipping
+	if (!GameData.IsSet())
+	{
+		return;
+	}
+	TOptional<FNetVarRef> TeamSizesRef = GameData.GetValue().FindChild(FName("TeamSizes"), false);
+	TOptional<FNetVarRef> MaxTeamSizesRef = GameData.GetValue().FindChild(FName("MaxTeamSizes"), false);
+	TOptional<FNetVarRef> TeamColorsRef = GameData.GetValue().FindChild(FName("TeamColors"), false);
+	TOptional<FNetVarRef> DisplayStringsRef = GameData.GetValue().FindChild(FName("TeamDisplayStrings"), false);
+	if (!TeamSizesRef.IsSet() || !MaxTeamSizesRef.IsSet() || !TeamColorsRef.IsSet() || !DisplayStringsRef.IsSet())
+	{
+		return; // shipping moves the optionals into the views without IsSet checks
+	}
+	TNetVarMapView<float> MaxTeamSizesView;
+	MaxTeamSizesView.Ref = MoveTemp(MaxTeamSizesRef.GetValue());
+	TNetVarMapView<float> TeamColorsView;
+	TeamColorsView.Ref = MoveTemp(TeamColorsRef.GetValue());
+	TNetVarMapView<float> TeamSizesView;
+	TeamSizesView.Ref = MoveTemp(TeamSizesRef.GetValue());
+	TNetVarMapView<FString> DisplayStringsView;
+	DisplayStringsView.Ref = MoveTemp(DisplayStringsRef.GetValue());
+	const TMap<FName, float> MaxTeamSizes = MaxTeamSizesView.GetValues();
+	const TMap<FName, float> TeamSizes = TeamSizesView.GetValues();
+	const TMap<FName, float> TeamColors = TeamColorsView.GetValues();
+	const TMap<FName, FString> DisplayStrings = DisplayStringsView.GetValues();
+	TArray<FName> Keys;
+	TArray<float> Values;
+	MaxTeamSizes.GenerateKeyArray(Keys);
+	MaxTeamSizes.GenerateValueArray(Values);
+	TeamSizes.GenerateKeyArray(Keys);
+	TeamSizes.GenerateValueArray(Values);
+	TeamColors.GenerateKeyArray(Keys);
+	TeamColors.GenerateValueArray(Values);
+	TArray<FString> Strings;
+	DisplayStrings.GenerateValueArray(Strings);
+}
+
+// slot 202, 0x1453a5ac0 (no Super call)
+void UTicketManagerSpawnerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+{
+	using namespace TicketManagerSpawnerNetVars;
+	AddChild(Properties, MakeObject(FName("TeamSizes"), { MakeNumber(FName(TEXT("0")), -1.0f), MakeNumber(FName(TEXT("1")), -1.0f) }));
+	AddChild(Properties, MakeObject(FName("TeamDisplayStrings"),
+		{ MakeString(FName(TEXT("0")), FString("empty")), MakeString(FName(TEXT("1")), FString("empty")) }));
+	// MaxTeamSizes / TeamColors: a deep copy of the Defaults child (clone 0x14463cbc0, flag byte +0x1A copied) when present, otherwise
+	// the built-in {3, 3} / {4, 0} object (0x144643740 + child add 0x1446ade50).
+	const FNetworkedVariable* DefaultMaxTeamSizes = FindChild(Defaults, FName("MaxTeamSizes"));
+	const FNetworkedVariable* DefaultTeamColors = FindChild(Defaults, FName("TeamColors"));
+	if (DefaultMaxTeamSizes != nullptr)
+	{
+		FNetVarNodePtr Copy = NetVarCloneNode(DefaultMaxTeamSizes);
+		Copy->bFlag1A = DefaultMaxTeamSizes->bFlag1A;
+		AddChild(Properties, Copy.Release());
+	}
+	else
+	{
+		AddChild(Properties, MakeObject(FName("MaxTeamSizes"), { MakeNumber(FName(TEXT("0")), 3.0f), MakeNumber(FName(TEXT("1")), 3.0f) }));
+	}
+	if (DefaultTeamColors != nullptr)
+	{
+		FNetVarNodePtr Copy = NetVarCloneNode(DefaultTeamColors);
+		Copy->bFlag1A = DefaultTeamColors->bFlag1A;
+		AddChild(Properties, Copy.Release());
+	}
+	else
+	{
+		AddChild(Properties, MakeObject(FName("TeamColors"), { MakeNumber(FName(TEXT("0")), 4.0f), MakeNumber(FName(TEXT("1")), 0.0f) }));
+	}
+}
+
+// slot 203, 0x1453a83c0 (no Super call)
+void UTicketManagerSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+{
+	using namespace TicketManagerSpawnerNetVars;
+	// Malloc 0x40, type 2, vtable 0x148021308, +0x38 = true (UBoolNetVar::MakeBool_Implementation = tracker)
+	FNetworkedBool* SpawnOnStart = new FNetworkedBool(FName("spawnOnStart"), true);
+	NetVarTrackBoolAllocation(SpawnOnStart);
+	AddChild(Defaults, SpawnOnStart);
+	AddChild(Defaults, MakeObject(FName("MaxTeamSizes"), { MakeNumber(FName(TEXT("0")), 3.0f), MakeNumber(FName(TEXT("1")), 3.0f) }));
+	AddChild(Defaults, MakeObject(FName("TeamColors"), { MakeNumber(FName(TEXT("0")), 4.0f), MakeNumber(FName(TEXT("1")), 0.0f) }));
+}
+
+// slot 206, 0x1453b98a0: editable "Max Team Sizes" table of serverData.MaxTeamSizes; an edit writes the whole map to gameData (when
+// bound) and to serverData (SetValues: record node, Values copy 0x144fb3590, MakeNode 0x1446d8c20, ReplaceNode 0x1446dd010).
+void UTicketManagerSpawnerComponent::LuauSlot206_DrawImGuiDebug()
+{
+	ImGui::SeparatorText("Max Team Sizes"); // 0x1445281c0
+	if (!ImGui::BeginTable("Teams", 3, 0, ImVec2(0.0f, 0.0f))) // 0x14443c670
+	{
+		return;
+	}
+	ImGui::TableSetupColumn("Name");    // 0x144581570
+	ImGui::TableSetupColumn("MaxSize");
+	ImGui::TableSetupColumn("Delete");
+	TOptional<FNetVarRef> ServerSizes = ServerDataRef.FindChild(FName("MaxTeamSizes"), false); // 0x1446401d0 on +0x2D0
+	TMap<FName, float> Sizes;
+	if (ServerSizes.IsSet())
+	{
+		TNetVarMapView<float> View;
+		View.Ref = MoveTemp(ServerSizes.GetValue());
+		Sizes = View.GetValues();
+	}
+	int32 Row = 0;
+	for (TPair<FName, float>& Entry : Sizes)
+	{
+		ImGui::PushID(Row++);          // 0x144511090
+		ImGui::TableNextColumn();      // 0x14457f550
+		ImGui::Text("%s", TCHAR_TO_UTF8(*Entry.Key.ToString())); // 0x144586d30
+		ImGui::TableNextColumn();
+		if (ImGui::InputFloat("", &Entry.Value, 0.0f, 0.0f, "%.3f")) // 0x1444e75d0
+		{
+			if (GameDataRef.Holder != nullptr) // +0x2C0
+			{
+				if (TOptional<FNetVarRef> GameSizes = GameDataRef.FindChild(FName("MaxTeamSizes"), false))
+				{
+					TNetVarMapView<float> View;
+					View.Ref = MoveTemp(GameSizes.GetValue());
+					View.SetValues(Sizes);
+				}
+			}
+			if (TOptional<FNetVarRef> ServerSizesAgain = ServerDataRef.FindChild(FName("MaxTeamSizes"), false))
+			{
+				TNetVarMapView<float> View;
+				View.Ref = MoveTemp(ServerSizesAgain.GetValue());
+				View.SetValues(Sizes);
+			}
+		}
+		ImGui::TableNextColumn(); // the "Delete" column stays empty
+		ImGui::PopID();           // 0x14450c950
+	}
+	ImGui::EndTable(); // 0x144494b20
+}
+
+// slot 119, 0x14539ef10: the base EndPlay (ULuauBehavior 0x142f74ce0 -> 0x1437d4200), then KillTicketManager (vtable +0x690, slot 210).
+void UTicketManagerSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason);
+	KillTicketManager();
 }

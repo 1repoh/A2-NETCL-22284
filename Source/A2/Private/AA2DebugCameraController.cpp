@@ -3,9 +3,10 @@
 // NOTE: done: SetupInputComponent (vtable 0x145379770). Binary has 5 more APlayerController slots than stock, so the "slot 455 CleanupGameViewport"
 // NOTE: label is really stock slot 450 SetupInputComponent; its body confirms it (parent call, then the Enhanced Input mapping and BindAction).
 // NOTE: Findings: 0x143d37b40 = APlayerController::SetShowMouseCursor; 0x144eb54f0 = ULocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>.
-// NOTE: left: OnToggleDebugCam. The bound function at 0x14536b180 doesn't disassemble cleanly (TODO(ida)). The ctor only sets vtables.
+// NOTE: OnToggleDebugCam 0x14536b180 toggles through the cheat manager. The ctor only sets vtables.
 // NOTE: uncertain: interface vtable +0x90/+0x98 read as ClearAllMappings/AddMappingContext (two adjacent calls; the second takes context, priority, options).
 #include "AA2DebugCameraController.h"
+#include "GameFramework/CheatManager.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
@@ -32,5 +33,10 @@ void AA2DebugCameraController::SetupInputComponent()
 
 void AA2DebugCameraController::OnToggleDebugCam(const FInputActionValue& Value)
 {
-	// TODO(ida 0x14536b180)
+	// 0x14536b180: the cheat manager (+0x400) toggles the debug camera when it belongs to a debug camera controller
+	if (CheatManager != nullptr && CheatManager->GetOuter() != nullptr && CheatManager->GetOuter()->IsA<ADebugCameraController>())
+	{
+		CheatManager->ToggleDebugCamera(); // UCheatManager vtable +0x378
+		FlushPressedKeys();                // APlayerController slot 433 (PlayerInput +0x410)
+	}
 }

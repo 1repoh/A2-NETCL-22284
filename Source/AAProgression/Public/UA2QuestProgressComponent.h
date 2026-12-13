@@ -16,6 +16,7 @@ class AAPROGRESSION_API UA2QuestProgressComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UA2QuestProgressComponent(); // ctor 0x144684f40
 	UPROPERTY(BlueprintAssignable)
 	FA2OnLocalQuestUpdated OnLocalQuestUpdated; // 0x00A8
 	UPROPERTY(EditAnywhere, Category="A2")

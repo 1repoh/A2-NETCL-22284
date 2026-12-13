@@ -2,7 +2,7 @@
 // NOTE: Done: ctor (0x145497f00), Activate/Deactivate/BeginPlay/EndPlay, all 5 UFUNCTIONs: ReturnTool (0x1454c1590),
 // NOTE:   Server_SpawnTool_Implementation (slot 322, 0x1454c1de0), Server_ToolTaken_Implementation (slot 323, 0x1454c2220),
 // NOTE:   SpawnTool, ToolDestroyed. Logs are LogTemp Warning, as in shipping (A2ToolSpawnerKioskComponent.cpp:90/110/170/192).
-// NOTE: Left: AA2ToolBase has an undeclared bool at +0x2FA (bin2 header) that ReturnTool tests; see the TODO there.
+// NOTE: ReturnTool reads AA2ToolBase::bHasHoldingPawn (+0x2FA).
 // NOTE: Findings: Server_SpawnTool builds an FActorSpawnParameters (Owner = GetOwner()) but never uses it: the actual spawn is
 // NOTE:   delegated to Blueprint via SpawnToolViaBlueprint (0x145309790 = its Broadcast). 0x14351ac10 = SetActorLocationAndRotation,
 // NOTE:   0x14351a6b0 = SetActorEnableCollision.
@@ -99,17 +99,17 @@ void UA2ToolSpawnerKioskComponent::ReturnTool(AA2ToolBase* Tool)
 		return;
 	}
 
-	// TODO(bin2): AA2ToolBase +0x2FA is an undeclared bool. Shipping:
-	//   if (!Tool->Flag2FA) { if (Tool->ToolKiosk) Tool->ToolKiosk->Server_ToolTaken(Tool); Tool->Flag2FA = false; }
-	//   else if (Tool->HoldingPawn) { Tool->Flag2FA = false; }
-	// Only the !Flag2FA path can be expressed until the member exists.
-	const bool bToolFlag2FA = false;
-	if (!bToolFlag2FA)
+	if (!Tool->bHasHoldingPawn) // +0x2FA
 	{
 		if (Tool->ToolKiosk)
 		{
 			Tool->ToolKiosk->Server_ToolTaken(Tool);
 		}
+		Tool->bHasHoldingPawn = false;
+	}
+	else if (Tool->HoldingPawn != nullptr)
+	{
+		Tool->bHasHoldingPawn = false;
 	}
 
 	StoredTools.Add(Tool);

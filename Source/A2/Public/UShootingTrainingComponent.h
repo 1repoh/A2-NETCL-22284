@@ -20,6 +20,9 @@ class A2_API UShootingTrainingComponent : public ULuauBehavior, public ILuauPlug
 	GENERATED_BODY()
 
 public:
+	UShootingTrainingComponent(); // ctor 0x145499f10
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1454b6c90
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1454b49f0 (Super first)
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBlueprintDiscAction, ADiscEntity*, Disc);
 	UPROPERTY(BlueprintAssignable)

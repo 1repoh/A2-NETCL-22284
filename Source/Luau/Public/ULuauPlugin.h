@@ -7,10 +7,9 @@
 #include "UObject/Interface.h"
 #include "ULuauPlugin.generated.h"
 
-// The script context ILuauPlugin's virtuals receive. Its real name is not known; the layout seen in the binary is
-// FString Name @+0x00 (logged as "Loading %s" by ULuauCameraPlugin 0x145473d00), lua_State* @+0x10, int32 @+0x18.
-// TODO(ida 0x144611e20): identify the real type (the caller passes it as its 4th argument).
-struct FUnknownLuauScriptContext;
+// The script context the ILuauPlugin hooks receive: `struct ScriptInfo` (RTTI: ULuauInputPlugin::PreScriptLoad(ScriptInfo&)),
+// declared in ULuauScriptRunner.h (FString Name +0x00, script environment {lua_State*, Ref} +0x10).
+struct ScriptInfo;
 
 // shipping size 0x28
 UINTERFACE(BlueprintType)
@@ -35,10 +34,10 @@ class LUAU_API ILuauPlugin
 public:
 	// I-vtable slot 2 (+0x10), default 0x140f9a450 (empty). Called before the script chunk is loaded; the overrides
 	// register Luau bindings into the script environment (e.g. ULuauInputPlugin builds an "Input" table).
-	// TODO(ida 0x144611e20): real name unknown.
-	virtual void Unknown_LuauSlot2(FUnknownLuauScriptContext& Context) {}
+	// Name from RTTI (ULuauInputPlugin::PreScriptLoad).
+	virtual void PreScriptLoad(ScriptInfo& Context) {}
 
 	// I-vtable slot 3 (+0x18), default 0x140f9a450 (empty). Called after the chunk has run successfully.
-	// TODO(ida 0x144611e20): real name unknown.
-	virtual void Unknown_LuauSlot3(FUnknownLuauScriptContext& Context) {}
+	// Name INFERRED (the counterpart of PreScriptLoad).
+	virtual void PostScriptLoad(ScriptInfo& Context) {}
 };

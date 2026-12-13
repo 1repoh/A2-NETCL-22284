@@ -23,6 +23,7 @@ class A2_API UGrabComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UGrabComponent(); // ctor 0x145499b20
 	UPROPERTY(Instanced)
 	TObjectPtr<UGrabbableComponent> currentGrabbable; // 0x00C0
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -67,8 +68,20 @@ public:
 	bool IsHolding() const;                 // shipping 0x1454B31A0: currentGrabbable != nullptr
 	bool IsHoldingChannel15Object() const;  // shipping 0x1454B31B0: held object's owner primitive has object type 15 (ECC_GameTraceChannel2)
 	FVector GetHandLocation() const;        // shipping 0x1454ADA50: HandScene world location
+	/** shipping 0x1454BD4B0 (name inferred): refills potentialGrabs with a sphere overlap (grabQueryRadius) at HandScene * grabSphereOffset over
+	 *  WorldDynamic, WorldStatic (only when bIncludeStatic) and channel 15, ignoring the owner. Called by the pawn's movement update. */
+	void UpdatePotentialGrabs(bool bIncludeStatic);
+	/** shipping 0x1454BCC10 (name inferred): a held channel-15 prop follows the hand (swept, sliding along a blocking hit); the grip breaks
+	 *  beyond 40 cm. Called by the pawn's movement update. */
+	void UpdateHeldObject();
 
 	// Non-reflected state (shipping offsets)
+	// Throw limits read by DetachGrabbable 0x1454a8f10 (names inferred); defaults from the ctor 0x145499b20.
+	float MaxThrowSpeed = 1900.f;               // shipping +0xA8 final release speed cap
+	float MaxThrowContributionSpeed = 1500.f;   // shipping +0xAC cap of the hand/controller part of the throw
+	float MaxPawnVelocityContribution = 400.f;  // shipping +0xB0 cap of the pawn velocity added to the throw
+	float ThrowBoostStartSpeed = 500.f;         // shipping +0xB4 throws faster than this are boosted ...
+	float ThrowBoostFullSpeed = 1000.f;         // shipping +0xB8 ... up to activeGrabConfig->throwSpeedMultiplier at this speed
 	bool bGrabLatched = false;        // shipping +0x110 (set on release, cleared by a release input; blocks re-grab while held down)
 	FTransform GrabOffset;            // shipping +0x120 (0x60 bytes, from ComputeGrabOffset)
 	bool bRequireGrabLineOfSight = false; // shipping +0x198 (FindBestGrabbable runs the 0x1454b2250 check on fallback primitives when set; writer not identified)
@@ -76,15 +89,16 @@ public:
 
 private:
 	// AVRPawn::UpdateClimbing 0x1454F6C50 calls ComputeGrabOffset directly (Theo grant, mc helper #50).
+	friend class UA2HeartCoreComponent; // HandleHeartBallSpawned 0x1454b0ab0 tail-jumps into GrabOrSwap
 	friend class AVRPawn;
 	bool GrabOrSwap(UGrabbableComponent* Grabbable);                        // shipping 0x1454abe20
 	UGrabbableComponent* FindOverrideGrabbable(bool bForce);                // shipping 0x1454bb270
 	UGrabbableComponent* FindBestGrabbable();                               // shipping 0x1454bae40
 	UGrabbableComponent* GetGrabbableForPrimitive(UPrimitiveComponent* Primitive) const; // shipping 0x1454ad800
-	bool CanReachPrimitive(UPrimitiveComponent* Primitive);                 // shipping 0x1454b2250 (TODO body: hand-frame line traces)
+	bool CanReachPrimitive(UPrimitiveComponent* Primitive);                 // shipping 0x1454b2250 (grab edge check)
 	FTransform ComputeGrabOffset(UGrabbableComponent* Grabbable);           // shipping 0x1454a4970
-	void AttachGrabbable(UGrabbableComponent* Grabbable);                   // shipping 0x1454bb3e0 (TODO body)
-	void DetachGrabbable(UGrabbableComponent* Grabbable, bool bStartingNewGrab); // shipping 0x1454a8f10 (TODO body)
+	void AttachGrabbable(UGrabbableComponent* Grabbable);                   // shipping 0x1454bb3e0
+	void DetachGrabbable(UGrabbableComponent* Grabbable, bool bStartingNewGrab); // shipping 0x1454a8f10 (the throw)
 	// shipping 0x145448600: a UA2PhysicsSync member in shipping (local ownership claim); kept here via the friend grant until its owner declares it.
 	static void ClaimLocalPhysicsOwnership(UA2PhysicsSync* Sync);
 };

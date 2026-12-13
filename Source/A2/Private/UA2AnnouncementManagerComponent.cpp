@@ -73,6 +73,7 @@ UA2AnnouncementManagerComponent::UA2AnnouncementManagerComponent()
 	AnnouncementArrayState.Add(&CommunityEventIsOverAkEvents, FAnnouncementPickState());
 }
 
+// vtable slot 118, shipping 0x145363850
 void UA2AnnouncementManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();

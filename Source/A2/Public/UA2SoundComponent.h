@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
-#include "UAkGameObject.h"
+#include "AkGameObject.h"
 #include "UObject/NoExportTypes.h"
 #include "UA2SoundComponent.generated.h"
 
@@ -39,7 +39,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SubscribeToPlayerEnterExitArena(AVRPawn* Player); // thunk 0x1453003e0
 
-	UA2SoundComponent();
+	UA2SoundComponent(const FObjectInitializer& ObjectInitializer); // real Wwise UAkGameObject only has the FObjectInitializer ctor
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
@@ -58,6 +58,12 @@ public:
 	 * Callers: AAxGameState::Tick (per-frame budget over UA2AudioSubsystem::SoundComponents), UA2SpeakerManagerComponent.
 	 */
 	bool UpdateMultiplePositions();
+
+	/** shipping 0x1451f7410 + sound engine vtable +0x210: register Component as a Wwise game object under Name (the ctors of
+	 *  APlayerRenderer, AVRPawn and ADiscEntity name their sound components this way; BeginPlay uses the object name). */
+	static void RegisterWwiseGameObject(const UAkGameObject* Component, const char* Name);
+	/** sound engine vtable +0x220 */
+	static void UnregisterWwiseGameObject(const UAkGameObject* Component);
 
 	// Non-reflected members (shipping offsets; they follow isStationary +0x240 in declaration order)
 	uint8 MultiPositionType = 1; // shipping +0x241 (ctor writes 1 = AK MultiPositionType_MultiSources; passed to SetMultiplePositions)

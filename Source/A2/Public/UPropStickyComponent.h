@@ -18,6 +18,7 @@ class A2_API UPropStickyComponent : public USceneComponent
 	GENERATED_BODY()
 
 public:
+	UPropStickyComponent(); // ctor 0x14540e160
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool stickOnRelease = false; // 0x0230
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

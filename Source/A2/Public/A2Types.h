@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Curves/CurveFloat.h"
+#include "Framework/Text/TextLayout.h"
 #include "Engine/DataTable.h"
 #include "Engine/EngineBaseTypes.h"
 #include "Engine/EngineTypes.h"
@@ -572,7 +573,7 @@ struct A2_API FA2CatalogItemMetadata : public FA2DisplayableItemMetadata
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2CatalogItemCategory ItemCategory; // 0x0060
+	EA2CatalogItemCategory ItemCategory = static_cast<EA2CatalogItemCategory>(0); // 0x0060
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemMetadataTableRowReference ItemMetadataHandle; // 0x0068
 };
@@ -620,7 +621,7 @@ struct A2_API FA2ItemMetadataBase : public FA2MetadataTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FString DisplayName; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType; // 0x0020
+	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Flags = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -634,7 +635,7 @@ struct A2_API FA2CosmeticMaskMetadata : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector2D MaskAtlasUVOffsets; // 0x0048
+	FVector2D MaskAtlasUVOffsets = FVector2D(ForceInit); // 0x0048
 };
 
 // size 0x70
@@ -644,17 +645,17 @@ struct A2_API FA2CosmeticMaterialMetadata : public FTableRowBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor BaseColor; // 0x0008
+	FLinearColor BaseColor = FLinearColor(ForceInit); // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor MaskColor1; // 0x0018
+	FLinearColor MaskColor1 = FLinearColor(ForceInit); // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor MaskColor2; // 0x0028
+	FLinearColor MaskColor2 = FLinearColor(ForceInit); // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor MaskColor3; // 0x0038
+	FLinearColor MaskColor3 = FLinearColor(ForceInit); // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D MaskAtlasUVOffsets; // 0x0048
+	FVector2D MaskAtlasUVOffsets = FVector2D(ForceInit); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D LogoAtlasUVOffsets; // 0x0058
+	FVector2D LogoAtlasUVOffsets = FVector2D(ForceInit); // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 TeamLogoIndex = 0; // 0x0068
 };
@@ -714,7 +715,7 @@ struct A2_API FA2CosmeticWearableMeshSlotToBone : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemSlot ItemSlot; // 0x0048
+	EA2ItemSlot ItemSlot = static_cast<EA2ItemSlot>(0); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FName BoneName; // 0x004C
 };
@@ -770,7 +771,7 @@ struct A2_API FA2FeatureFlag
 	UPROPERTY()
 	FName Name; // 0x0000
 	UPROPERTY()
-	EA2FeatureFlagValueType Type; // 0x0008
+	EA2FeatureFlagValueType Type = static_cast<EA2FeatureFlagValueType>(0); // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	bool Defined = false; // 0x0009
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -808,7 +809,7 @@ struct A2_API FA2Gravity
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector GravityDir; // 0x0000
+	FVector GravityDir = FVector(ForceInit); // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float GravityScale = 0.f; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -886,7 +887,7 @@ struct A2_API FA2ItemState
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	bool bIsEquipped = false; // 0x001C
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType; // 0x001D
+	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x001D
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	TArray<EA2ItemSlot> SupportedSlots; // 0x0020
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -938,7 +939,7 @@ struct A2_API FA2ItemChassisPatternMetadata : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector2D UVOffsets; // 0x0048
+	FVector2D UVOffsets = FVector2D(ForceInit); // 0x0048
 };
 
 // size 0x58
@@ -948,7 +949,7 @@ struct A2_API FA2ItemColorMetadata : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor Color; // 0x0048
+	FLinearColor Color = FLinearColor(ForceInit); // 0x0048
 };
 
 // size 0x58
@@ -968,9 +969,9 @@ struct A2_API FA2ItemColorPresetMetadata : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor; // 0x0048
+	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor; // 0x0058
+	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
 };
 
 // size 0x78
@@ -1000,9 +1001,9 @@ struct A2_API FA2ItemTeamMetadata : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor; // 0x0048
+	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor; // 0x0058
+	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0068
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -1032,7 +1033,7 @@ struct A2_API FA2ItemWearableSlotToSocket : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemSlot ItemSlot; // 0x0048
+	EA2ItemSlot ItemSlot = static_cast<EA2ItemSlot>(0); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FName SocketName; // 0x004C
 };
@@ -1171,7 +1172,7 @@ struct A2_API FReplicatedTransformData
 	UPROPERTY()
 	FVector_NetQuantize10 position; // 0x0000
 	UPROPERTY()
-	FRotator rotation; // 0x0018
+	FRotator rotation = FRotator(ForceInit); // 0x0018
 };
 
 // size 0x110
@@ -1311,11 +1312,11 @@ struct A2_API FA2PlayerTransformsFragment : public FMassFragment
 	UPROPERTY(Transient)
 	float localVelocityClampAmount = 0.f; // 0x02D8
 	UPROPERTY(Transient)
-	FVector localVelocityOverrideImpulse; // 0x02E0
+	FVector localVelocityOverrideImpulse = FVector(ForceInit); // 0x02E0
 	UPROPERTY(Transient)
 	int8 clearVelocityOverrideOnGeneration = 0; // 0x02F8
 	UPROPERTY(Transient)
-	FVector repPositionCorrectionNeeded; // 0x0300
+	FVector repPositionCorrectionNeeded = FVector(ForceInit); // 0x0300
 	UPROPERTY(Transient)
 	float lastGrabNewPlayerTimer = 0.f; // 0x0318
 	UPROPERTY(Transient)
@@ -1382,7 +1383,7 @@ struct A2_API FA2SessionSearchResult
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString FleetName; // 0x0030
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EA2SessionFleetCategory FleetCategory; // 0x0040
+	EA2SessionFleetCategory FleetCategory = static_cast<EA2SessionFleetCategory>(0); // 0x0040
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int32 AvailableSlots = 0; // 0x0044
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -1569,15 +1570,15 @@ struct A2_API FA2VisualEffectsSpeedLinesProperties
 	// Non-reflected (mc helper #13): pawn velocity seen on the previous tick.
 	FVector LastVelocity = FVector::ZeroVector; // +0x30
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D LifeSpanRange; // 0x0048
+	FVector2D LifeSpanRange = FVector2D(ForceInit); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float LinesSpawnPeriod = 0.f; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float MinimumVelocityForSpeedLines = 0.f; // 0x005C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D ScaleRange; // 0x0060
+	FVector2D ScaleRange = FVector2D(ForceInit); // 0x0060
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D Scale; // 0x0070
+	FVector2D Scale = FVector2D(ForceInit); // 0x0070
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0080
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1602,7 +1603,7 @@ struct A2_API FA2VisualEffectsTrailProperties
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float LocationSamplePeriod = 0.f; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D NumberOfInstancesRange; // 0x0038
+	FVector2D NumberOfInstancesRange = FVector2D(ForceInit); // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float Radius = 0.f; // 0x0048
 	float InitialComponentScale = 1.f; // +0x4C (component scale X when added, 0x14549de60)
@@ -1612,7 +1613,7 @@ struct A2_API FA2VisualEffectsTrailProperties
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bUseGetComponentVelocity = false; // 0x0074
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D VelocityRange; // 0x0078
+	FVector2D VelocityRange = FVector2D(ForceInit); // 0x0078
 };
 
 // size 0x88
@@ -1801,13 +1802,13 @@ struct A2_API FBallSimOfflineContactState
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TEnumAsByte<EBallSimContactType> ContactType; // 0x0000
+	TEnumAsByte<EBallSimContactType> ContactType = TEnumAsByte<EBallSimContactType>(); // 0x0000
 	UPROPERTY()
 	uint8 PlayerIndex = 0; // 0x0001
 	UPROPERTY()
 	bool IsLocalPlayer = false; // 0x0002
 	UPROPERTY()
-	EControllerHand Hand; // 0x0003
+	EControllerHand Hand = static_cast<EControllerHand>(0); // 0x0003
 	UPROPERTY()
 	double LastPropImpactHaptics = 0.0; // 0x0008
 	UPROPERTY()
@@ -1891,9 +1892,9 @@ struct A2_API FBallSimReplayBallDebugState
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector DebugMoveDelta1; // 0x0000
+	FVector DebugMoveDelta1 = FVector(ForceInit); // 0x0000
 	UPROPERTY()
-	FVector DebugMoveDelta2; // 0x0018
+	FVector DebugMoveDelta2 = FVector(ForceInit); // 0x0018
 	UPROPERTY()
 	FHitResult Hit1; // 0x0030
 	UPROPERTY()
@@ -1907,23 +1908,23 @@ struct A2_API FBallSimReplayContactDebugState
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector HandVel; // 0x0000
+	FVector HandVel = FVector(ForceInit); // 0x0000
 	UPROPERTY()
-	FVector AvgHandOnlyVel; // 0x0018
+	FVector AvgHandOnlyVel = FVector(ForceInit); // 0x0018
 	UPROPERTY()
-	FVector NormalVel; // 0x0030
+	FVector NormalVel = FVector(ForceInit); // 0x0030
 	UPROPERTY()
-	FVector NormalImpulse; // 0x0048
+	FVector NormalImpulse = FVector(ForceInit); // 0x0048
 	UPROPERTY()
-	FVector RelativeVel; // 0x0060
+	FVector RelativeVel = FVector(ForceInit); // 0x0060
 	UPROPERTY()
-	FVector CollisionNormal; // 0x0078
+	FVector CollisionNormal = FVector(ForceInit); // 0x0078
 	UPROPERTY()
-	FVector PostImpactPropVel; // 0x0090
+	FVector PostImpactPropVel = FVector(ForceInit); // 0x0090
 	UPROPERTY()
-	FVector ScaledHandVel; // 0x00A8
+	FVector ScaledHandVel = FVector(ForceInit); // 0x00A8
 	UPROPERTY()
-	FVector InitialPropVel; // 0x00C0
+	FVector InitialPropVel = FVector(ForceInit); // 0x00C0
 	UPROPERTY()
 	double NormalSpeed = 0.0; // 0x00D8
 };
@@ -1974,20 +1975,32 @@ struct A2_API FBallSimReplay
 	TMap<int32, FBallSimReplayFrame> Frames; // 0x0028
 };
 
-// size 0xE8
+// size 0xE8. Non-reflected members from ABallSimManager 0x14545ccb0 (create/update), Tick 0x1454863c0 and Step 0x145464630.
 USTRUCT(BlueprintType)
 struct A2_API FBallSimulation
 {
 	GENERATED_BODY()
 
+	int32 Version = 0;                 // +0x00 (outline Version this sim was built from)
+	int32 Frame = 0;                   // +0x04 current command frame (one per 0.011112 s step)
+	bool bUnknown08 = false;           // +0x08 (Step: when set, the local input is never flagged as the last sub-step)
+	bool bFixedTimeStep = true;        // +0x09 (Step: consume exactly 0.011112 s, else the whole accumulator)
+	double TimeAccumulator = 0.0;      // +0x10
+	bool bUnknown18 = false;           // +0x18
+	bool bUnknown19 = false;           // +0x19
 	UPROPERTY()
 	TObjectPtr<ATicketManager> TicketMan; // 0x0020
+	TArray<uint8> PlayerIndexes;       // +0x28
 	UPROPERTY()
 	TArray<FBallSimPlayer> Players; // 0x0038
 	UPROPERTY()
 	TArray<TObjectPtr<UPrimitiveComponent>> Balls; // 0x0048
 	UPROPERTY()
 	TArray<FBallSimState> States; // 0x0058
+	TMap<uint8, TArray<FBallSimPlayerInputs>> PlayerInputs; // +0x68 (keyed by player index; 32-byte pairs)
+	TArray<uint8> UnknownA8;           // +0xA8 (moved with the sim; element type not identified)
+	bool bUnknownB8 = false;           // +0xB8
+	FBallSimState PendingServerState;  // +0xC0 (applied by Tick 0x14548fc40 when CommandFrame >= 0, then set to -1)
 };
 
 // size 0x30
@@ -2019,7 +2032,7 @@ struct A2_API FBallSpawnParameters
 	UPROPERTY()
 	int32 TargetPlayerIndex = 0; // 0x0004
 	UPROPERTY()
-	FVector Position; // 0x0008
+	FVector Position = FVector(ForceInit); // 0x0008
 	UPROPERTY()
 	FString Type; // 0x0020
 };
@@ -2068,20 +2081,22 @@ struct A2_API FBoostEconomyConfig
 {
 	GENERATED_BODY()
 
+	FBoostEconomyConfig(); // shipping 0x14530cfe0 (UBasicBoostComponent.cpp)
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bEnabled = false; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RechargeRate = 0.f; // 0x0004
+	float RechargeRate = 0.1f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RechargeLimit = 0.f; // 0x0008
+	float RechargeLimit = 1.0f; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RechargeDelay = 0.f; // 0x000C
+	float RechargeDelay = 1.0f; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float SlidingGainRate = 0.f; // 0x0010
+	float SlidingGainRate = 1.0f; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float ThrusterCostRate = 0.f; // 0x0014
+	float ThrusterCostRate = 0.2f; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float ImpulseCost = 0.f; // 0x0018
+	float ImpulseCost = 0.5f; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bAllowThrustWhenEmpty = false; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -2109,9 +2124,9 @@ struct A2_API FCameraTransform
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector position; // 0x0000
+	FVector position = FVector(ForceInit); // 0x0000
 	UPROPERTY()
-	FQuat rotation; // 0x0020
+	FQuat rotation = FQuat(ForceInit); // 0x0020
 	UPROPERTY()
 	float fieldOfView = 0.f; // 0x0040
 };
@@ -2133,11 +2148,11 @@ struct A2_API FCellStyle
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_BackgroundColor = false; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor BackgroundColor; // 0x0004
+	FLinearColor BackgroundColor = FLinearColor(ForceInit); // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_TextColor = false; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor TextColor; // 0x0018
+	FLinearColor TextColor = FLinearColor(ForceInit); // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_DefaultText = false; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -2145,7 +2160,7 @@ struct A2_API FCellStyle
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_TextJustification = false; // 0x0040
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TEnumAsByte<ETextJustify::Type> TextJustification; // 0x0041
+	TEnumAsByte<ETextJustify::Type> TextJustification = TEnumAsByte<ETextJustify::Type>(); // 0x0041
 };
 
 // size 0x58
@@ -2154,6 +2169,15 @@ struct A2_API FCellStyles
 {
 	GENERATED_BODY()
 
+	// Native members only (no reflected properties, so nothing is serialized by name). Layout per 0x145390d50.
+	TOptional<FLinearColor> BackgroundColor;                 // +0x00 (set +0x10)
+	TOptional<FLinearColor> TextColor;                       // +0x14 (set +0x24)
+	TOptional<FString> DefaultText;                          // +0x28 (set +0x38)
+	TOptional<TEnumAsByte<ETextJustify::Type>> TextJustification; // +0x40 (set +0x41)
+	int32 StartRow = 0;                                      // +0x44
+	int32 StartCol = 0;                                      // +0x48
+	int32 EndRow = 0;                                        // +0x4C
+	int32 EndCol = 0;                                        // +0x50
 };
 
 // size 0x58
@@ -2429,11 +2453,11 @@ struct A2_API FGoalInfo
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int32 ScoringTeam = 0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector Velocity; // 0x0008
+	FVector Velocity = FVector(ForceInit); // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	float Distance = 0.f; // 0x0020
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector GoalPosition; // 0x0028
+	FVector GoalPosition = FVector(ForceInit); // 0x0028
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString PlayerScored; // 0x0040
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -2449,6 +2473,13 @@ struct A2_API FGoalInfo
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	double Timestamp = 0.0; // 0x0068
 };
+// 0x14538da30: net-event payload order (UGoalComponent "_GoalComponent_PostGoalWithDisc").
+inline FArchive& operator<<(FArchive& Ar, FGoalInfo& Info)
+{
+	Ar << Info.ScoringTeam << Info.Velocity << Info.Distance << Info.GoalPosition << Info.PlayerScored << Info.GoalPoints << Info.Bounces
+	   << Info.Passes << Info.PlayerScoredTeam << Info.PlayerScoredID << Info.Timestamp;
+	return Ar;
+}
 
 // size 0x1C
 USTRUCT(BlueprintType)
@@ -2546,11 +2577,11 @@ struct A2_API FLUA_CellData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_BackgroundColor = false; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor BackgroundColor; // 0x0004
+	FLinearColor BackgroundColor = FLinearColor(ForceInit); // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_TextColor = false; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FLinearColor TextColor; // 0x0018
+	FLinearColor TextColor = FLinearColor(ForceInit); // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool Set_Text = false; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -2582,7 +2613,7 @@ struct A2_API FLayoutSettings
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<float> ColumnFill; // 0x0008
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	float DefaultColumnFill = 0.f; // 0x0018
+	float DefaultColumnFill = 1.f; // 0x0018 (shipping default ctor 0x145315ffc)
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<float> RowFill; // 0x0020
 	UPROPERTY(BlueprintReadWrite, Category="A2")
@@ -2604,7 +2635,7 @@ struct A2_API FLocalPlayerData
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector position; // 0x0000
+	FVector position = FVector(ForceInit); // 0x0000
 };
 
 // size 0x18
@@ -2614,7 +2645,7 @@ struct A2_API FLocalPlayerData2
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector position; // 0x0000
+	FVector position = FVector(ForceInit); // 0x0000
 };
 
 // size 0x40
@@ -2724,11 +2755,11 @@ struct A2_API FLuauPhysicsObjectData
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	bool isLeftHandHeld = false; // 0x0011
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector position; // 0x0018
+	FVector position = FVector::ZeroVector; // 0x0018
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector velocity; // 0x0030
+	FVector velocity = FVector::ZeroVector; // 0x0030
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector angVelocity; // 0x0048
+	FVector angVelocity = FVector::ZeroVector; // 0x0048
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int32 bounces = 0; // 0x0060
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -2878,9 +2909,9 @@ struct A2_API FRayHit
 	UPROPERTY()
 	bool Successful = false; // 0x0000
 	UPROPERTY()
-	FVector Position; // 0x0008
+	FVector Position = FVector(ForceInit); // 0x0008
 	UPROPERTY()
-	FVector Normal; // 0x0020
+	FVector Normal = FVector(ForceInit); // 0x0020
 };
 
 // size 0x10
@@ -2921,7 +2952,7 @@ struct A2_API FReplayBall
 	UPROPERTY()
 	FReplayTransform Transform; // 0x0000
 	UPROPERTY()
-	FVector Velocity; // 0x0040
+	FVector Velocity = FVector(ForceInit); // 0x0040
 	UPROPERTY()
 	int32 Arena = 0; // 0x0058
 	UPROPERTY()
@@ -2931,9 +2962,9 @@ struct A2_API FReplayBall
 	UPROPERTY()
 	int32 Index = 0; // 0x0064
 	UPROPERTY()
-	FColor Color1; // 0x0068
+	FColor Color1 = FColor(ForceInit); // 0x0068
 	UPROPERTY()
-	FColor Color2; // 0x006C
+	FColor Color2 = FColor(ForceInit); // 0x006C
 };
 
 // size 0x60
@@ -3020,7 +3051,7 @@ struct A2_API FReplayPlayer
 	UPROPERTY()
 	FReplayTransform RightHand; // 0x00E0
 	UPROPERTY()
-	FVector Velocity; // 0x0120
+	FVector Velocity = FVector(ForceInit); // 0x0120
 	UPROPERTY()
 	bool bLeftThrusterActive = false; // 0x0138
 	UPROPERTY()
@@ -3050,7 +3081,7 @@ struct A2_API FReplayPlayer
 	UPROPERTY()
 	uint8 RightHandPoseBits = 0; // 0x0163
 	UPROPERTY()
-	FVector LocalClimbOffset; // 0x0168
+	FVector LocalClimbOffset = FVector(ForceInit); // 0x0168
 	UPROPERTY()
 	int32 GrabbedByAnotherPlayerCounter = 0; // 0x0180
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -3138,7 +3169,7 @@ struct A2_API FReplicatedPhysicsObjectData
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FVector_NetQuantize100 position; // 0x0018
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FRotator rotation; // 0x0030
+	FRotator rotation = FRotator(ForceInit); // 0x0030
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FVector_NetQuantize10 velocity; // 0x0048
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -3533,9 +3564,9 @@ struct A2_API FTransition
 	UPROPERTY()
 	double startTime = 0.0; // 0x0010
 	UPROPERTY()
-	FVector startPosition; // 0x0018
+	FVector startPosition = FVector(ForceInit); // 0x0018
 	UPROPERTY()
-	FQuat startRotation; // 0x0030
+	FQuat startRotation = FQuat(ForceInit); // 0x0030
 	UPROPERTY()
 	float startFieldOfView = 0.f; // 0x0050
 	UPROPERTY()
@@ -3698,7 +3729,7 @@ struct A2_API FVRControllerState
 
 	FVector HeadLocation;            // +0x00 vrCamera relative location
 	FRotator HeadRotation;           // +0x18 vrCamera relative rotation
-	uint8 UnknownGap30[0x30];        // +0x30 TODO(ida 0x145514370): not written by AVRPlayerController (Tick/handlers); usage unknown
+	uint8 UnknownGap30[0x30];        // +0x30 never read/written: scanned AVRPlayerController (0x145500000..0x145530000), AVRPawn (0x1454d0000..), AVRGorillaPawn and APlayerRenderer code; only copied with the struct
 	FVector LeftHandLocation;        // +0x60 leftMotionController relative location (made head-relative in Tick when the pawn is an AVRPawn)
 	FRotator LeftHandRotation;       // +0x78
 	FVector RightHandLocation;       // +0x90 rightMotionController relative location (head-relative, see above)
@@ -3735,8 +3766,24 @@ struct A2_API FVRControllerState
 	uint8 bBrake : 1;                // bit1
 	FVector2f TurnAxis;              // +0xE4 inputTurn 2D value
 	FVector2f TurnLeftHandAxis;      // +0xEC inputTurnLeftHand 2D value
-	uint8 UnknownTailF4[0x1C];       // +0xF4 TODO(ida 0x145514370): not written by AVRPlayerController; usage unknown
+	uint8 UnknownTailF4[0x1C];       // +0xF4 never read/written (same scan as +0x30); only copied with the struct
 };
+
+// Element of the non-reflected TSet that ATeamDisplay (+0x320) and AWhitelistDisplay (+0x310) embed (same layout as SandboxEngine's
+// FLuauUnknownStringKeyedSetElement used for ULuauBehavior +0x3D8).
+// From the shared TSparseArray::Empty 0x1417d2200 used by their dtors (0x145349920 / 0x145361940): the sparse element stride is
+// 48 bytes (40-byte value + FSetElementId link + hash index) and each element only frees the heap pointer at value +0 (an
+// FString/TArray), the remaining 24 bytes are trivially destructible. No code besides the ctors/dtors touches the sets, so the
+// real key/value types are not recoverable; this keeps the exact layout and destruction behaviour.
+struct FA2UnknownStringKeyedSetElement
+{
+	FString Key;          // +0x00 (the only member the dtor frees)
+	uint64 Value[3] = {}; // +0x10 trivially destructible
+
+	bool operator==(const FA2UnknownStringKeyedSetElement& Other) const { return Key == Other.Key; }
+	friend uint32 GetTypeHash(const FA2UnknownStringKeyedSetElement& Element) { return GetTypeHash(Element.Key); }
+};
+static_assert(sizeof(FA2UnknownStringKeyedSetElement) == 40, "40-byte value (48-byte sparse element)");
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2GateBoxBeginOverlapPawn, AVRPawn*, VRPawn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnHeartBallFinishedInterpolation, ADiscEntity*, HeartBall);

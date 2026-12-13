@@ -113,4 +113,6 @@ public:
 	virtual void BeginPlay() override;                                      // 0x1453946b0
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14539e830
 	virtual void Tick(float DeltaSeconds) override;                          // 0x1453c76a0
+
+	AScoreboard(); // 0x145389a50
 };

@@ -41,6 +41,8 @@ public:
 	UPROPERTY(VisibleAnywhere, Replicated, Category="A2")
 	FVector OrientationGravityTargetUpVector; // 0x0198
 
+	UA2GravityComponent();
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION()

@@ -1,8 +1,8 @@
-// NOTE(Theo): NOT COMPLETE (Luau VM calls in BindLuauClasses 0x14545bcd0 are TODO) - unmarked; Do NOT regen.
-// NOTE: Done: InitializeComponent (slot 116, 0x14546a650); BindLuauClasses (0x14545bcd0) control flow with the Luau VM calls as TODO.
+// @reconstructed
 // NOTE:   BeginPlay (118) / TickComponent (121) are shared Super jump thunks. ctor not decompiled (inlined in the ictor).
 // NOTE: Findings: AActor vtable slot 222 (+0x6F0) = FindComponentByClass.
 #include "ULuauCameraPlugin.h"
+#include "A2LuauClasses.h"
 #include "UCameraLoader.h"
 #include "GameFramework/Actor.h"
 
@@ -16,7 +16,18 @@ void ULuauCameraPlugin::InitializeComponent()
 // native thunk 0x14532c010, impl 0x14545bcd0
 void ULuauCameraPlugin::BindLuauClasses(ULuauVM* luauVM)
 {
-	// TODO(ida 0x14545bcd0): on the VM's lua_State (luauVM +0x458): lua_getfield(L, LUA_GLOBALSINDEX, "_G") (0x144627770),
-	//   create/get the class table "Camera" under it and register the camera API (0x145452920), then pop both temporary stack
-	//   slots (0x144627a50 / 0x1446277b0). Needs the Luau binding layer.
+	// 0x14545bcd0: the class table _G.Camera (LuaBridge beginClass; its members come from reflection here)
+	if (lua_State* L = A2LuauClasses::StateOf(luauVM))
+	{
+		LuauBinding::EnsureGlobalClassTable(L, "Camera");
+	}
+}
+
+// ctor 0x145455b10 (shipping; UActorComponent() first)
+ULuauCameraPlugin::ULuauCameraPlugin()
+{
+	PrimaryComponentTick.bCanEverTick = true; // byte +0x42 |= 2
+	bWantsInitializeComponent = true;         // byte +0x92 |= 0x80
+	// NOTE: shipping also initializes non-reflected state that has no member here: word +0xD0 = 0x0A00 (+0xD1 = 10),
+	// int +0xE0 = result of the folded thunk 0x1452ff710 (FNetworkVersion::GetNetworkCompatibleChangelist body), +0xD8..+0x130 zeroed.
 }

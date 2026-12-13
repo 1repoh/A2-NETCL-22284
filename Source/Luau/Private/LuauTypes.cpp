@@ -1,7 +1,13 @@
-// NOTE: mc helper #26. FLuaRef runtime. NOT marked: the lua_* calls are TODO(ida) until LuauLib is wired in. Real: the
-// NOTE:   layout (0x20, asserted), the GLuaRefCount bookkeeping, and the GClosedLuaStates guard. FLuaCallable/FLuaTable add nothing.
+// @reconstructed
+// NOTE: FLuaRef runtime (Luau registry references). Construct 0x1445c7530, copy (inlined, e.g. 0x144624e6b), move (0x144608010),
+// NOTE:   Copy 0x1445c7610, Destruct 0x1445eba50, Release 0x14460a1d0. Every counted lua_ref is ++GLuaRefCount and every counted
+// NOTE:   lua_unref is --GLuaRefCount; releases are skipped while L is in GClosedLuaStates. Shipping's discarded lua_gettop calls
+// NOTE:   (no side effects) are omitted. FLuaCallable/FLuaTable add nothing.
 #include "LuauTypes.h"
 #include "UTypeContainer.h"
+THIRD_PARTY_INCLUDES_START
+#include "lua.h"
+THIRD_PARTY_INCLUDES_END
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(FLuaRef, TypeContainer) == 0x00, "FLuaRef::TypeContainer +0x00");
@@ -27,9 +33,10 @@ FLuaRef::FLuaRef(const FLuaRef& Other)
 {
 	if (L != nullptr)
 	{
-		// TODO(ida 0x144624e6b): lua_rawgeti(L, LUA_REGISTRYINDEX, Ref) (0x146e3f9f0).
+		lua_rawgeti(L, LUA_REGISTRYINDEX, Ref); // 0x146e3f9f0
 		++GLuaRefCount;
-		// TODO(ida 0x144624e7e): Ref = lua_ref(L, -1) (0x146e3feb0); lua_settop(L, -2) (0x146e40570).
+		Ref = lua_ref(L, -1); // 0x146e3feb0
+		lua_settop(L, -2);
 	}
 }
 
@@ -41,10 +48,8 @@ FLuaRef::FLuaRef(FLuaRef&& Other)
 {
 	if (Other.L != nullptr)
 	{
-		// TODO(ida 0x144608010): lua_gettop(Other.L) [discarded] (0x146e3ed00).
 		Other.L = nullptr;
 		Other.Ref = -1;
-		// TODO(ida 0x144608010): lua_gettop(L) [discarded].
 	}
 }
 
@@ -56,9 +61,10 @@ FLuaRef& FLuaRef::operator=(const FLuaRef& Other)
 		Release();
 		L = Other.L;
 		TypeContainer = Other.TypeContainer;
-		// TODO(ida 0x1445c7610): lua_rawgeti(L, LUA_REGISTRYINDEX, Other.Ref).
+		lua_rawgeti(L, LUA_REGISTRYINDEX, Other.Ref);
 		++GLuaRefCount;
-		// TODO(ida 0x1445c7610): Ref = lua_ref(L, -1); lua_settop(L, -2).
+		Ref = lua_ref(L, -1);
+		lua_settop(L, -2);
 	}
 	return *this;
 }
@@ -66,24 +72,17 @@ FLuaRef& FLuaRef::operator=(const FLuaRef& Other)
 // 0x1445eba50
 FLuaRef::~FLuaRef()
 {
-	if (L == nullptr)
+	if (L == nullptr || Ref == -1)
 	{
-		return;
-	}
-	// TODO(ida 0x1445eba50): lua_gettop(L) [discarded].
-	if (Ref == -1 || L == nullptr)
-	{
-		// TODO(ida 0x1445eba50): lua_gettop(L) [discarded].
 		return;
 	}
 	if (GClosedLuaStates.Contains(L))
 	{
 		return;
 	}
-	// TODO(ida 0x1445eba50): lua_unref(L, Ref) (0x146e40d50).
+	lua_unref(L, Ref); // 0x146e40d50
 	--GLuaRefCount;
 	Ref = -1;
-	// TODO(ida 0x1445eba50): lua_gettop(L) [discarded].
 }
 
 // 0x14460a1d0
@@ -91,8 +90,43 @@ void FLuaRef::Release()
 {
 	if (Ref != -1 && L != nullptr && !GClosedLuaStates.Contains(L))
 	{
-		// TODO(ida 0x14460a1d0): lua_unref(L, Ref) (0x146e40d50).
+		lua_unref(L, Ref);
 		--GLuaRefCount;
 		Ref = -1;
 	}
+}
+
+void FLuaRef::Push(lua_State* Target) const
+{
+	lua_State* State = Target != nullptr ? Target : L;
+	if (State == nullptr)
+	{
+		return;
+	}
+	if (L != nullptr && Ref != -1)
+	{
+		lua_rawgeti(State, LUA_REGISTRYINDEX, Ref);
+	}
+	else
+	{
+		lua_pushnil(State);
+	}
+}
+
+bool FLuaRef::IsValid() const
+{
+	return L != nullptr && Ref != -1;
+}
+
+FLuaRef FLuaRef::FromStack(lua_State* State, int Index, UTypeContainer* Container)
+{
+	FLuaRef Result;
+	Result.TypeContainer = Container;
+	// the registry is shared by every thread of the VM: keep the main thread, which outlives coroutines
+	Result.L = lua_mainthread(State);
+	lua_pushvalue(State, Index);
+	++GLuaRefCount;
+	Result.Ref = lua_ref(State, -1);
+	lua_settop(State, -2);
+	return Result;
 }

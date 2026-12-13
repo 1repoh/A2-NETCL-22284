@@ -175,3 +175,45 @@ int32 UA2ItemManager::GetItemSupportedSlotsByItemId(const UObject* Context, FNam
 	}
 	return 0;
 }
+
+// 0x145424ca0
+const FA2ItemMetadataBase* UA2ItemManager::FindItemMetadata(const UObject* Context, FName ItemId)
+{
+	if (UDataTable* Catalog = GetItemCatalogTable(Context)) // vtable +0x188 GetWorld -> 0x1453ea8e0
+	{
+		if (const FA2CatalogItemMetadata* CatalogItem = Catalog->FindRow<FA2CatalogItemMetadata>(ItemId, TEXT(""), false)) // 0x145406940
+		{
+			return CatalogItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2ItemMetadataBase>(TEXT("")); // 0x145407e50 (row +0x68)
+		}
+	}
+	return nullptr;
+}
+
+// 0x145424c30
+const FA2ItemMetadataBase* UA2ItemManager::FindItemMetadataForState(const FA2ItemState& State)
+{
+	if (State.InitContext == nullptr) // +0x38
+	{
+		return nullptr;
+	}
+	return FindItemMetadata(State.InitContext, State.ItemId);
+}
+
+// 0x14542ce30
+bool UA2ItemManager::InitItemState(FA2ItemState& State, UObject* Context, FName ItemId)
+{
+	const FA2ItemMetadataBase* Item = FindItemMetadata(Context, ItemId);
+	if (Item == nullptr)
+	{
+		return false;
+	}
+	State.ItemId = ItemId;
+	State.DisplayName = Item->DisplayName; // +0x10
+	State.Count = 1;
+	State.bIsEquipped = false;
+	State.ItemType = Item->ItemType;       // +0x20
+	State.ItemFlags = Item->Flags;         // +0x24
+	GetSupportedSlotsForItem(*Item, State.SupportedSlots); // 0x145424d90
+	State.InitContext = Context;
+	return true;
+}

@@ -8,6 +8,7 @@
 #include "UObject/NoExportTypes.h"
 #include "ConvexVolume.h"
 #include "Engine/Scene.h"
+#include "Camera/CameraTypes.h"
 #include "UA2GameInstance.generated.h"
 
 class APawn;
@@ -68,38 +69,14 @@ public:
 	FConvexVolume ViewFrustum; // shipping +0x210 (local view frustum cache used by the IsXInViewFrustum helpers)
 	FVector ViewOrigin = FVector::ZeroVector; // shipping +0x410
 	// Unnamed non-reflected members initialised by the ctor (0x1453d7650); usage not identified yet, names are offsets.
-	float UnknownFloat428 = 100.f; // shipping +0x428
+	float UnknownFloat428 = 90.f; // shipping +0x428 (ctor 0x1453d7650 stores 90.0f)
 	uint8 Pad_042C[0x4] = {};
-	void* UnknownPtrs430[6] = {}; // shipping +0x430..+0x458 (zeroed)
-	float UnknownFloat460 = 100.f; // shipping +0x460
-	float UnknownFloat464 = 100.f; // shipping +0x464
-	float UnknownFloat468 = 512.f; // shipping +0x468
-	bool bUnknown46C = true; // shipping +0x46C
-	uint8 Pad_046D[0x3] = {};
-	int32 UnknownInt470 = 0; // shipping +0x470
-	uint16 UnknownWord474 = 0; // shipping +0x474
-	uint8 Pad_0476[0x2] = {};
-	int32 UnknownInt478 = 0; // shipping +0x478
-	float UnknownFloat47C = 2097152.f; // shipping +0x47C
-	float UnknownFloat480 = -1.f; // shipping +0x480
-	float UnknownFloat484 = 1.3333334f; // shipping +0x484 (4:3 aspect ratio)
-	uint8 Pad_0488[0x4] = {};
-	bool bUnknown48C = false; // shipping +0x48C
-	uint8 Pad_048D[0x3] = {};
-	uint8 bUnknownFlag490_0 : 1; // shipping +0x490 bit0 (ctor clears it)
-	uint8 bUnknownFlag490_1 : 1; // shipping +0x490 bit1 (ctor sets it)
-	uint8 Pad_0491[0x3] = {};
-	bool bUnknown494 = false; // shipping +0x494
-	uint8 Pad_0495[0x3] = {};
-	int32 UnknownInt498 = 0; // shipping +0x498
-	uint8 Pad_049C[0x4] = {};
-	FPostProcessSettings UnknownPostProcessSettings; // shipping +0x4A0
-	void* UnknownPtrB90 = nullptr; // shipping +0xB90
-	void* UnknownPtrB98 = nullptr; // shipping +0xB98
-	uint8 Pad_0BA0[0x60] = {};
-	bool bUnknownC00 = false; // shipping +0xC00
-	uint8 Pad_0C01[0xF] = {};
-	FVector UnknownVectorC10 = FVector::ZeroVector; // shipping +0xC10
-	uint8 Pad_0C28[0x8] = {};
+	// shipping +0x430..+0xC28: the local player camera manager's cached view (APlayerCameraManager::GetCameraCacheView, vtable +0x750),
+	// copied every frame by 0x1453e1c10 from UA2GameViewportClient::FinalizeViews. Layout matches FMinimalViewInfo exactly (Location +0x430,
+	// Rotation +0x448, FOV +0x460, OrthoWidth +0x468, AspectRatio +0x484, the bitfield +0x490, PostProcessSettings +0x4A0, OffCenterProjectionOffset
+	// +0xB90, PreviousViewTransform +0xBA0 (set flag +0xC00), CameraToViewTarget +0xC10). Name INFERRED.
+	FMinimalViewInfo CachedCameraView;
+	// 0x1453e1c10: CachedCameraView = View (field-wise copy). Name INFERRED.
+	void CacheCameraView(const FMinimalViewInfo& View);
 	FMatrix ProjectionMatrix = FMatrix::Identity; // shipping +0xC30
 };

@@ -3,7 +3,7 @@
 // NOTE: (virtual slots 227 OnRep_PlayerWhoSpawnedThisBall_Implementation, 228 Server_SetVelocity_Implementation (same folded body as SetVelocity),
 // NOTE: 229 Multicast_UnreliablePlayerHit_Implementation, 230 Client_SetVisibilityOfDiscComponents_Implementation).
 // NOTE: ADiscEntity has no virtuals dump of its own: its ctor/overrides were taken from decomp/virtuals/A2__AGolfBall.c (AGolfBall adds nothing).
-// NOTE: Original source: A2/Private/DiscEntity.cpp. Left (TODO): NetVars registration in BeginPlay/EndPlay (0x145358c30 / 0x14467c280),
+// NOTE: Original source: A2/Private/DiscEntity.cpp. Done: config.ballSettings subscription (BeginPlay 0x145358c30 / EndPlay 0x14467c280, callback 0x145375a80). Older list (may be stale):
 // NOTE: LOD child register/unregister (0x1454bebe0 / 0x1454d1c80),
 // NOTE: physicsSync +0x178 native delegate binding (lambda 0x148553a18), Wwise game-object name registration in the ctor,
 // NOTE: grabbable freeze helper (0x1454abf30), AVRPawn grab-tuning setters (no names yet), GetCosmeticLoadout's interface override body.
@@ -16,6 +16,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
+#include "AVRPlayerController.h"
 #include "AModuleSlot.h"
 #include "UBallSpawnerComponent.h"
 #include "UA2PhysicsSync.h"
@@ -28,17 +29,20 @@
 #include "UGrabbableComponent.h"
 #include "UGrabComponent.h"
 #include "UPropMovementComponent.h"
+#include "A2NetVarUtils.h"
+#include "UA2Config.h"
+#include "A2ConfigSchema.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialParameterCollectionInstance.h"
 #include "UObject/ConstructorHelpers.h"
-#include "UAkAudioEvent.h"
+#include "AkAudioEvent.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "AOneillGravityActor.h"
 #include "Kismet/GameplayStatics.h"
-#include "UAkAudioEvent.h"
+#include "AkAudioEvent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2VisualEffects, Log, All);
 
@@ -46,6 +50,15 @@ DEFINE_LOG_CATEGORY_STATIC(LogA2VisualEffects, Log, All);
 static int32 GDiscEntityBallIndexCounter = 0;
 // shipping dword_149C5C390: next free "BallLocation<N>" slot in MPC_GlobalBallData
 static int32 GDiscEntityBallLocationCounter = 0;
+
+/** Write access to the protected UActorComponent::bNavigationRelevant (the ctor clears it directly, shipping 0x14535dcf0). */
+struct FDiscNavigationRelevanceAccess : public UActorComponent
+{
+	static void Clear(UActorComponent* Component)
+	{
+		static_cast<FDiscNavigationRelevanceAccess*>(Component)->bNavigationRelevant = false;
+	}
+};
 
 ADiscEntity::ADiscEntity()
 {
@@ -58,12 +71,21 @@ ADiscEntity::ADiscEntity()
 	RollbackPreviousPlayerHit = -1;
 	BallIndex = -1;
 	networkedLastPlayerToHoldThis = -1;
+	// VisualEffectsTrailProperties (+0x520) defaults from the ctor 0x14535dcf0
+	VisualEffectsTrailProperties.LocationSamplePeriod = 0.0285714287f;            // +0x550 (1/35)
+	VisualEffectsTrailProperties.NumberOfInstancesRange = FVector2D(0.0, 16.0);   // +0x558 / +0x560
+	VisualEffectsTrailProperties.Radius = 19.25f;                                 // +0x568
+	VisualEffectsTrailProperties.InitialComponentScale = 1.f;                     // +0x56C
+	VisualEffectsTrailProperties.bUseGetComponentVelocity = true;                 // +0x594
+	VisualEffectsTrailProperties.VelocityRange = FVector2D(256.0, 1024.0);        // +0x598 / +0x5A0
+	// NOTE: shipping also stores byte +0x2C4 = 1 and dword +0x310 = -1 (native, between the interface vptrs / delegate handle); no members model them.
 
 	sphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("Mesh"));
 	SetRootComponent(sphereComponent);
 	sphereComponent->SetSimulatePhysics(true);
 	sphereComponent->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
-	// TODO(ida 0x14535dcf0): ctor also clears UActorComponent bitfield +0x92 bit 5 on the sphere before SetCanEverAffectNavigation
+	// 0x14535dcf0 clears UActorComponent +0x92 bit 5 (bNavigationRelevant: bit 2 bAutoActivate, 3 bIsActive, 4 bEditableWhenInherited) first.
+	FDiscNavigationRelevanceAccess::Clear(sphereComponent);
 	sphereComponent->SetCanEverAffectNavigation(false);
 
 	NewGrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("NewGrabbableComponent"));
@@ -94,8 +116,7 @@ ADiscEntity::ADiscEntity()
 	ballSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("BallSoundComponent"));
 	ballSoundComponent->SetupAttachment(sphereComponent);
 	ballSoundComponent->isStationary = false;
-	// TODO(ida 0x1451f7410): Wwise sound-engine vfunc +0x210 (RegisterGameObject-like) called with the component's AkGameObjectID
-	// and the ANSI name "DiscEntity_ballSoundComponent".
+	UA2SoundComponent::RegisterWwiseGameObject(ballSoundComponent, "DiscEntity_ballSoundComponent"); // 0x1451f7410, vtable +0x210
 
 	static ConstructorHelpers::FObjectFinder<UAkAudioEvent> HandHitEvent(
 		TEXT("/Script/AkAudio.AkAudioEvent'/Game/WwiseAudio/Events/Ball_Events/Play_Ball_Player_Hand_Hit.Play_Ball_Player_Hand_Hit'"));
@@ -127,6 +148,7 @@ void ADiscEntity::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(ADiscEntity, bIsHeartBall);
 }
 
+// vtable slot 114, shipping 0x145362fa0
 void ADiscEntity::BeginPlay()
 {
 	Super::BeginPlay();
@@ -149,7 +171,8 @@ void ADiscEntity::BeginPlay()
 		NewGrabbableComponent->OnReleased.AddDynamic(this, &ADiscEntity::OnReleasedCallback);
 	}
 
-	// TODO(ida 0x148553a18): PhysicsSyncDelegateHandle = physicsSync-><native multicast at +0x178>.Add(lambda capturing this)
+	// lambda vtable 0x148553A18 (ExecuteIfSafe 0x14536F150): OnGoToSleep (+0x2F8) broadcast when the physics sync falls asleep
+	PhysicsSyncDelegateHandle = physicsSync->OnGoToSleepNative.AddLambda([this]() { OnGoToSleep.Broadcast(); });
 
 	MovementComponent->EffectiveRadius = sphereComponent->GetScaledSphereRadius();
 
@@ -171,8 +194,17 @@ void ADiscEntity::BeginPlay()
 	TArray<UActorComponent*> OutlineComponents = GetComponentsByTag(UStaticMeshComponent::StaticClass(), FName(TEXT("Outline")));
 	outlineComponent = OutlineComponents.Num() > 0 ? Cast<UStaticMeshComponent>(OutlineComponents[0]) : nullptr;
 
-	// TODO(ida 0x145358c30): register with the NetVars manager (GameInstance subsystem 0x144664960, +0x58) using callback 0x145375a80;
-	// the returned handle {int64,int32,FString} is stored at +0x388. Shipping calls the callback 0x145375a80 once right after.
+	// 0x145363570..0x145363610: world -> UNetVarsManager (0x1446c4960) -> netVarSystem (+0x58) -> root (0x1411918e0); the object
+	// config.ballSettings (0x145358380, FNames 0x149C545F0 / 0x149C54A38) gets a plain subscription bound to OnBallSettingsChanged
+	// (0x145358c30, through SubscriptionManager +0x30); the handle goes to +0x388, then the callback runs once.
+	{
+		UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
+		static const FName NAME_Config(TEXT("config"));
+		static const FName NAME_BallSettings(TEXT("ballSettings"));
+		const FNetVarRef BallSettings = FNetVarRef::FindOrAddObject(NetVarSystem->GetRootRef(), NAME_Config, NAME_BallSettings);
+		BallSettingsSubscription = NetVarSystem->SubscriptionManager->Subscribe(BallSettings, this, &ADiscEntity::OnBallSettingsChanged);
+		OnBallSettingsChanged();
+	}
 
 	UA2LODComponent* FoundLOD = FindComponentByClass<UA2LODComponent>();
 	if (LODComponent != FoundLOD)
@@ -202,6 +234,7 @@ void ADiscEntity::BeginPlay()
 	BallIndex = GDiscEntityBallIndexCounter++;
 }
 
+// vtable slot 115, shipping 0x14536ed70
 void ADiscEntity::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	LODComponent->UnregisterChild(this); // 0x1454d1c80 (0x14536ed96, LODComponent unchecked; mc helper #23)
@@ -211,14 +244,14 @@ void ADiscEntity::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	if (PhysicsSyncDelegateHandle.IsValid())
 	{
-		// TODO(ida 0x140fed760): physicsSync-><native multicast at +0x178>.Remove(PhysicsSyncDelegateHandle)
+		physicsSync->OnGoToSleepNative.Remove(PhysicsSyncDelegateHandle); // 0x140FED760
 	}
 
 	Super::EndPlay(EndPlayReason);
 
 	if (EndPlayReason != EEndPlayReason::Quit)
 	{
-		// TODO(ida 0x14467c280): unregister the NetVars handle stored at +0x388 from the NetVars manager
+		A2UnsubscribeNetVar(this, BallSettingsSubscription); // registry Unregister 0x14467c280 on the +0x388 handle
 	}
 
 	if (UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>()) // 0x145358580
@@ -262,6 +295,7 @@ void ADiscEntity::FillReplayBall(FReplayBall& OutBall)
 	OutBall = ReplayBall;
 }
 
+// vtable slot 158, shipping 0x14537adc0
 void ADiscEntity::Tick(float DeltaSeconds)
 {
 	UWorld* World = GetWorld();
@@ -314,6 +348,7 @@ void ADiscEntity::Tick(float DeltaSeconds)
 	}
 }
 
+// vtable slot 160, shipping 0x145373a10
 bool ADiscEntity::IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const
 {
 	// Shipping evaluates personal-ball / game-mode-slot / spectator checks against the viewer's AVRPawn
@@ -406,6 +441,24 @@ void ADiscEntity::ForceUpdate()
 	}
 }
 
+// 0x1454abf30 (UGrabbableComponent helper, non-UFUNCTION): the grabbing hand lets go (ReleaseGrabbed 0x1454D14E0, bStartingNewGrab = true),
+// the grabbing pawn's controller plays the grabber's force-release haptic on that hand (APlayerController::PlayHapticEffect 0x143D8CAE0) and
+// the pawn gets GripBroken; then the grabbable is marked frozen (+0x263, push-model rep index 19).
+static void FreezeGrabbable(UGrabbableComponent* Grabbable)
+{
+	if (UGrabComponent* Grabber = Grabbable->Grabber) // +0x268
+	{
+		Grabber->ReleaseGrabbed(true);
+		if (AVRPlayerController* Controller = Grabber->Pawn->vrController) // +0xC8 -> +0x1C30
+		{
+			Controller->PlayHapticEffect(Grabber->hapticForceRelease, Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right); // +0xE0, +0xEC
+			Grabber->Pawn->GripBroken(Grabber->isLeftHand);
+		}
+	}
+	Grabbable->bIsFrozen = true;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UGrabbableComponent, bIsFrozen, Grabbable);
+}
+
 // native thunk 0x145317a50
 // impl 0x14536f310
 void ADiscEntity::Freeze(bool hideOutline)
@@ -418,7 +471,7 @@ void ADiscEntity::Freeze(bool hideOutline)
 	if (physicsSync)
 	{
 		physicsSync->SetOwnershipData(nullptr, false, false, physicsSync->PhysicsSyncRepData.timestamp);
-		// TODO: UA2PhysicsSync::SendLatestData() is protected in the reconstructed header; shipping calls it here.
+		physicsSync->SendLatestData(); // thunk 0x1452f0060
 	}
 	MovementComponent->bSimulationEnabled = false;
 	MovementComponent->bShouldUpdate = false;
@@ -429,7 +482,7 @@ void ADiscEntity::Freeze(bool hideOutline)
 		SetActorEnableCollision(false);
 	}
 	MovementComponent->Velocity = FVector::ZeroVector;
-	// TODO(ida 0x1454abf30): NewGrabbableComponent freeze helper (releases its Grabber, then marks the grabbable frozen)
+	FreezeGrabbable(NewGrabbableComponent); // 0x1454abf30
 	bIsFrozen = hideOutline;
 	if (hideOutline)
 	{
@@ -445,7 +498,8 @@ void ADiscEntity::Freeze(bool hideOutline)
 // native thunk 0x145317b80 (dispatches through the IA2CosmeticInterface vtable)
 UA2CosmeticLoadout* ADiscEntity::GetCosmeticLoadout()
 {
-	// TODO(ida AGolfBall::vftable_5a0 slot 2): body of the interface override not decompiled; returning the owned loadout
+	// IA2CosmeticInterface vtable at +0x2C8 (off_14A4D80D8, set in the ctor 0x14535dd87), slot 2 = 0x143F4D700: returns interface + 0x248 =
+	// CosmeticLoadout (+0x510).
 	return CosmeticLoadout;
 }
 
@@ -521,9 +575,12 @@ void ADiscEntity::Multicast_UnreliablePlayerHit_Implementation(const float Accel
 void ADiscEntity::OnGrabbedCallback(UGrabComponent* grabComponent)
 {
 	AVRPawn* GrabbingPawn = grabComponent->Pawn;
-	// TODO(names): AVRPawn tuning setters (value < 0 restores the pawn default):
-	//   0x145504150(GrabbingPawn, GrabOverride500) -> +0xD78; 0x145503760(GrabOverride4FC) -> +0x9EC; 0x145504210(GrabOverride508) -> +0x9B0;
-	//   0x1455041b0(GrabOverride504) -> +0xAC0; 0x1455041e0(GrabOverride4F8) -> +0xBF8
+	// the disc's tuning overrides on the holder (value < 0 restores the pawn default)
+	GrabbingPawn->SetMaxPawnSpeed(GrabOverride500);               // 0x145504150 (+0x500 -> +0xD78)
+	GrabbingPawn->SetBrakeStrength(GrabOverride4FC);              // 0x145503760 (+0x4FC -> +0x9EC)
+	GrabbingPawn->SetSmallThrusterBeginStrength(GrabOverride508); // 0x145504210 (+0x508 -> +0x9B0)
+	GrabbingPawn->SetFloatAC0(GrabOverride504);                   // 0x1455041b0 (+0x504 -> +0xAC0)
+	GrabbingPawn->SetMaxGravitySpeed(GrabOverride4F8);            // 0x1455041e0 (+0x4F8 -> +0xBF8)
 	lastPlayerToHoldThis = grabComponent->Pawn;
 }
 
@@ -535,8 +592,12 @@ void ADiscEntity::OnReleasedCallback(UGrabComponent* grabComponent)
 	{
 		if (AVRPawn* GrabbingPawn = grabComponent->Pawn)
 		{
-			// TODO(names): same five AVRPawn tuning setters as OnGrabbedCallback; the release path passes the values left in
-			// xmm1 by the caller (decomp shows no explicit argument; likely -1 = restore defaults).
+			// the same five setters with -1.0 (flt_1493B0034 at 0x145374b22): restore the pawn defaults
+			GrabbingPawn->SetMaxPawnSpeed(-1.0f);
+			GrabbingPawn->SetBrakeStrength(-1.0f);
+			GrabbingPawn->SetSmallThrusterBeginStrength(-1.0f);
+			GrabbingPawn->SetFloatAC0(-1.0f);
+			GrabbingPawn->SetMaxGravitySpeed(-1.0f);
 		}
 	}
 }
@@ -774,4 +835,28 @@ void ADiscEntity::UnFreeze(bool reenableSimulation)
 		LastFrozenTime = (int32)GetWorld()->TimeSeconds;
 	}
 	SetTrailVisibility(!bIsFrozen);
+}
+
+// shipping 0x1453759c0 (called by the ball sim contact solver with the hit volume in xmm1)
+void ADiscEntity::PlayHandHitSound(float Volume)
+{
+	const float Now = GetWorld()->TimeSeconds; // world +0x6C0
+	if (Now - LastHandHitSoundTime > 0.5f)
+	{
+		ballSoundComponent->SetRTPCValue(nullptr, Volume, 0, FString(TEXT("RTPC_Ball_Hand_Hit_Volume"))); // 0x145285b50
+		LastHandHitSoundTime = Now;
+	}
+	ballSoundComponent->PostAkEvent(playerHandHitAkAudioEvent, 0, FOnAkPostEventCallback()); // vtable +0x600
+}
+
+// shipping 0x145375a80 (config.ballSettings subscription callback, also run once from BeginPlay)
+void ADiscEntity::OnBallSettingsChanged()
+{
+	GrabOverride500 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::speedLimitWhileHolding));            // +0x500
+	GrabOverride4FC = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::brakeStrengthWhileHolding));         // +0x4FC
+	GrabOverride508 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::thrusterBeginStrengthWhileHolding)); // +0x508
+	GrabOverride504 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::pushOffClampDeltaMulti));            // +0x504
+	GrabOverride4F8 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::ballHolderTerminalVelocity));        // +0x4F8
+	MovementComponent->MaxSpeed = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::maxSpeed));              // +0x4C8 -> +0x12C
+	MovementComponent->GlobalGravityScale = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::gravityScale)); // +0x4C8 -> +0x564
 }

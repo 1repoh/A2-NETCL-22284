@@ -1,7 +1,7 @@
 // @reconstructed
 // NOTE: Done: BeginPlay (UFUNCTION + AActor slot 114, 0x1454a1640), HandleButtonPressed (0x145350fa0 thunk).
 // NOTE: Left: RefreshDeviceButtons (0x1454bdb40, size 0x1092): rebuilds one AKeypadButton per VOIP input/output device
-// NOTE:   (same spawn/attach/scale pattern as the Refresh button, 3 SpawnActor sites, binds HandleButtonPressed) - TODO.
+// NOTE:   (same spawn/attach/scale pattern as the Refresh button, 3 SpawnActor sites, binds HandleButtonPressed) - Vivox device lists, TODO(vivox).
 // NOTE:   The UA2VOIPSubsystem device helpers used by HandleButtonPressed are not declared on UA2VOIPSubsystem:
 // NOTE:   0x145424b90 / 0x145427560 = input / output device info via the IVoiceChat at +0x158 (vfuncs +0x28 / +0x30),
 // NOTE:   0x1454404e0 / 0x145440e60 = select input / output device by name.
@@ -64,13 +64,22 @@ void AVOIPAudioSwitcher::HandleButtonPressed(const FString& buttonVal)
 	}
 	UA2VOIPSubsystem* VOIPSubsystem = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>();
 	(void)VOIPSubsystem;
-	// TODO(ida 0x145424b90 / 0x145427560 / 0x1454404e0 / 0x145440e60): VOIPSubsystem reads the current input and output
+	// TODO(vivox): 0x145424b90 / 0x145427560 / 0x1454404e0 / 0x145440e60 go through the VivoxCore IClient at subsystem +0x158
+	// (AudioInputDevices / AudioOutputDevices, vfuncs +0x28 / +0x30, the same object Login 0x1454322c0 uses). Shipping: VOIPSubsystem reads the current input and output
 	//   device info, then selects buttonVal as the input device and as the output device. Not declared on UA2VOIPSubsystem.
 }
 
 // shipping 0x1454bdb40
 void AVOIPAudioSwitcher::RefreshDeviceButtons()
 {
-	// TODO(ida 0x1454bdb40): destroy the previous device buttons and spawn one AKeypadButton per VOIP device
-	//   (SetButtonText(device name), SetButtonColor, BindUFunction "HandleButtonPressed"). Not reconstructed yet.
+	// TODO(vivox 0x1454bdb40) (0x1092 bytes): shipping destroys the previous device buttons and spawns one AKeypadButton per device of the VivoxCore IClient's
+	// AudioInputDevices / AudioOutputDevices lists (subsystem +0x158; SetButtonText(device name), SetButtonColor, BindUFunction
+	// "HandleButtonPressed").
+}
+
+// ctor 0x145496d80 (shipping; AActor() first)
+AVOIPAudioSwitcher::AVOIPAudioSwitcher()
+{
+	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
+	// +0x298 / +0x2A0 zeroed (non-reflected, no member)
 }

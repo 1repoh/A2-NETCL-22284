@@ -38,5 +38,7 @@ private:
 	void GatherRecoveryNavNodes();
 	// 0x1453e9e00: spawns one nav node above the spot (up trace, 2000 units) and adds it to RecoveryNavNodes.
 	void SpawnRecoveryNavNode();
-	// shipping +0x2B0: 8 non-reflected bytes, no reader/writer identified (TODO).
+	// shipping +0x2B0: 8 non-reflected bytes, zeroed by the ctor (0x1453d454e, qword store); none of the class's own functions
+	// (BeginPlay, OnConstruction, 0x1453e2350, 0x1453e9e00) nor the dtor touch it again. Kept for the layout.
+	uint64 Unknown2B0 = 0;
 };

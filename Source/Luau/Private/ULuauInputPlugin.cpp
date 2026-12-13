@@ -1,7 +1,7 @@
-// NOTE: mc helper #21. NOT marked yet. Real: ctor 0x1445d7990, InitializeComponent 0x144611920, TickComponent 0x144620d30
-//       (except the script-event dispatch), the cached key lists 0x14460fc10 / 0x14460f940 and their filters 0x1445f1e90 /
-//       0x1445f1d90. Left (Luau binding layer, not in the project): BindLuauClasses 0x1446007b0, ILuauPlugin slot 2
-//       0x1446168e0, and the "OnKeyDown"/"OnKeyUp" dispatch ULuauScriptRunner 0x1445d5470 in TickComponent.
+// @reconstructed
+// NOTE: ctor 0x1445d7990, InitializeComponent 0x144611920, TickComponent 0x144620d30, the cached key lists 0x14460fc10 /
+//       0x14460f940 and their filters 0x1445f1e90 / 0x1445f1d90, BindLuauClasses 0x1446007b0 (global Input.Key / Input.Gamepad
+//       tables of FKey values) and PreScriptLoad 0x1446168e0 (the script environment's Input).
 // NOTE: dtor 0x1445f7400 is compiler-generated (vptr resets + UActorComponent dtor 0x143703ae0).
 // NOTE: layout: UActorComponent 0xA8, ILuauPlugin vptr +0xA8, PlayerController +0xB0, sizeof 0xB8 (asserted below).
 // NOTE: identified: 0x143d41400 = APlayerController::WasInputKeyJustPressed(FKey) and 0x143d414b0 = WasInputKeyJustReleased
@@ -16,6 +16,11 @@
 #include "GameFramework/Actor.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
+#include "LuauBinding.h"
+#include "ULuauVM.h"
+THIRD_PARTY_INCLUDES_START
+#include "lua.h"
+THIRD_PARTY_INCLUDES_END
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(ULuauInputPlugin, PlayerController) == 0xB0, "ULuauInputPlugin::PlayerController +0xB0");
@@ -93,59 +98,64 @@ void ULuauInputPlugin::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 				// Shipping copies Key for the event before this lookup (0x144620e1f).
 				if (ULuauScriptRunner* ScriptRunner = GetOwner()->FindComponentByClass<ULuauScriptRunner>())
 				{
-					// TODO(ida 0x1445d5470): ScriptRunner->"call script event"("OnKeyDown", Key copy) (ANSI name, FKey by
-					//   reference). ULuauScriptRunner member, Luau layer: for each loaded script (TArray @+0x140, 32-byte
-					//   {FString, lua_State* +0x10, int32 Ref +0x18}) look up the global function by name and pcall it with
-					//   the key; on error it reports "Native Event '<name>'...". Needs ULuauScriptRunner + Luau layer.
+					ScriptRunner->CallScriptEvent("OnKeyDown", Key); // 0x1445d5470
 				}
 			}
 			else if (PlayerController->WasInputKeyJustReleased(Key))
 			{
 				if (ULuauScriptRunner* ScriptRunner = GetOwner()->FindComponentByClass<ULuauScriptRunner>())
 				{
-					// TODO(ida 0x1445d5470): ScriptRunner->"call script event"("OnKeyUp", Key copy), as above.
+					ScriptRunner->CallScriptEvent("OnKeyUp", Key);
 				}
 			}
 		}
 	}
 }
 
-// ILuauPlugin slot 2, 0x1446168e0 (entered through the +0xA8 sub-object; this = component)
-void ULuauInputPlugin::Unknown_LuauSlot2(FUnknownLuauScriptContext& Context)
+// ILuauPlugin slot 2 (PreScriptLoad), 0x1446168e0 (entered through the +0xA8 sub-object; this = component)
+void ULuauInputPlugin::PreScriptLoad(ScriptInfo& Context)
 {
-	// TODO(ida 0x1446168e0): Luau binding layer. Shipping, in order:
-	//   1. 0x1445f79f0(Context, std::function capturing this (vtable 0x14801bd40, call 0x144623d30 -> 0x1445d4950)):
-	//      opens a binding namespace on Context's lua_State (+0x10) and runs the callback on it.
-	//   2. L = GetWorld()->GetSubsystem<ULuauVM>() (0x1445d78c0) -> lua_State* at ULuauVM +0x458; if lua_checkstack(L, 1)
-	//      (0x146e3e420): lua_getfield(L, LUA_GLOBALSINDEX, "Input") and InputRef = lua_ref(L, -1), pop; else InputRef = -1.
-	//   3. On Context's state (if lua_checkstack): lua_pushstring(L2, "Input", 5) (0x146e3f520).
-	//   4. Builds a metatable on the context's environment table (0x1445e7ee0 / 0x144629130) with __index = the global
-	//      "Input" table (lua_rawgeti REGISTRY InputRef, setfield "__index" 0x146e40240, setmetatable 0x146e40310), then
-	//      lua_unref's the temporary refs (0x146e40d50).
+	// The script environment gets its own "Input" table whose __index is the global Input table.
+	lua_State* L = Context.Env.L;
+	if (L == nullptr || Context.Env.Ref == -1 || !lua_checkstack(L, 4))
+	{
+		return;
+	}
+	lua_rawgeti(L, LUA_REGISTRYINDEX, Context.Env.Ref);
+	lua_createtable(L, 0, 0);
+	lua_createtable(L, 0, 1);
+	lua_getglobal(L, "Input");
+	lua_setfield(L, -2, "__index");
+	lua_setmetatable(L, -2);
+	lua_setfield(L, -2, "Input");
+	lua_pop(L, 1);
 }
 
 // native thunk 0x144624cd0, impl 0x1446007b0
 void ULuauInputPlugin::BindLuauClasses(ULuauVM* luauVM)
 {
-	// TODO(ida 0x1446007b0): Luau binding layer (lua_State* = luauVM +0x458, not declared on ULuauVM). Shipping, in order:
-	//   lua_getfield(L, LUA_GLOBALSINDEX, "_G") (0x146e3ea30); namespace "Input" (0x1445e65a0); class "Key" (0x1445e40e0);
-	//   pop the two outer stack guards.
+	lua_State* L = luauVM != nullptr ? luauVM->GetLuaState() : nullptr;
+	if (L == nullptr)
+	{
+		return;
+	}
+	// _G.Input = { Key = { <KeyName> = FKey ... }, Gamepad = { <Name without "Gamepad_"> = FKey ... } }
+	lua_createtable(L, 0, 2);
+	lua_createtable(L, 0, 0);
 	for (FKey Key : GetKeyboardKeys())
 	{
 		const FString KeyName = Key.ToString(); // 0x1411e89b0
-		// TODO(ida 0x1446007b0): converter 0x140fcfa60 (128-char inline TCHAR->narrow); push a full userdata (tag 31,
-		//   dtor 0x1445cae00) holding a copy of Key with class metatable 0x1445de690, and add it as static property
-		//   Input.Key[<KeyName>] (0x144623ec0).
+		LuauBinding::PushStruct(L, FKey::StaticStruct(), &Key);
+		lua_setfield(L, -2, TCHAR_TO_UTF8(*KeyName));
 	}
-	// TODO(ida 0x1446007b0): then on the Key class: ctor-like userdata (tag 15, 0x1445cdab0) with metatable 0x1445dd1c0;
-	//   "__eq" (0x146e3f5e0 / 0x146e3fc10); a light userdata of ToString 0x1411e89b0 with 0x1445dc350 and
-	//   "__tostring" set on both the class and the const-class metatables; pop 4; namespace "Gamepad" under "Input".
+	lua_setfield(L, -2, "Key");
+	lua_createtable(L, 0, 0);
 	for (FKey Key : GetGamepadKeys())
 	{
 		const FString FieldName = Key.ToString().Replace(TEXT("Gamepad_"), TEXT("")); // 0x140fcaf90, IgnoreCase
-		// TODO(ida 0x1446007b0): push a userdata copy of Key (tag 31, 0x1445cae00 / 0x1445de690) as static property
-		//   Input.Gamepad[<FieldName>] (0x144623ec0), plus a pushed closure 0x144629320 set via 0x144623fb0 under the
-		//   same name.
+		LuauBinding::PushStruct(L, FKey::StaticStruct(), &Key);
+		lua_setfield(L, -2, TCHAR_TO_UTF8(*FieldName));
 	}
-	// TODO(ida 0x1446007b0): endNamespace x2 (lua_settop -2 each), restore the "_G" guard.
+	lua_setfield(L, -2, "Gamepad");
+	lua_setglobal(L, "Input");
 }

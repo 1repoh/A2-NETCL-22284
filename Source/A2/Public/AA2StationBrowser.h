@@ -23,8 +23,16 @@ public:
 	// shipping ctor 0x14540ae10 (ictor 0x1452fbe90); default ctor, calls AA2KioskActor() 0x1453d42f0
 	AA2StationBrowser();
 
+	// Non-reflected state (shipping offsets; names from usage; declared between the UPROPERTYs at their shipping positions)
+	TOptional<int32> ChangelistFilter;                     // shipping +0x2C8 (set -> FindSessionsInCL(value), else FindSessions())
 	UPROPERTY()
 	FTimerHandle SearchTimerHandle; // 0x02D0
+	FDelegateHandle PlatformLoginHandle;                   // shipping +0x2D8: UA2AuthSubsystem +0x90 -> OnPlatformLoginComplete 0x145436cb0
+	FDelegateHandle EOSLoginHandle;                        // shipping +0x2E0: UA2AuthSubsystem +0x40 -> OnEOSLoginComplete 0x1454346c0
+	FDelegateHandle SessionSearchHandle;                   // shipping +0x2E8: UA2SessionSubsystem +0x48 -> OnSessionSearchComplete 0x14542b980
+	TMap<FString, FA2SessionSearchResult> SessionsMap;     // shipping +0x2F0 (button value -> session; pair stride 0x78)
+	bool bSearchEnabled = false;                           // shipping +0x340
+	bool bSearchInProgress = false;                        // shipping +0x341
 	UPROPERTY(EditAnywhere, Category="A2")
 	float RefreshTiming = 0.f; // 0x0344
 
@@ -51,12 +59,11 @@ public:
 
 	virtual void BeginPlay() override;                                       // 0x1454168e0
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x145421bd0
-	virtual void OnPlayerStoppedInteracting() override;                      // slot 227, 0x1453ed360
-	virtual void OnPlayerStartedInteracting() override;                      // slot 228, 0x1453f7cb0
+	virtual void OnPlayerStoppedInteracting() override;                      // slot 227: shipping keeps AA2KioskActor 0x1453ed360
+	virtual void OnPlayerStartedInteracting() override;                      // slot 228: shipping keeps AA2KioskActor 0x1453f7cb0
 
-	// Non-reflected state (shipping offsets; names from usage)
-	TOptional<int32> ChangelistFilter;                     // shipping +0x2C8 (set -> FindSessionsInCL(value), else FindSessions())
-	TMap<FString, FA2SessionSearchResult> SessionsMap;     // shipping +0x2F0 (button value -> session; pair stride 0x78)
-	bool bSearchEnabled = false;                           // shipping +0x340
-	bool bSearchInProgress = false;                        // shipping +0x341
+
+	void OnPlatformLoginComplete(bool bWasSuccess, const FString& Error); // 0x145436cb0
+	void OnEOSLoginComplete(bool bWasSuccess, const FString& Error);      // 0x1454346c0
+	void OnSessionSearchComplete(bool bWasSuccessful, const TArray<FA2SessionSearchResult>& SearchResults); // 0x14542b980
 };

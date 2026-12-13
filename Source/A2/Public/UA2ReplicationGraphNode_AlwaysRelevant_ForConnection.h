@@ -26,4 +26,8 @@ public:
 	// ends at 0x350). Name from Epic's ShooterGame node of the same shape (its graph map AlwaysRelevantStreamingLevelActors is
 	// UA2ReplicationGraph +0x5B8). Asserted in the .cpp.
 	TArray<FName, TInlineAllocator<64>> AlwaysRelevantStreamingLevelsNeedingReplication;
+
+	// Bound by UA2ReplicationGraph::InitConnectionGraphNodes 0x145372480 to the connection's OnClientVisibleLevelNameAdd / Remove.
+	void OnClientLevelVisibilityAdd(FName LevelName, UWorld* StreamingWorld); // 0x1453743a0
+	void OnClientLevelVisibilityRemove(FName LevelName);                     // 0x145374400
 };

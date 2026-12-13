@@ -19,6 +19,7 @@ class A2_API UEventComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UEventComponent(); // ctor 0x14538b440
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEventCompleteWithInt, int32, IntegerArg);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEventCompleteWithDisc, ADiscEntity*, Disc);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FServerEventData, const FLuaRef&, Arg);
@@ -39,6 +40,15 @@ public:
 	TObjectPtr<UReplicationSystem> ReplicationSystem; // 0x04A8
 	UPROPERTY()
 	TObjectPtr<UActorReplicationBridge> ReplicationBridge; // 0x04B0
+
+	// slot 199, 0x145392290: Super, then the four net event listeners of this prefab
+	virtual void LuauSlot199_BindGameData() override;
+	virtual void BeginPlay() override; // slot 118, 0x1453956a0
+	void SendLuaData(const FLuaRef& Ref, const TCHAR* Suffix);
+	void HandleServerData(TArray<uint8> Data);    // 0x1453b0bc0 (server listener)
+	void HandleMulticastData(TArray<uint8> Data); // 0x1453b0630
+	void HandleServerEvent(int32 IntegerArg);     // 0x1453b0d70 (server listener)
+	void HandleMulticast(uint64 Handle);          // 0x1453a9130
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void EventCompleteWithDiscArgument(ADiscEntity* Disc); // thunk 0x14531e080

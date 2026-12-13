@@ -46,8 +46,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetMaterial(UMaterialInstanceDynamic* _material); // thunk 0x14533a480
 
+	UReactiveHitComponent(); // 0x14538c170
+
+	virtual void BeginPlay() override; // slot 118, 0x1453960f0
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453c9bd0
+	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override; // slot 141, 0x1453a9560
 
 protected:
 	UMaterialInstanceDynamic* Material = nullptr; // shipping +0x0B0 (non-reflected)
 	float FadeTimeRemaining = 0.f; // shipping +0x0B8 (set to materialFadeDuration by ReceiveReactionActivated)
+	float CooldownRemaining = -1.f; // shipping +0x0BC (set to activationCooldown by ActivateReaction, counted down by TickComponent)
+
+	// 0x1453f32e0 / 0x1454046b0: add to / remove from AAxGameState::ReactiveHitManagerComponent->Components.
+	bool RegisterWithManager();
+	bool UnregisterFromManager();
 };

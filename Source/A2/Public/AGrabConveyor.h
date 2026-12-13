@@ -1,4 +1,4 @@
-// @wip ctor 0x1453d6d90 done (mc #47); BeginPlay 0x1453dda90 / EndPlay 0x1453e82e0 overrides not declared yet
+// @reconstructed ctor 0x1453d6d90, BeginPlay 0x1453dda90, EndPlay 0x1453e82e0
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -48,6 +48,10 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FVector Result; // 0x02E8
 
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	// 0x1453d97a0 (the +0x2E0 hook body): velocity along the spline at HandLocation for the player velocity
+	FVector ComputeConveyorVelocity(const FVector& HandLocation, const FVector& PlayerVelocity);
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void ConnectToGrabbable(USceneComponent* SceneComponent); // thunk 0x1453266f0
 	UFUNCTION(BlueprintCallable, Category="A2")

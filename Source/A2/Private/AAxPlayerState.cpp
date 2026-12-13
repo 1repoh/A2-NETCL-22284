@@ -1,5 +1,6 @@
 // @reconstructed
-// NOTE: all UFUNCTIONs done. ctor (0x145495b10) only default-initialises members: native multicast delegates at +0x350 (type/use unknown, TODO) and +0x368.
+// NOTE: all UFUNCTIONs done. ctor (0x145495b10) only default-initialises members: TeamIndex/TeamSlotIndex = -1 (in-class), native
+// NOTE:   multicast delegates at +0x350 (OnPlayerNameChanged, broadcast by OnRep_PlayerName) and +0x368 (OnPlayerStateUpdated).
 // NOTE: setters use the COMPARE_ASSIGN pattern (no push-model dirty call in shipping, so push model is compiled out).
 // NOTE: the three NotifyReplicated* exec thunks share one folded body: broadcast the static and the per-instance delegate.
 #include "AAxPlayerState.h"
@@ -8,6 +9,7 @@
 
 AAxPlayerState::FOnAxPlayerStateUpdated AAxPlayerState::OnAnyPlayerStateUpdated;
 
+// vtable slot 62, shipping 0x1454aee00
 void AAxPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -85,3 +87,45 @@ void AAxPlayerState::SetTeamSlotIndex(int32 NewTeamSlotIndex)
 	COMPARE_ASSIGN_AND_MARK_PROPERTY_DIRTY(AAxPlayerState, TeamSlotIndex, NewTeamSlotIndex, this);
 }
 
+
+// slot 214, 0x1454c0d80: APlayerState::Reset (0x143d8b250), then TeamIndex / TeamSlotIndex = -1 (one qword store).
+void AAxPlayerState::Reset()
+{
+	Super::Reset();
+	TeamIndex = -1;
+	TeamSlotIndex = -1;
+}
+
+// slot 228, 0x1454ba1e0: APlayerState::OnRep_PlayerName (0x143d860a0), then the name listeners (+0x350) get GetPlayerName(), then the
+// static and per-instance update notifications.
+void AAxPlayerState::OnRep_PlayerName()
+{
+	Super::OnRep_PlayerName();
+	OnPlayerNameChanged.Broadcast(GetPlayerName());
+	OnAnyPlayerStateUpdated.Broadcast(this);
+	OnPlayerStateUpdated.Broadcast(this);
+}
+
+// slot 248, 0x1454badb0: APlayerState::OverrideWith (0x143d861b0); from another AAxPlayerState the team indices and the presence
+// string are taken over.
+void AAxPlayerState::OverrideWith(APlayerState* PlayerState)
+{
+	Super::OverrideWith(PlayerState);
+	if (AAxPlayerState* Other = Cast<AAxPlayerState>(PlayerState))
+	{
+		TeamIndex = Other->TeamIndex;
+		TeamSlotIndex = Other->TeamSlotIndex;
+		PresenceString = Other->PresenceString;
+	}
+}
+
+// slot 249, 0x1454a5130: APlayerState::CopyProperties (0x143d69830); the team indices are copied into another AAxPlayerState.
+void AAxPlayerState::CopyProperties(APlayerState* PlayerState)
+{
+	Super::CopyProperties(PlayerState);
+	if (AAxPlayerState* Other = Cast<AAxPlayerState>(PlayerState))
+	{
+		Other->TeamIndex = TeamIndex;
+		Other->TeamSlotIndex = TeamSlotIndex;
+	}
+}

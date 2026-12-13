@@ -1,10 +1,9 @@
 // Luau bridge type registry (non-reflected). Reconstructed by mc helper #24 from the serializers/ctors/dtors of the
 // TOptional<FLuauBridgeTypeData> that UUnrealLuaBridgeDataAsset holds at +0x40.
 // NOTE: layouts, default values, serialization order and destruction are real (cited per member below).
-// NOTE: left: the LuaType virtual interface. Shipping LuaType has an 11-slot vtable (0x1480129b8): slot 0 = dtor, the
-//       others include GetSize / GetAlignment / ConvertLuaValueToCpp / ConvertCppToLuaValue (pure-virtual error strings
-//       0x148012a10.., file Source\Luau\Public\UnrealLuaBridge\UnrealObject.h). mc helper #28 declared slots 1..5 (slot 4's
-//       parameters are a TODO); slots 6..10 (+ slot 11 of LuaCompositeType 0x148012b38) and the subclass overrides are left.
+// NOTE: the LuaType virtual interface (11-slot vtable 0x1480129b8, 12 for LuaCompositeType 0x148012b38) is declared in full with
+//       the shipping base bodies (pure-virtual strings 0x148012a10.., file Source/Luau/Public/UnrealLuaBridge/UnrealObject.h);
+//       LuaEnumType overrides slots 6/7. The remaining subclass overrides are listed in the NOTE at slot 10.
 // NOTE: class/member names are INFERRED (except LuaType, from its strings). Shipping offsets in the comments; asserted at the end.
 // NOTE: FArchive vtable in this (shipping, MSVC) build: +0x170 Serialize, +0x160 operator<<(FName&), +0x158 operator<<(FText&)
 //       (MSVC groups the overloaded operator<< virtuals in reverse order).
@@ -13,6 +12,9 @@
 #include "CoreMinimal.h"
 #include "Misc/Optional.h"
 #include "Templates/SharedPointer.h"
+
+struct lua_State;
+class FJsonObject;
 
 // Doc block shared by types/values/properties. 0x20 B; MakeShared helper 0x1445d7f80 (value-initialized: no user ctor).
 struct FLuaBridgeDocumentation // INFERRED name
@@ -189,15 +191,31 @@ public:
 	// slots 2/3, 0x1446102d0 / 0x14460f260: PURE_VIRTUAL bodies (LowLevelFatalError, names 0x148012a10 / 0x148012a88, return 0).
 	virtual int32 GetSize() const PURE_VIRTUAL(LuaType::GetSize, return 0;);
 	virtual int32 GetAlignment() const PURE_VIRTUAL(LuaType::GetAlignment, return 0;);
-	// slot 4, 0x1415b0460 (ICF-shared): empty body that only destroys a by-value 2nd parameter whose first qword is a heap
-	// allocation (FString or TArray). TODO(ida 0x1415b0460): real name and parameter types (LuaEnumType 0x144617c30,
-	// LuaStructType 0x144618290 and LuaClassType 0x144617680 override it with string-building code).
-	virtual void Unknown4(void* Arg1, FString Arg2) {}
+	// slot 4, 0x1415b0460 (ICF-shared empty body that only destroys the by-value FString): registers the type in a Luau state. The
+	// LuaEnumType override 0x144617c30 shows the shape: luaL_newmetatable(Name58), a "__tostring" closure (upvalue = this), a value
+	// table stored as field Name of the table below it, the global "Enum" table, then one tagged userdata per enum value.
+	// Name INFERRED.
+	virtual void RegisterInLua(lua_State* L, FString Name) {}
 	// slot 5, 0x140f9a450 (empty): called on every registered type by UUnrealLuaBridge::ReloadTypes 0x144603a90 after the
 	// type data is loaded. Composite overrides 0x14461db80 / 0x14461f250 / 0x14461edc0 walk Properties (+0x70). Name INFERRED.
 	virtual void PostTypesLoaded() {}
-	// TODO(ida 0x1480129b8): vtable slots 6..10 (6 = ConvertLuaValueToCpp, 7 = ConvertCppToLuaValue: PURE_VIRTUAL bodies
-	// 0x144606e30 / 0x144604fc0 with unknown parameters; 8 empty 0x140f9a450; 9 0x14460ed90-family; 10 0x14460f090-family).
+	// slot 6, 0x144606e30: PURE_VIRTUAL (UnrealObject.h:42, "ConvertLuaValueToCpp"). (L, stack index, destination); see LuaEnumType
+	// 0x144607250 for the parameter evidence.
+	virtual void ConvertLuaValueToCpp(lua_State* L, int32 Index, void* OutValue) const PURE_VIRTUAL(LuaType::ConvertLuaValueToCpp, );
+	// slot 7, 0x144604fc0: PURE_VIRTUAL ("ConvertCppToLuaValue"). (source, L): pushes the value; see LuaEnumType 0x144605d50.
+	virtual void ConvertCppToLuaValue(const void* Value, lua_State* L) const PURE_VIRTUAL(LuaType::ConvertCppToLuaValue, );
+	// slot 8, 0x140f9a450: empty in every known vtable (LuaType / composite / enum). NOTE: no override and no caller were identified, so
+	// its parameters are unknown; declared without any.
+	virtual void Unknown8() {}
+	// slot 9, 0x14460ece0 (this, ret, FString by value): returns "" (the parameter is copied and freed). Overrides: composite
+	// 0x14460ed90 -> 0x14460a870, enum 0x14460f030 -> 0x14460cba0 (type-description string builders). Name INFERRED.
+	virtual FString DescribeType(FString Context) const { return FString(TEXT("")); }
+	// slot 10, 0x14460f090 (this, ret, FString by value): returns a new empty FJsonObject (Malloc 0x60 shared object, 0x14116eca0).
+	// Composite override 0x14460f170 -> 0x14460cfd0 (JSON description builder); the enum keeps the base. Name INFERRED.
+	virtual TSharedPtr<class FJsonObject> DescribeTypeJson(FString Context) const;
+	// NOTE: the subclass overrides of slots 4 (struct 0x144618290, class 0x144617680), 9 and 10 (composite / enum builders) are not
+	// reconstructed here: they build the runtime Luau metatables and type descriptions that the native binding layer in
+	// LuauBinding.cpp (owned by the lead in this pass) provides today, so a second registration path would conflict with it.
 
 	void* Unknown08 = nullptr;  // +0x08 the owning UTypeContainer (UTypeContainer::AddType 0x1445ffa80 writes it; built-ins get it in their ctor)
 	bool bUnknown10 = false;    // +0x10 INFERRED
@@ -213,6 +231,11 @@ class LuaEnumType : public LuaType // INFERRED name
 {
 public:
 	virtual FName GetKindName() const override { return FName("Enum"); } // slot 1, 0x14460f610 (ANSI literal 0x14738011c)
+	// slot 6, 0x144607250: *(int64*)OutValue = *(int64*)lua_touserdatatagged(L, Index, Unknown50) (no null check).
+	virtual void ConvertLuaValueToCpp(lua_State* L, int32 Index, void* OutValue) const override;
+	// slot 7, 0x144605d50: a 4-byte userdata tagged Unknown50 (lua_newuserdatatagged), metatable = the registry entry named Name58
+	// (lua_getfield(LUA_REGISTRYINDEX) + lua_setmetatable(-2)), then the 8-byte value copied in.
+	virtual void ConvertCppToLuaValue(const void* Value, lua_State* L) const override;
 
 	int32 Unknown50 = 0x46;                             // +0x50 INFERRED (ctor default 0x46)
 	FString Name58;                                     // +0x58 INFERRED
@@ -236,7 +259,9 @@ public:
 class LuaCompositeType : public LuaType // INFERRED name
 {
 public:
-	// TODO(ida 0x148012b38): vtable slot 11 (new virtual of this class).
+	// slot 11 (new in this class), 0x140f9a560 (`xor eax,eax; ret`). NOTE: no caller or override was identified, so its name and
+	// parameters are unknown; it returns 0 as in shipping.
+	virtual void* Unknown11() const { return nullptr; }
 
 	FString Name50;                                            // +0x50 INFERRED
 	FString Name60;                                            // +0x60 INFERRED

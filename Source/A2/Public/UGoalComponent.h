@@ -26,6 +26,7 @@ class A2_API UGoalComponent : public ULuauBehavior, public ILuauPlugin, public I
 	GENERATED_BODY()
 
 public:
+	UGoalComponent(); // ctor 0x14538b9e0
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSetColorAction, const FLinearColor&, color);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnGoalScoredWithDisc, const FGoalInfo&, GoalInfo, ADiscEntity*, Disc);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGoalScored, const FGoalInfo&, goalInfo);
@@ -107,6 +108,22 @@ public:
 protected:
 	// shipping 0x1453af7c0: disables tick and sends the "<NetworkGUId>_GoalComponent_PostGoalWithDisc" net event.
 	void PostGoal(const FGoalInfo& GoalInfo);
+	/** 0x1453af990: the "_GoalComponent_PostGoalWithDisc" listener (slot 199): OnGoalScored, then OnGoalScoredWithDisc with a disc. */
+	void OnPostGoalWithDisc(FGoalInfo GoalInfo, ADiscEntity* Disc);
+	/** shipping +0x478: the listener delegate returned by AddListener in slot 199 (non-null -> slot 200 removes this object's listeners). */
+	void* PostGoalListener = nullptr;
+
+public:
+	virtual void OnRegister() override;                                                     // slot 102, 0x1453b0b60
+	virtual void BeginPlay() override;                                                      // slot 118, 0x145395790
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453c9020
+	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ab070
+	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392640
+	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x145398350
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4880
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453a77b0
+
+protected:
 	// shipping 0x1453b4170: timer callback that posts the queued goal.
 	void OnQueuedGoalTimer();
 };

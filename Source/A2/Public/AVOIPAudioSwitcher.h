@@ -18,6 +18,7 @@ class A2_API AVOIPAudioSwitcher : public AActor
 	GENERATED_BODY()
 
 public:
+	AVOIPAudioSwitcher(); // ctor 0x145496d80
 	UPROPERTY(EditAnywhere, Category="A2")
 	TObjectPtr<UMaterial> OnMaterial; // 0x02A8
 	UPROPERTY(EditAnywhere, Category="A2")

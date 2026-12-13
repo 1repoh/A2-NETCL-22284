@@ -21,6 +21,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<UActorComponent> Selectable; // 0x02B8
 
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x145421c70
+
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void AssignPointers(UBoxComponent* Box, UBillboardComponent* LockBill, UBillboardComponent* PreviewBill, UStaticMeshComponent* PreviewMesh); // thunk 0x14532be30
 };

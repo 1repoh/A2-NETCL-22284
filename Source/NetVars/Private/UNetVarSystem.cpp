@@ -5,8 +5,8 @@
 // NOTE:   store, the store set (+0x78) with the ref tracker and the tracker's store (Unknown00 = -1), RefTracker (+0x28), both stores in the set,
 // NOTE:   the root ref (+0x150: {1,0} of the default store, Holder = this, registered), the instance registration (+0x90/+0xA0/+0xF0/+0x140),
 // NOTE:   the subscription registry (+0x80, Owner = this) and the subscription manager (+0x30, Context = this).
-// NOTE: Left (TODO(ida)): (+0x1B0 / +0x1C8 are modelled since bin0 helper #14), the delegate signatures (+0x48/+0x60, instance +0x50), +0x198 (deleted in
-// NOTE:   BeginDestroy), BeginDestroy 0x144655fa0 / dtor 0x144650fb0 bodies beyond the member destructors.
+// NOTE: This pass: BeginDestroy 0x144655fa0 (native teardown, +0x198 deleted there), LoadJsonFileIntoRoot 0x14466aa70, FlushValueUpdates
+// NOTE:   0x144671fe0; delegate signatures settled as void() (parameterless Broadcast 0x140fda4b0). The dtor 0x144650fb0 is member teardown.
 // NOTE: gm helper #1: CreateEndpoint 0x144668680 + endpoint pointers +0x198/+0x1A0/+0x1A8 (types in NetVarEndpoint.h). Left: the byte +0x38.
 // NOTE: bin0 helper #14: ApplyMessages 0x144654780 (sort by store priority 0x14464f860, kind split, both validations with the shipping logs,
 // NOTE:   removals / adds / value updates, FlushDirty), SetReady 0x144654500 (drains PendingBatches +0x1B0, now a TQueue<TUniquePtr<FNetVarBatch>>;
@@ -18,7 +18,8 @@
 // NOTE: mc helper #39: LoadJsonFileIntoRef now calls QueuePendingAdd 0x14467cca0; ApplyMessages' removals call RemoveNode 0x1446695a0 and
 // NOTE:   PurgeRemovedLists 0x1446713d0 (bin0 #14's staged proposals, applied). CollectChanges 0x144657620 real (takes the Id, as shipping:
 // NOTE:   &Root + 0x20): add/remove ops with cloned nodes (clone table 0x14957CD10, NetworkedVariable.cpp) for instance stores, direct link /
-// NOTE:   RemoveNode for the tracker's store. ApplyAdds 0x144652890 node build real except the parent-factory branch (TODO in place).
+// NOTE:   RemoveNode for the tracker's store. ApplyAdds 0x144652890 node build real except the parent-factory branch (NOTE in place: unreachable
+// NOTE:   with every known node type, see there).
 // NOTE: mc helper #48: CollectValueUpdates 0x1446719e0 real (pending replacements -> one kind-0 op: per replacement the node is taken out of
 // NOTE:   the pending pool, its value written (0x144662cc0) and its name sent; commits itself when no batch is open). The parent-factory branch
 // NOTE:   stays open: no node vtable of the 10 known types (8 base + prefab 0x14804fc30 + its metadata 0x14804fc10) has a slot 2.
@@ -57,7 +58,7 @@ static_assert(STRUCT_OFFSET(FNetVarStoreInstance, Name) == 0x08 && STRUCT_OFFSET
 	&& STRUCT_OFFSET(FNetVarStoreInstance, Store) == 0x20 && STRUCT_OFFSET(FNetVarStoreInstance, bRegistered) == 0x28
 	&& STRUCT_OFFSET(FNetVarStoreInstance, Unknown2C) == 0x2C && STRUCT_OFFSET(FNetVarStoreInstance, Unknown30) == 0x30
 	&& STRUCT_OFFSET(FNetVarStoreInstance, Unknown34) == 0x34 && STRUCT_OFFSET(FNetVarStoreInstance, Unknown38) == 0x38
-	&& STRUCT_OFFSET(FNetVarStoreInstance, System) == 0x40 && STRUCT_OFFSET(FNetVarStoreInstance, Unknown50) == 0x50,
+	&& STRUCT_OFFSET(FNetVarStoreInstance, System) == 0x40 && STRUCT_OFFSET(FNetVarStoreInstance, OnReady) == 0x50,
 	"shipping instance layout up to the delegate (0x14464c430, 0x144655fa0)");
 #if !UE_DETECT_DELEGATES_RACE_CONDITIONS
 static_assert(sizeof(TMulticastDelegate<void()>) == 0x18, "shipping: delegate {TArray, threshold, lock count}");
@@ -384,7 +385,7 @@ void FNetVarStoreInstance::ApplySnapshot(const TUniquePtr<FNetVarMessage>& Msg)
 	if (bRegistered)
 	{
 		bRegistered = 0;
-		Unknown50.Broadcast(); // +0x50, 0x140fda4b0
+		OnReady.Broadcast(); // +0x50, 0x140fda4b0
 	}
 } // Root (empty after the load) is released through the destroy table
 
@@ -417,7 +418,7 @@ void FNetVarStoreInstance::ApplyAdds(const FNetVarAddOp& Op)
 			FNetworkedVariable* ParentNode = ParentStore->Data.Records1.GetData()[Entry.ParentIndex]->Node; // store +0x1A0
 			if (ParentNode->Pad1B[0] != 0) // byte +0x1B (zeroed by the node ctor 0x14464c150 for every modelled node type)
 			{
-				// TODO(ida 0x144652977): shipping clones Entry.Node (table 0x14957CD10, bFlag1A copied), calls the PARENT node's vtable slot 2
+				// NOTE (0x144652977, not reconstructable): shipping clones Entry.Node (table 0x14957CD10, bFlag1A copied), calls the PARENT node's vtable slot 2
 				// (+0x10)(ParentNode, &Out, &Clone), releases the clone leftover, then NewIndex = Store->Data.AddPendingNode(Out). (mc helper #48)
 				// No known node class has that slot: every node vtable is one slot (value nodes) or two (dtor + 0x140f9a560: object/array
 				// 0x1480208F8/0x148020918, the two extra registrars' types = prefab 0x14804fc30 (0x14470e940) and its "__metadata" node
@@ -428,6 +429,37 @@ void FNetVarStoreInstance::ApplyAdds(const FNetVarAddOp& Op)
 		const FNetVarIndex Linked = Store->Data.LinkPendingNode(Entry.ParentIndex, NewIndex); // 0x14466d450 on THIS instance's store
 		System->StoreSet->AttachChild(FNetVarId(ParentStore, FNetVarLocalId(1, Entry.ParentIndex)), FNetVarId(Store, FNetVarLocalId(1, Linked.Value))); // 0x14466e5a0
 	}
+}
+
+// 0x144655fa0 (decomp of this pass). Everything happens only when the ref tracker exists (+0x28).
+void UNetVarSystem::BeginDestroy()
+{
+	if (RefTracker)
+	{
+		RefTracker->bUnknown50 = 1; // from here on Unregister does nothing
+		if (DefaultInstance) // +0x88: its store (deleting dtor 0x1446507c0), +0x88 / +0x78 arrays, OnReady (+0x50), Name, Free 0x98
+		{
+			delete DefaultInstance->Store;
+			delete DefaultInstance;
+		}
+		delete StoreSet;             // +0x78: its store set +0x10, Free 0x60
+		delete SubscriptionRegistry; // +0x80: member teardown (0x1446bf950 / 0x1446bf780 / 0x14464d550 ...), Free 0x178
+		delete SubscriptionManager;  // +0x30 (Free)
+		delete Endpoint;             // +0x198 through vtable slot 0 (flag 1)
+		delete RefTracker;           // 0x14464e0c0 + Free
+		// NOTE: shipping leaves every one of these pointers dangling. They are cleared here so that the refs and handles that outlive the
+		// system (RootRef's own dtor runs later, in 0x144650fb0) find a null tracker instead of freed memory: RegisterRef / ReleaseRef
+		// (U_Interface_NetVarSystem.cpp) skip a null tracker, which is what the bUnknown50 flag set above achieves in shipping.
+		DefaultInstance = nullptr;
+		StoreSet = nullptr;
+		SubscriptionRegistry = nullptr;
+		SubscriptionManager = nullptr;
+		Endpoint = nullptr;
+		ServerEndpoint = nullptr;
+		ClientEndpoint = nullptr;
+		RefTracker = nullptr;
+	}
+	Super::BeginDestroy(); // 0x14138a8e0
 }
 
 // 0x1446566a0 (bin0 helper #14, pedis)
@@ -639,4 +671,80 @@ void UNetVarSystem::LoadJsonFileIntoRef(FString JsonFilePath, bool& bOutSuccess,
 		RootObject->ChildIndices.Empty(); // inlined TSet::Empty (HashSize > 1 check, Rehash 0x1410617f0)
 		Commit(); // 0x1446716c0, key discarded
 	} // Root released through the destroy table (FNetVarNodeDeleter)
+}
+
+// 0x14466aa70 (decomp of this pass; log record 0x148023A60 = NetVarSystem.cpp:443, same text as LoadJsonFileIntoRef's)
+void UNetVarSystem::LoadJsonFileIntoRoot(FString JsonFilePath, bool& bOutSuccess, FString& OutInfoMessage)
+{
+	TSharedPtr<FJsonObject> JsonObject = NetVarReadJsonFile(JsonFilePath, bOutSuccess, OutInfoMessage); // 0x144665c90 (path copied by value)
+	if (!bOutSuccess)
+	{
+		UE_LOG(LogTemp, Error, TEXT("There was an error loading the json at the path, %s, %s"), *JsonFilePath, *OutInfoMessage);
+	}
+	if (JsonObject.IsValid())
+	{
+		// The root ref's fields (+0x158..+0x192) copied into a temp ref, registered with the ref tracker (0x144651880) and released at the
+		// end (0x144675870): the copy ctor.
+		FNetVarRef Ref(RootRef);
+		FNetVarNodePtr Root = NetVarLoadJsonRootObject(JsonFilePath, bOutSuccess, OutInfoMessage, FString("root")); // 0x14466a830
+		FNetworkedObjectBase* RootObject = static_cast<FNetworkedObjectBase*>(Root.Get()); // Children +0x88 read without a null check
+		for (FNetVarNodePtr& Child : RootObject->Children)
+		{
+			const FNetVarIndex PendingIndex = Ref.Id.StoreData->AddPendingNode(Child); // 0x144672d60
+			Ref.Id.StoreData->QueuePendingAdd(Ref.Id.Local.Index, PendingIndex.Value); // 0x14467cca0
+		}
+		RootObject->Children.Empty();     // inlined: per-element release through GNetVarDestroyFns, then ResizeAllocation 0
+		RootObject->ChildIndices.Empty(); // inlined TSet::Empty (HashSize > 1 check, Rehash)
+		Commit(); // 0x1446716c0, key discarded
+	} // Root released through the destroy table, then the temp ref
+}
+
+// 0x144671fe0 (decomp of this pass)
+void UNetVarSystem::FlushValueUpdates()
+{
+	for (FNetVarStore* Store : InstanceStores) // +0x140
+	{
+		const FNetVarId RootId(Store, FNetVarLocalId(1, 0));
+		FNetVarRef Root(RootId.GetParentId(false), RootId, this, true); // 0x1446666e0, register 0x144651880; released by 0x144675870
+		Root.Unknown41 = 1;           // word 0x0100 at ref +0x40
+		CollectValueUpdates(Root.Id); // 0x1446719e0
+	}
+}
+
+
+// 0x144663d40
+void FNetVarStoreInstance::MarkReady()
+{
+	if (bRegistered)
+	{
+		bRegistered = 0;
+		OnReady.Broadcast(); // +0x50
+	}
+}
+
+// 0x1446537d0
+void UNetVarSystem::AddStoreInstance(FNetVarStoreInstance* Instance)
+{
+	Instance->System = this; // +0x40
+	if (InstanceStores.Contains(Instance->Store)) // linear search over +0x140
+	{
+		return;
+	}
+	Instances.Add(Instance);
+	if (!Instance->Name.IsEmpty()) // Num > 1
+	{
+		InstancesByName.Add(Instance->Name, Instance);
+	}
+	InstancesById.Add(Instance->Id, Instance);
+	InstanceStores.Add(Instance->Store);
+	Instance->bRegistered = 1;
+}
+
+// 0x144667030
+FNetVarRef UNetVarSystem::MakeStoreRootRef(FNetVarStore* Store)
+{
+	const FNetVarId RootId(Store, FNetVarLocalId(1, 0));
+	FNetVarRef Root(RootId.GetParentId(false), RootId, this, true); // registered with the ref tracker (0x144651880)
+	Root.Unknown41 = 1; // word 0x0100 at +0x40, as the system's own root ref
+	return Root;
 }

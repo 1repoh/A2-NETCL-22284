@@ -8,6 +8,7 @@
 // NOTE: finding: Initialize's lambda builds a container + built-ins and then ReloadTypes immediately builds a SECOND one,
 //       handing the first over to it (shipping behaviour, kept).
 #include "UUnrealLuaBridge.h"
+#include "LuauBinding.h"
 #include "Engine/AssetManager.h"
 #include "UObject/Package.h"
 #include "UTypeContainer.h"
@@ -104,4 +105,11 @@ UUnrealLuaBridgeDataAsset* UUnrealLuaBridge::GetBridgeDataAsset()
 		}
 	}
 	return Result;
+}
+
+// 0x144611960
+void UUnrealLuaBridge::RegisterTypesWithState(lua_State* State)
+{
+	LastRegisteredState = State;
+	LuauBinding::RegisterTypes(State, TypeContainer);
 }

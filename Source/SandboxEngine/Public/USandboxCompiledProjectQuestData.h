@@ -17,4 +17,6 @@ class SANDBOXENGINE_API USandboxCompiledProjectQuestData : public USandboxCompil
 public:
 	UPROPERTY()
 	FAAQuestFullTable QuestData; // 0x0160
+
+	virtual void SerializeCompiledData(FArchive& Ar) override; // slot 87, 0x1446d20c0
 };

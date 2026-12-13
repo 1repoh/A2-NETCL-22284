@@ -1,12 +1,11 @@
-// NOTE: mc helper #14: every own function is real except ONE call in UpdateFade (TODO below). Original file A2\Private\Game\A2TransitionSubsystem.cpp.
+// NOTE: mc helper #14: complete (every own function is real; UpdateFade calls the Meta XR SetColorScaleAndOffset). Original file A2\Private\Game\A2TransitionSubsystem.cpp.
 // NOTE:   Real: EnterLoadingScreen 0x1453e1920, FadeToBlack (thunk 0x14530a040 calls the same ICF-folded body), FadeFromBlack 0x1453e9810,
 // NOTE:   LoadTransitionMap (thunk 0x1452e3e80 calls the empty COMDAT 0x140f9a450), Initialize (slot 88, 0x1453ee460), PullUpGame 0x1453f2530,
 // NOTE:   Tick 0x1453f9430 (FTSTicker callback; inlines FadeFromBlack, OnFadedToBlack, OnFadedFromBlack), UpdateFade 0x145404c30.
 // NOTE:   Ctor: none declared. Ictor 0x145307b30 calls the default UEngineSubsystem ctor 0x143f6ec30 and only sets member defaults
 // NOTE:   (+0x6C = 500, +0x88 = 1.0f, the rest zero), which are the in-class initializers. Dtor 0x145308b90 (slot 0) is compiler-generated
 // NOTE:   (TArray<FString> +0x78, TWeakPtr ticker handle +0x50, IImGuiDebuggable tail); it does NOT remove the ticker.
-// NOTE: LEFT: UpdateFade's UOculusXRFunctionLibrary::SetColorScaleAndOffset call (0x144f16f50): the A2 module does not depend on OculusXRHMD
-// NOTE:   (A2Stubs stand-in). Needs "OculusXRHMD" in A2's deps (extra_module_deps.json + A2.Build.cs, Theo's call), then uncomment.
+// NOTE: UpdateFade calls UOculusXRFunctionLibrary::SetColorScaleAndOffset (0x144f16f50) from the engine's Meta XR plugin (OculusXRHMD).
 // NOTE: Findings: 0x1499BAD80 = GUsingNullRHI (GRHIGlobals.UsingNullRHI; only writer is RHIInit's "NullRHI" path 0x142cb83b5).
 // NOTE:   GEngine+0xE40 = XRSystem. 0x14735CB70 = FLinearColor::Black (White/Gray/Black/Transparent at 0x14735CB50..80).
 // NOTE:   0x1452ee240 = A2LoadingPlayer::OnTick UHT caller. 0x1453cf740 = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>().
@@ -15,6 +14,7 @@
 #include "Engine/Engine.h"
 #include "IXRTrackingSystem.h"
 #include "RHIGlobals.h"
+#include "OculusXRFunctionLibrary.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(UA2TransitionSubsystem, ImGuiRegistration) == 0x38, "UA2TransitionSubsystem IImGuiDebuggable +0x30: ImGuiRegistration +0x38");
@@ -103,8 +103,7 @@ void UA2TransitionSubsystem::UpdateFade()
 {
 	if (GEngine && GEngine->XRSystem.IsValid() && !GUsingNullRHI)
 	{
-		// TODO(ida 0x145404c53): the A2 module does not depend on OculusXRHMD, so this call can't be linked yet. Shipping code:
-		// UOculusXRFunctionLibrary::SetColorScaleAndOffset(FLinearColor(FadeColorScale, FadeColorScale, FadeColorScale, 1.0f), FLinearColor::Black, false); // 0x144f16f50
+		UOculusXRFunctionLibrary::SetColorScaleAndOffset(FLinearColor(FadeColorScale, FadeColorScale, FadeColorScale, 1.0f), FLinearColor::Black, false); // 0x144f16f50
 	}
 }
 

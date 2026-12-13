@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: Complete except two engine setter identities in the ctor (TODO(ida)). SetActorVisibility/SetActorHiddenInGame combine an
+// NOTE: Complete (ctor setters: SetGenerateOverlapEvents 0x1437a72b0, profile NAME_NoCollision 0x149A00640). SetActorVisibility/SetActorHiddenInGame combine an
 // NOTE:   external "visible" flag (+0x298) with the requested hidden state (+0x299) and (un)register the mesh with the game-object
 // NOTE:   scene manager when bCanEverBatch. TryCollectBoost fails when the pawn's boost is already >= 1.0.
 #include "ABoostPickup.h"
@@ -22,8 +22,8 @@ ABoostPickup::ABoostPickup()
 
 	mesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CollectableMesh"));
 	RootComponent = mesh;
-	// TODO(ida 0x1437A72B0): UPrimitiveComponent bool setter called with false on mesh
-	// TODO(ida qword_149A00640): collision profile name global (runtime-initialized), NoCollision assumed
+	mesh->SetGenerateOverlapEvents(false); // 0x1437a72b0
+	// qword_149A00640 = NAME_NoCollision (UCollisionProfile::NoCollision_ProfileName)
 	mesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true);
 }
 

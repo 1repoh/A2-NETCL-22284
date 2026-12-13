@@ -1,0 +1,5 @@
+# A2 is a 1:1 reconstruction validated against A2-Win64-Shipping.exe, and the
+# configs under Config/ are kept byte-identical to the shipping project.
+# Git must never rewrite line endings, in either direction, on any file --
+# a clone with core.autocrlf=true would otherwise break config parity.
+* -text

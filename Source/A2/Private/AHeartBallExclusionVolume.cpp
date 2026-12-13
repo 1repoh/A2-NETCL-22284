@@ -1,11 +1,9 @@
 // @reconstructed
 // NOTE: Done: OnVolumeBeginOverlap / OnVolumeEndOverlap (both UFUNCTIONs).
-// NOTE: Left: the two UA2HeartCoreComponent helpers they call are not declared on that class (owned elsewhere):
-// NOTE:   0x1454b12a0 = enter exclusion: if (++Unknown528 == 1) 0x1454c6be0(HeartCore, true);
-// NOTE:   0x1454a6b60 = leave exclusion: if (Unknown528 <= 0 || --Unknown528 <= 0) byte +0x52C = false.
-// NOTE:   Unknown528 is protected on UA2HeartCoreComponent, so both helpers are TODOs here (ask: public Enter/LeaveExclusion).
+// NOTE: The enter/leave helpers are UA2HeartCoreComponent::EnterExclusionVolume (0x1454b12a0) / LeaveExclusionVolume (0x1454a6b60).
 // NOTE: Findings: IsLocalPlayerPawn (0x1453ee890) is a file-static copy of the AVRPawn.cpp helper.
 #include "AHeartBallExclusionVolume.h"
+#include "Components/BoxComponent.h"
 #include "AVRPawn.h"
 #include "ADiscEntity.h"
 #include "UA2HeartCoreComponent.h"
@@ -35,8 +33,7 @@ void AHeartBallExclusionVolume::OnVolumeBeginOverlap(AActor* ThisActor, AActor* 
 	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
 	if (IsLocalPlayerPawn(Pawn) && Pawn->HeartCoreComponent)
 	{
-		// TODO(ida 0x1454b12a0): Pawn->HeartCoreComponent enter-exclusion: if (++Unknown528 == 1) (0x1454c6be0)(true).
-		//   Not callable: the counter is protected and the helpers aren't declared on UA2HeartCoreComponent.
+		Pawn->HeartCoreComponent->EnterExclusionVolume(); // 0x1454b12a0
 		return;
 	}
 
@@ -62,7 +59,24 @@ void AHeartBallExclusionVolume::OnVolumeEndOverlap(AActor* ThisActor, AActor* Ot
 	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
 	if (IsLocalPlayerPawn(Pawn) && Pawn->HeartCoreComponent)
 	{
-		// TODO(ida 0x1454a6b60): Pawn->HeartCoreComponent leave-exclusion:
-		//   if (Unknown528 <= 0 || --Unknown528 <= 0) byte +0x52C = false. Not declared on UA2HeartCoreComponent.
+		Pawn->HeartCoreComponent->LeaveExclusionVolume(); // 0x1454a6b60
 	}
+}
+
+// 0x1453d6eb0
+AHeartBallExclusionVolume::AHeartBallExclusionVolume()
+{
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~6
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	defaultVolume = CreateDefaultSubobject<UBoxComponent>(TEXT("Default Volume")); // +0x298
+	defaultVolume->SetupAttachment(RootComponent);
+}
+
+// slot 114, 0x1453ddf20: Super, then the actor overlap events are bound (OnActorBeginOverlap / OnActorEndOverlap).
+void AHeartBallExclusionVolume::BeginPlay()
+{
+	Super::BeginPlay();
+	OnActorBeginOverlap.AddDynamic(this, &AHeartBallExclusionVolume::OnVolumeBeginOverlap);
+	OnActorEndOverlap.AddDynamic(this, &AHeartBallExclusionVolume::OnVolumeEndOverlap);
 }

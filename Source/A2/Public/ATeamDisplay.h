@@ -1,4 +1,4 @@
-// NOTE: (mc #55) hand-edited; NOT complete (UpdateColors 0x1453caf60 and BindLuauClasses are TODO in the .cpp), so no @reconstructed marker.
+// NOTE: (mc #55) hand-edited (UpdateColors 0x1453caf60 and BindLuauClasses implemented in the .cpp); do NOT regen.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 // (mc #55) Non-reflected members +0x2C0..+0x2D8, +0x2E8/+0x2F0, +0x318..+0x370 added (ctor 0x14538a0d0); layout asserted in the .cpp.
 #pragma once
@@ -44,8 +44,8 @@ public:
 	TObjectPtr<AActor> TeamDisplay; // 0x0310
 	uint64 Unknown318 = 0;            // shipping +0x318 zeroed by the ctor; use unknown
 	// shipping +0x320..+0x36F: a TSet/TMap (ctor: MaxBits 128 at +0x34C, FirstFree -1 at +0x350, i.e. a default-constructed TSet).
-	// TODO(ida 0x14538a0d0): element type unknown; uint64 is a placeholder with the shipping layout (as ULuauBehavior::Unknown3D8).
-	TSet<uint64> Unknown320;
+	// Element: see FA2UnknownStringKeyedSetElement (dtor 0x145349920 empties it with the 48-byte-stride 0x1417d2200).
+	TSet<FA2UnknownStringKeyedSetElement> Unknown320;
 	bool Unknown370 = false;          // shipping +0x370 zeroed by the ctor; use unknown
 	uint8 Pad_0371[0x07] = {};
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #31) done: ctor 0x1453d8370, BeginPlay 0x1453df280, TickComponent 0x1453fd330; layout asserted. No TODO.
+// NOTE: (mc helper #31) done: ctor 0x1453d8370, BeginPlay 0x1453df280, TickComponent 0x1453fd330; layout asserted. Nothing left.
 // NOTE: Slots verified against the USceneComponent vtable: only 0 (implicit dtor 0x145333e50), 118 (BeginPlay) and 121 (TickComponent)
 // NOTE:   differ (190 slots each). No UFUNCTIONs.
 // NOTE: Moves the owning actor back and forth between startPos and endPos (owner-relative, converted to world space at BeginPlay):

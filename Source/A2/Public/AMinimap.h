@@ -53,6 +53,10 @@ public:
 	void SetPlayersHidden(bool bHidePlayers); // thunk 0x14532d310
 
 	AMinimap(const FObjectInitializer& ObjectInitializer); // 0x1453d6fa0
+
+	// 0x1453f67a0: places the pooled player / ball renderers from the replay frames (live, or every playback with bShowReplays)
+	void UpdateMinimap();
+	FReplayFrame LiveFrame; // shipping +0x340 (non-reflected; GetLiveFrame target)
 	virtual void BeginPlay() override;               // slot 114, 0x1453de180
 	virtual void Tick(float DeltaSeconds) override;  // slot 158, 0x1453f9150
 };

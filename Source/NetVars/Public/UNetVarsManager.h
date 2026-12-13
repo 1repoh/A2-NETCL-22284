@@ -10,6 +10,20 @@
 class UNetVarSystem;
 class UWorld;
 class FNetVarConnection;
+class UNetVarDataChannel;
+class UNetVarsManager;
+
+// (0x1446557b6) The 0x18-byte object InitNetVarSystem allocates and stores at UNetVarsManager +0x90. Name INFERRED.
+struct FNetVarsManagerDebugLink
+{
+	UNetVarsManager* Manager = nullptr; // +0x00
+	UNetVarSystem* System = nullptr;    // +0x08
+	void* Inspector = nullptr;          // +0x10 the debug inspector made by 0x1446375b0 (not built here, see InitNetVarSystem)
+};
+
+// 0x14957CD70: one-shot listeners for the creation of the system of a world, for code that cannot reach the manager yet (filled by the A2
+// module, 0x14542e2a0; static dtor 0x1472b0fd0). InitNetVarSystem broadcasts and clears the entry of its world. Name INFERRED.
+extern NETVARS_API TMap<UWorld*, TMulticastDelegate<void()>> GNetVarsSystemCreatedByWorld;
 
 // shipping size 0x98
 UCLASS(Blueprintable, BlueprintType)
@@ -23,7 +37,14 @@ class NETVARS_API UNetVarsManager : public UGameInstanceSubsystem
 
 private:
 	// (gm helper #1) Explicit native layout before the reflected member (offsets asserted in UNetVarsManager.cpp). USubsystem ends at +0x30.
-	uint8 Pad30[0x50 - 0x30] = {};   // +0x30 TODO(ida 0x1446557a4): holds the array InitNetVarSystem empties at +0x38
+	uint8 Pad30[0x38 - 0x30] = {};   // +0x30
+public:
+	UNetVarsManager(); // ctor 0x144641fb0
+	// +0x38 one-shot listeners for the system's creation: InitNetVarSystem broadcasts (0x140fda4b0) then clears (0x1410da9b0) it right after
+	// NewObject (0x1446557a4). Bound by USandboxEngine::OnWorldBeginPlay 0x144729180 and UA2NetFilteringSubsystem::Initialize 0x14542ea80.
+	// Name INFERRED.
+	TMulticastDelegate<void()> OnNetVarSystemCreated;
+private:
 	bool bServerInitialized = false; // +0x50 (set on the authority path of InitNetVarSystem)
 	uint8 Pad51[0x58 - 0x51] = {};   // +0x51
 
@@ -48,6 +69,10 @@ public:
 	// (bPendingDataChannelBind), binds netVarSystem to the UNetVarDataChannel of the first local player's connection; then ticks netVarSystem.
 	void TickDataChannel();
 
+	// The client data-channel bind shared by InitNetVarSystem (0x144655a6c) and TickDataChannel (0x144679cd5), inlined in both: a new
+	// FNetVarConnection linked both ways with DataChannel, given to the client endpoint (0x144678ca0), then the code-1 request. Name INFERRED.
+	void BindDataChannel(UNetVarDataChannel* DataChannel);
+
 private:
 	// Globals 0x149C08590 (byte) / 0x149C08598 (pointer), read first by Get 0x144664960 and its inlined copies. pedis refs finds no writer
 	// in code. Names inferred. Static members: no effect on the object layout.
@@ -63,5 +88,6 @@ public:
 	TArray<FNetVarConnection*> PendingConnections;
 
 private:
-	uint8 Pad88[0x98 - 0x88] = {};        // +0x88 TODO(ida 0x1446557b6): +0x90 holds the 0x18-byte helper InitNetVarSystem allocates
+	uint8 Pad88[0x90 - 0x88] = {};        // +0x88
+	FNetVarsManagerDebugLink* DebugLink = nullptr; // +0x90 (0x1446557b6; owner/free not seen in the manager code)
 };

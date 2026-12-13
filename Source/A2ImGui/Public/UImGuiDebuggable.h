@@ -41,21 +41,21 @@ public:
 	// so the slot names are unknown; the roles of slots 2 and 3 come from UImGuiManager::RegisterDebuggable 0x1445c1d30.
 
 	// I-vtable slot 2 (+0x10), default 0x140f9a450 (empty). RegisterDebuggable binds it as the debug window's draw delegate
-	// (FSimpleDelegate::CreateRaw(this, &slot 2); vcall thunk 0x140fa09b0 = jmp [vt+0x10]). TODO(ida 0x14802bd70): real name unknown.
+	// (FSimpleDelegate::CreateRaw(this, &slot 2); vcall thunk 0x140fa09b0 = jmp [vt+0x10]). NOTE: real name unknown (0x14802bd70; no symbols/RTTI, no reflected use).
 	virtual void Unknown_ImGuiSlot2() {}
 
 	// I-vtable slot 3 (+0x18), default 0x141f2c3d0 (returns FString(""), ANSI literal 0x14733bb60).
 	// RegisterDebuggable converts it to ANSI into ImGuiPathAnsi and registers the window under that path ("/"-separated menu path:
-	// UA2LocalPlayer returns "Player/LocalPlayer" (0x1452ee200)). TODO(ida 0x14802bd78): real name unknown.
+	// UA2LocalPlayer returns "Player/LocalPlayer" (0x1452ee200)). NOTE: real name unknown (0x14802bd78; no symbols/RTTI).
 	virtual FString Unknown_ImGuiSlot3() { return FString(""); }
 
-	// I-vtable slot 4 (+0x20), default 0x141f2c3d0 (returns FString("")). TODO(ida 0x14802bd80): real name unknown.
+	// I-vtable slot 4 (+0x20), default 0x141f2c3d0 (returns FString("")). NOTE: real name unknown (0x14802bd80; no symbols/RTTI).
 	virtual FString Unknown_ImGuiSlot4() { return FString(""); }
 
-	// I-vtable slot 5 (+0x28), default 0x141f2c3d0 (returns FString("")). TODO(ida 0x14802bd88): real name unknown.
+	// I-vtable slot 5 (+0x28), default 0x141f2c3d0 (returns FString("")). NOTE: real name unknown (0x14802bd88; no symbols/RTTI).
 	virtual FString Unknown_ImGuiSlot5() { return FString(""); }
 
-	// I-vtable slot 6 (+0x30), default 0x140f9a450 (empty). TODO(ida 0x14802bd90): real name and parameters unknown.
+	// I-vtable slot 6 (+0x30), default 0x140f9a450 (empty). NOTE: real name and parameters unknown (0x14802bd90; no symbols/RTTI).
 	virtual void Unknown_ImGuiSlot6() {}
 
 	// ---- Non-reflected I-side state: shipping sizeof(IImGuiDebuggable) == 0x20 (asserted in UImGuiDebuggable.cpp) ----

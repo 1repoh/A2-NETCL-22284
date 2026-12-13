@@ -62,7 +62,7 @@ FA2ConfigValueBlock::FA2ConfigValueBlock(const FA2ConfigSchemaGroup* Schema)
 {
 	Flag000 = 0;
 	FMemory::Memzero(Values, 0x55F);
-	FMemory::Memzero(SecondCopy, 0x55F);
+	FMemory::Memzero(OverrideFlags, 0x55F);
 	WriteConfigDefaults(this, Schema->Children);
 }
 

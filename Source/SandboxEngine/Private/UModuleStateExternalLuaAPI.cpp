@@ -36,9 +36,7 @@ float UModuleStateExternalLuaAPI::GetTeamRoundsWon(int32 TeamNum)
 	{
 		return 0.0f;
 	}
-	// TODO(ida 0x1446B3480/0x1446DC560/0x1446DF8C0/0x1446DF7D0): snapshot TMap<FName, float> of rounds won from the native
-	// table held by ModuleState (same source as UModuleState::GetRoundsWon).
-	TMap<FName, float> TeamValues;
+	TMap<FName, float> TeamValues = UModuleState::ReadTeamValues(TargetGamemode->ModuleState.Get()->RoundsWatcher.Get()); // +0x248, as GetRoundsWon
 	const float* Value = TeamValues.Find(FName(*FString::FromInt(TeamNum)));
 	return Value ? *Value : 0.0f;
 }
@@ -51,8 +49,7 @@ float UModuleStateExternalLuaAPI::GetTeamScore(float TeamNum)
 	{
 		return 0.0f;
 	}
-	// TODO(ida 0x1446B3480/0x1446DC560/0x1446DF8C0/0x1446DF7D0): snapshot TMap<FName, float> of scores (as UModuleState::GetScore).
-	TMap<FName, float> TeamValues;
+	TMap<FName, float> TeamValues = UModuleState::ReadTeamValues(TargetGamemode->ModuleState.Get()->ScoresWatcher.Get()); // +0x240, as GetScore
 	const float* Value = TeamValues.Find(FName(*FString::FromInt((int32)TeamNum)));
 	return Value ? *Value : 0.0f;
 }

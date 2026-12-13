@@ -1,17 +1,24 @@
-// NOTE(Theo): NOT COMPLETE (TODOs remain: CollectChanges/SendBatch/ApplyAdds etc.) - unmarked 14:2x; Do NOT regen.
-// NOTE: IsNetVarSystemReady and InitNetVarSystem added (needed by AAxGameState). InitNetVarSystem: only object creation and the ready flag are done, the rest is TODO(ida).
-// NOTE: gm helper #1: explicit layout (+0x50 / +0x58 / +0x60 / +0x78 PendingConnections, asserted in IsNetVarSystemReady); InitNetVarSystem
-// NOTE:   creates the server endpoint (0x144668680) and hands PendingConnections to AddConnection; TickDataChannel creates the client
-// NOTE:   endpoint and calls the endpoint's slot 1.
-// NOTE: Get 0x144664960 done (bin0 helper #11; used by UA2FeatureFlagSubsystem). LoadJSONIntoRootObject: empty in shipping (thunk 0x14467ebf0 calls no impl; mc helper #29). TickDataChannel (0x144679c40, called by AAxGameState::Tick): control flow done, the data-channel bind and system tick are TODOs.
+// @reconstructed
+// NOTE: Done: Get 0x144664960, IsNetVarSystemReady 0x14466a430, LoadJSONIntoRootObject (empty in shipping: thunk 0x14467ebf0 calls no impl),
+// NOTE:   InitNetVarSystem 0x144655640 (per-world listeners 0x14957CD70, debug link +0x90, server: endpoint, config.json load 0x14466aa70,
+// NOTE:   pending connections, the two config subscriptions; client: data-channel bind), TickDataChannel 0x144679c40 (bind retry, endpoint
+// NOTE:   slot 1, FlushValueUpdates 0x144671fe0). The debug inspector of the +0x90 link is not built (see the NOTE in InitNetVarSystem).
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
 #include "NetVarEndpoint.h"
+#include "NetVarSubscriptionRegistry.h"
+#include "UNetVarDataChannel.h"
 #include "Engine/World.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/NetConnection.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/GameSession.h"
+#include "GameFramework/PlayerState.h"
+#include "TimerManager.h"
+#include "Misc/Paths.h"
 
 bool UNetVarsManager::bHasOverrideInstance = false;        // 0x149C08590
 UNetVarsManager* UNetVarsManager::OverrideInstance = nullptr; // 0x149C08598
@@ -45,37 +52,143 @@ bool UNetVarsManager::IsNetVarSystemReady() const
 	return netVarSystem->bIsReady;
 }
 
-// 0x144655640
+// 0x14957CD70: per-world one-shot listeners for the system's creation (see UNetVarsManager.h).
+TMap<UWorld*, TMulticastDelegate<void()>> GNetVarsSystemCreatedByWorld;
+
+// The value-subscription lambda of the "config.manualResetTrigger" binding (0x1446637e0 -> 0x14464fde0, captures the manager). The changed
+// value itself is not read.
+static void NetVarsManagerOnManualResetTrigger(UNetVarsManager* Manager)
+{
+	UWorld* World = Manager->GetWorld(); // vtable +0x188, called again for each use in shipping
+	if (World->TimeSeconds >= 30.0)      // World +0x6C0 (double)
+	{
+		AGameStateBase* GameState = World->GetGameState(); // World +0x160
+		for (int32 Index = 0; Index < GameState->PlayerArray.Num(); ++Index) // +0x2B0 / +0x2B8
+		{
+			APlayerState* PlayerState = GameState->PlayerArray[Index];
+			// PlayerState +0x148 (Owner) through the inlined IsA(APlayerController) class-depth test; null when not a controller.
+			APlayerController* PlayerController = PlayerState ? Cast<APlayerController>(PlayerState->GetOwner()) : nullptr;
+			// World +0x158 (AuthorityGameMode) -> +0x2F0 (GameSession) -> vtable +0x798 = KickPlayer(Controller, FText 0x1410501e0).
+			World->GetAuthGameMode()->GameSession->KickPlayer(PlayerController, FText::FromString(FString(TEXT("Server is restarting"))));
+		}
+		// World->GetTimerManager() 0x14403cd20, SetTimer 0x143fcc4a0 (Rate 5.0, bLoop false, FirstDelay -1.0) with the TFunction 0x144656960:
+		// FPlatformMisc::RequestExit(false, nullptr) 0x140fed8b0.
+		FTimerHandle Handle;
+		World->GetTimerManager().SetTimer(Handle, []()
+		{
+			FPlatformMisc::RequestExit(false);
+		}, 5.0f, false, -1.0f);
+	}
+}
+
+// 0x1446447b0 / 0x144644a20 (two instantiations of one header template: bool / string): the value subscription of Listener to
+// root."config".Key of the manager's system. The "config" object is created under the root ref when missing (0x1446401d0 miss -> 0x144643880
+// + AddChild 0x14463ba30), the leaf through the typed find-or-add (0x144640660 / 0x144640870); then a heap value subscription
+// (0x1446486a0) wrapping Callback is registered with Listener (registry 0x144652bb0). The returned handle is dropped by the caller.
+template<typename TNode, typename TValue>
+static FNetVarSubscriptionHandle NetVarsManagerSubscribeConfig(UNetVarsManager* Listener, FName Key, uint8 ValueTypeId, TFunction<void(const TValue&)> Callback)
+{
+	UNetVarSystem* System = UNetVarsManager::Get(Listener->GetWorld())->netVarSystem; // GetWorld vtable +0x188, Get 0x144664960, +0x58
+	const FNetVarRef& Root = System->RootRef;                                            // +0x150
+	FNetVarRef Config = FNetVarRef::FindOrAddObject(Root, FName(TEXT("config")));
+	FNetVarRef Leaf = FNetVarRef::FindOrAddLeaf<TNode>(Config, Key);
+	return System->SubscriptionManager->template SubscribeValue<TNode, TValue>(Leaf, Listener, ValueTypeId, MoveTemp(Callback)); // +0x30
+}
+
+// 0x144655640 (decomp: scratch of this pass; 0x6A4 bytes)
 void UNetVarsManager::InitNetVarSystem(UWorld* World, bool bAuthority)
 {
 	netVarSystem = NewObject<UNetVarSystem>(World); // 0x144643090
 
-	// TODO(ida 0x144655668): looks World up in two static TMaps keyed by world pointer and resets the found entries' arrays (0x140fda4b0 / 0x1410da9b0).
-	// TODO(ida 0x1446557a4): empties the array at +0x38 (0x140fda4b0, then 0x1410da9b0).
-	// TODO(ida 0x1446557b6): allocates a 0x18-byte helper {this, netVarSystem, 0x1446375b0()} and stores it at +0x90.
+	// 0x144655668: the one-shot listeners queued for this world (static map 0x14957CD70, PointerHash key) are broadcast (0x140fda4b0) and
+	// cleared (0x1410da9b0); the map entry itself stays.
+	if (TMulticastDelegate<void()>* WorldListeners = GNetVarsSystemCreatedByWorld.Find(World))
+	{
+		WorldListeners->Broadcast();
+		WorldListeners->Clear();
+	}
+	OnNetVarSystemCreated.Broadcast(); // 0x1446557a4 (0x140fda4b0)
+	OnNetVarSystemCreated.Clear();     // 0x1410da9b0
+
+	// 0x1446557b6: the 0x18-byte debug link {this, netVarSystem, 0x1446375b0()} at +0x90.
+	DebugLink = new FNetVarsManagerDebugLink{ this, netVarSystem, nullptr };
+	// NOTE: shipping's third member comes from 0x1446375b0: it allocates the NetVars debug inspector (Malloc 0x2D8, ctor 0x1446371e0: sixteen
+	// TSets/TMaps, a 0x170-byte child 0x144637780, a "Blueprints.json" panel 0x14801CB38) and stores it in the global 0x149C080B8. That
+	// inspector draws through the per-type ImGui editor tables 0x14957D620 / 0x14957D630 ("%.3f" InputFloat etc.) and has no other reader in
+	// the NetVars runtime; the NetVars module has no ImGui dependency, so it is left null here.
 
 	if (bAuthority)
 	{
-		bServerInitialized = true;
-		netVarSystem->CreateEndpoint(true); // 0x1446557fb
-		netVarSystem->bIsReady = true;
-		// TODO(ida 0x144655804): verbosity-gated log, then 0x14466aa70 on netVarSystem (uses netVarSystem+0x88 ->+0x20).
-		// TODO(ida 0x1446558bd): empties netVarSystem +0x48 / +0x60 (0x140fda4b0; declared as placeholder delegates in UNetVarSystem.h).
-		if (PendingConnections.Num() != 0) // 0x1446558d7
+		bServerInitialized = true;           // +0x50
+		netVarSystem->CreateEndpoint(true);  // 0x144668680 (0x1446557fb)
+		netVarSystem->bIsReady = true;       // +0x41
+		bServerInitialized = true;           // stored again (0x144655808)
+
+		// Function-local statics (thread-safe init): the info message 0x149C086E8 = "" and the path 0x149C08700 =
+		// FPaths::ProjectContentDir() (0x1411131a0) + "NetVars/config.json" (operator+ 0x140fc2a60). The success flag is the global 0x14957D640.
+		static FString InfoMessage(TEXT(""));
+		static FString ConfigPath = FPaths::ProjectContentDir() + FString(TEXT("NetVars/config.json"));
+		static bool bLoadSucceeded = false;
+		netVarSystem->LoadJsonFileIntoRoot(ConfigPath, bLoadSucceeded, InfoMessage); // 0x14466aa70 (path copied by value)
+
+		netVarSystem->bIsReady = true;       // 0x1446558b9
+		netVarSystem->Unknown48.Broadcast(); // 0x1446558bd (0x140fda4b0; not cleared)
+		netVarSystem->Unknown60.Broadcast(); // the deferred UFunction calls (e.g. USandboxEngine BeginPlay)
+		if (PendingConnections.Num() != 0)   // 0x1446558d7
 		{
 			for (FNetVarConnection* Connection : PendingConnections)
 			{
-				netVarSystem->ServerEndpoint->AddConnection(Connection); // 0x144652260
+				netVarSystem->ServerEndpoint->AddConnection(Connection); // 0x144652260 (system +0x1A0)
 			}
 			PendingConnections.Empty();
 		}
-		// TODO(ida 0x144655931): the rest of the authority path is not reconstructed.
+
+		// 0x144655931: two config subscriptions with this manager as the listener (handles discarded).
+		NetVarsManagerSubscribeConfig<FNetworkedBool, bool>(this, FName(TEXT("manualResetTrigger")), GNetVarTypeId_Bool, // 0x1446447b0
+			[this](const bool&)
+			{
+				NetVarsManagerOnManualResetTrigger(this); // lambda vtable 0x1480243F8, Execute 0x1446637e0 -> 0x14464fde0
+			});
+		NetVarsManagerSubscribeConfig<FNetworkedString, FString>(this, FName(TEXT("developmentInsightsProfileURL")), GNetVarTypeId_String, // 0x144644a20
+			[](const FString&)
+			{
+				// lambda vtable 0x14733D6D0: its Execute slot is the shared empty body 0x140f9a450.
+			});
+		return;
 	}
-	else
+
+	// 0x1446559f6: client path. The first local player's connection (UWorld::GetFirstLocalPlayerFromController 0x14403b580, no null check;
+	// LocalPlayer +0x30 PlayerController, +0x520 NetConnection). Without one, the bind is retried by TickDataChannel.
+	APlayerController* PlayerController = World->GetFirstLocalPlayerFromController()->PlayerController;
+	UNetConnection* Connection = PlayerController->NetConnection;
+	if (!Connection)
 	{
-		// TODO(ida 0x1446559f6): client path. Via 0x14403b580(World) it reaches a game-instance-like object (+0x30, +0x520, +0x13c0, +0x3e80),
-		// sets byte +0x60 = 0, calls netVarSystem 0x144668680(false) and then 0x1412d0300 with 0x14463a680().
+		bPendingDataChannelBind = true; // +0x60
+		return;
 	}
+	bPendingDataChannelBind = false;
+	netVarSystem->CreateEndpoint(false); // 0x144668680
+	// The data channel (Connection +0x13C0 = Channels data, slot 2000 at +0x3E80), cast through IsA 0x141390300. Unlike TickDataChannel this
+	// path only binds when the channel is a UNetVarDataChannel.
+	UNetVarDataChannel* DataChannel = Cast<UNetVarDataChannel>(Connection->Channels.GetData()[2000]);
+	if (DataChannel)
+	{
+		BindDataChannel(DataChannel);
+	}
+}
+
+// The shared tail of InitNetVarSystem's client path (0x144655a6c..) and TickDataChannel (0x144679cd5..), inlined in both. Name INFERRED.
+void UNetVarsManager::BindDataChannel(UNetVarDataChannel* DataChannel)
+{
+	FNetVarConnection* Link = new FNetVarConnection(); // Malloc 0xA0 + memset, delegates zeroed field by field
+	Link->SendData.BindUObject(DataChannel, &UNetVarDataChannel::SendData);              // 0x14463cb20 (callback 0x144678060)
+	DataChannel->OnDataReceived.BindRaw(Link, &FNetVarConnection::ReceiveData);          // 0x14463ca90 (DataChannel +0x80, callback 0x144670150)
+	netVarSystem->ClientEndpoint->SetConnection(Link);                                   // 0x144678ca0 (system +0x1A8)
+	// A 16-byte message {vtable 0x1476BF0C0, Code 1} (the "send me the snapshot" request the server answers in HandleMessage10).
+	TUniquePtr<FNetVarMessage> Request(new FNetVarMessage());
+	Request->Code = 1;
+	netVarSystem->ClientEndpoint->Connection->SendMessage(MoveTemp(Request)); // 0x1446782d0 on endpoint +0x70
+	GNetVarNodeCount = 0;                                                       // dword 0x149C084D8
 }
 
 // 0x144679c40
@@ -90,12 +203,10 @@ void UNetVarsManager::TickDataChannel()
 		{
 			bPendingDataChannelBind = false;
 			netVarSystem->CreateEndpoint(false); // 0x144679c9a (same call as InitNetVarSystem's client path)
-			// TODO(ida 0x144679cb1): DataChannel = Cast<UNetVarDataChannel>(<pointer at (*(Connection + 0x13C0)) + 0x3E80>) (null if not one).
-			// TODO(ida 0x144679d00): allocate a zeroed 0xA0-byte native link object L; 0x14463cb20(L+0x88, DataChannel, callback 0x144678060);
-			//   0x14463ca90(DataChannel+0x80, L, callback 0x144670150); 0x144678ca0(netVarSystem <native +0x1A8>, L);
-			//   then push a new 16-byte object {vtable 0x1476bf0c0, bool true} through 0x1446782d0(<netVarSystem+0x1A8>->+0x70, &Obj);
-			//   finally the global dword 0x149c084d8 = 0. None of these types is reconstructed yet.
-			(void)Connection;
+			// 0x144679cb1: Channels[2000] cast to UNetVarDataChannel (null if not one). Shipping binds even when it is null (the raw bind then
+			// writes through a null channel); kept as is.
+			UNetVarDataChannel* DataChannel = Cast<UNetVarDataChannel>(Connection->Channels.GetData()[2000]);
+			BindDataChannel(DataChannel);
 		}
 	}
 	if (netVarSystem->Endpoint) // 0x144679df0
@@ -104,6 +215,14 @@ void UNetVarsManager::TickDataChannel()
 	}
 	if (netVarSystem->bIsReady)
 	{
-		// TODO(ida 0x144671fe0): per-frame update of the ready netVarSystem (tail call, not reconstructed).
+		netVarSystem->FlushValueUpdates(); // 0x144671fe0 (tail call)
 	}
+}
+
+// ctor 0x144641fb0 (shipping; UGameInstanceSubsystem() first)
+UNetVarsManager::UNetVarsManager()
+{
+	Pad61[0] = 1; // +0x61 = 1 (byte next to bPendingDataChannelBind; role not identified)
+	// NOTE: shipping also allocates a 0x190-byte helper (ctor 0x14464ab70) into +0x88 with a back pointer to this manager;
+	// it is not modeled (Pad88), so nothing is allocated here.
 }

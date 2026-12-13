@@ -1,11 +1,13 @@
 // @reconstructed
 // NOTE: done: ctor (0x145453100), BeginPlay (0x14545ab40), OnBoxBeginOverlap (0x14546f2c0), SetLocked (0x1454831b0).
-// NOTE: left: Tick (0x145486030), which interpolates the HeartBalls through EntrySocketName -> InsideSocketName under HeartBallsLock and
-// NOTE: broadcasts OnHeartBallFinishedInterpolation; and GetActiveQuestIds (0x14468aa00, AAProgression; the result is checked with
-// NOTE: Contains(RequiredActiveQuestID)).
+// NOTE: Tick 0x145486030 moves balls entry -> inside socket (StepBallToward 0x14546a6c0); GetActiveQuestIds 0x14468aa00 reads the
+// NOTE:   pawn's ActiveQuests from UServerProgression.
 // NOTE: Findings: 0x14351d440 = AActor::SetHidden (push-model dirty); 0x14536f310 = ADiscEntity::Freeze; UPrimitiveComponent vtable +0x730 =
 // NOTE: SetCollisionEnabled, +0x738 = SetCollisionProfileName; USceneComponent +0x5a8 = SetMobility.
 #include "AA2HeartBallReceptacleActor.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "UA2PlayerQuestComponent.h"
+#include "UServerProgression.h"
 #include "ADiscEntity.h"
 #include "AVRPawn.h"
 #include "Components/BoxComponent.h"
@@ -49,16 +51,78 @@ void AA2HeartBallReceptacleActor::BeginPlay()
 	}
 }
 
-void AA2HeartBallReceptacleActor::Tick(float DeltaSeconds)
+// 0x14546a6c0: one constant-speed step of Ball toward Target (InterpolationSpeed +0x330); true once within 0.1 on every axis
+bool AA2HeartBallReceptacleActor::StepBallToward(ADiscEntity* Ball, const FVector& Target, float DeltaSeconds) const
 {
-	Super::Tick(DeltaSeconds);
-	// TODO(ida 0x145486030): see NOTE
+	const FVector Current = Ball->GetActorLocation();
+	const FVector NewLocation = UKismetMathLibrary::VInterpTo_Constant(Current, Target, DeltaSeconds, InterpolationSpeed);
+	Ball->SetActorLocation(NewLocation, false, nullptr, ETeleportType::None); // 0x14351a8c0
+	return FMath::Abs(NewLocation.X - Target.X) <= 0.1f && FMath::Abs(NewLocation.Y - Target.Y) <= 0.1f && FMath::Abs(NewLocation.Z - Target.Z) <= 0.1f;
 }
 
+// slot 158, 0x145486030: under HeartBallsLock (+0x300), balls move to the entry socket, then to the inside socket (StaticMeshComponent
+// +0x350, GetSocketLocation vtable +0x4D8); arriving inside broadcasts OnHeartBallFinishedInterpolation. Dead balls are dropped; when
+// no ball is still moving, the actor stops ticking (vtable +0x480).
+void AA2HeartBallReceptacleActor::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds); // 0x14351f760
+	FScopeLock Lock(&HeartBallsLock);
+	bool bAnyMoving = false;
+	for (auto It = HeartBalls.CreateIterator(); It; ++It)
+	{
+		ADiscEntity* Ball = It.Key();
+		if (Ball == nullptr || !IsValid(Ball))
+		{
+			It.RemoveCurrent();
+			continue;
+		}
+		EHeartBallInReceptacleState& State = It.Value();
+		if (State == EHeartBallInReceptacleState::InterpolatingToEntry)
+		{
+			if (StepBallToward(Ball, StaticMeshComponent->GetSocketLocation(EntrySocketName), DeltaSeconds)) // +0x2A8
+			{
+				State = EHeartBallInReceptacleState::InterpolatingInside;
+			}
+		}
+		else if (State == EHeartBallInReceptacleState::InterpolatingInside)
+		{
+			if (StepBallToward(Ball, StaticMeshComponent->GetSocketLocation(InsideSocketName), DeltaSeconds)) // +0x328
+			{
+				State = EHeartBallInReceptacleState::FinishedInterpolating;
+				OnHeartBallFinishedInterpolation.Broadcast(Ball); // +0x298, 0x14349c9e0
+			}
+		}
+		if (State != EHeartBallInReceptacleState::FinishedInterpolating)
+		{
+			bAnyMoving = true;
+		}
+	}
+	if (!bAnyMoving)
+	{
+		SetActorTickEnabled(false);
+	}
+}
+
+// 0x14468aa00 (AAProgression): the pawn's quest component (UServerProgression::PawnMapping +0x260), then its player instance
+// (PlayerInstances +0x2B0) -> ActiveQuests (pair +0x120 = instance +0x118); null when any step is missing
 const TSet<FGuid>* AA2HeartBallReceptacleActor::GetActiveQuestIds(AVRPawn* Pawn)
 {
-	// TODO(ida 0x14468aa00)
-	return nullptr;
+	if (Pawn == nullptr || !IsValid(Pawn) || Pawn->GetWorld() == nullptr)
+	{
+		return nullptr;
+	}
+	UServerProgression* Server = Pawn->GetWorld()->GetSubsystem<UServerProgression>(); // 0x144684aa0
+	if (Server == nullptr)
+	{
+		return nullptr;
+	}
+	const TObjectPtr<UA2PlayerQuestComponent>* Component = Server->PawnMapping.Find(Pawn);
+	if (Component == nullptr || *Component == nullptr)
+	{
+		return nullptr;
+	}
+	const FAAPlayerQuestInstance* Instance = Server->PlayerInstances.Find(TWeakObjectPtr<UA2PlayerQuestComponent>(Component->Get())); // 0x1446846c0
+	return Instance != nullptr ? &Instance->ActiveQuests : nullptr;
 }
 
 // native thunk 0x1452e8c50

@@ -1,15 +1,14 @@
 // @reconstructed
 // NOTE: Done: all 10 UFUNCTIONs, ctor 0x1454993e0 (ictor 0x1453217d0) incl. the 45 HardcodedShotTargets (stack table recovered from
 // NOTE:   the disassembly; the last Z = 90.0 from 0x147366fe8).
-// NOTE: Left (TODO ida, same pattern as the other ULuauBehavior components):
-// NOTE:   - Luau property bag (ULuauBehavior +0x288, lookup 0x14463FE20, setters bool 0x1446443B0 / number 0x144643F30 / string 0x144644120)
-// NOTE:     used by LuaEnable/LuaDisable/SetDifficulty/SetMostSavesOnDifficulty;
-// NOTE:   - ctor: ULuauBehavior +0x360 FString = "goalieTraining" and the "default__goalieTraining*" property defaults (+0x370);
-// NOTE:   - ULuauBehavior game-virtual slots (not declared by ULuauBehavior yet): 195 0x1454b6430, 203 0x1454b4160 (Luau bindings);
-// NOTE:     199 0x145391110 and 202 0x1453a4110 are shared Super thunks.
+// NOTE: Also done: slot 195 0x1454b6430, slot 203 0x1454b4160, the default net var names; 199 0x145391110 and 202 0x1453a4110 are
+// NOTE:   shared Super thunks.
 // NOTE: Slot 118 (BeginPlay) / 119 (EndPlay) are shared jump thunks to the parent implementations, so they are not overridden here.
 // NOTE: GetRelevantPawn/PlayerHasJoined: the last VerifiedTicketHolders entry of the slot's TicketManager, else Player.
 #include "UGoalieTrainingComponent.h"
+#include "NetVarRef.h"
+#include "NetVarStore.h"
+#include "NetworkedVariable.h"
 #include "AAxGameState.h"
 #include "ADiscEntity.h"
 #include "AModuleSlot.h"
@@ -76,9 +75,14 @@ UGoalieTrainingComponent::UGoalieTrainingComponent()
 	MostSavesOnHard = -1;
 	MostSavesOnZen = -1;
 
-	// TODO(ULuauBehavior +0x360 FString, not declared yet) = TEXT("goalieTraining");  (Luau component type name)
-	// TODO(ida 0x1454993e0): register the Luau property defaults "default__goalieTrainingEnabled", "..Difficulty",
-	//   "..MostSavesOn{Easy,Medium,Hard,Zen}", "..HighScorePlayer{Easy,Medium,Hard,Zen}" in ULuauBehavior's property map (+0x370).
+	ComponentName = FString("goalieTraining"); // ULuauBehavior +0x360 (the Luau component type name)
+	// the default net var names (ULuauBehavior +0x370)
+	DefaultNetVarNames = {
+		FName("default__goalieTrainingEnabled"), FName("default__goalieTrainingDifficulty"),
+		FName("default__goalieTrainingMostSavesOnEasy"), FName("default__goalieTrainingMostSavesOnMedium"),
+		FName("default__goalieTrainingMostSavesOnHard"), FName("default__goalieTrainingMostSavesOnZen"),
+		FName("default__goalieTrainingHighScorePlayerEasy"), FName("default__goalieTrainingHighScorePlayerMedium"),
+		FName("default__goalieTrainingHighScorePlayerHard"), FName("default__goalieTrainingHighScorePlayerZen") };
 }
 
 namespace
@@ -150,13 +154,13 @@ void UGoalieTrainingComponent::GetSlot()
 // native thunk 0x145322ba0, impl 0x1454b58c0
 void UGoalieTrainingComponent::LuaDisable()
 {
-	// TODO(ida 0x14463FE20 / 0x1446443B0): Luau property bag (+0x288): FName("goalieTrainingEnabled") = false
+	SetGameDataBool(FName("goalieTrainingEnabled"), false); // +0x288, 0x14463FE20 + 0x1446443B0
 }
 
 // native thunk 0x145322bc0, impl 0x1454b5a00
 void UGoalieTrainingComponent::LuaEnable()
 {
-	// TODO(ida 0x14463FE20 / 0x1446443B0): Luau property bag (+0x288): FName("goalieTrainingEnabled") = true
+	SetGameDataBool(FName("goalieTrainingEnabled"), true); // +0x288, 0x14463FE20 + 0x1446443B0
 }
 
 // native thunk 0x1453232b0, impl 0x1454bc3a0
@@ -209,8 +213,7 @@ ADiscEntity* UGoalieTrainingComponent::RequestTrainingBallAtLocation(const FVect
 // native thunk 0x145323940, impl 0x1454c46a0
 void UGoalieTrainingComponent::SetDifficulty(int32 NewDifficulty)
 {
-	// TODO(ida 0x14463FE20 / 0x144643F30): Luau property bag (+0x288): FName("goalieTrainingDifficulty") = (float)NewDifficulty
-	(void)NewDifficulty;
+	SetGameDataNumber(FName("goalieTrainingDifficulty"), (float)NewDifficulty); // 0x14463FE20 + 0x144643F30
 }
 
 // native thunk 0x1453239d0, impl 0x1454c70a0
@@ -228,13 +231,139 @@ void UGoalieTrainingComponent::SetMostSavesOnDifficulty(int32 Difficulty, int32 
 		UE_LOG(LogTemp, Warning, TEXT("UGoalieTrainingComponent::SetMostSavesOnDifficulty --- invalid difficulty argument"));
 		return;
 	}
-	// TODO(ida 0x14463FE20 / 0x144643F30 / 0x144644120): Luau property bag (+0x288):
-	//   FName(MostSavesKey) = (float)NewMostSaves; FName(HighScorePlayerKey) = PlayerName.
-	(void)MostSavesKey; (void)HighScorePlayerKey; (void)NewMostSaves; (void)PlayerName;
+	SetGameDataNumber(FName(MostSavesKey), (float)NewMostSaves); // +0x288, 0x144643F30
+	SetGameDataString(FName(HighScorePlayerKey), PlayerName);      // 0x144644120
 }
 
 // native thunk 0x145323d90 (inlined)
 void UGoalieTrainingComponent::SpawnNextBallOnServer()
 {
 	SpawnNextBall.Broadcast();
+}
+
+// Leaf node of a game-data field (record pool by PoolSelect, no IsSet check), as the slot bodies inline it.
+static FNetworkedVariable* GoalieTrainingLeafNode(const TOptional<FNetVarRef>& Ref)
+{
+	const FNetVarId& Id = Ref.GetValue().Id;
+	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
+}
+
+// slot 195, 0x1454b6430 (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
+// BlueprintGoalieDifficultyChanged; enabled change -> BlueprintOnEnabled / BlueprintOnDisabled; best saves only ever rise; any record or
+// record holder change -> BlueprintUpdateLeaderboard.
+void UGoalieTrainingComponent::LuauSlot195_OnGameDataChanged()
+{
+	auto ReadBool = [this](const char* Field)
+	{
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x14463fe20
+		const bool Value = static_cast<FNetworkedBool*>(GoalieTrainingLeafNode(Ref))->Value;
+		Ref.Reset();
+		return Value;
+	};
+	auto ReadInt = [this](const char* Field)
+	{
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false);
+		const int32 Value = (int32)static_cast<FNetworkedNumber*>(GoalieTrainingLeafNode(Ref))->Value; // float, truncated
+		Ref.Reset();
+		return Value;
+	};
+	auto ReadString = [this](const char* Field)
+	{
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false);
+		FString Value = static_cast<FNetworkedString*>(GoalieTrainingLeafNode(Ref))->Value;
+		Ref.Reset();
+		return Value;
+	};
+	const bool bNewEnabled = ReadBool("goalieTrainingEnabled");
+	const int32 NewDifficulty = ReadInt("goalieTrainingDifficulty");
+	const int32 NewEasy = ReadInt("goalieTrainingMostSavesOnEasy");
+	const int32 NewMedium = ReadInt("goalieTrainingMostSavesOnMedium");
+	const int32 NewHard = ReadInt("goalieTrainingMostSavesOnHard");
+	const int32 NewZen = ReadInt("goalieTrainingMostSavesOnZen");
+	const FString NewEasyPlayer = ReadString("goalieTrainingHighScorePlayerEasy");
+	const FString NewMediumPlayer = ReadString("goalieTrainingHighScorePlayerMedium");
+	const FString NewHardPlayer = ReadString("goalieTrainingHighScorePlayerHard");
+	const FString NewZenPlayer = ReadString("goalieTrainingHighScorePlayerZen");
+
+	if (GoalieDifficulty != NewDifficulty) // +0x49C
+	{
+		GoalieDifficulty = NewDifficulty;
+		BlueprintGoalieDifficultyChanged.Broadcast(); // +0x520
+	}
+	if (bIsEnabled != bNewEnabled) // +0x498
+	{
+		bIsEnabled = bNewEnabled;
+		if (bNewEnabled)
+		{
+			BlueprintOnEnabled.Broadcast();  // +0x500
+		}
+		else
+		{
+			BlueprintOnDisabled.Broadcast(); // +0x4F0
+		}
+	}
+	bool bLeaderboardChanged = false;
+	auto RaiseRecord = [&bLeaderboardChanged](int32& Record, int32 NewValue)
+	{
+		if (Record < NewValue)
+		{
+			Record = NewValue;
+			bLeaderboardChanged = true;
+		}
+	};
+	RaiseRecord(MostSavesOnEasy, NewEasy);     // +0x4A0
+	RaiseRecord(MostSavesOnMedium, NewMedium); // +0x4A4
+	RaiseRecord(MostSavesOnHard, NewHard);     // +0x4A8
+	RaiseRecord(MostSavesOnZen, NewZen);       // +0x4AC
+	auto UpdateHolder = [&bLeaderboardChanged](FString& Holder, const FString& NewValue)
+	{
+		if (!Holder.Equals(NewValue, ESearchCase::CaseSensitive)) // inlined wide compare
+		{
+			Holder = NewValue;
+			bLeaderboardChanged = true;
+		}
+	};
+	UpdateHolder(HighScorePlayerEasy, NewEasyPlayer);     // +0x4B0
+	UpdateHolder(HighScorePlayerMedium, NewMediumPlayer); // +0x4C0
+	UpdateHolder(HighScorePlayerHard, NewHardPlayer);     // +0x4D0
+	UpdateHolder(HighScorePlayerZen, NewZenPlayer);       // +0x4E0
+	if (bLeaderboardChanged)
+	{
+		BlueprintUpdateLeaderboard.Broadcast(); // +0x530
+	}
+}
+
+// slot 203, 0x1454b4160: Super (0x1446e56d0), then the "default__goalieTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
+void UGoalieTrainingComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+{
+	Super::LuauSlot203_BuildDefaults(Defaults);
+	auto AddNode = [Defaults](FNetworkedVariable* Node)
+	{
+		const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
+		Defaults->ChildIndices.Add(Node->Name, Index);
+	};
+	auto AddNumber = [&AddNode](const char* Name, float Value)
+	{
+		FNetworkedNumber* Node = new FNetworkedNumber(FName(Name), Value); // Malloc 0x48, type 3
+		NetVarTrackNumberAllocation(Node);
+		AddNode(Node);
+	};
+	auto AddString = [&AddNode](const char* Name)
+	{
+		FNetworkedString* Node = new FNetworkedString(FName(Name), FString(TEXT("none"))); // Malloc 0x50, type 4
+		NetVarTrackStringAllocation(Node);
+		AddNode(Node);
+	};
+	FNetworkedBool* EnabledNode = new FNetworkedBool(FName("default__goalieTrainingEnabled"), false); // Malloc 0x40, type 2
+	NetVarTrackBoolAllocation(EnabledNode);
+	AddNode(EnabledNode);
+	AddNumber("default__goalieTrainingDifficulty", -1.0f);
+	AddNumber("default__goalieTrainingMostSavesOnEasy", 0.0f);
+	AddString("default__goalieTrainingHighScorePlayerEasy");
+	AddNumber("default__goalieTrainingMostSavesOnMedium", 0.0f);
+	AddString("default__goalieTrainingHighScorePlayerMedium");
+	AddNumber("default__goalieTrainingMostSavesOnHard", 0.0f);
+	AddString("default__goalieTrainingHighScorePlayerHard");
+	AddNumber("default__goalieTrainingMostSavesOnZen", 0.0f);
+	AddString("default__goalieTrainingHighScorePlayerZen");
 }

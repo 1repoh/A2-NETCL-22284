@@ -1,4 +1,4 @@
-// @reconstructed
+﻿// @reconstructed
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -26,6 +26,12 @@ UCLASS(Blueprintable, BlueprintType)
 class A2_API UInstantReplaySubsystem : public UTickableWorldSubsystem
 {
 	GENERATED_BODY()
+
+public:
+	virtual TStatId GetStatId() const override
+	{
+		RETURN_QUICK_DECLARE_CYCLE_STAT(UInstantReplaySubsystem, STATGROUP_Tickables);
+	}
 
 public:
 	UInstantReplaySubsystem(); // ctor 0x14532a920

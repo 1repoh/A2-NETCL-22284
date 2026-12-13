@@ -39,10 +39,12 @@ public:
 	void UnregisterStaticMeshActor(AStaticMeshActor* ExistingStaticMeshActor); // thunk 0x14531a760
 
 
-protected:
+public:
 	// shipping 0x1454654a0: finds the renderer that accepts Renderable (UAxBatchRenderer virtual slot 89) or creates one
 	UAxBatchRenderer* FindOrCreateRenderer(AActor* Renderable);
 
+
+protected:
 	// shipping 0x145483cb0 (called by BeginPlay and FindOrCreateRenderer): spawns RenderingManagerActor with a
 	// "Batch Renderer Root Component" root if it doesn't exist yet. Name inferred.
 	void EnsureRenderingManagerActor();

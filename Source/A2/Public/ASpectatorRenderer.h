@@ -36,4 +36,9 @@ public:
 	bool bIsLocalPlayer = false; // 0x02C0
 	UPROPERTY()
 	FString CurrentName; // 0x02C8
+
+	// 0x14549e4d0: K2_SetActorLocationAndRotation(Data.position, Data.rotation, no sweep, no teleport). Name INFERRED.
+	void SetSpectatorTransform(const FReplicatedTransformData& Data);
+	// 0x1454c7350: name tag text = Name unless local / unchanged (case-insensitive vs CurrentName). Name INFERRED.
+	void SetSpectatorName(const FString& Name);
 };

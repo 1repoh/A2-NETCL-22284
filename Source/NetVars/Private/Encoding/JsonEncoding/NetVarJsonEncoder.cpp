@@ -2,7 +2,7 @@
 // NOTE: NetVars JSON loader (bin0 helper #4). Done: NetVarReadJsonFile 0x144665c90, NetVarLoadJsonRootObject 0x14466a830, NetVarJsonObjectToNode 0x14466ade0 control flow.
 // NOTE: (bin0 helper #5) Done: JSON->node converter NetVarJsonDecodeNode 0x14465b4f0, context FNetVarJsonContext (ctor 0x14464c210 / dtor 0x14464e670),
 // NOTE:   object children 0x14465a060, number/bool/string decode 0x144659830/0x144659b90/0x144659ae0 (shipping file BaseEncodings.cpp), wired into 0x14466ade0.
-// NOTE: Left (TODO(ida)): the decoder-map entries for the "type" branch. (Theo) Done: array nodes (factory 0x144643560, decode 0x144659c90): the
+// NOTE: The decoder-map entries for the "type" branch are pushed by the registrars (NetworkedVariable.cpp). (Theo) Done: array nodes (factory 0x144643560, decode 0x144659c90): the
 // NOTE:   null child they used to return crashed NetVarJsonDecodeObject on config.json "worldObjects": [] (editor41).
 // NOTE: Findings: 0x14467a9c0 / 0x1446683a0 / 0x14467a830 are the inlined FAnsiStringView overloads of FJsonObject::TryGetStringField / HasField / TryGetField
 // NOTE:   (shipping source passed ANSI literals); 0x14116ee80 = MakeShared<FJsonValueObject>; 0x1411731a0 = FJsonObject::GetField(FStringView, EJson),
@@ -298,4 +298,190 @@ FNetVarNodePtr NetVarLoadJsonRootObject(FString JsonFilePath, bool& bOutSuccess,
 		return FNetVarNodePtr();
 	}
 	return NetVarJsonObjectToNode(JsonObject, bOutSuccess, OutInfoMessage, RootName);
+}
+
+// =====================================================================================================================
+// Node -> JSON encoding (table 0x14957D5D0, visitors 0x144660960.., writer 0x144677a40)
+// =====================================================================================================================
+#include "Serialization/JsonWriter.h"
+#include "Misc/Base64.h"
+#include "NetVarStore.h"
+
+TArray<FNetVarJsonEncoderFn> GNetVarJsonEncoders = { nullptr }; // 0x14957D5D0 (type ids start at 1, like the other per-type tables)
+
+namespace
+{
+	void SetValue(FNetVarJsonContext& Out, TSharedPtr<FJsonValue> Value)
+	{
+		Out.Value = MoveTemp(Value); // +0x30 (set flag +0x40)
+	}
+
+	// Name: the caller's key, or the node's name when that is empty (`if (Name.Len() <= 1) Name = Node->Name.ToString()`, 0x1411ad690)
+	void SetName(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString&& Name)
+	{
+		if (Name.Len() <= 0)
+		{
+			Name = Node->Name.ToString();
+		}
+		Out.Name = MoveTemp(Name); // +0x48
+	}
+
+	// Triple: one number when all three components are equal, else [a, b, c] (0x144661e20 / 0x144661820)
+	TSharedPtr<FJsonValue> EncodeTriple(double A, double B, double C)
+	{
+		if (A == B && A == C)
+		{
+			return MakeShared<FJsonValueNumber>(A);
+		}
+		TArray<TSharedPtr<FJsonValue>> Elements;
+		Elements.Reserve(3); // 0x140fcc330(3)
+		Elements.Add(MakeShared<FJsonValueNumber>(A));
+		Elements.Add(MakeShared<FJsonValueNumber>(B));
+		Elements.Add(MakeShared<FJsonValueNumber>(C));
+		return MakeShared<FJsonValueArray>(Elements);
+	}
+}
+
+TSharedPtr<FJsonValue> NetVarJsonEncodedValue(const FNetVarJsonContext& Encoded)
+{
+	if (Encoded.Object.IsSet()) // +0x28
+	{
+		return MakeShared<FJsonValueObject>(Encoded.Object.GetValue()); // 0x14116ee80
+	}
+	return Encoded.Value.IsSet() ? Encoded.Value.GetValue() : TSharedPtr<FJsonValue>(); // +0x30
+}
+
+TSharedPtr<FJsonValue> NetVarJsonEncodeNode(const FNetworkedVariable* Node, FString* OutName)
+{
+	if (Node == nullptr || Node->Type >= GNetVarJsonEncoders.Num() || GNetVarJsonEncoders[Node->Type] == nullptr) // `if (type < dword 0x14957D5D8)`
+	{
+		return TSharedPtr<FJsonValue>();
+	}
+	FNetVarJsonContext Encoded{ TSharedPtr<FJsonValue>(), FString() };
+	Encoded.Value.Reset();
+	GNetVarJsonEncoders[Node->Type](Encoded, Node, FString());
+	if (OutName != nullptr)
+	{
+		*OutName = Encoded.Name;
+	}
+	return NetVarJsonEncodedValue(Encoded);
+}
+
+void NetVarJsonEncodePlain(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name, FNetVarJsonVisitFn Visit)
+{
+	SetName(Out, Node, MoveTemp(Name));
+	Visit(Out, Node);
+}
+
+void NetVarJsonEncodeTyped(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name, FName TypeName, FNetVarJsonVisitFn Visit)
+{
+	if (!Out.Object.IsSet()) // +0x28
+	{
+		TSharedPtr<FJsonObject> Typed = MakeShared<FJsonObject>(); // 0x1411ceca0
+		Typed->SetStringField(TEXT("type"), TypeName.ToString()); // 0x1411daa50
+		Out.Object = Typed;
+	}
+	SetName(Out, Node, MoveTemp(Name));
+	Visit(Out, Node);
+	Out.Object.GetValue()->SetField(TEXT("value"), Out.Value.IsSet() ? Out.Value.GetValue() : TSharedPtr<FJsonValue>()); // 0x1411da360
+}
+
+// 0x144660960
+void NetVarJsonVisitNumber(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	const FNetworkedNumber* Number = static_cast<const FNetworkedNumber*>(Node);
+	SetValue(Out, MakeShared<FJsonValueNumber>(Number->Value)); // +0x38 (float -> double)
+	float Min, Max;
+	FMemory::Memcpy(&Min, Number->Unknown3C, 4); // +0x3C
+	FMemory::Memcpy(&Max, Number->Unknown3C + 4, 4); // +0x40
+	if (Out.Object.IsSet() && (Min != 0.f || Max != 0.f))
+	{
+		Out.Object.GetValue()->SetNumberField(TEXT("minValue"), Min); // 0x1411da430
+		Out.Object.GetValue()->SetNumberField(TEXT("maxValue"), Max);
+	}
+}
+
+// 0x144660e30
+void NetVarJsonVisitBool(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	SetValue(Out, MakeShared<FJsonValueBoolean>(static_cast<const FNetworkedBool*>(Node)->Value)); // +0x38
+}
+
+// 0x144660cf0
+void NetVarJsonVisitString(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	SetValue(Out, MakeShared<FJsonValueString>(static_cast<const FNetworkedString*>(Node)->Value)); // 0x1411cef00 on +0x38
+}
+
+// 0x144660b90: base64 of the bytes (0x143117a80), as a string
+void NetVarJsonVisitBytes(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	SetValue(Out, MakeShared<FJsonValueString>(FBase64::Encode(static_cast<const FNetworkedBytes*>(Node)->Value)));
+}
+
+// 0x144661e20
+void NetVarJsonVisitVector3(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	const FVector& V = static_cast<const FNetworkedVector3*>(Node)->Value; // +0x38 / +0x40 / +0x48
+	SetValue(Out, EncodeTriple(V.X, V.Y, V.Z));
+}
+
+// 0x144661820 (same shape as the vector; the decoder reads [Pitch, Yaw, Roll])
+void NetVarJsonVisitRotation(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	const FRotator& R = static_cast<const FNetworkedRotation*>(Node)->Value;
+	SetValue(Out, EncodeTriple(R.Pitch, R.Yaw, R.Roll));
+}
+
+// 0x144661370: every child through the table, keyed by the child's encoded name
+void NetVarJsonVisitObject(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	TSharedPtr<FJsonObject> Object = MakeShared<FJsonObject>();
+	for (const FNetVarNodePtr& Child : static_cast<const FNetworkedObjectBase*>(Node)->Children) // +0x88 / +0x90
+	{
+		FString ChildName;
+		const TSharedPtr<FJsonValue> Value = NetVarJsonEncodeNode(Child.Get(), &ChildName);
+		Object->SetField(ChildName, Value.IsValid() ? Value : MakeShared<FJsonValueNull>()); // 0x1411da390
+	}
+	SetValue(Out, MakeShared<FJsonValueObject>(Object)); // Malloc 0x30 + vtable 0x1493EAE00
+}
+
+// 0x144660fb0: the children's values in order
+void NetVarJsonVisitArray(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
+{
+	TArray<TSharedPtr<FJsonValue>> Elements;
+	for (const FNetVarNodePtr& Child : static_cast<const FNetworkedObjectBase*>(Node)->Children)
+	{
+		const TSharedPtr<FJsonValue> Value = NetVarJsonEncodeNode(Child.Get());
+		Elements.Add(Value.IsValid() ? Value : MakeShared<FJsonValueNull>());
+	}
+	SetValue(Out, MakeShared<FJsonValueArray>(Elements)); // 0x1411ced20
+}
+
+// 0x144677a40
+bool NetVarWriteJsonFile(FString JsonFilePath, const FNetworkedVariable* Node)
+{
+	TSharedPtr<FJsonObject> Root = MakeShared<FJsonObject>();
+	FString Key;
+	TSharedPtr<FJsonValue> Value = NetVarJsonEncodeNode(Node, &Key);
+	if (!Value.IsValid())
+	{
+		Value = MakeShared<FJsonValueNull>();
+	}
+	Root->SetField(TEXT("value"), Value);   // 0x1411da360
+	Root->SetStringField(TEXT("key"), Key); // 0x1411dab40
+	FString Json;
+	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Json, 0); // 0x1411d2830
+	if (!FJsonSerializer::Serialize(Root.ToSharedRef(), Writer, true)) // 0x1411e0370
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to seralize")); // NetVarJsonEncoder.cpp:189 (sic)
+		return false;
+	}
+	UE_LOG(LogTemp, Log, TEXT("Saving %s to path %s"), *Json, *JsonFilePath); // :196
+	if (!FFileHelper::SaveStringToFile(Json, *JsonFilePath, FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0)) // 0x143151a60
+	{
+		UE_LOG(LogTemp, Error, TEXT("Failed to write to path %s"), *JsonFilePath); // :199
+		return false;
+	}
+	return true;
 }

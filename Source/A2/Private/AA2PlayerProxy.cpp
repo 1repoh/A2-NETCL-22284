@@ -35,7 +35,7 @@ AA2PlayerProxy::AA2PlayerProxy(const FObjectInitializer& ObjectInitializer)
 	StartTickingBox = CreateDefaultSubobject<UBoxComponent>(TEXT("StartTickingBox"));
 	StartTickingBox->SetupAttachment(RootComponent);
 	StartTickingBox->SetCollisionProfileName(TEXT("OverlapOnlyPawn"), false);
-	PlayerRendererParent = CreateDefaultSubobject<USceneComponent>(TEXT("PlayerRendererParent"));
+	PlayerRendererParent = CreateDefaultSubobject<USceneComponent>(TEXT("RendererParent")); // shipping subobject name (ctor 0x14535d900)
 	PlayerRendererParent->SetupAttachment(RootComponent);
 }
 

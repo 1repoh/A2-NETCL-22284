@@ -1,5 +1,5 @@
 // @reconstructed
-// NOTE: (mc helper #27) done: ctor 0x1453d82c0, BeginPlay (slot 118) and TickComponent (slot 121) 0x1453fd290; layout asserted. No TODO.
+// NOTE: (mc helper #27) done: ctor 0x1453d82c0, BeginPlay (slot 118) and TickComponent (slot 121) 0x1453fd290; layout asserted.
 // NOTE: Slots verified against the UActorComponent vtable 0x147c947a0: only 0 (implicit dtor 0x14532b5b0), 118 and 121 differ.
 // NOTE: The class is byte-identical to UReactiveHitManagerComponent: ctor, ictor 0x14532a900, dtor and vtable 0x1484fc710 are all
 // NOTE:   ICF-folded between the two. No UFUNCTIONs. Components are added/removed by UHUDIndicatorComponent (BeginPlay / 0x145404550).

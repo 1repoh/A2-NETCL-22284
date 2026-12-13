@@ -173,3 +173,17 @@ void UPropStickyComponent::StopMotion(AActor* actor, UPropMovementComponent* mov
 		Primitive->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector);
 	}
 }
+
+// ctor 0x14540e160 (shipping; USceneComponent() first)
+UPropStickyComponent::UPropStickyComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2
+	stickOnRelease = true;               // +0x230..+0x233 = 0x01000101
+	stickOnCollision = true;
+	directionalStickOnCollision = false;
+	snapRotation = true;
+	stickyAnchorPoint = FTransform(FQuat::Identity, FVector(0.0, 0.0, -10.0), FVector::OneVector);   // +0x240, translation Z (+0x270) = -10
+	stickyRayStartPoint = FTransform::Identity;                                                     // +0x2A0
+	stickyRayEndPoint = FTransform(FQuat::Identity, FVector(0.0, 0.0, -20.0), FVector::OneVector);   // +0x300, translation Z (+0x330) = -20
+	stickyTraceChannel = ECC_WorldStatic; // +0x360 = 0
+}

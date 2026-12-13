@@ -17,6 +17,13 @@ class SANDBOXENGINE_API UObjectPrefabDefinitionSettings : public UObject
 	GENERATED_BODY()
 
 public:
+	UObjectPrefabDefinitionSettings(); // ctor 0x144717e70
+	// slot 20, 0x144729300
+	virtual void PostLoad() override;
+
+	// 0x149C09FD8 (uint16): highest AssetID seen by PostLoad. Only PostLoad reads or writes it in shipping. Name INFERRED.
+	static uint16 HighestLoadedAssetID;
+
 	UPROPERTY(EditAnywhere, Category="A2")
 	TArray<TSubclassOf<ULuauBehavior>> prefabComponents; // 0x0028
 	UPROPERTY(EditAnywhere, Category="A2")

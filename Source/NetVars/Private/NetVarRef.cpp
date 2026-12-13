@@ -8,7 +8,7 @@
 // NOTE: bin0 helper #8: FindOrAddObject 0x1446b2bd0 miss path and AddChild 0x14463ba30 are real (store insert/link and the store set live in
 // NOTE:   NetVarStore.cpp), FNetVarId::FindChildIdCached 0x144664bd0, record classes (FindChildId now casts to FNetVarObjectRecord).
 // NOTE: bin0 helper #11: FNetVarId::ToString 0x144665f80, Invoke(Node) (slot 3 takes the node), 2-key FindOrAddObject template 0x145358380 (header).
-// NOTE: Left (TODO(ida)): tracker 0x144670570 (stub). Registry 0x144652bb0 is real (NetVarSubscriptionRegistry.cpp).
+// NOTE: Tracker 0x144670570 is real (bin0 helper #12); InvalidateRefs 0x14465bef0 added. Registry 0x144652bb0 is real (NetVarSubscriptionRegistry.cpp).
 // NOTE: The holder is the U_Interface_NetVarSystem/UNetVarSystem object itself (0x14464c430 sets RootRef.Holder = this). RegisterRef/ReleaseRef live in
 // NOTE:   U_Interface_NetVarSystem.cpp (Theo decision 2026-12-05).
 #include "NetVarRef.h"
@@ -117,7 +117,10 @@ FNetVarRef::FNetVarRef(FNetVarRef&& Other)
 	, Unknown41(Other.Unknown41)
 	, bSkipCache(Other.bSkipCache)
 {
-	Holder->RegisterRef(ParentId, *this); // 0x144651ef0, no null check in shipping
+	if (Holder) // shipping never moves an empty ref; empty refs (no holder) stay unregistered here
+	{
+		Holder->RegisterRef(ParentId, *this); // 0x144651ef0
+	}
 	if (Other.Holder)
 	{
 		Other.Holder->ReleaseRef(Other.ParentId, Other); // 0x144675a60
@@ -136,7 +139,10 @@ FNetVarRef::FNetVarRef(const FNetVarRef& Other)
 	, Unknown41(Other.Unknown41)
 	, bSkipCache(Other.bSkipCache)
 {
-	Holder->RefTracker->Register(ParentId, *this); // 0x144651880 (Holder +0x28), no null check
+	if (Holder) // an empty ref (no holder) is copied as empty
+	{
+		Holder->RefTracker->Register(ParentId, *this); // 0x144651880 (Holder +0x28)
+	}
 }
 
 FNetVarRef::~FNetVarRef()
@@ -163,7 +169,10 @@ FNetVarRef& FNetVarRef::operator=(FNetVarRef&& Other)
 		ParentId = Other.ParentId;
 		Holder = Other.Holder;
 		Unknown41 = Other.Unknown41;
-		Holder->RegisterRef(ParentId, *this); // inlined RefTracker->Register 0x144651880, no null check
+		if (Holder)
+		{
+			Holder->RegisterRef(ParentId, *this); // inlined RefTracker->Register 0x144651880
+		}
 		// Other is left as is (still registered); its own dtor releases it.
 	}
 	return *this;
@@ -348,6 +357,31 @@ void FNetVarRefTracker::VisitEntries(const FNetVarId& Id)
 	}
 }
 
+// 0x14465bef0 (decomp of this pass)
+void FNetVarRefTracker::InvalidateRefs(const FNetVarId& ParentId, const FNetVarId& Id)
+{
+	(void)ParentId;
+	FNetVarRefTrackerEntry* Entry = Entries.Find(Id); // probe 0x14463fda0 (miss -> return), then the same probe again for the entry
+	if (!Entry)
+	{
+		return;
+	}
+	FNetVarRecord* Record = (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index];
+	if (Record->IsObject()) // vslot 2, then again with the result unused
+	{
+		Record->IsObject();
+	}
+	for (FNetVarRef* Ref : Entry->Refs) // set-bit iteration
+	{
+		// Shipping first builds the ref's debug path here ("<parent path>.<node name>" through 0x144665f80, or the prefix 0x1480209B0 + name
+		// for a child of the store root) and frees it unused.
+		Ref->Id = FNetVarId(); // +0x20..+0x37: {0, ?, 0}, StoreData null, Store null
+		Ref->Holder = nullptr; // +0x38: the ref no longer releases itself
+	}
+	Entry->Refs.Empty(); // inlined: elements freed, hash reset (HashSize back to 128 when larger)
+	ReleaseEntryIfUnused(Id); // 0x14467aaa0 (tail call)
+}
+
 // 0x144670570
 void FNetVarRefTracker::Unknown144670570(const FNetVarId& ParentId, const FNetVarId& ChildId)
 {
@@ -489,3 +523,32 @@ void FNetVarSubscription::Invoke(FNetworkedVariable* Node)
 }
 
 // FNetVarSubscriptionRegistry::Register 0x144652bb0: NetVarSubscriptionRegistry.cpp (bin0 helper #9).
+
+// 0x1446486a0 (base part 0x1446ab7b0: no void() delegate, flags clear)
+FNetVarValueSubscription::FNetVarValueSubscription(TFunction<void(FNetworkedVariable*)> InCallback, uint8 InValueType)
+	: FNetVarSubscription(nullptr, false, false)
+	, Callback(MoveTemp(InCallback))
+	, ValueType(InValueType)
+{
+}
+
+// 0x144653900
+void FNetVarValueSubscription::AddToList(FNetVarSubscriberList* InList)
+{
+	InList->ValueSubscriptions.Add(this);
+}
+
+// 0x144675670
+void FNetVarValueSubscription::RemoveFromList(FNetVarSubscriberList* InList)
+{
+	InList->ValueSubscriptions.Remove(this);
+}
+
+// 0x14466a020
+void FNetVarValueSubscription::Invoke(FNetworkedVariable* Node)
+{
+	if (Node->Type == ValueType) // node +0x18 vs +0x18
+	{
+		Callback(Node);
+	}
+}

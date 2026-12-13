@@ -17,4 +17,9 @@ class A2_API ALevelEditorSlotSelector : public AActor
 public:
 	UPROPERTY(BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<UActorComponent> Selector; // 0x0298
+
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x145421c90
+
+	// shipping 0x14540b660
+	ALevelEditorSlotSelector();
 };

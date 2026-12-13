@@ -1,16 +1,20 @@
 // @reconstructed
 // NOTE: first pass. Done: ctor, EndPlay, TickComponent (non-Iris path), all simple UFUNCTIONs, ResetHeartBall_Server_Implementation (slot 209),
 // NOTE: SpawnBall (slot 210), SmoothResetBall (213), AddSmoothOffset (214), KillBall (215), KillPersonalBall, KillPersonalBallUsingDisc, Place*/Reset*.
-// NOTE: Left (TODO): SpawnPersonalBall (slot 211, 0x1453c2c30), SpawnSinglePersonalBall (slot 212, 0x1453c3530), SpawnBallWithParameters,
-// NOTE: DestroyBall client->server net event, SpawnBallTest (thunk logs + discards), ULuauBehavior game-virtual overrides (slots 193..203:
-// NOTE: start/register NetEvents "_BallSpawner_SpawnBallWithParameters_Server"/"_BallSpawner_DestroyBall_Server"/"_BallSpawner_AfterSpawnBall",
-// NOTE: "spawnOnStart" Luau property) because ULuauBehavior's virtuals and the UNetEventsManager template API are not reconstructed yet.
 // NOTE: Findings: DiscWasHit and ProcessQueuedGrounding share one folded body (bBallWasGrounded = true; OnBallGrounded.Broadcast()).
 // NOTE: UFUNCTIONs AddSmoothOffset/KillBall/SmoothResetBall/SpawnBall/SpawnPersonalBall/SpawnSinglePersonalBall are virtual in shipping (slots 214/215/213/210/211/212);
 // NOTE: SetCollisionEnabled in SpawnBall = UPrimitiveComponent vtable +0x730 call (args 1 then 3), name assumed.
 // NOTE: Original source: A2/Private/GameModeComponents/BallSpawnerComponent.cpp. 0x14536b1f0 = ADiscEntity::DisableSimulation.
-// NOTE: `virtual` was added to their declarations (reflection unchanged). IDA was unavailable (DB rebuild) for this pass: several callees are TODO(ida).
+// NOTE: `virtual` was added to their declarations (reflection unchanged).
 #include "UBallSpawnerComponent.h"
+#if UE_WITH_IRIS
+#include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
+#endif
+FArchive& operator<<(FArchive& Ar, FBallSpawnParameters& Parameters); // net event payload, defined below
+#include "NetVarRef.h"
+#include "NetVarStore.h"
+#include "NetworkedVariable.h"
+#include "UNetEventsManager.h"
 #include "ADiscEntity.h"
 #include "AVRPawn.h"
 #include "AModuleSlot.h"
@@ -34,9 +38,10 @@ UBallSpawnerComponent::UBallSpawnerComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	bUseAttachParentBound = true;
-	// TODO(ULuauBehavior +0x360 FString, non-reflected, not declared yet) = TEXT("ballSpawner");  (Luau component type name)
+	ComponentName = FString("ballSpawner"); // ULuauBehavior +0x360 (the Luau component type name)
 }
 
+// vtable slot 119, shipping 0x14539eda0
 void UBallSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -53,6 +58,7 @@ void UBallSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
+// vtable slot 121, shipping 0x1453c85e0
 void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -88,8 +94,8 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 			const FVector Target = GetComponentLocation();
 			if (Current != Target)
 			{
-				// TODO(ida 0x1410a4350): FVector interp helper (Current, Target, DeltaTime, 400.f); VInterpConstantTo assumed
-				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, Target, DeltaTime, 400.f));
+				// 0x1410a4350 = UKismetMathLibrary::VInterpTo_Constant (FMath::VInterpConstantTo); speed 300 (float 0x1494d6a18)
+				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, Target, DeltaTime, 300.f));
 				return;
 			}
 		}
@@ -112,8 +118,8 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 			const FVector Current = Disc->GetActorLocation();
 			if (Current != SmoothOffsetDestination)
 			{
-				// TODO(ida 0x1410a4350): same interp helper as above
-				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, SmoothOffsetDestination, DeltaTime, 400.f));
+				// 0x1410a4350 = FMath::VInterpConstantTo
+				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, SmoothOffsetDestination, DeltaTime, 300.f));
 				return;
 			}
 		}
@@ -136,9 +142,14 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	UNetDriver* NetDriver = GetWorld()->GetNetDriver();
 	if (NetDriver && NetDriver->IsUsingIrisReplication())
 	{
-		// TODO(ida 0x141e7dfc0): Iris path: Cast<UActorReplicationBridge>(ReplicationSystem->GetReplicationBridge())->GetReplicatedRefHandle(Disc);
-		// ready when the handle is valid (top bits set) and WaitingForBallNetGUIDTime > 0.25f.
-		bHasNetGUID = false;
+#if UE_WITH_IRIS
+		// Iris path (0x141e7dfc0): the actor bridge's ref handle; ready once valid and the ball waited more than 0.25 s
+		if (UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Disc) != nullptr)
+		{
+			const UE::Net::FNetHandle Handle = UE::Net::FReplicationSystemUtil::GetNetHandle(Disc);
+			bHasNetGUID = Handle.IsValid() && WaitingForBallNetGUIDTime > 0.25f;
+		}
+#endif
 	}
 	else if (NetDriver)
 	{
@@ -253,11 +264,14 @@ void UBallSpawnerComponent::DestroyBall(ADiscEntity* Entity)
 	UWorld* World = GetWorld();
 	if (World && World->GetNetMode() == NM_Client)
 	{
-		// TODO(ida 0x145383d80): GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_DestroyBall_Server"), FGuid(), Entity)
+		if (UNetEventsManager* NetEventsManager = World->GetSubsystem<UNetEventsManager>())
+		{
+			NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_DestroyBall_Server"), FGuid(), Entity); // 0x145383d80
+		}
 	}
 	else
 	{
-		// TODO(ida 0x14539ab20): server-side DestroyBall net-event handler (this, FGuid(), Entity)
+		HandleDestroyBallServer(FGuid(), Entity); // 0x14539ab20
 	}
 }
 
@@ -422,7 +436,7 @@ void UBallSpawnerComponent::PlaceBallOneUnitAboveFloor()
 
 	const FVector End = Disc->GetActorLocation() + Disc->gravityComponent->GetGravityDir() * 5000.0;
 	FHitResult Hit;
-	// TODO(ida 0x14735cb90/0x14735cba0): trace colors read from constants; engine defaults assumed
+	// trace colors 0x14735cb90 = (1,0,0,1) and 0x14735cba0 = (0,1,0,1): FLinearColor::Red / Green
 	if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Disc->GetActorLocation(), End, ObjectTypes, true, ActorsToIgnore,
 		EDrawDebugTrace::None, Hit, true, FLinearColor::Red, FLinearColor::Green, 5.0f))
 	{
@@ -445,7 +459,7 @@ void UBallSpawnerComponent::PlaceBallOnFloor()
 
 	const FVector End = Disc->GetActorLocation() + Disc->gravityComponent->GetGravityDir() * 5000.0;
 	FHitResult Hit;
-	// TODO(ida 0x14735cb90/0x14735cba0): trace colors read from constants; engine defaults assumed
+	// trace colors 0x14735cb90 = (1,0,0,1) and 0x14735cba0 = (0,1,0,1): FLinearColor::Red / Green
 	if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Disc->GetActorLocation(), End, ObjectTypes, true, ActorsToIgnore,
 		EDrawDebugTrace::None, Hit, true, FLinearColor::Red, FLinearColor::Green, 5.0f))
 	{
@@ -590,8 +604,14 @@ void UBallSpawnerComponent::SpawnBall(bool CanSpawnMany, const FVector& Override
 		Disc = Ball;
 		Ball->Spawner = this;
 		Disc->ModuleSlot = ModuleSlot;
-		// TODO(ida 0x1453801a0 / 0x1454410f0): if the disc is currently held (helper returns grab owner) and !Disc->bIsHeartBall,
-		// force a release: sub_1454410F0(Holder, 0, 0, 0, GetWorld()->TimeSeconds)
+		// 0x1453801a0 = FindComponentByClass<UA2PhysicsSync>; a non-heart ball has its ownership cleared (SetOwnershipData 0x1454410f0)
+		if (UA2PhysicsSync* Sync = Disc->FindComponentByClass<UA2PhysicsSync>())
+		{
+			if (!Disc->bIsHeartBall) // disc +0x518
+			{
+				Sync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds);
+			}
+		}
 		FHitResult Hit;
 		Disc->sphereComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		if (!Disc->SetActorLocationAndRotation(GetComponentLocation(), GetComponentQuat().Rotator(), true, &Hit, ETeleportType::ResetPhysics))
@@ -599,8 +619,7 @@ void UBallSpawnerComponent::SpawnBall(bool CanSpawnMany, const FVector& Override
 			UE_LOG(LogA2, Warning, TEXT("UBallSpawnerComponent::SpawnBall: Ball %s failed to teleport."), *GetNameSafe(Disc));
 		}
 		Disc->sphereComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		// TODO(ida 0x14537c910): UnFreeze impl, argument not visible in decomp
-		Disc->UnFreeze(false);
+		Disc->UnFreeze(true); // 0x1453c23f5: dl = 1 (re-enable simulation)
 	}
 }
 
@@ -617,10 +636,27 @@ void UBallSpawnerComponent::SpawnBallTest(const TArray<FBallSpawnParameters>& Pa
 // impl 0x1453c2710
 ADiscEntity* UBallSpawnerComponent::SpawnBallWithParameters(const FBallSpawnParameters& Parameters)
 {
-	// TODO(ida 0x1453c2710): if Parameters.TargetPlayerIndex == -1 it is filled from the first local player controller (sub_14403B580);
-	// then a FGuid request id is created, a pending promise is stored in the +0x5F8 map, and the request is sent through
-	// UNetEventsManager as ObjectPrefabComponent->NetworkGUId + "_BallSpawner_SpawnBallWithParameters_Server". Returns the future's value.
-	return nullptr;
+	FBallSpawnParameters Request = Parameters;
+	if (Request.TargetPlayerIndex == -1)
+	{
+		// the first local player's index (0x14403b580); none: the promise resolves to null right away
+		if (GetWorld() == nullptr || GetWorld()->GetFirstPlayerController() == nullptr)
+		{
+			return nullptr;
+		}
+		Request.TargetPlayerIndex = AVRPawn::GetLocalPlayerIndex(GetWorld());
+	}
+	const FGuid RequestId = FGuid::NewGuid(); // 0x1453e8ff0 promise stored under it (+0x5F8)
+	SpawnRequests.Add(RequestId, nullptr);
+	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
+	if (NetEventsManager != nullptr && ObjectPrefabComponent != nullptr)
+	{
+		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_SpawnBallWithParameters_Server"), RequestId, Request); // 0x1453e40b0
+	}
+	// the future's value (0x14541bde0)
+	TWeakObjectPtr<ADiscEntity> Result;
+	SpawnRequests.RemoveAndCopyValue(RequestId, Result);
+	return Result.Get();
 }
 
 // native thunk 0x1453101d0
@@ -639,16 +675,195 @@ ADiscEntity* UBallSpawnerComponent::SpawnHeartBall(const FVector& HandLocation)
 }
 
 // native thunk 0x145310270 (virtual slot 211, 0x1453c2c30)
-ADiscEntity* UBallSpawnerComponent::SpawnPersonalBall(const FBallSpawnParameters& PlayerIndex, bool bShouldKillOtherPersonalBalls, bool bCanSpawnMany)
+// Reuses the player's existing personal ball (teleported back here and unfrozen) unless bCanSpawnMany; otherwise spawns one (an
+// AlternateDiscClasses entry when Parameters.Type is set), registers it as that player's personal ball and hands its ownership to the
+// player. With bShouldKillOtherPersonalBalls, another spawner's personal ball of the player is killed first.
+ADiscEntity* UBallSpawnerComponent::SpawnPersonalBall(const FBallSpawnParameters& Parameters, bool bShouldKillOtherPersonalBalls, bool bCanSpawnMany)
 {
-	// TODO(vtable slot 211, 0x1453c2c30): not reconstructed in first pass
-	return nullptr;
+	const int32 PlayerIndex = Parameters.TargetPlayerIndex;
+	auto ClaimPlayer = [this, PlayerIndex, bShouldKillOtherPersonalBalls](AVRPawn* Pawn)
+	{
+		if (bShouldKillOtherPersonalBalls && Pawn->PersonalBallSpawner != nullptr) // pawn +0x1C18
+		{
+			if (Pawn->PersonalBallSpawner == this)
+			{
+				return;
+			}
+			Pawn->PersonalBallSpawner->KillPersonalBall(PlayerIndex);
+		}
+		Pawn->PersonalBallSpawner = this;
+	};
+
+	if (!bCanSpawnMany)
+	{
+		if (TArray<TWeakObjectPtr<AActor>>* Existing = PersonalBalls.Find(PlayerIndex)) // +0x500
+		{
+			AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
+			if (Pawn == nullptr)
+			{
+				return nullptr;
+			}
+			ADiscEntity* Ball = Cast<ADiscEntity>((*Existing)[0].Get());
+			Disc = Ball; // +0x580
+			if (Ball == nullptr)
+			{
+				return nullptr;
+			}
+			Ball->Spawner = this;
+			Ball->ModuleSlot = ModuleSlot; // +0x448
+			UA2PhysicsSync* Sync = Ball->FindComponentByClass<UA2PhysicsSync>(); // 0x1453801a0
+			Ball->bIsPersonalBall = true; // +0x2DA
+			Ball->SetPlayerWhoSpawnedThisBall(Pawn);
+			ClaimPlayer(Pawn);
+			if (Sync != nullptr)
+			{
+				Sync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds); // 0x1454410f0
+			}
+			Ball->SetVelocity(FVector::ZeroVector); // 0x145378b30
+			Ball->SetActorLocationAndRotation(GetComponentLocation(), GetComponentQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+			Ball->UnFreeze(true);
+			return Disc;
+		}
+	}
+
+	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
+	if (Pawn == nullptr)
+	{
+		return nullptr;
+	}
+	UClass* BallClass = DiscClass.Get(); // +0x498
+	if (Parameters.Type.Len() > 0) // FString Num > 1
+	{
+		if (const TSubclassOf<AActor>* Alternate = AlternateDiscClasses.Find(FName(*Parameters.Type))) // +0x4A0
+		{
+			BallClass = Alternate->Get();
+		}
+	}
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	const FVector SpawnLocation = GetComponentLocation();
+	const FRotator SpawnRotation = GetComponentQuat().Rotator();
+	AActor* Spawned = GetWorld()->SpawnActor(BallClass, &SpawnLocation, &SpawnRotation, SpawnParams);
+	if (Spawned == nullptr)
+	{
+		return nullptr;
+	}
+	if (ObjectPrefabComponent && ObjectPrefabComponent->Gamemode) // +0x438 -> +0x440
+	{
+		ObjectPrefabComponent->Gamemode->SpawnedBalls.Add(Spawned);
+	}
+	SpawnedBalls.Add(Spawned); // +0x4F0
+	PersonalBalls.FindOrAdd(PlayerIndex).Add(Spawned);
+	Disc = Cast<ADiscEntity>(Spawned);
+	Disc->bIsPersonalBall = true;
+	Disc->SetPlayerWhoSpawnedThisBall(Pawn);
+	if (UA2PhysicsSync* Sync = Disc->FindComponentByClass<UA2PhysicsSync>())
+	{
+		Sync->SetOwnershipData(Pawn, false, false, GetWorld()->TimeSeconds); // the new ball starts owned by its player
+	}
+	ClaimPlayer(Pawn);
+	Disc->Spawner = this;
+	Disc->SpawnerIndex = SpawnedBalls.Num() - 1; // +0x330
+	Disc->SetVelocity(FVector::ZeroVector);
+	Disc->ModuleSlot = ModuleSlot;
+	Disc->SetVisibilityOfDiscComponents(false); // 0x145316850
+	if (ModuleSlot)
+	{
+		Disc->GetGameSoundManagerEvent(FName(*ModuleSlot->SlotID)); // 0x1453162b0 (SlotID +0x390)
+	}
+	if (GetWorld() == nullptr || GetWorld()->GetNetMode() != NM_Standalone) // 0x1440a0990
+	{
+		SetComponentTickEnabled(true);
+		bWaitingForBallNetGUID = true; // +0x5A8
+	}
+	return Disc;
 }
 
 // native thunk 0x145310410 (virtual slot 212, 0x1453c3530)
+// Same as SpawnPersonalBall with bShouldKillOtherPersonalBalls and without bCanSpawnMany, Type or the ownership hand-over for new balls.
 void UBallSpawnerComponent::SpawnSinglePersonalBall(int32 PlayerIndex)
 {
-	// TODO(vtable slot 212, 0x1453c3530): not reconstructed in first pass
+	auto ClaimPlayer = [this, PlayerIndex](AVRPawn* Pawn)
+	{
+		if (Pawn->PersonalBallSpawner != nullptr)
+		{
+			if (Pawn->PersonalBallSpawner == this)
+			{
+				return;
+			}
+			Pawn->PersonalBallSpawner->KillPersonalBall(PlayerIndex);
+		}
+		Pawn->PersonalBallSpawner = this;
+	};
+
+	if (TArray<TWeakObjectPtr<AActor>>* Existing = PersonalBalls.Find(PlayerIndex))
+	{
+		AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
+		if (Pawn == nullptr)
+		{
+			return;
+		}
+		ADiscEntity* Ball = Cast<ADiscEntity>((*Existing)[0].Get());
+		Disc = Ball;
+		if (Ball == nullptr)
+		{
+			return;
+		}
+		Ball->Spawner = this;
+		Ball->ModuleSlot = ModuleSlot;
+		UA2PhysicsSync* Sync = Ball->FindComponentByClass<UA2PhysicsSync>();
+		Ball->bIsPersonalBall = true;
+		Ball->SetPlayerWhoSpawnedThisBall(Pawn);
+		ClaimPlayer(Pawn);
+		if (Sync != nullptr)
+		{
+			Sync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds);
+		}
+		Ball->SetVelocity(FVector::ZeroVector);
+		Ball->SetActorLocationAndRotation(GetComponentLocation(), GetComponentQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+		Ball->UnFreeze(true);
+		return;
+	}
+
+	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
+	if (Pawn == nullptr)
+	{
+		return;
+	}
+	PersonalBalls.FindOrAdd(PlayerIndex);
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	const FVector SpawnLocation = GetComponentLocation();
+	const FRotator SpawnRotation = GetComponentQuat().Rotator();
+	AActor* Spawned = GetWorld()->SpawnActor(DiscClass.Get(), &SpawnLocation, &SpawnRotation, SpawnParams);
+	if (Spawned == nullptr)
+	{
+		return;
+	}
+	if (ObjectPrefabComponent && ObjectPrefabComponent->Gamemode)
+	{
+		ObjectPrefabComponent->Gamemode->SpawnedBalls.Add(Spawned);
+	}
+	SpawnedBalls.Add(Spawned);
+	PersonalBalls.FindOrAdd(PlayerIndex).Add(Spawned);
+	Disc = Cast<ADiscEntity>(Spawned);
+	Disc->bIsPersonalBall = true;
+	Disc->SetPlayerWhoSpawnedThisBall(Pawn);
+	ClaimPlayer(Pawn);
+	Disc->Spawner = this;
+	Disc->SpawnerIndex = SpawnedBalls.Num() - 1;
+	Disc->SetVelocity(FVector::ZeroVector);
+	Disc->ModuleSlot = ModuleSlot;
+	Disc->SetVisibilityOfDiscComponents(false);
+	if (ModuleSlot)
+	{
+		Disc->GetGameSoundManagerEvent(FName(*ModuleSlot->SlotID));
+	}
+	if (GetWorld() == nullptr || GetWorld()->GetNetMode() != NM_Standalone)
+	{
+		SetComponentTickEnabled(true);
+		bWaitingForBallNetGUID = true;
+	}
 }
 
 // native thunk 0x1453104a0
@@ -663,5 +878,208 @@ void UBallSpawnerComponent::StopListeningForBallGrounded()
 	if (Ball->MovementComponent->OnBounce.IsAlreadyBound(this, &UBallSpawnerComponent::CheckIfBallGroundedUponHit))
 	{
 		Ball->MovementComponent->OnBounce.RemoveDynamic(this, &UBallSpawnerComponent::CheckIfBallGroundedUponHit);
+	}
+}
+
+// Registers Ball with this behavior's module slot (AModuleSlot::DiscEntities +0x2A0, unique) and its sound-manager event, as slots 195
+// and 199 inline it.
+static void RegisterBallWithSlot(AModuleSlot* Slot, AActor* Ball, ADiscEntity* Disc)
+{
+	Slot->DiscEntities.AddUnique(Ball); // +0x2A0
+	if (Disc != nullptr)
+	{
+		Disc->GetGameSoundManagerEvent(FName(*Slot->SlotID)); // 0x1453162b0, SlotID +0x390
+	}
+}
+
+// slot 195, 0x1453aa250 (no Super call): every spawned ball is re-announced (DiscWasSpawned) and re-attached to the module slot.
+void UBallSpawnerComponent::LuauSlot195_OnGameDataChanged()
+{
+	for (AActor* Ball : SpawnedBalls) // +0x4F0
+	{
+		if (Ball == nullptr)
+		{
+			continue;
+		}
+		ADiscEntity* BallDisc = Cast<ADiscEntity>(Ball);
+		DiscWasSpawned.Broadcast(); // +0x5B8
+		BallDisc->ModuleSlot = ModuleSlot; // +0x320 <- +0x448 (no null check in shipping)
+		if (ModuleSlot != nullptr)
+		{
+			RegisterBallWithSlot(ModuleSlot, Ball, BallDisc);
+		}
+	}
+}
+
+// slot 197, 0x1453c0dc0: Super, cache the gamemode's slot ID, then (not on a client) spawn the ball now when "spawnOnStart" is set
+// and park it (simulation off) until it is used.
+void UBallSpawnerComponent::LuauSlot197_BindServerData()
+{
+	Super::LuauSlot197_BindServerData(); // 0x1446fa440
+	TOptional<FNetVarRef> SpawnOnStartRef = ServerDataRef.FindLeaf(FName("spawnOnStart"), false); // +0x2D0
+	if (AttachedSlotID.Len() == 0) // Num <= 1
+	{
+		AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID; // +0x438 -> +0x440 -> +0x320 -> +0x390
+	}
+	if (SpawnOnStartRef.IsSet())
+	{
+		const FNetVarId& Id = SpawnOnStartRef.GetValue().Id;
+		const bool bSpawnOnStart = static_cast<FNetworkedBool*>((Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node)->Value;
+		UWorld* World = GetWorld();
+		if (bSpawnOnStart && (World == nullptr || World->GetNetMode() != NM_Client))
+		{
+			SpawnBall(false, FVector::ZeroVector); // vtable +0x690 (slot 210)
+			Disc->DisableSimulation();             // 0x14536b1f0
+		}
+	}
+}
+
+// slot 199, 0x145391120: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
+// existing ball is re-bound to this spawner and its slot and forced to update.
+// The three listeners: SpawnBallWithParameters_Server 0x1453c29b0 (0x145382d60), DestroyBall_Server 0x14539ab20 (0x145382b10), both off
+// clients, and AfterSpawnBall 0x1453b3b10 (0x145381c70).
+void UBallSpawnerComponent::LuauSlot199_BindGameData()
+{
+	Super::LuauSlot199_BindGameData(); // 0x1446cb640
+	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
+	if (UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>())
+	{
+		const FString Prefix = ObjectPrefabComponent->NetworkGUId; // +0x438 -> +0x248
+		if (GetWorld()->GetNetMode() != NM_Client)
+		{
+			NetEventsManager->AddListener<FGuid, FBallSpawnParameters>(this, &UBallSpawnerComponent::HandleSpawnBallWithParametersServer, Prefix + TEXT("_BallSpawner_SpawnBallWithParameters_Server")); // 0x145382d60
+			NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleDestroyBallServer, Prefix + TEXT("_BallSpawner_DestroyBall_Server")); // 0x145382b10
+		}
+		NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleAfterSpawnBall, Prefix + TEXT("_BallSpawner_AfterSpawnBall")); // 0x145381c70
+	}
+	if (Disc != nullptr) // +0x580
+	{
+		Disc->Spawner = this; // +0x328
+		if (ModuleSlot != nullptr)
+		{
+			Disc->ModuleSlot = ModuleSlot;
+			ModuleSlot->DiscEntities.AddUnique(Disc);
+		}
+		Disc->ForceUpdate(); // ADiscEntity::ForceUpdate (IDA name at the call)
+	}
+}
+
+// slot 200, 0x145398150: Super, drop this object's net-event listeners, destroy the current ball (when it is not one of the spawned
+// balls) and every spawned ball, then forget them all.
+void UBallSpawnerComponent::LuauSlot200_UnbindNetVars()
+{
+	Super::LuauSlot200_UnbindNetVars(); // 0x1446cd5e0
+	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440
+	if (Disc != nullptr && !SpawnedBalls.Contains(Disc))
+	{
+		Disc->Destroy(false, true); // 0x1434fb6e0
+	}
+	for (AActor* Ball : SpawnedBalls)
+	{
+		if (Ball != nullptr)
+		{
+			Ball->Destroy(false, true);
+		}
+	}
+	SpawnedBalls.Empty();
+	PersonalBalls.Empty(); // +0x500 (shrinks to the inline hash when it had more than one bucket)
+	Disc = nullptr;
+}
+
+// slot 203, 0x1453a66a0 (no Super call): the "spawnOnStart" default (no "default__" prefix in shipping) = true.
+void UBallSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+{
+	FNetworkedBool* SpawnOnStartNode = new FNetworkedBool(FName("spawnOnStart"), true); // Malloc 0x40, type 2
+	NetVarTrackBoolAllocation(SpawnOnStartNode);
+	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(SpawnOnStartNode));
+	Defaults->ChildIndices.Add(SpawnOnStartNode->Name, Index);
+}
+
+// Net event payload of the spawn request (fields in declaration order).
+FArchive& operator<<(FArchive& Ar, FBallSpawnParameters& Parameters)
+{
+	Ar << Parameters.IsPersonalBall << Parameters.TargetPlayerIndex << Parameters.Position << Parameters.Type;
+	return Ar;
+}
+
+// 0x1453c29b0: off clients the ball is spawned (personal: slot 211 with kill-others; else slot 210 and the spawner's current ball), then
+// "<prefab GUID>_BallSpawner_AfterSpawnBall" carries (RequestId, ball) back to every instance.
+void UBallSpawnerComponent::HandleSpawnBallWithParametersServer(FGuid RequestId, FBallSpawnParameters Parameters)
+{
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	ADiscEntity* Ball = nullptr;
+	if (Parameters.IsPersonalBall)
+	{
+		Ball = SpawnPersonalBall(Parameters, true, false); // vtable +0x698
+	}
+	else
+	{
+		SpawnBall(false, FVector::ZeroVector); // vtable +0x690
+		Ball = Disc; // +0x580
+	}
+	if (UNetEventsManager* NetEventsManager = World->GetSubsystem<UNetEventsManager>())
+	{
+		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_AfterSpawnBall"), RequestId, Ball); // 0x1453e3d80
+	}
+}
+
+// 0x1453b3b10: resolves a pending request with the spawned ball (registered with the module slot, owned by this spawner)
+void UBallSpawnerComponent::HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity)
+{
+	TWeakObjectPtr<ADiscEntity>* Pending = SpawnRequests.Find(RequestId); // +0x5F8
+	if (Pending == nullptr)
+	{
+		return;
+	}
+	if (ModuleSlot != nullptr && Entity != nullptr) // +0x448
+	{
+		ModuleSlot->DiscEntities.AddUnique(Entity); // slot +0x2A0
+	}
+	if (Entity != nullptr)
+	{
+		Entity->Spawner = this; // +0x328
+	}
+	*Pending = Entity; // the promise is set and removed by the requester
+}
+
+// 0x14539ab20: off clients, the ball leaves this spawner (DiscBeingDestroyed, spawned list, module slot, personal ball lists) and is destroyed
+void UBallSpawnerComponent::HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity)
+{
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	DiscBeingDestroyed.Broadcast(Entity); // +0x5C8
+	if (!SpawnedBalls.Contains(Entity)) // +0x4F0
+	{
+		return;
+	}
+	SpawnedBalls.Remove(Entity);
+	if (ObjectPrefabComponent != nullptr && ObjectPrefabComponent->Gamemode != nullptr && ObjectPrefabComponent->Gamemode->AttachedSlot != nullptr)
+	{
+		ObjectPrefabComponent->Gamemode->AttachedSlot->DiscEntities.Remove(Entity); // +0x438 -> +0x440 -> slot +0x2A0
+	}
+	if (Entity != nullptr)
+	{
+		Entity->Destroy(false, true); // 0x14355b6e0
+	}
+	TArray<int32> EmptiedPlayers;
+	for (TPair<int32, TArray<TWeakObjectPtr<AActor>>>& Pair : PersonalBalls) // +0x500
+	{
+		const int32 Before = Pair.Value.Num();
+		Pair.Value.RemoveAll([Entity](const TWeakObjectPtr<AActor>& Ball) { return Ball.Get() == Entity; });
+		if (Pair.Value.Num() != Before)
+		{
+			EmptiedPlayers.Add(Pair.Key);
+		}
+	}
+	for (const int32 Player : EmptiedPlayers)
+	{
+		PersonalBalls.Remove(Player); // 0x1453aba10
 	}
 }

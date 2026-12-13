@@ -7,6 +7,8 @@
 #include "AA2KioskActor.h"
 #include "AA2SettingsAndSafetyKioskActor.generated.h"
 
+class AGameModeBase;
+class AController;
 class UStaticMeshComponent;
 class UWidgetComponent;
 
@@ -39,8 +41,12 @@ public:
 	virtual void OnPlayerStartedInteracting() override;
 
 private:
-	/** 0x145404cb0: rebuilds the player entries (body TODO). */
+	/** 0x145404cb0: the other (remote) players with a name, sorted by PlayerSortType, handed to UpdatePlayerEntries. */
 	void RefreshPlayerEntries();
+	/** 0x1453eec90 (name from its logs): ProjectContentDir/Temporary/credits.json -> one name per line -> UpdateCredits. */
+	void LoadCredits();
+	/** 0x1453efd00: FGameModeEvents post-login / logout handler; a player with a name refreshes the entries. */
+	void HandleGameModePlayerChanged(AGameModeBase* GameMode, AController* Controller);
 
 	FDelegateHandle SettingsDelegateHandleA; // shipping +0x2D8
 	FDelegateHandle SettingsDelegateHandleB; // shipping +0x2E0

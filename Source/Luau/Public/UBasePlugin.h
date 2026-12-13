@@ -19,4 +19,7 @@ public:
 
 	UFUNCTION()
 	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x144624c50
+
+	// ILuauPlugin slot 2, shipping 0x144616870
+	virtual void PreScriptLoad(ScriptInfo& Context) override;
 };

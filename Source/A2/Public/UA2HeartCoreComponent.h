@@ -6,6 +6,7 @@
 #include "A2Types.h"
 #include "Components/SceneComponent.h"
 #include "InputCoreTypes.h"
+#include "Engine/TimerHandle.h"
 #include "UObject/NoExportTypes.h"
 #include "UA2HeartCoreComponent.generated.h"
 
@@ -139,9 +140,57 @@ public:
 	void SetExcluded(bool bNewExcluded); // shipping 0x1454c6be0 (5 callers)
 	bool bExcluded = false; // shipping +0x52C
 
+	UA2HeartCoreComponent(); // ctor 0x1454979b0 (dtor 0x1452e7580)
+	virtual void BeginPlay() override; // slot 118, 0x1454a1c20
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454cdb00
+
+	/** shipping 0x1454b0ab0 (tail of AVRPawn::Client_GrabHeartBall 0x1454e2f60): the spawned heart ball goes into the active grabber's hand. */
+	void HandleHeartBallSpawned(ADiscEntity* Ball);
+	/** shipping 0x1454ba620 (AVRPawn::Client_OnHeartBallReset 0x1454e3050): shows the chest proxy again and resets the spawned ball. */
+	void HandleHeartBallReset();
+
 protected:
 	int32 ExclusionVolumeCount = 0; // shipping +0x528 (non-reflected; number of exclusion volumes the pawn is in; grip and reset only act when <= 0)
 
-	void HandleCoreGrabbed(UGrabComponent* Grabber); // shipping 0x1454b76d0
-	void HandleCoreReleased();                      // shipping 0x1454b74f0
+	void HandleCoreGrabbed(UGrabComponent* Grabber); // shipping 0x1454b76d0 ("OnGrab - Activating")
+	void HandleCoreReleased();                      // shipping 0x1454b74f0 ("OnDisengage - AVAILABLE")
+
+	// Core state (+0x258): 0 available, 1 activating (grabbed, detection timer running), 2 active (pledged, pulsing), 3 pulled (ball spawned).
+	enum : uint8 { StateAvailable = 0, StateActivating = 1, StateActive = 2, StatePulled = 3 };
+	/** shipping 0x1454c4f10: sets the state (logs "State Change - %d -> %d" with bLogStateChanges). */
+	void SetCoreState(uint8 NewState);
+	/** shipping 0x1454b90f0 ("OnPledge - ACTIVE"): the detection delay ran out while activating. */
+	void HandleDetectionDelayElapsed();
+	/** shipping 0x1454b9810 ("OnPull - COMPLETE"): the hand left the outer volume while active: spawns the heart ball at the hand. */
+	void HandleCorePulled();
+	/** shipping 0x1454b8120: a hand left the outer volume. */
+	void HandleOuterVolumeEndOverlap(EControllerHand Hand);
+	/** shipping 0x1454a2a90: outer sphere / inner cone overlap tests of one hand; OutAligned = palm aligned to the core. */
+	void UpdateHand(const FVector& HandLocation, EControllerHand Hand, const FVector& PalmNormal, bool& OutAligned);
+	/** shipping 0x1454adc10: the core frame, from the HeartBallSocket of the owner's animation instance, levelled to the pawn's up axis
+	 *  and offset by the lean-blended origin offsets. */
+	FTransform GetCoreTransform() const;
+	/** shipping 0x1454ad960: world location of the grabber's hand socket (HandLSocket / HandRSocket). */
+	FVector GetHandSocketLocation(const UGrabComponent* Grabber) const;
+	/** shipping 0x1454b35b0: sphere (Radius) against a cone (Tip, Axis, half angle AngleDegrees, Length) projected onto the plane of PlaneNormal. */
+	static bool SphereOverlapsCone(const FVector& Center, float Radius, const FVector& Tip, const FVector& Axis, float AngleDegrees, float Length, const FVector& PlaneNormal);
+	/** shipping 0x1454b3c60: angle between A and B (degrees) <= AngleDegrees. */
+	static bool IsWithinAngle(const FVector& A, const FVector& B, float AngleDegrees);
+	// timer callbacks (bound with CreateUObject in shipping's weak-object delegates)
+	void PlayOnGrabAudio();           // 0x1454bc370
+	void PlayInitialBuildupAudio();   // 0x1454bc340
+	void StartPulse();                // 0x1454b9480
+	void StartHeartbeat();            // 0x1454b9760
+	void StopHandHaptic(EControllerHand Hand) const;
+
+	int32 AttachedAnimationInstanceId = -1;   // +0x238 (animation instance the core is attached to; -1 until the renderer has one)
+	float DetectionTimer = -1.f;              // +0x240
+	uint8 CoreState = StateAvailable;         // +0x258
+	bool bLeftCoreHapticPlaying = false;      // +0x259
+	FTimerHandle StateTimerHandle;            // +0x260
+	bool bRightCoreHapticPlaying = false;     // +0x268
+	bool bAudioEngaged = false;               // +0x278
+	bool bPulsing = false;                    // +0x54A
+	float PulseStartTime = 0.f;               // +0x55C
+	FVector PulseBaseScale = FVector::OneVector; // +0x560 (the proxy's relative scale when the core attached)
 };

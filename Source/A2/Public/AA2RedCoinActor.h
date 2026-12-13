@@ -38,6 +38,12 @@ public:
 	UA2CosmeticLoadout* GetCosmeticLoadout(); // thunk 0x1452dec70
 
 	bool bCollectedByDisc = false; // shipping +0x2A0 (true: any ADiscEntity collects the coin; false: only the local player pawn)
+	bool bShownInScene = false;   // shipping +0x2A1 (cleared when collected)
+	bool bUsesSceneManager = false; // shipping +0x2A2 (drawn through the game-object scene manager instead of the mesh)
+	bool bActive = false;          // shipping +0x2A4 (collectable; armed by the timed quest)
+	// 0x145485e80: the coin stops being collectable: material off, hidden (or unregistered from the scene manager), overlap unbound
+	void Collect();
+	AA2RedCoinActor(); // 0x145453940
 	UFUNCTION()
 	void OnStaticMeshBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1452f6bd0
 };

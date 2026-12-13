@@ -3,8 +3,8 @@
 // NOTE: ProcessGrab (0x1454bcae0), TryGrab (0x1454d1240), ReleaseGrabbed (0x1454d14e0), GrabOrSwap (0x1454abe20).
 // NOTE: Done (bin1 #4): FindOverrideGrabbable 0x1454bb270, FindBestGrabbable 0x1454bae40, GetGrabbableForPrimitive 0x1454ad800,
 // NOTE: ComputeGrabOffset 0x1454a4970, ClaimLocalPhysicsOwnership 0x145448600; IsOwningActor is a direct call (friend grant).
-// NOTE: Left (TODO bodies): AttachGrabbable 0x1454bb3e0, DetachGrabbable 0x1454a8f10, CanReachPrimitive 0x1454b2250 (line traces);
-// NOTE: AVRPawn climb begin/end 0x1454dd820 / 0x1454e7470 (not declared by AVRPawn). Done (bin1 #5): grabbable +0x260 bIsPooledGrabbable (pool return, child skip).
+// NOTE: Done: AttachGrabbable 0x1454bb3e0, DetachGrabbable 0x1454a8f10 (the throw). Done: CanReachPrimitive 0x1454b2250 (grab edge check: two 3x3 line-trace grids);
+// NOTE: Climb begin/end are AVRPawn::BeginClimb 0x1454dd820 / EndClimb 0x1454e7470 (done). Done (bin1 #5): grabbable +0x260 bIsPooledGrabbable (pool return, child skip).
 // NOTE: Config keys: dword_149C54F34 = "canHold", dword_149C54DEC = "enableEnemyPlayerGrab" (read directly at GetConfigValues(this) + A2ConfigKeys::<key>.Offset + 1, as shipping does).
 // NOTE: Findings: 0x143d2cae0 = APlayerController::PlayHapticEffect; 0x1454ec8e0 = AVRPawn::GripBroken; 0x145430b60 =
 // NOTE: UA2PhysicsSync::IsOwningActor; 0x1454dd7a0 = AVRPawn::AttemptTakeOwnershipProp impl; 0x145493200 = FindComponentByClass
@@ -25,6 +25,9 @@
 #include "A2ConfigSchema.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SplineMeshComponent.h"
+#include "UPropMovementComponent.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "UGrabConfig.h"
 
 // shipping 0x1454B0AF0 (pawn helper #8)
 bool UGrabComponent::IsClimbing() const
@@ -53,6 +56,66 @@ bool UGrabComponent::IsHoldingChannel15Object() const
 FVector UGrabComponent::GetHandLocation() const
 {
 	return HandScene->GetComponentLocation();
+}
+
+// shipping 0x1454BD4B0 (IDA-verified). 0x1438D6250 = UEngineTypes::ConvertToObjectType; 0x143A2F770 =
+// UKismetSystemLibrary::SphereOverlapComponents (radius = grabQueryRadius +0xF0, loaded at 0x1454bd6bc). potentialGrabs (+0x188) is
+// Reset first and used as the output array. The location is HandScene (+0xD0) ComponentToWorld.TransformPosition(grabSphereOffset +0xF8).
+void UGrabComponent::UpdatePotentialGrabs(bool bIncludeStatic)
+{
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic));
+	if (bIncludeStatic)
+	{
+		ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+	}
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType((ECollisionChannel)15));
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(GetOwner()); // +0x98
+	potentialGrabs.Reset();
+	const FVector QueryLocation = HandScene->GetComponentTransform().TransformPosition(grabSphereOffset);
+	TArray<UPrimitiveComponent*> Overlaps;
+	UKismetSystemLibrary::SphereOverlapComponents(this, QueryLocation, grabQueryRadius, ObjectTypes, nullptr, ActorsToIgnore, Overlaps);
+	potentialGrabs.Append(Overlaps);
+}
+
+// shipping 0x1454BCC10 (IDA-verified). Only for a held object whose owner's first primitive has object type 15 (vtable +0x5A0):
+// physics velocities zeroed (0x145406830 = FindComponentByClass<UPrimitiveComponent>, vtable +0x708 / +0x718), then the owner is
+// moved to Inverse(GrabOffset) * HandScene ComponentToWorld: swept location (0x14351A8C0 = SetActorLocation(.., true, &Hit, None)) then
+// rotation (0x14351B7A0 = SetActorRotation(FQuat, None)). On a blocking hit (+0xAD bit 0) the remaining move is slid along Hit.Normal
+// (+0x40) with a 0.001 push-out and swept again; 1600 = (40 cm)^2 from the hand breaks the grip (ReleaseGrabbed 0x1454D14E0).
+void UGrabComponent::UpdateHeldObject()
+{
+	if (currentGrabbable == nullptr)
+	{
+		return;
+	}
+	AActor* HeldActor = currentGrabbable->GetOwner(); // +0x98
+	UPrimitiveComponent* Primitive = HeldActor->FindComponentByClass<UPrimitiveComponent>();
+	if (Primitive == nullptr || Primitive->GetCollisionObjectType() != (ECollisionChannel)15)
+	{
+		return;
+	}
+	UPrimitiveComponent* PhysicsPrimitive = HeldActor->FindComponentByClass<UPrimitiveComponent>(); // 0x145406830, unchecked
+	PhysicsPrimitive->SetPhysicsLinearVelocity(FVector::ZeroVector, false, NAME_None);
+	PhysicsPrimitive->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector, false, NAME_None);
+
+	const FTransform& HandTransform = HandScene->GetComponentTransform();
+	const FTransform Target = GrabOffset.Inverse() * HandTransform;
+	FHitResult Hit;
+	HeldActor->SetActorLocation(Target.GetLocation(), true, &Hit, ETeleportType::None);
+	HeldActor->SetActorRotation(Target.GetRotation(), ETeleportType::None);
+	if (Hit.bBlockingHit)
+	{
+		const FVector Current = HeldActor->GetActorLocation();
+		const FVector Delta = Target.GetLocation() - Current;
+		const FVector Slide = Delta - Hit.Normal * (Delta | Hit.Normal);
+		HeldActor->SetActorLocation(Current + Slide + Hit.Normal * (double)0.001f, true, nullptr, ETeleportType::None);
+		if ((float)FVector::DistSquared(HeldActor->GetActorLocation(), HandTransform.GetLocation()) > 1600.0f)
+		{
+			ReleaseGrabbed(false);
+		}
+	}
 }
 
 // native thunk 0x1453268a0
@@ -171,10 +234,7 @@ bool UGrabComponent::TryGrab(UGrabbableComponent* grabbable)
 	GrabOffset = ComputeGrabOffset(grabbable);
 	if (grabbable->bIsClimbable)
 	{
-		// TODO(ida 0x1454dd820): AVRPawn climb-begin check (Pawn, grabbable, this), not declared on AVRPawn. Shipping returns false
-		// here when it fails; until it is reconstructed the climb is treated as failed.
-		const bool bClimbStarted = false;
-		if (!bClimbStarted)
+		if (!Pawn->BeginClimb(grabbable, this)) // 0x1454dd820
 		{
 			return false;
 		}
@@ -208,7 +268,7 @@ bool UGrabComponent::ReleaseGrabbed(bool bStartingNewGrab)
 	}
 	if (currentGrabbable->bIsClimbable)
 	{
-		// TODO(ida 0x1454e7470): AVRPawn climb-end (Pawn, this, bStartingNewGrab), not declared on AVRPawn.
+		Pawn->EndClimb(this, bStartingNewGrab); // 0x1454e7470
 		currentGrabbable->OnEndClimb.Broadcast(this);
 	}
 	else
@@ -399,13 +459,80 @@ bool UGrabComponent::CanReachPrimitive(UPrimitiveComponent* Primitive)
 	{
 		return false;
 	}
-	// TODO(ida 0x1454b2250): builds hand-space axes from HandScene's world rotation (FVector Forward/Right/Up constants
-	// 0x1494BC370 / 0x1494BC310 / 0x1494BC340, mirrored when !isLeftHand), then runs UWorld::LineTraceSingleByChannel probes
-	// (FCollisionQueryParams from 0x143700fd0) toward Primitive and returns whether one reaches it. Only called when
-	// bRequireGrabLineOfSight (+0x198) is set. Not reconstructed: treated as reachable.
-	return true;
-}
+	// Hand frame from HandScene (+0xD0) ComponentToWorld. Axes are FVector::RightVector (0x1494BC370, negated for the right hand),
+	// UpVector (0x1494BC310) and ForwardVector (0x1494BC340); the fallback for a degenerate projection is ZeroVector (0x1494BC2E0).
+	const FTransform& HandTransform = HandScene->GetComponentTransform();
+	const FQuat HandQuat = HandTransform.GetRotation();
+	FVector TraceAxis = HandQuat.RotateVector(FVector::RightVector);
+	if (!isLeftHand) // +0xEC
+	{
+		TraceAxis = -TraceAxis;
+	}
+	const FVector UpAxis = HandQuat.RotateVector(FVector::UpVector);
+	const FVector ForwardAxis = HandQuat.RotateVector(FVector::ForwardVector);
 
+	// 0x145760fd0: FCollisionQueryParams(FName("GrabEdgeCheck Trace"), bTraceComplex true, IgnoreActor = GetOwner()), then shipping clears
+	// bTraceComplex (+0x10) and bReturnPhysicalMaterial (+0x13) directly.
+	FCollisionQueryParams Params(FName(TEXT("GrabEdgeCheck Trace")), true, GetOwner());
+	Params.bTraceComplex = false;
+	Params.bReturnPhysicalMaterial = false;
+
+	// 3 x 3 grid around the hand: 7 cm apart along Forward, 5 cm along Up, starting at -7 Forward / -6 Up.
+	const FVector GridStart = HandTransform.GetLocation() - ForwardAxis * 3.5 - UpAxis * 3.5 - ForwardAxis * 3.5 - UpAxis * 2.5;
+	const FVector TraceDelta = TraceAxis * 12.699999809265137; // (double)12.7f
+
+	// Pass 1: the first grid probe along the hand's side that touches Primitive (UPrimitiveComponent::LineTraceComponent, vtable +0x9B0).
+	FHitResult SurfaceHit;
+	bool bTouched = false;
+	for (int32 Row = 0; Row < 3 && !bTouched; ++Row)
+	{
+		for (int32 Column = 0; Column < 3; ++Column)
+		{
+			const FVector Start = GridStart + ForwardAxis * 7.0 * (double)Row + UpAxis * 5.0 * (double)Column;
+			SurfaceHit = FHitResult();
+			if (Primitive->LineTraceComponent(SurfaceHit, Start, Start + TraceDelta, Params))
+			{
+				bTouched = true;
+				break;
+			}
+		}
+	}
+	if (!bTouched)
+	{
+		return false;
+	}
+
+	// Pass 2: the same grid laid onto the touched plane, traced back into it against the world (ECC_WorldStatic). When all nine probes
+	// land on the same flat plane (within 2.5 cm, normals within 5 degrees) there is no edge to hold on to.
+	const FVector Normal = SurfaceHit.Normal;
+	const double PlaneDistance = FVector::DotProduct(SurfaceHit.ImpactPoint, Normal);
+	const FVector PlaneForward = (ForwardAxis - Normal * FVector::DotProduct(ForwardAxis, Normal)).GetSafeNormal() * 7.0;
+	const FVector PlaneUp = (UpAxis - Normal * FVector::DotProduct(UpAxis, Normal)).GetSafeNormal() * 5.0;
+	const FVector BackTrace = Normal * 32.70000076293945; // (double)32.7f
+	int32 NumFlat = 0;
+	for (int32 Row = 0; Row < 3; ++Row)
+	{
+		for (int32 Column = 0; Column < 3; ++Column)
+		{
+			FVector Start = GridStart + PlaneForward * (double)Row + PlaneUp * (double)Column;
+			const float Height = (float)(FVector::DotProduct(Normal, Start) - PlaneDistance);
+			if (Height < 0.0000000099999999)
+			{
+				Start += Normal * (double)(float)(FMath::Abs(Height) + 1.0); // lift the probe in front of the plane
+			}
+			FHitResult Hit;
+			if (GetWorld()->LineTraceSingleByChannel(Hit, Start, Start - BackTrace, ECC_WorldStatic, Params, FCollisionResponseParams::DefaultResponseParam)) // 0x14377e2d0
+			{
+				const float HitHeight = (float)(FVector::DotProduct(Normal, Hit.ImpactPoint) - PlaneDistance);
+				if (FMath::Abs(HitHeight) < 2.5f && FVector::DotProduct(Normal, Hit.ImpactNormal) > 0.9961946948320953)
+				{
+					++NumFlat;
+				}
+			}
+		}
+	}
+	return NumFlat < 9;
+}
 // shipping 0x1454a4970
 FTransform UGrabComponent::ComputeGrabOffset(UGrabbableComponent* Grabbable)
 {
@@ -416,22 +543,94 @@ FTransform UGrabComponent::ComputeGrabOffset(UGrabbableComponent* Grabbable)
 		OwnerTransform.InverseTransformPosition(HandTransform.GetTranslation()));
 }
 
-// shipping 0x1454bb3e0
+// shipping 0x1454bb3e0 (IDA-verified; 0xf60 bytes, almost all inlined FTransform::Inverse / multiply). GrabOffset (+0x120):
+// - bFixedGrabPoint (+0x257): Inverse(Grabbable->GetRelativeTransform()), inverted back for the left hand (+0xEC);
+// - otherwise the hand pose in the owner's space: HandScene (+0xD0) ComponentToWorld * Inverse(owner root ComponentToWorld, or Identity),
+//   with FTransform's negative-scale (matrix) path.
+// FTransform::Inverse returns Identity for a nearly-zero scale (the 1e-8 compares). Then the held object stops moving: primitive linear
+// velocity 0 (vtable +0x708) and, for a UPropMovementComponent (0x145493250), Velocity / AngularVelocity 0 and bSimulationEnabled off.
 void UGrabComponent::AttachGrabbable(UGrabbableComponent* Grabbable)
 {
-	// TODO(ida 0x1454bb3e0): attach / physics-hold setup for a non-climbable grab (size 0xf60). When the grabbable's
-	// bFixedGrabPoint (+0x257) is set, GrabOffset (+0x120) = inverse of Grabbable->GetRelativeTransform() (re-inverted when
-	// isLeftHand); otherwise it is derived from HandScene and the owner's root transform. Rest not reconstructed yet.
-	(void)Grabbable;
+	if (Grabbable->bFixedGrabPoint)
+	{
+		GrabOffset = Grabbable->GetRelativeTransform().Inverse();
+		if (isLeftHand)
+		{
+			GrabOffset = GrabOffset.Inverse();
+		}
+	}
+	else
+	{
+		GrabOffset = HandScene->GetComponentTransform() * Grabbable->GetOwner()->GetActorTransform().Inverse();
+	}
+
+	AActor* GrabbableOwner = Grabbable->GetOwner();
+	if (UPrimitiveComponent* Primitive = GrabbableOwner->FindComponentByClass<UPrimitiveComponent>())
+	{
+		Primitive->SetPhysicsLinearVelocity(FVector::ZeroVector, false, NAME_None);
+		if (UPropMovementComponent* PropMovement = GrabbableOwner->FindComponentByClass<UPropMovementComponent>())
+		{
+			PropMovement->Velocity = FVector::ZeroVector;        // +0xC0
+			PropMovement->AngularVelocity = FVector::ZeroVector; // +0x4E0
+			PropMovement->bSimulationEnabled = false;            // +0x252 &= ~0x04
+		}
+	}
 }
 
-// shipping 0x1454a8f10
+// shipping 0x1454a8f10 (IDA-verified; the throw). Velocity from the controller's GetThrowVelocity 0x145510660 (history window
+// activeGrabConfig->historyMaxTime and allowReleaseDampening when useHistory, else (double)0.002f and no dampening), in cm (x100,
+// 0x1495DF4EC) and rotated by the pawn's actor rotation (UKismetMathLibrary::GreaterGreater_VectorRotator); plus the spin of the
+// grab point around the object's origin. Fast throws are boosted toward throwSpeedMultiplier, then the three caps apply.
 void UGrabComponent::DetachGrabbable(UGrabbableComponent* Grabbable, bool bStartingNewGrab)
 {
-	// TODO(ida 0x1454a8f10): release of a non-climbable grab (size 0x8a9; uses UPrimitiveComponent and UPropMovementComponent,
-	// 0x145493250 = owner->FindComponentByClass<UPropMovementComponent>()).
-	(void)Grabbable;
-	(void)bStartingNewGrab;
+	AActor* GrabbableOwner = Grabbable->GetOwner(); // +0x98, unchecked
+	UPrimitiveComponent* Primitive = GrabbableOwner->FindComponentByClass<UPrimitiveComponent>();
+	UPropMovementComponent* PropMovement = GrabbableOwner->FindComponentByClass<UPropMovementComponent>(); // 0x145493250
+	FVector ControllerVelocity = FVector::ZeroVector;
+	FVector AngularVelocity = FVector::ZeroVector;
+	FVector ThrowVelocity = FVector::ZeroVector;
+	const FVector OwnerLocation = GrabbableOwner->GetActorLocation();
+	const FVector HandLocation = HandScene->GetComponentLocation(); // +0xD0
+
+	AVRPlayerController* Controller = Pawn->vrController; // +0x1C30
+	UGrabConfig* Config = Controller != nullptr ? Controller->activeGrabConfig.Get() : nullptr; // +0xAC8
+	if (Config != nullptr)
+	{
+		const double TimeFromPast = Config->useHistory ? (double)Config->historyMaxTime : (double)0.002f;
+		const bool bApplyDampening = Config->useHistory && Config->allowReleaseDampening;
+		Controller->GetThrowVelocity(TimeFromPast, isLeftHand, bApplyDampening, ControllerVelocity, AngularVelocity);
+		ControllerVelocity *= (double)100.0f; // 0x1495DF4EC (MomentumTransferRange, 100)
+		const FVector WorldControllerVelocity = Pawn->GetActorRotation().RotateVector(ControllerVelocity);
+		FVector Throw = (AngularVelocity ^ (HandLocation - OwnerLocation)) * (double)Config->angVelIntoLinVelThrowMulti
+			+ WorldControllerVelocity * (double)Config->linVelThrowMulti;
+		const double ThrowSpeed = Throw.Size();
+		if (ThrowSpeed > ThrowBoostStartSpeed) // +0xB4
+		{
+			const float Boost = (((float)ThrowSpeed - ThrowBoostStartSpeed) / (ThrowBoostFullSpeed - ThrowBoostStartSpeed)) * (Config->throwSpeedMultiplier - 1.0f) + 1.0f;
+			Throw *= (double)(Boost >= 1.0f ? FMath::Min(Boost, Config->throwSpeedMultiplier) : 1.0f);
+		}
+		Throw = Throw.GetClampedToMaxSize(MaxThrowContributionSpeed);                       // +0xAC (inline GetSafeNormal * cap)
+		ThrowVelocity = Throw + Pawn->PawnVelocity.GetClampedToMaxSize(MaxPawnVelocityContribution); // +0xDF0, +0xB0
+		ThrowVelocity = ThrowVelocity.GetClampedToMaxSize(MaxThrowSpeed);                   // +0xA8
+	}
+
+	if (Primitive != nullptr && !bStartingNewGrab)
+	{
+		if (PropMovement != nullptr)
+		{
+			PropMovement->bSimulationEnabled = true;          // +0x252 |= 0x04
+			PropMovement->bShouldUpdate = true;               // +0x122
+			PropMovement->Velocity = ThrowVelocity;           // +0xC0
+			PropMovement->AngularVelocity = -AngularVelocity; // +0x4E0
+		}
+		else
+		{
+			Primitive->SetSimulatePhysics(true); // vtable +0x6A0
+		}
+		Primitive->SetPhysicsLinearVelocity(ThrowVelocity, false, NAME_None);               // vtable +0x708
+		Primitive->SetPhysicsAngularVelocityInRadians(-AngularVelocity, false, NAME_None); // vtable +0x718
+	}
+	Grabbable->OnThrown.Broadcast(this, ThrowVelocity, -AngularVelocity); // +0x2D0 (0x1453261f0)
 }
 
 // shipping 0x145448600 (UA2PhysicsSync member in shipping)
@@ -450,4 +649,13 @@ void UGrabComponent::ClaimLocalPhysicsOwnership(UA2PhysicsSync* Sync)
 		}
 	}
 	Sync->LocalOwnerPingOverride = Sync->GetWorld()->TimeSeconds;
+}
+
+// ctor 0x145499b20 (shipping; UActorComponent() first). +0xA8..+0xB8 throw caps come from the header initializers.
+UGrabComponent::UGrabComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2
+	hapticScale = 1.f;       // +0xE8
+	grabQueryRadius = 50.f;  // +0xF0
+	// GrabOffset (+0x120) = identity (FTransform default ctor)
 }

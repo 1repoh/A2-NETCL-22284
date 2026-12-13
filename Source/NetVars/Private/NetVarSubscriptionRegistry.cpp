@@ -4,16 +4,14 @@
 // NOTE:   0x14470dd00 (value types) / 0x14470dd60 (Object/Array) -> FNetVarSubscriberList::NotifySubscriptions 0x1446704f0 -> slot 3 (Invoke 0x14466a050).
 // NOTE:   Subscriber list dtor 0x14464e990. Node path string = FNetVarId::ToString 0x144665f80 (NetVarRef.cpp). Layouts asserted in the header.
 // NOTE: bin0 helper #11: slot 3 now gets the node (Invoke(Node) at 0x14470dd39 / 0x14467051c); FNetVarSubscription::List (+0x08) replaces Unknown08.
-// NOTE: (bin0 helper #12) Done: MarkDirty 0x144666860 (dirty tree DirtyNodes +0x00 / DirtyRoots +0x50, FNetVarDirtyNode 0x58). Left: 0x14466b850,
-// NOTE:   0x14465ca70 (declared, stub bodies). The registrar pushes and the { nullptr } index-0 entry are done (NetworkedVariable.cpp).
-// NOTE: (older) Left (TODO(ida)): MarkDirty 0x144666860 (dirty-node tree in the registry's first 0xA0 bytes; stub), the registrars' pushes into
-// NOTE:   GNetVarPropertyUpdateFns (NetworkedVariable.cpp, not mine: until then nothing is dispatched), the callers of the two notifications (store set 0x14466e740,
-// NOTE:   0x14466f740, 0x14467c580, 0x144670e40), and the registry construction in UNetVarSystem's ctor 0x14464c430.
+// NOTE: (bin0 helper #12) Done: MarkDirty 0x144666860 (dirty tree DirtyNodes +0x00 / DirtyRoots +0x50, FNetVarDirtyNode 0x58), the child
+// NOTE:   notifications 0x14465ca70 (attach) / 0x14465ccd0 (detach) and the child subscriptions (list +0x40 / +0x50, slot 3 0x1446e2a00).
 // NOTE: (mc helper #56) Done: UnregisterAll 0x14467be90.
 // NOTE: Finding: the subscription context is the UNetVarSystem itself (registry at +0x80, manager = new {this}).
 #include "NetVarSubscriptionRegistry.h"
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
+#include "UNetVarSystem.h"
 #include "Internationalization/Regex.h"
 
 // GNetVarPropertyUpdateFns (0x14957CD50) is defined in NetworkedVariable.cpp, next to the registrars that fill it (bin0 helper #10, Theo-approved).
@@ -52,11 +50,11 @@ FNetVarSubscriberList::~FNetVarSubscriberList()
 	{
 		delete Subscription;
 	}
-	for (FNetVarSubscription* Subscription : Unknown40)
+	for (FNetVarSubscription* Subscription : ChildAddedSubscriptions)
 	{
 		delete Subscription;
 	}
-	for (FNetVarSubscription* Subscription : Unknown50)
+	for (FNetVarSubscription* Subscription : ChildRemovedSubscriptions)
 	{
 		delete Subscription;
 	}
@@ -221,11 +219,11 @@ void FNetVarSubscriberList::TakeSubscriptions(FNetVarSubscriberList* Other)
 	{
 		Subscription->List = this;
 	}
-	for (FNetVarSubscription* Subscription : Other->Unknown40)
+	for (FNetVarSubscription* Subscription : Other->ChildAddedSubscriptions)
 	{
 		Subscription->List = this;
 	}
-	for (FNetVarSubscription* Subscription : Other->Unknown50)
+	for (FNetVarSubscription* Subscription : Other->ChildRemovedSubscriptions)
 	{
 		Subscription->List = this;
 	}
@@ -235,8 +233,8 @@ void FNetVarSubscriberList::TakeSubscriptions(FNetVarSubscriberList* Other)
 	}
 	ValueSubscriptions.Append(MoveTemp(Other->ValueSubscriptions));
 	Subscriptions.Append(MoveTemp(Other->Subscriptions));
-	Unknown40.Append(MoveTemp(Other->Unknown40));
-	Unknown50.Append(MoveTemp(Other->Unknown50));
+	ChildAddedSubscriptions.Append(MoveTemp(Other->ChildAddedSubscriptions));
+	ChildRemovedSubscriptions.Append(MoveTemp(Other->ChildRemovedSubscriptions));
 	Unknown30.Append(MoveTemp(Other->Unknown30));
 }
 
@@ -252,11 +250,102 @@ void FNetVarSubscriptionRegistry::Unknown14465CA70(const FNetVarId& NewParentId,
 	// Stack ref {1, NewParentId, Id, Owner, 0, 0, 0} registered with Owner's tracker (0x144651880 on Owner +0x28) and released by its dtor
 	// (0x144675870 when Owner is set) = the 4-arg FNetVarRef ctor + dtor.
 	FNetVarRef Ref(NewParentId, Id, Owner, false);
-	for (FNetVarSubscription* Subscription : List->Unknown40)
+	// slot 3 of each child-added subscription with the stack ref (iterated on a copy: a callback may subscribe or unsubscribe)
+	const TArray<FNetVarSubscription*> Subscriptions = List->ChildAddedSubscriptions;
+	for (FNetVarSubscription* Subscription : Subscriptions)
 	{
-		// TODO(ida 0x14465cc7c): shipping calls slot 3 with rdx = &Ref (a ref, not a node) on the list +0x40 subscriptions. Invoke is typed for the
-		// node form (0x1446704f0 / 0x14470dd00), so the call can't be expressed without a cast; the list +0x40 adder is unknown, so it stays empty.
-		(void)Subscription;
+		static_cast<FNetVarChildSubscription*>(Subscription)->InvokeChild(Ref);
+	}
+}
+
+// 0x14465ccd0
+void FNetVarSubscriptionRegistry::NotifyChildDetached(const FNetVarId& ParentId, const FNetVarId& Id)
+{
+	FNetVarDirtyNode* ParentNode = MarkDirty(ParentId); // 0x144666860
+	ParentNode->Unknown50 = 1;
+	if (FNetVarDirtyNode** Child = ParentNode->Children.Find(Id)) // 0x14463d760
+	{
+		FNetVarDirtyNode* Removed = *Child;
+		ParentNode->Children.Remove(Id);
+		DirtyNodes.Remove(Id);
+		delete Removed; // 0x14464d550 + sized free 0x58
+	}
+	FNetVarStoreSubscriptions* StoreLists = StoreSubscriptions.Find(ParentId.Store);
+	TUniquePtr<FNetVarSubscriberList>* ListPtr = StoreLists != nullptr ? StoreLists->Lists.Find(ParentId.Local.Index) : nullptr;
+	if (ListPtr != nullptr && ListPtr->IsValid())
+	{
+		FNetVarRef Ref(ParentId, Id, Owner, false);
+		const TArray<FNetVarSubscription*> Subscriptions = (*ListPtr)->ChildRemovedSubscriptions;
+		for (FNetVarSubscription* Subscription : Subscriptions)
+		{
+			static_cast<FNetVarChildSubscription*>(Subscription)->InvokeChild(Ref);
+		}
+	}
+	RemovedIds.Add(Id); // +0x168
+}
+
+// ---- child subscriptions ----
+FNetVarChildSubscription::FNetVarChildSubscription(TFunction<void(const FNetVarRef&)> InCallback, uint8 InTypeFilter, bool bInRemoved)
+	: FNetVarSubscription(nullptr, true, true)
+	, Callback(MoveTemp(InCallback))
+	, TypeFilter(InTypeFilter)
+	, bRemoved(bInRemoved)
+{
+}
+
+// 0x144653950 (added) / 0x1446539a0 (removed)
+void FNetVarChildSubscription::AddToList(FNetVarSubscriberList* InList)
+{
+	(bRemoved ? InList->ChildRemovedSubscriptions : InList->ChildAddedSubscriptions).Add(this);
+}
+
+void FNetVarChildSubscription::RemoveFromList(FNetVarSubscriberList* InList)
+{
+	(bRemoved ? InList->ChildRemovedSubscriptions : InList->ChildAddedSubscriptions).Remove(this);
+}
+
+// 0x1446e2a00: only a child whose node type matches the filter reaches the callback
+void FNetVarChildSubscription::InvokeChild(const FNetVarRef& Child)
+{
+	if (TypeFilter != 0)
+	{
+		const FNetVarRecord* Record = (Child.Id.Local.PoolSelect != 0 ? Child.Id.StoreData->Records1 : Child.Id.StoreData->Records0).GetData()[Child.Id.Local.Index];
+		if (Record == nullptr || Record->Node == nullptr || Record->Node->Type != TypeFilter)
+		{
+			return;
+		}
+	}
+	if (Callback)
+	{
+		Callback(Child);
+	}
+}
+
+void FNetVarSubscriptionManager::SubscribeChildren(const FNetVarRef& Ref, UObject* Listener, TFunction<void(const FNetVarRef&)> OnAdded,
+	TFunction<void(const FNetVarRef&)> OnRemoved, uint8 TypeFilter, bool bSkipExisting)
+{
+	FNetVarSubscriptionRegistry* Registry = Context->SubscriptionRegistry;
+	if (OnRemoved)
+	{
+		Registry->Register(Listener, Ref.Id, new FNetVarChildSubscription(OnRemoved, TypeFilter, true));
+	}
+	if (OnAdded)
+	{
+		Registry->Register(Listener, Ref.Id, new FNetVarChildSubscription(OnAdded, TypeFilter, false));
+	}
+	if (bSkipExisting || !OnAdded || Ref.Id.Store == nullptr)
+	{
+		return;
+	}
+	for (const FNetVarId& ChildId : Ref.Id.GetChildIds()) // 0x144667ad0
+	{
+		const FNetVarRecord* Record = (ChildId.Local.PoolSelect != 0 ? ChildId.StoreData->Records1 : ChildId.StoreData->Records0).GetData()[ChildId.Local.Index];
+		if (Record == nullptr || Record->Node == nullptr || (TypeFilter != 0 && Record->Node->Type != TypeFilter))
+		{
+			continue;
+		}
+		FNetVarRef Child(ChildId.GetParentId(false), ChildId, Ref.Holder, false);
+		OnAdded(Child);
 	}
 }
 
@@ -326,8 +415,8 @@ void FNetVarSubscriptionRegistry::PurgeRemovedLists()
 			FNetVarStoreSubscriptions& Subs = StoreSubscriptions[Id.Store];
 			if (TUniquePtr<FNetVarSubscriberList>* List = Subs.Lists.Find(Id.Local.Index))
 			{
-				if ((*List)->ValueSubscriptions.Num() != 0 || (*List)->Subscriptions.Num() != 0 || (*List)->Unknown40.Num() != 0
-					|| (*List)->Unknown50.Num() != 0 || (*List)->Unknown30.Num() != 0)
+				if ((*List)->ValueSubscriptions.Num() != 0 || (*List)->Subscriptions.Num() != 0 || (*List)->ChildAddedSubscriptions.Num() != 0
+					|| (*List)->ChildRemovedSubscriptions.Num() != 0 || (*List)->Unknown30.Num() != 0)
 				{
 					FString Name = (*List)->Name; // copied and destroyed unused in shipping (a compiled-out log)
 				}

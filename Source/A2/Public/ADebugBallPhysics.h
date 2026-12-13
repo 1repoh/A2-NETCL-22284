@@ -27,7 +27,11 @@ public:
 	UFUNCTION()
 	void DoMove(); // thunk 0x145317890
 
+	virtual void BeginPlay() override; // slot 114, 0x145362aa0
+
 
 protected:
 	FVector StartLocation = FVector::ZeroVector; // shipping +0x2D0 (non-reflected; DoMove resets the actor here before sweeping)
+
+	ADebugBallPhysics(); // 0x14535dbb0
 };

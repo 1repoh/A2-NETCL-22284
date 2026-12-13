@@ -1,4 +1,4 @@
-// NOTE: mc helper #8 + mc helper #38 + mc helper #44. Class NOT marked done yet: TODOs remain (see "Left").
+// @reconstructed (mc helper #8 + #38 + #44; slot 202 and BindLuauClasses completed)
 // NOTE: (mc helper #44) blocker (P) resolved: slot 199 and BallHitEvent_Server now build the event name from the prefab node's Idx
 // NOTE:   (FNetworkedObjectPrefab, SandboxEngine NetworkedObjectPrefab.h: GetPrefabNode(RootRef.Id)->GetData() 0x1447236c0, data +0x10).
 // NOTE: Done: BallHitEvent_Multicast (0x145391030), SkipGameStateTimer (0x1453c1a10), CallBallHitsStartTrigger (inlined in thunk 0x145322890),
@@ -9,14 +9,11 @@
 // NOTE:   slot 203 0x1453a7290, UpdateGameState 0x1453cb6d0 (NetVarSetNumber 0x144643f30).
 // NOTE: (mc helper #44) slot 199 0x145392520 and BallHitEvent_Server 0x145391040 are real (AddListener<int32> 0x145381ec0 /
 // NOTE:   SendEvent<int32> 0x145383720 on <prefab Idx> + suffix).
-// NOTE: Left:
-// NOTE:   (F) slot 202 0x1453a4460 needs the NetVars find-child helper 0x1446bdcc0 (not declared by NetVars; same blocker as ULuauBehavior slot 192),
-// NOTE:       so it is not overridden yet (the base 0x1446e4b00 runs instead).
-// NOTE:   (C) Luau binding layer (lua_State at ULuauVM +0x458; 0x144627770/0x145386da0/...): BindLuauClasses 0x145396550.
 // NOTE: Findings: CurrentState's shipping default is -1 (ctor), not 0. +0x4C8 is a non-reflected qword zeroed by the ctor (use unknown).
 // NOTE:   0x145322030 = FDelegateGameStateChanged wrapper (byte currentState, byte StateNames); 0x143457ed0 = int-param dynamic multicast
 // NOTE:   wrapper (ICF-shared); 0x14134dc20 = ProcessMulticastDelegate.
 #include "UGameStateManagerComponent.h"
+#include "A2LuauClasses.h"
 #include "NetVarRef.h"
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
@@ -121,10 +118,20 @@ void UGameStateManagerComponent::LuauSlot200_UnbindNetVars()
 	}
 }
 
-// TODO(ida 0x1446bdcc0): slot 202 0x1453a4460 (parent 0x1446e4b00; no Super call) is not overridden yet: blocker (F) in the NOTE. Args (Defaults, Props):
-//     Default = (FNetworkedNumber*)0x1446bdcc0(Defaults, FName("default__currentState"));
-//     Node = new FNetworkedNumber(FName("currentState"), Default->Value) (Malloc 0x48 0x145361530, ctor 0x14464c150 type 3), NetVarTrackNumberAllocation;
-//     Index = Props->Children.Add(Node); Props->ChildIndices.Add(Node->Name, Index) (0x141031ca0).
+// slot 202, 0x1453a4460 (no Super call): only "currentState", from "default__currentState" (child lookup 0x1446bdcc0)
+void UGameStateManagerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+{
+	const int32* DefaultIndex = Defaults->ChildIndices.Find(FName("default__currentState"));
+	const FNetworkedVariable* Default = DefaultIndex != nullptr && Defaults->Children.IsValidIndex(*DefaultIndex) ? Defaults->Children[*DefaultIndex].Get() : nullptr;
+	if (Default == nullptr || Default->Type != GNetVarTypeId_Number || Properties->ChildIndices.Contains(FName("currentState")))
+	{
+		return; // shipping reads the default unchecked
+	}
+	FNetworkedNumber* Node = new FNetworkedNumber(FName("currentState"), static_cast<const FNetworkedNumber*>(Default)->Value); // Malloc 0x48
+	NetVarTrackNumberAllocation(Node);
+	const int32 Index = Properties->Children.Add(FNetVarNodePtr(Node));
+	Properties->ChildIndices.Add(Node->Name, Index); // 0x141031ca0
+}
 
 // slot 203, 0x1453a7290 (no Super call).
 void UGameStateManagerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
@@ -154,11 +161,8 @@ void UGameStateManagerComponent::BallHitEvent_Server(int32 I)
 // native thunk 0x145322710, impl 0x145396550
 void UGameStateManagerComponent::BindLuauClasses(ULuauVM* luauVM)
 {
-	// TODO(ida 0x145396550): Luau binding layer not reconstructed. On L = luauVM's lua_State (+0x458):
-	//   lua_getfield(L, LUA_GLOBALSINDEX, "_G") (0x144627770); class table "gameStateManager" under it (0x145386da0, returns a scoped
-	//   state {L, top, base}); on that state: 0x144627ad0(-3), 0x144627ad0(-2), 0x144627ad0(-1), 0x144627880(0x14537ee10, 0),
-	//   0x144627830(0x145385960, &Source, 1, 0), 0x144627ad0(-3), Ref = 0x1446276f0(-3), 0x1446278c0("getGameStateManager"),
-	//   0x1446277c0(-2), 0x144627990(Ref), 0x144627a50(-4); then both scoped states restore their stack tops (0x1446277b0 + 0x144627a50).
+	// _G.gameStateManager with "getGameStateManager" returning this (closure 0x145385960 over a registry ref to the component)
+	A2LuauClasses::ClassWithInstanceGetter(luauVM, "gameStateManager", "getGameStateManager", UGameStateManagerComponent::StaticClass());
 }
 
 // native thunk 0x145322890 (impl inlined in the thunk)

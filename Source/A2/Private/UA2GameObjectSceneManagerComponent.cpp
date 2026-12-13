@@ -11,7 +11,8 @@
 // NOTE:   0x1437279b0 = SetCanEverAffectNavigation; 0x14351b8b0 = AActor::SetActorTransform; 0x1437bfa20 = NewObject<USceneComponent>;
 // NOTE:   0x143f1f3e0 = UStaticMesh::GetNumLODs; 0x143f1f440 / 0x143f1f4e0 = FStaticMeshLODResources::GetNumTriangles / GetNumVertices.
 // NOTE: LightingScale (ISM +0x584) is written only when GameObjectScene is not empty and a2.rendering.GameObjectSceneFreezeRendering is 0.
-// NOTE: Left: the USceneComponent::bWantsOnUpdateTransform clears (protected bitfield, see TODO) and the batchable animated-socket matrix.
+// NOTE: The two inline USceneComponent::bWantsOnUpdateTransform clears (protected bitfield) go through FSceneComponentAccess below;
+// NOTE:   the batchable matrix is A2GetBatchableStaticMeshMatrix 0x1453db840.
 #include "UA2GameObjectSceneManagerComponent.h"
 #include "AAxGameState.h"
 #include "UA2BatchableStaticMeshComponent.h"
@@ -31,6 +32,19 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "StaticMeshResources.h"
 #include "UObject/Package.h"
+
+namespace
+{
+	// USceneComponent::bWantsOnUpdateTransform is protected in UE 5.4; shipping clears the bit inline. Access through a derived type
+	// (never instantiated) is the only way to write a protected bitfield of another object.
+	struct FSceneComponentAccess : public USceneComponent
+	{
+		static void ClearWantsOnUpdateTransform(USceneComponent* Component)
+		{
+			static_cast<FSceneComponentAccess*>(Component)->bWantsOnUpdateTransform = false;
+		}
+	};
+}
 
 static bool GGameObjectSceneEnableRendering = true; // shipping byte_1495DF4E8 (static init 0x140f088d0)
 static FAutoConsoleVariableRef CVarGameObjectSceneEnableRendering(
@@ -302,8 +316,7 @@ void UA2GameObjectSceneManagerComponent::EnsureActorForRendering()
 	USceneComponent* Root = NewObject<USceneComponent>(ActorForRendering, FName(TEXT("A2 Game Object Scene Component - Root"))); // 0x1437bfa20
 	Root->RegisterComponent();                     // 0x143723c40
 	Root->SetWorldTransform(FTransform::Identity); // 0x1437f3540
-	// TODO(ida 0x1453ed942): shipping also clears USceneComponent::bWantsOnUpdateTransform here (+0x192 &= ~0x08, inline); the
-	// bitfield is protected in UE 5.4, so it cannot be written from this class.
+	FSceneComponentAccess::ClearWantsOnUpdateTransform(Root); // 0x1453ed942: +0x192 &= ~0x08 (inline)
 	Root->bNavigationRelevant = false;             // +0x92 &= ~0x20
 	Root->SetCanEverAffectNavigation(false);       // 0x1437279b0
 	ActorForRendering->SetRootComponent(Root);     // 0x14351e670
@@ -331,8 +344,7 @@ UA2SceneGameObjectRenderer* UA2GameObjectSceneManagerComponent::CreateRenderer(U
 	UA2InstancedStaticMeshComponent* ISMComponent = NewObject<UA2InstancedStaticMeshComponent>(ActorForRendering, ComponentName);
 	ISMComponent->RegisterComponent();                     // 0x143723c40
 	ISMComponent->SetWorldTransform(FTransform::Identity); // 0x1437f3540
-	// TODO(ida 0x1453e7648): shipping also clears USceneComponent::bWantsOnUpdateTransform here (+0x192 &= ~0x08, inline); the
-	// bitfield is protected in UE 5.4, so it cannot be written from this class.
+	FSceneComponentAccess::ClearWantsOnUpdateTransform(ISMComponent); // 0x1453e7648: +0x192 &= ~0x08 (inline)
 	ISMComponent->bNavigationRelevant = false;             // +0x92 &= ~0x20
 	ISMComponent->SetCanEverAffectNavigation(false);       // 0x1437279b0
 	ISMComponent->SetGenerateOverlapEvents(false);         // 0x1437a72b0

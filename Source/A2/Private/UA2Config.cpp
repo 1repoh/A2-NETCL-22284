@@ -1,5 +1,6 @@
 // @reconstructed
-// NOTE: done: all 9 UFUNCTIONs, GetConfigValues (0x1452dda20), Initialize (0x14542e2a0, partial).
+// NOTE: done: all 9 UFUNCTIONs, GetConfigValues (0x1452dda20), Initialize (0x14542e2a0) with the live NetVars binding 0x145437BC0 / 0x145437C10 / 0x145428FE0 (leaf subscriptions reconstructed from the call
+// NOTE:   shapes; 0x145428FE0 itself was not decompiled, so only existing live leaves are bound).
 // NOTE: (mc helper #46) done: GetConfigValuePtr 0x1453703d0.
 // NOTE: finding: decomp/virtuals is wrong for this class (shows UWorldSubsystem). Real vtable 0x148471608 (ictor 0x1452db490);
 // NOTE:   only Initialize (slot 88) is overridden. The ictor calls 0x1452db510(&ConfigBlock, schema) = FA2ConfigValueBlock ctor (A2ConfigSchema.cpp): zeroes the block
@@ -14,6 +15,9 @@
 #include "Misc/Paths.h"
 #include "NetworkedVariable.h"
 #include "NetVarJsonEncoder.h"
+#include "A2NetVarUtils.h"
+#include "NetVarStore.h"
+#include "A2ConfigSchema.h"
 
 TArray<FString> UA2Config::FloatValueNames;
 TArray<FString> UA2Config::BoolValueNames;
@@ -43,9 +47,93 @@ void UA2Config::Initialize(FSubsystemCollectionBase& Collection)
 	UWorld* World = GetWorld();
 	if (World)
 	{
-		// TODO(ida 0x14542e2a0): looks up a per-world NetVars instance (World member +0x1D8 via 0x14470dc80, or a static
-		// TMap<UWorld*, ...> fallback) and binds this->(0x1454379c0) to its update delegate with AddUObject.
+		// Deviation: the block is first seeded from Content/NetVars/config.json (the file the server loads into the live tree), so values
+		// are right before the NetVars system is ready.
+		ApplyConfigJsonValues();
+		// 0x14542e2a0: UNetVarsManager (World +0x1D8 via 0x14470dc80, or the override instance); while its netVarSystem (+0x58) does not exist
+		// yet, 0x145437BC0 is queued on the manager (+0x38); it binds 0x145437C10 to the system's ready event (+0x48).
+		// Deviation: the first standalone world is initialized before it has a game instance (UGameInstance::InitializeStandalone), and
+		// UNetVarsManager::Get does not null-check it; that world skips the live binding (the map world binds normally).
+		UNetVarsManager* Manager = World->GetGameInstance() != nullptr ? UNetVarsManager::Get(World) : nullptr;
+		if (Manager != nullptr)
+		{
+			if (Manager->netVarSystem == nullptr)
+			{
+				Manager->OnNetVarSystemCreated.AddUObject(this, &UA2Config::OnNetVarSystemCreated);
+			}
+			else
+			{
+				OnNetVarSystemCreated();
+			}
+		}
 	}
+}
+
+// File seeding (deviation, see Initialize; the live path is BindLiveConfigNode): groups recurse into the JSON child of the same
+// name; leaves take the JSON node's value when its type matches (number -> float, bool, string) and leave the schema default otherwise.
+static void CopyConfigJsonValues(uint8* Block, const FA2ConfigSchemaNode* Node, const FNetworkedVariable* JsonNode)
+{
+	if (JsonNode == nullptr)
+	{
+		return;
+	}
+	const FNetworkedVariable* JsonChild = static_cast<const FNetworkedObjectBase*>(JsonNode)->FindChildByName(Node->Name);
+	if (JsonChild == nullptr)
+	{
+		return;
+	}
+	if (Node->bIsGroup != 0)
+	{
+		if (JsonChild->Type != GNetVarTypeId_Object)
+		{
+			return;
+		}
+		for (const FA2ConfigSchemaNode* Child : static_cast<const FA2ConfigSchemaGroup*>(Node)->Children)
+		{
+			CopyConfigJsonValues(Block, Child, JsonChild);
+		}
+		return;
+	}
+	uint8* Value = Block + Node->Offset + 1;
+	if (Node->Type == EA2ConfigValueType::Float && JsonChild->Type == GNetVarTypeId_Number)
+	{
+		*reinterpret_cast<float*>(Value) = static_cast<const FNetworkedNumber*>(JsonChild)->Value;
+	}
+	else if (Node->Type == EA2ConfigValueType::Bool && JsonChild->Type == GNetVarTypeId_Bool)
+	{
+		*reinterpret_cast<bool*>(Value) = static_cast<const FNetworkedBool*>(JsonChild)->Value;
+	}
+	else if (Node->Type == EA2ConfigValueType::String && JsonChild->Type == GNetVarTypeId_String)
+	{
+		*reinterpret_cast<FString*>(Value) = static_cast<const FNetworkedString*>(JsonChild)->Value;
+	}
+}
+
+void UA2Config::ApplyConfigJsonValues()
+{
+	const FString JsonPath = FPaths::Combine(FPaths::ProjectContentDir(), FString("NetVars"), FString("config.json"));
+	bool bSuccess = false;
+	FString InfoMessage;
+	FNetVarNodePtr Root = NetVarLoadJsonRootObject(JsonPath, bSuccess, InfoMessage, FString("root"));
+	if (!bSuccess || !Root.IsValid())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("UA2Config: could not load %s (%s); keeping schema defaults"), *JsonPath, *InfoMessage);
+		return;
+	}
+	const FNetworkedVariable* ConfigNode = static_cast<FNetworkedObjectBase*>(Root.Get())->FindChildByName(FName("config"));
+	if (ConfigNode == nullptr || ConfigNode->Type != GNetVarTypeId_Object)
+	{
+		return;
+	}
+	uint8* Block = reinterpret_cast<uint8*>(&ConfigBlock);
+	for (const FA2ConfigSchemaNode* Group : GA2ConfigSchema->Children) // qword_149C54D10 +0x30, as 0x145437C10 iterates
+	{
+		if (Group->bIsGroup != 0)
+		{
+			CopyConfigJsonValues(Block, Group, ConfigNode);
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("UA2Config: applied %s"), *JsonPath);
 }
 
 // 0x145407760 (float) / 0x1454078a0 (bool) / 0x145407800 (string): depth-first collection of the leaves of one value type.
@@ -220,7 +308,7 @@ void UA2Config::BlueprintSubscribeConfigBool(const UObject* Context, FName Varia
 	int32 Offset = 0;
 	if (TArray<TDelegate<void(const uint8*)>>* List = FindSubscriberList(Context, BoolValueOffsets, VariableName, Offset))
 	{
-		// TODO(ida off_148471A78): exact lambda body of the delegate instance
+		// delegate instance vtable 0x148471A78, Execute 0x14533d810: Event.ProcessDelegate({*Value != 0})
 		List->Add(TDelegate<void(const uint8*)>::CreateLambda([Event](const uint8* Value) { Event.ExecuteIfBound(*Value != 0); }));
 	}
 }
@@ -231,7 +319,7 @@ void UA2Config::BlueprintSubscribeConfigFloat(const UObject* Context, FName Vari
 	int32 Offset = 0;
 	if (TArray<TDelegate<void(const uint8*)>>* List = FindSubscriberList(Context, FloatValueOffsets, VariableName, Offset))
 	{
-		// TODO(ida off_148471A10): exact lambda body of the delegate instance
+		// delegate instance vtable 0x148471A10, Execute 0x14533d860: Event.ProcessDelegate({*(float*)Value})
 		List->Add(TDelegate<void(const uint8*)>::CreateLambda([Event](const uint8* Value) { Event.ExecuteIfBound(*reinterpret_cast<const float*>(Value)); }));
 	}
 }
@@ -242,7 +330,7 @@ void UA2Config::BlueprintSubscribeConfigString(const UObject* Context, FName Var
 	int32 Offset = 0;
 	if (TArray<TDelegate<void(const uint8*)>>* List = FindSubscriberList(Context, StringValueOffsets, VariableName, Offset))
 	{
-		// TODO(ida off_148471AE0): exact lambda body of the delegate instance
+		// delegate instance vtable 0x148471AE0, Execute 0x14533d8b0 -> 0x14533c510: Event.ProcessDelegate({*(FString*)Value})
 		List->Add(TDelegate<void(const uint8*)>::CreateLambda([Event](const uint8* Value) { Event.ExecuteIfBound(*reinterpret_cast<const FString*>(Value)); }));
 	}
 }
@@ -282,4 +370,106 @@ uint8* UA2Config::GetConfigValuePtr(const UObject* Context, const FA2ConfigKey& 
 		}
 	}
 	return Values + Key.Offset;
+}
+
+// 0x145437BC0
+void UA2Config::OnNetVarSystemCreated()
+{
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
+	if (NetVarSystem == nullptr)
+	{
+		return;
+	}
+	NetVarSystem->Unknown48.AddUObject(this, &UA2Config::BindLiveConfig); // system +0x48 (broadcast by InitNetVarSystem / SetReady)
+	if (NetVarSystem->bIsReady)
+	{
+		// Deviation: when the system is already ready (no further +0x48 broadcast), bind right away.
+		BindLiveConfig();
+	}
+}
+
+// 0x145437C10
+void UA2Config::BindLiveConfig()
+{
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem; // override instance (byte_14BC68590) or 0x14470dc80
+	if (NetVarSystem == nullptr)
+	{
+		return;
+	}
+	TOptional<FNetVarRef> Config = NetVarSystem->GetRootRef().FindChild(FName(TEXT("config"))); // 0x1446a01d0
+	if (!Config.IsSet())
+	{
+		return;
+	}
+	for (const FA2ConfigSchemaNode* Group : GA2ConfigSchema->Children) // qword_149C54D10 +0x30
+	{
+		BindLiveConfigNode(Group, Config.GetValue()); // 0x145428FE0
+	}
+}
+
+// 0x145428FE0. Only nodes that already exist in the live tree are bound (no nodes are created on this side).
+void UA2Config::BindLiveConfigNode(const FA2ConfigSchemaNode* Node, const FNetVarRef& Parent)
+{
+	if (Node->bIsGroup != 0)
+	{
+		TOptional<FNetVarRef> Child = Parent.FindChild(Node->Name);
+		if (Child.IsSet())
+		{
+			for (const FA2ConfigSchemaNode* SubNode : static_cast<const FA2ConfigSchemaGroup*>(Node)->Children)
+			{
+				BindLiveConfigNode(SubNode, Child.GetValue());
+			}
+		}
+		return;
+	}
+	TOptional<FNetVarRef> Leaf = Parent.FindLeaf(Node->Name);
+	if (!Leaf.IsSet())
+	{
+		return;
+	}
+	const FNetVarRef& LeafRef = Leaf.GetValue();
+	const int32 Offset = Node->Offset;
+	uint8* Value = reinterpret_cast<uint8*>(&ConfigBlock) + Offset + 1;
+	const FNetVarId& Id = LeafRef.Id;
+	FNetworkedVariable* Current = (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
+	auto Notify = [this, Offset, Value]()
+	{
+		if (TArray<TDelegate<void(const uint8*)>>* List = ConfigBlock.Subscribers.Find(Offset))
+		{
+			for (const TDelegate<void(const uint8*)>& Subscriber : *List)
+			{
+				Subscriber.ExecuteIfBound(Value);
+			}
+		}
+	};
+	switch (Node->Type)
+	{
+	case EA2ConfigValueType::Float:
+		if (Current != nullptr && Current->Type == GNetVarTypeId_Number)
+		{
+			*reinterpret_cast<float*>(Value) = static_cast<FNetworkedNumber*>(Current)->Value;
+		}
+		NetVarSystem->SubscriptionManager->SubscribeValue<FNetworkedNumber, float>(LeafRef, this, GNetVarTypeId_Number,
+			[Value, Notify](const float& NewValue) { *reinterpret_cast<float*>(Value) = NewValue; Notify(); });
+		break;
+	case EA2ConfigValueType::Bool:
+		if (Current != nullptr && Current->Type == GNetVarTypeId_Bool)
+		{
+			*reinterpret_cast<bool*>(Value) = static_cast<FNetworkedBool*>(Current)->Value;
+		}
+		NetVarSystem->SubscriptionManager->SubscribeValue<FNetworkedBool, bool>(LeafRef, this, GNetVarTypeId_Bool,
+			[Value, Notify](const bool& NewValue) { *reinterpret_cast<bool*>(Value) = NewValue; Notify(); });
+		break;
+	case EA2ConfigValueType::String:
+		if (Current != nullptr && Current->Type == GNetVarTypeId_String)
+		{
+			*reinterpret_cast<FString*>(Value) = static_cast<FNetworkedString*>(Current)->Value;
+		}
+		NetVarSystem->SubscriptionManager->SubscribeValue<FNetworkedString, FString>(LeafRef, this, GNetVarTypeId_String,
+			[Value, Notify](const FString& NewValue) { *reinterpret_cast<FString*>(Value) = NewValue; Notify(); });
+		break;
+	default:
+		break;
+	}
 }

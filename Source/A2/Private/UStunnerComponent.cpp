@@ -1,7 +1,7 @@
 // @reconstructed
 // NOTE: Done: ctor 0x1453d8db0, GetLifetimeReplicatedProps 0x1453eac50, TickComponent 0x1454017a0, Server_Stun_Implementation
 // NOTE:   (slot 190, 0x1453f4ae0), Server_Activate_Implementation (slot 191, 0x1453f4ab0). BeginPlay is the shared Super thunk.
-// NOTE: Left: the writers of the non-reflected OwnerStunnable (+0x258) and ActiveTimeRemaining (+0x260) were not found (TODO).
+// NOTE: OwnerStunnable (+0x258) / ActiveTimeRemaining (+0x260) have no other writer in shipping (see the header); complete.
 #include "UStunnerComponent.h"
 #include "UStunnableComponent.h"
 #include "Net/UnrealNetwork.h"

@@ -20,6 +20,7 @@ class A2_API ULevelSwapperComponent : public ULuauBehavior, public ILuauPlugin, 
 	GENERATED_BODY()
 
 public:
+	ULevelSwapperComponent(); // ctor 0x14538bbf0
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="A2")
 	TArray<TObjectPtr<AStaticMeshActor>> TunnelsA; // 0x04B8
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="A2")
@@ -36,6 +37,7 @@ public:
 
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14539eec0
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a7970 (no Super call)
 
 private:
 	// 0x1453ca720 (name inferred): unloads the loaded level whose world name contains CurrentLevel + "_Geo". Called first in EndPlay.

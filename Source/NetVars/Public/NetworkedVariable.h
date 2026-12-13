@@ -74,15 +74,20 @@ public:
 	// 0x14464e580
 	virtual ~FNetworkedObjectBase() override;
 
-	// TODO(ida 0x140f9a560) name unknown; shipping body returns 0
+	// slot 1, 0x140f9a560: the shared `xor eax,eax; ret` stub (COMDAT-folded). NOTE: no call through this slot was identified, so its
+	// name cannot be recovered; the body returns 0 as in shipping.
 	virtual void* UnknownSlot1() const;
 
 	// 0x1446fe400
 	FNetworkedVariable* FindChildByName(const FName& InName) const;
+	// 0x144675a70 (this, Child): drops Child->Name from ChildIndices, shifts the higher indices down by one, then removes that Children slot
+	// (the element released through the destroy table, the rest moved down, ResizeShrink 0x140fb56b0). Caller: FNetVarStoreData::UnlinkNode
+	// 0x14466de50, which takes the node out of the slot first. Name INFERRED.
+	void RemoveChild(const FNetworkedVariable* Child);
 
 	TMap<FName, int32> ChildIndices;          // +0x38 (TSet 0x50: element stride 20, FirstFreeIndex=-1 +0x68, MaxBits=128 +0x64, HashSize +0x80; ctor 0x14464b970)
 	TArray<FNetVarNodePtr> Children;          // +0x88 (data +0x88, num +0x90; iterated by the config merge 0x145413260; dtor 0x14464d3c0)
-	uint8 Pad98[8];                           // +0x98 TODO(ida 0x14464b970): not written by the ctor, use unknown
+	uint8 Pad98[8];                           // +0x98 NOTE: not written by the ctor 0x14464b970 and not read by any reconstructed function; use unknown
 };
 
 // "NetworkedObject" (shipping string). Shipping sizeof 0xA0 (Malloc 0xA0 in 0x1446b2bd0; scalar-deleting dtor 0x144650b20 frees 0xA0).
@@ -177,8 +182,43 @@ public:
 // 0x14465c730: destroys a node through the per-type destroy table (tail jump with rcx = Node). FNetVarNodeDeleter's body.
 NETVARS_API void NetVarReleaseNode(FNetworkedVariable* Node);
 
+// ---------------------------------------------------------------------------------------------------------------------
+// NetVar memory statistics (names INFERRED; shipping strings: "Net Var Memory Difference Report", "System", the per-type path names).
+// A tree of per-name nodes rooted at the global 0x149C08350 (its children map is the root's +0xC8). Every tracked allocation walks a
+// fixed name path, e.g. {"NetworkedVariable", "NetworkedBoolean"} or {"State", "DataNode", "DataTree"}: each node on the way gets
+// InclusiveCount += 1 / InclusiveBytes += Size, the leaf also gets InstanceSize / ExactCount / ExactBytes and records the object pointer.
+// Child nodes are 0x128-byte TSharedPtr allocations (controller vtable 0x1480243E8, node ctor 0x14464a730, node size 0x118).
+// The shipping walkers are unrolled per path depth and size (track 0x144645750 / 0x144644ed0 / 0x144645310 / 0x1446bc100 /
+// 0x1446470f0 -> 0x144646ef0 -> 0x144646cb0 / 0x144645b90 / 0x1446461f0 / 0x144646650 -> 0x144646880; untrack 0x1447129a0 /
+// 0x1447126a0 / 0x144712820 / 0x144712ca0 / 0x1446472f0 / 0x1446475f0 / 0x1446479d0); NetVarMemoryStatsTrack/Untrack are the
+// generic form of the same walk. The report printer 0x144664870 (via 0x14466c780) reads this tree.
+// ---------------------------------------------------------------------------------------------------------------------
+struct NETVARS_API FNetVarMemoryStatNode
+{
+	int64 InstanceSize = 0;   // +0x00 set to the tracked size by the leaf track (0x144646cb0: `*(node) = 0xA0`)
+	int64 ExactCount = 0;     // +0x08 leaf only (+1 / -1)
+	int64 InclusiveCount = 0; // +0x10 every node on the path (+1 / -1)
+	int64 ExactBytes = 0;     // +0x18 leaf only (+Size / -Size)
+	int64 InclusiveBytes = 0; // +0x20 every node on the path (+Size / -Size)
+	TSet<const void*> LiveObjects; // +0x28 leaf: the tracked objects (Add on track 0x14122e610, Remove on untrack 0x1411c8300)
+	// +0x78 a second 0x50-byte set (zeroed by 0x14464a730); no tracker touches it (it belongs to the report side), not modelled.
+	TMap<FName, TSharedPtr<FNetVarMemoryStatNode>> Children; // +0xC8 (pair stride 32: FName key, TSharedPtr value)
+};
+
+// 0x149C08350: the root ("System" in the report). Function-local static so the static-init registrars can't run ahead of it.
+NETVARS_API FNetVarMemoryStatNode& NetVarMemoryStatsRoot();
+// 0x14957CC60: the pointers whose stats were untracked (Add on untrack 0x141030f60, Remove on track 0x1411c8300).
+NETVARS_API TSet<const void*>& NetVarMemoryStatsReleased();
+// The two guard bytes every tracker tests: 0x149C08500 (lazy init flag, set to 1 by 0x144678f10 / inline) and 0x149C08501 (stats disabled;
+// no writer exists in shipping, so the stats are always on). Returns true when the stats are collected.
+NETVARS_API bool NetVarMemoryStatsEnabled();
+// Walk Path from the root: track (FindOrAdd children) / untrack (stop at the first missing child; the nodes visited before it are still
+// decremented, as in shipping). Callers check NetVarMemoryStatsEnabled() first, like the shipping wrappers.
+NETVARS_API void NetVarMemoryStatsTrack(const void* Object, int64 Size, std::initializer_list<FName> Path);
+NETVARS_API void NetVarMemoryStatsUntrack(const void* Object, int64 Size, std::initializer_list<FName> Path);
+
 // Allocation statistics (INFERRED names). Called right after each node allocation. They count nodes and bytes per type
-// (guards 0x149C08500 / 0x149C08501; the destroy functions undo it). Bodies are TODO(ida).
+// (guards 0x149C08500 / 0x149C08501; the destroy functions undo it). Implemented on the memory-stats tree above.
 NETVARS_API void NetVarTrackObjectAllocation(FNetworkedVariable* Node); // 0x144648020 (via 0x1446470f0)
 NETVARS_API void NetVarTrackNumberAllocation(FNetworkedVariable* Node); // 0x144647db0
 NETVARS_API void NetVarTrackBoolAllocation(FNetworkedVariable* Node);   // 0x144647ed0

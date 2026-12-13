@@ -20,6 +20,7 @@ class A2_API UArenaSignUpComponent : public ULuauBehavior, public ILuauPlugin, p
 	GENERATED_BODY()
 
 public:
+	UArenaSignUpComponent(); // ctor 0x14538a930
 	UPROPERTY()
 	TObjectPtr<AModuleSlot> Slot; // 0x0480
 	UPROPERTY()

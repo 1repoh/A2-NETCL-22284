@@ -18,16 +18,15 @@ AAxTransitHandle::AAxTransitHandle()
 	SetRootComponent(CollisionComponent);
 	CollisionComponent->SetCollisionEnabled(ECollisionEnabled::PhysicsOnly);
 	CollisionComponent->SetGenerateOverlapEvents(true);
-	// TODO(ida 0x149A00658): CollisionComponent->SetCollisionProfileName(<profile FName global, runtime-initialised>, true);
+	CollisionComponent->SetCollisionProfileName(FName(TEXT("BlockAllDynamic")), true); // NAME_BlockAllDynamic 0x149a00658, vtable +0x738
 	CollisionComponent->SetIsReplicated(true);
 
-	// TODO(ida 0x149C5CEF0): subobject name global (runtime-initialised).
-	GrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("GrabbableComponent"));
+	GrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("TransitHandleGrabbableComponent")); // NAME_TransitHandleGrabbableComponent 0x149c5cef0
 	GrabbableComponent->SetupAttachment(RootComponent);
 	GrabbableComponent->SetIsReplicated(true);
 	GrabbableComponent->bIsClimbable = true; // +0x261
 
 	bReplicates = true;
-	SetReplicatingMovement(true); // TODO(ida 0x14351E480): verify (byte +0x60 bit4 setter)
-	// TODO(ida 0x145495b80): AActor byte +0x60 |= 8 (unidentified bit).
+	SetReplicatingMovement(true); // 0x14557e480
+	bAlwaysRelevant = true;       // AActor byte +0x60 |= 8 (bit 3 of the 5.4 replication bitfield)
 }

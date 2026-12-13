@@ -57,6 +57,7 @@ public:
 protected:
 	FCriticalSection HeartBallsLock; // shipping +0x300 (guards HeartBalls)
 
-	// shipping 0x14468aa00: the spawning pawn's active-quest id set (nullptr when unavailable). Body TODO.
+	// shipping 0x14468aa00: the spawning pawn's active-quest id set (nullptr when unavailable).
+	bool StepBallToward(ADiscEntity* Ball, const FVector& Target, float DeltaSeconds) const; // 0x14546a6c0
 	static const TSet<FGuid>* GetActiveQuestIds(AVRPawn* Pawn);
 };

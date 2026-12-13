@@ -4,7 +4,7 @@
 // NOTE:   one-instruction jmps to the AActor implementations (AActor vtable slots 114/158/164 = 0x1434f65a0/0x14351f760/0x14350ef00), i.e. Super only.
 // NOTE:   UFUNCTIONs: BallInCup 0x1453dc320, OnGoalBeginOverlap 0x1453f03b0, SetCupVisibility 0x1453f4d00, SetOutlineVisibility 0x1453f5650.
 // NOTE:   SetEnableHUDIndicator is a BlueprintImplementableEvent (no native body). Dtor 0x1453219e0 is compiler-generated (OnBallInCup
-// NOTE:   invocation-list free + AActor dtor). Every own function is real; no TODOs.
+// NOTE:   invocation-list free + AActor dtor). Every own function is real; nothing left.
 // NOTE: Findings: 0x1453220d0 = FGolfCupDelegate wrapper (OnBallInCup.Broadcast), 0x145312150 = ADiscEntity::StaticClass (the IDA name
 // NOTE:   "____3::StaticClass" is garbled), 0x1437ee370 = USceneComponent::SetHiddenInGame(bool, EVisibilityPropagation) (r8b = 2 = Propagate).
 // NOTE:   The ctor names its subobjects with narrow literals ("Normal Visual" etc. go through the ANSI FName ctor 0x14113a1b0) except
