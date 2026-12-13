@@ -3,10 +3,12 @@ Binaries/
 Intermediate/
 Saved/
 DerivedDataCache/
-Content/
 .vs/
 *.sln
 *.VC.db
 *.opendb
 Plugins/*/Binaries/
 Plugins/*/Intermediate/
+
+# Over GitHub LFS 2 GB per-file limit (3.7 GB): kept local only
+Content/A2/Maps/Station_Prime/Prime_LightingVista_Base_BuiltData.ubulk

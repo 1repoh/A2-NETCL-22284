@@ -3,6 +3,7 @@
 #include "ImGuiModule.h"
 
 #include "ImGuiDelegatesContainer.h"
+#include "ImGuiImplementation.h"
 #include "ImGuiModuleManager.h"
 #include "TextureManager.h"
 #include "Utilities/WorldContext.h"

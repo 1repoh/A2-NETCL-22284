@@ -111,6 +111,10 @@
 		{
 			"Name": "ImGui",
 			"Enabled": true
+		},
+		{
+			"Name": "OculusXR",
+			"Enabled": true
 		}
 	]
 }
