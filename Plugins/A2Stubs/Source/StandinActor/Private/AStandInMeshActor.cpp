@@ -1,9 +1,12 @@
 // @reconstructed A2 fork reconstruction: shipping ctor 0x145754FB0 (StaticMeshComponent0 default subobject)
+// NOTE: vtable sweep: slot 33 (0x1457554c0, jmp 0x1412d23f0) and slot 178 (0x145280a50, jmp AActor 0x14350fb80) are 5-byte Super
+// NOTE:   forwarders (the parent vtable 0x1476ac5c0 holds the same targets): source-level overrides that only call Super; nothing to add.
 #include "AStandInMeshActor.h"
 
 
 #include "UObject/LinkerLoad.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/CollisionProfile.h"
 
 // A2 fork reconstruction: shipping AStandInMeshActor ctor 0x145754FB0. Cooked StandInMeshActor instances own
@@ -35,4 +38,23 @@ void AStandInMeshActor::Serialize(FArchive& Ar)
 			Ar.Seek(End);
 		}
 	}
+}
+
+// slot 197, 0x145755230
+FBox AStandInMeshActor::GetComponentsBoundingBox(bool bNonColliding, bool bIncludeFromChildActors) const
+{
+	FBox Box = Super::GetComponentsBoundingBox(bNonColliding, bIncludeFromChildActors); // 0x1435057e0
+	if (Box.GetVolume() == 0.0)
+	{
+		Box = FBox(ForceInit); // a zero-volume box is reset (Min = Max = 0, invalid)
+	}
+	if (!bNonColliding || StaticMeshComponent == nullptr || StaticMeshComponent->GetStaticMesh() == nullptr) // +0x298 -> mesh +0x560
+	{
+		return Box;
+	}
+	// the mesh's local extent, centered on the box center
+	const FBoxSphereBounds MeshBounds = StaticMeshComponent->GetStaticMesh()->GetBounds();
+	const FVector Center = (Box.Min + Box.Max) * 0.5;
+	const FBox MeshBox(Center - MeshBounds.BoxExtent, Center + MeshBounds.BoxExtent);
+	return Box.IsValid ? Box + MeshBox : MeshBox;
 }

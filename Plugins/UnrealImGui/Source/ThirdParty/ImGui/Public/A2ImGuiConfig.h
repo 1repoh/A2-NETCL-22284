@@ -18,6 +18,6 @@
 #if UE_BUILD_SHIPPING
 #define IM_ASSERT(_EXPR) ((void)0)
 #else
-IMGUILIBRARY_API void A2ImGuiAssertFailed(const char* Expr, const char* File, int Line);
+IMGUI_API void A2ImGuiAssertFailed(const char* Expr, const char* File, int Line);
 #define IM_ASSERT(_EXPR) ((_EXPR) ? (void)0 : A2ImGuiAssertFailed(#_EXPR, __FILE__, __LINE__))
 #endif

@@ -1,4 +1,4 @@
-{
+﻿{
 	"FileVersion": 3,
 	"Version": 1,
 	"VersionName": "1.0",
@@ -11,32 +11,7 @@
 			"LoadingPhase": "PreDefault"
 		},
 		{
-			"Name": "AkAudio",
-			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
-		},
-		{
-			"Name": "OculusXRHMD",
-			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
-		},
-		{
 			"Name": "StandinActor",
-			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
-		},
-		{
-			"Name": "WwiseFileHandler",
-			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
-		},
-		{
-			"Name": "WwiseObjectUtils",
-			"Type": "Runtime",
-			"LoadingPhase": "PreDefault"
-		},
-		{
-			"Name": "WwiseResourceLoader",
 			"Type": "Runtime",
 			"LoadingPhase": "PreDefault"
 		}

@@ -1,0 +1,23 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "AALevelEditor",
+	"Description": "A2 in-game level editor (remake of the stripped /Script/AALevelEditor): Dear ImGui editor over the live SandboxEngine gamemode.",
+	"Category": "A2",
+	"CreatedBy": "",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"Installed": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "AALevelEditor",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{ "Name": "ImGui", "Enabled": true }
+	]
+}

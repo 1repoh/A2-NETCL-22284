@@ -1,6 +1,8 @@
 UnrealImGui vendor plugin (runtime module "ImGui", /Script/ImGui): pin findings (mc helper #32, 2026-12-05)
-STATUS: NOT STAGED AS SOURCE. The shipping copy is an A2-modified fork that matches no public commit. It needs its own
-reconstruction scope. Only this note and the ThirdParty ImGui module are staged.
+STATUS (2026-12-07): STAGED. Source/ImGui = IDI-Systems/UnrealImGui net_imgui 2995b10 (MIT), adapted: Dear ImGui is A2's 1.90.6 docking +
+Stack Layout copy (ThirdParty/ImGui, External "ImGuiLibrary" module, compiled by ImGuiImplementation.cpp like IDI), ImPlot 0.14 from
+2995b10, NetImgui 1.9 sources present but disabled (NetImguiLibrary.Build.cs kUseNetImgui = false). A2 fork-only module virtuals
+(NetImgui glue, see A2 MODIFICATIONS 3/4) are not reconstructed.
 
 LINEAGE (evidence)
   - Settings/console/log strings are segross/UnrealImGui's: UImGuiSettings {ImGuiInputHandlerClass, ToggleInput, CanvasSize,

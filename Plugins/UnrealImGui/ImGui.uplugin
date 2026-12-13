@@ -14,7 +14,7 @@
 	"Installed": false,
 	"Modules": [
 		{
-			"Name": "ImGuiLibrary",
+			"Name": "ImGui",
 			"Type": "Runtime",
 			"LoadingPhase": "PreDefault"
 		}
